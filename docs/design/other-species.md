@@ -32,7 +32,7 @@ are recorded in §8 as Cho gives them.
 | N1. Aim and naming | Broaden the README's aim from human perception to auditory perception tested on humans and other species; the direction is "Other species", decisions N, experiments N01... | Accepted 2026-12-01 |
 | N2. First species and data | European starling, ABA streaming, compared with the bird's behavioural data; read the papers before choosing which data set leads | Accepted 2026-12-01: Itatani & Klump (2014) leads |
 | N3. Front end | Run the human cochleagram first, then a starling one; the difference between the two is itself a result | Accepted 2026-12-01: (C) |
-| N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve | open |
+| N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve | Accepted 2026-12-01 |
 | N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time | open |
 | N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 | open |
 | N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data | open |
@@ -330,4 +330,9 @@ numbered 10739.
   in N01, then a starling one in N02. Which data set sets the starling
   bandwidths, and the channel spacing, stay open until Langemann et al.
   (1995) or Dooling et al. (1986) is in hand.
-- N4 to N8: not yet answered.
+- **N4** accepted as recommended on 2026-12-01: no threshold of hearing in
+  N01 or N02; a starling audiogram only as a later option if a stimulus
+  nears threshold; Terhardt's human curve never. Whether Itatani & Klump's
+  lowest tones (0.4 kHz, 65 dB SPL) are near a starling's threshold stays
+  unchecked until an audiogram is in hand.
+- N5 to N8: not yet answered.
