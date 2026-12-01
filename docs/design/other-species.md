@@ -33,7 +33,7 @@ are recorded in §8 as Cho gives them.
 | N2. First species and data | European starling, ABA streaming, compared with the bird's behavioural data; read the papers before choosing which data set leads | Accepted 2026-12-01: Itatani & Klump (2014) leads |
 | N3. Front end | Run the human cochleagram first, then a starling one; the difference between the two is itself a result | Accepted 2026-12-01: (C) |
 | N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve | Accepted 2026-12-01 |
-| N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time | open |
+| N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time | Accepted 2026-12-01: (C) |
 | N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 | open |
 | N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data | open |
 | N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 | open |
@@ -335,4 +335,9 @@ numbered 10739.
   nears threshold; Terhardt's human curve never. Whether Itatani & Klump's
   lowest tones (0.4 kHz, 65 dB SPL) are near a starling's threshold stays
   unchecked until an audiogram is in hand.
-- N5 to N8: not yet answered.
+- **N5** accepted as recommended on 2026-12-01: (C), the priors as they are
+  on main for N01 to N03, starling priors later as their own experiment
+  with their own design document. "As they are on main" includes the 30 Hz
+  f0 floor made the default by decision P13 (PR #108), which does not
+  touch whistles, the only sources in the ABA hypotheses [C02].
+- N6 to N8: not yet answered.
