@@ -21,7 +21,7 @@ has its own design documents, tools and results.
 | **Reproducing the paper's model (BASS)** and testing it on new stimuli | [design/design-v1.md](design/design-v1.md): the project as a whole, and milestone (a), the mistuned harmonic | D1-D8 | 2026-10-05 |
 | | [design/bass-code-check.md](design/bass-code-check.md): three items from design-v1 §1.1 checked against BASS's code at 48e3755 | none | n/a |
 | | [design/milestone-b.md](design/milestone-b.md): milestone (b), two simultaneous notes | B1-B6 | 2026-10-07 |
-| | [design/timing-likelihood.md](design/timing-likelihood.md): a likelihood that keeps timing (a correlogram), tested on the mistuned harmonic and the minor-third complex | T1-T7 | draft, not yet accepted |
+| | [design/timing-likelihood.md](design/timing-likelihood.md): a likelihood that keeps timing (a correlogram), tested on the mistuned harmonic and the minor-third complex | T1-T7 | 2026-12-01 |
 | **Our own scene grammar** | [design/milestone-c.md](design/milestone-c.md): milestone (c), several events per source, inferred GP kernels, search over structures, ABA streaming | C1-C11 | 2026-10-11 |
 | **Online inference** | [design/online.md](design/online.md): evidence accumulated window by window, and a phone-app roadmap | O1-O10 | 2026-10-13, O10 2026-10-14 |
 | | [design/online-realtime.md](design/online-realtime.md): what real time would take, measured on the buildup runs | none | n/a |

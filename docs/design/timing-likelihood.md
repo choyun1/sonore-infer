@@ -1,7 +1,8 @@
 # Timing in the likelihood — design
 
-Status: **draft for Cho, 2026-11-05; T2 (A2) and the explanation in T5 added 2026-12-01.** Nothing is built or run beyond the
-probe in §3; no decision is taken until Cho answers. Follows the "Timing in
+Status: **accepted by Cho on 2026-12-01** (T1 to T7 as recommended; see §7).
+Drafted 2026-11-05; T2 (A2) and the explanation in T5 added 2026-12-01.
+Nothing is built or run beyond the probe in §3. Follows the "Timing in
 the likelihood" entry under [Planned](../../results/README.md#planned)
 (Cho, 2026-10-18) and decision P2 (C) of [relative-pitch.md](relative-pitch.md),
 which reserved a timing likelihood and named Shepard tones as a test case
@@ -19,7 +20,7 @@ for it. Decisions are numbered T1 to T7. AI-assisted (Claude); code as of
 
 ## Decisions at a glance
 
-| Decision | Recommended |
+| Decision | Accepted |
 |---|---|
 | T1. First target | (A) The mistuned harmonic (all 9 conditions) and P06's minor-third complex: both existing stimuli where the model hears one tone and listeners hear more |
 | T2. Representation | (A) A correlogram: per channel, from the half-wave rectified gammatone output, lags 0 to 35 ms; (A1) the normalized autocorrelation first, with (A2) YIN's normalized difference function per channel as a flag on the same code |
@@ -384,9 +385,9 @@ monaural); noise sources and CMR
 representation (the paper also lists Saddler et al.'s networks
 [paper §4.2.3]), which would bring a trained network into the likelihood.
 
-## 7. Questions for Cho
+## 7. Cho's answers
 
-1. T1–T7: accept as recommended, or which to change?
-2. T5 (A) fits one number, σ_r, to one listener threshold. Is 200 Hz
-   harmonic 1 the right condition to spend it on, or would you rather fit
-   to the average over all 9 and give up the held-out test?
+2026-12-01: all of T1 to T7 as recommended, including T2 (A2), YIN's
+normalized difference function per channel, as a flag beside A1. Earlier
+questions (whether 200 Hz harmonic 1 is the right condition for T5's
+calibration) are answered by that: yes.
