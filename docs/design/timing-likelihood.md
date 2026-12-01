@@ -1,6 +1,6 @@
 # Timing in the likelihood — design
 
-Status: **draft for Cho, 2026-11-05.** Nothing is built or run beyond the
+Status: **draft for Cho, 2026-11-05; T2 (A2) and the explanation in T5 added 2026-12-01.** Nothing is built or run beyond the
 probe in §3; no decision is taken until Cho answers. Follows the "Timing in
 the likelihood" entry under [Planned](../../results/README.md#planned)
 (Cho, 2026-10-18) and decision P2 (C) of [relative-pitch.md](relative-pitch.md),
@@ -22,10 +22,10 @@ for it. Decisions are numbered T1 to T7. AI-assisted (Claude); code as of
 | Decision | Recommended |
 |---|---|
 | T1. First target | (A) The mistuned harmonic (all 9 conditions) and P06's minor-third complex: both existing stimuli where the model hears one tone and listeners hear more |
-| T2. Representation | (A) A correlogram: per channel, the short-time autocorrelation of the half-wave rectified gammatone output, lags 0 to 35 ms |
+| T2. Representation | (A) A correlogram: per channel, from the half-wave rectified gammatone output, lags 0 to 35 ms; (A1) the normalized autocorrelation first, with (A2) YIN's normalized difference function per channel as a flag on the same code |
 | T3. A control for fine frequency | (A) Yes: the same tests with the correlogram computed without rectification, which by Wiener–Khinchin holds fine frequency but no timing, so a gain can be put down to one or the other |
 | T4. Base cochleagram | (A) The gammatone cochleagram (A01), not BASS's FFT one; both the baseline and the new runs on it |
-| T5. Noise and weight of the new term | (A) A second, independent Gaussian term on a reduced correlogram, with its own SD fitted to one listener threshold (200 Hz, harmonic 1) and the other conditions held out |
+| T5. Noise and weight of the new term | (A) A second Gaussian sum added to the cochleagram's, over the correlogram's channels, windows and lags (subsampled to every 0.25 ms), with its own SD σ_r fitted to one listener threshold (200 Hz, harmonic 1) and the other conditions held out |
 | T6. Phase of rendered components | (A) Keep phases fixed, not inferred, with the renderer's start phase set to the stimulus's (cosine for the mistuned harmonic, sine for Shepard tones) |
 | T7. Scope and fitting | (A) An option, off by default; fit with the cochleagram first, then add the correlogram term from that mode |
 
@@ -196,6 +196,23 @@ the term) is untried.
   No compression or low-pass for phase locking at first; a low-pass near
   the phase-locking limit is a one-line option if high channels turn out
   to matter.
+  - **(A1) Normalized autocorrelation**, r(τ) / r(0), as above.
+  - **(A2) YIN's normalized difference function, per channel** (added
+    2026-12-01 at Cho's suggestion) [from memory: de Cheveigné & Kawahara
+    (2002)]. YIN's difference function d(τ) = Σ (h[n] − h[n+τ])² over the
+    window equals r(0) + r_τ(0) − 2r(τ), where r_τ(0) is the energy of the
+    window shifted by τ. So it holds the same information as the
+    autocorrelation and differs only in scaling. YIN then divides d(τ) by
+    its running mean over lags 1 to τ, which removes the dip at short lags.
+    Computed per channel on the same rectified outputs, it is a drop-in
+    alternative to A1 that weights the lags differently in the likelihood.
+    Only the difference function is used here. YIN's last step, picking
+    the best lag as one f0 per window, is not, for two reasons. One f0 per
+    window from the whole waveform cannot show a tone plus a separate
+    harmonic, which is what T1's stimuli test. And the pick is not smooth,
+    so it has no useful gradient. A YIN-style f0 track does fit as a source
+    of starting f0s for the fit (decision L3 of
+    [live-input.md](live-input.md)); see §6.
 - **(B) Envelope modulation channels.** Per channel, the envelope's power
   in a bank of modulation filters up to a few hundred Hz [from memory:
   Dau, Kollmeier & Kohlrausch (1997)]. Smaller than A and close to what
@@ -211,7 +228,12 @@ the term) is untried.
   resolved components, and the likelihood would be a jagged function of
   frequency and phase, hard to fit by gradient steps.
 
-**Recommendation: A.**
+**Recommendation: A, with A1 first.** A2 is a flag on the same code.
+Both the observed and the predicted sound go through the same
+normalization, so A1's bias toward short lags does not bias the
+comparison. A2 is worth running if A1's results turn on how the lags are
+weighted, for example if the calibration in T5 leaves the short or the
+long lags doing all the work.
 
 ### T3. A control for fine frequency
 
@@ -245,6 +267,33 @@ runs of steps 3 and 4 in §5.
 **Recommendation: A.**
 
 ### T5. Noise and weight of the new term
+
+**What the "new term" is.** The model scores a hypothesis by its log
+likelihood. Today that is one sum over the cochleagram's cells: how far
+each observed level y is from the level c(θ) predicted by the
+hypothesis's sound, under Gaussian noise with SD 10 dB. The new term is a
+second sum of the same kind, added to the first. It runs over every
+channel, time window and lag, and compares the observed correlogram (A1
+or A2) r_obs with the predicted one r(θ), with SD σ_r:
+
+$$
+\log p(\text{observation} \mid \theta) = \sum_{\text{cochleagram cells}} \log \mathcal{N}\big(y;\ c(\theta),\ (10\ \text{dB})^2\big)
++ \sum_{\text{channels, windows, lags}} \log \mathcal{N}\big(r_\text{obs};\ r(\theta),\ \sigma_r^2\big).
+$$
+
+Adding the two treats the cochleagram and the correlogram as independent
+observations of the sound. That is an assumption: both come from the same
+filter outputs. σ_r sets how much the timing evidence counts against the
+level evidence. With a small σ_r the correlogram dominates; with a large
+one it barely matters. Nothing fixes σ_r naturally, because correlogram
+values have no units.
+
+For scale, from the probe (§3): at 3% mistuning of 100 Hz harmonic 1 the
+rectified correlogram moves by 1530 (squared units). So the new term
+alone could count up to 1530 / (2σ_r²) nats against the one-source
+hypothesis. With σ_r ≈ 6 that is about 20 nats, close to the Occam cost an
+extra source has to beat on the cochleagram (§3) [estimate: an upper
+bound, not a fit].
 
 The new term is far larger than the cochleagram: 64 channels × 701 lags
 per window against 64 values (the 35 ms of lags at 20 kHz). Neighboring
@@ -327,7 +376,10 @@ the run time for steps 2 to 4 then. All runs on Cho's PC.
 
 ## 6. Not in scope
 
-Interaural time differences (the model is monaural); noise sources and CMR
+A YIN-style f0 track (one f0 per window) as the observation, for the
+reasons in T2 (A2); as a source of starting f0s it belongs with decision
+L3 of live-input.md, not here. Interaural time differences (the model is
+monaural); noise sources and CMR
 (T1 (C)); everyday sounds; latent phases (T6 (B)); a learned periodicity
 representation (the paper also lists Saddler et al.'s networks
 [paper §4.2.3]), which would bring a trained network into the likelihood.
