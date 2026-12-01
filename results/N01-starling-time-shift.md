@@ -4,7 +4,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** first pass, seed 0 (2026-12-01). **Target:** none in
+**Status:** first pass, seed 0 (2026-12-01); a baseline for N02 and N03, not a prediction. **Target:** none in
 Cusimano et al.; the birds' data are Itatani & Klump (2014), *PNAS*
 111(29), Fig. 1B. **Code:** `tools/grammar/compare_aba.py --stimulus
 time-shift`, `src/sonore_infer/stimuli/time_shift.py`. Design:
@@ -83,14 +83,23 @@ that maps one to the other.*
 
 ## What it says
 
+- **This is a baseline, not a prediction.** The model's output is
+  evidence for one stream against two; the birds' data are delay
+  thresholds in ms, so nothing here is compared number for number, and
+  nothing in the model is a starling's yet. A prediction the birds' data
+  could refute needs the task model (N03, decision N6 (A)).
 - **Sign:** one stream at 0 semitones and two at 6 and 12, at every A
-  frequency, by 23 or more. That is the ordering the birds' rising
-  thresholds were read as showing (one stream at 0, more segregation with
-  the gap).
+  frequency, by 23 or more. This was expected before the run: at 0
+  semitones every tone is the same, and C02 already gave two streams at 6
+  and 12 semitones on similar stimuli. It shows the stimuli and the runner
+  work, and agrees in direction with the birds' rising thresholds.
 - **Grading between 6 and 12 semitones:** the birds' threshold rises by
   about 2.6 ms from 6 to 12 semitones. The model's log odds rise from 6 to
   12 at 500 Hz (50.5 to 61.7), stay flat at 1000 Hz (76.0, 76.2) and fall at
-  2000 Hz (98.9 to 78.5). So the log odds alone do not carry the birds'
+  2000 Hz (98.9 to 78.5). These differences (11 to 20) are larger than
+  C02's seed-to-seed spread (SD about 1), though the seed there changed
+  only the evidence draws, not the fits, and the fits have not been
+  started elsewhere. So the log odds alone do not carry the birds'
   6-to-12 difference in a consistent way, as the design suspected from
   C02 (other-species.md §5.1). Whether a task model (decision N6 (A)) would
   carry it is N03's question.
