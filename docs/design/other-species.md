@@ -30,7 +30,7 @@ are recorded in §8 as Cho gives them.
 | Decision | Recommended | Cho's answer |
 |---|---|---|
 | N1. Aim and naming | Broaden the README's aim from human perception to auditory perception tested on humans and other species; the direction is "Other species", decisions N, experiments N01... | Accepted 2026-12-01 |
-| N2. First species and data | European starling, ABA streaming, compared with the bird's behavioural data; read the papers before choosing which data set leads | open |
+| N2. First species and data | European starling, ABA streaming, compared with the bird's behavioural data; read the papers before choosing which data set leads | Accepted 2026-12-01: Itatani & Klump (2014) leads |
 | N3. Front end | Run the human cochleagram first, then a starling one; the difference between the two is itself a result | open |
 | N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve | open |
 | N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time | open |
@@ -322,4 +322,8 @@ numbered 10739.
 - **N1** accepted as recommended on 2026-12-01: the README's aim becomes
   auditory perception tested on humans and other species; the direction is
   "Other species", decisions N, experiments N01, N02, ...
-- N2 to N8: not yet answered.
+- **N2** accepted as recommended on 2026-12-01: starlings first. The
+  condition in the recommendation is met (Itatani & Klump give thresholds
+  at 0, 6 and 12 semitones, §5.1), so their time-shift data lead;
+  MacDougall-Shackleton et al. (1998) is the second check once in hand.
+- N3 to N8: not yet answered.
