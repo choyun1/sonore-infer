@@ -475,7 +475,19 @@ data.
   detection on 12 datasets. None infers the number of callers or gives a
   posterior over call-to-caller assignment, the niche named in the
   handoff. AVES or BEANS-trained detectors could serve as proposals, and
-  BEANS's detection sets as test data.
+  BEANS's detection sets as test data. NatureLM-audio 2.0 (Earth Species
+  Project, announcement of 2026-11-30, read from that page only; no model
+  paper, benchmark numbers or licence given there; weights and code
+  promised "in the coming months") is an audio language model (BEATs
+  encoder and a spectrogram read by Qwen3.5's vision encoder, into
+  Qwen3.5-9B) that turns recordings into annotations: event detection in
+  time and frequency, species, call type, and the units of a song, with
+  pitch contours and query by example as experimental. It names birds as
+  its best-supported taxa. It does not list counting callers, caller
+  identity or source separation, and says nothing on how animals hear, so
+  it changes neither N1-N8 nor the niche; once released it would be the
+  strongest candidate for proposals (detections and species labels to
+  start the search from).
 - **Analysis by synthesis of animal sounds.** Hagiwara, Cusimano & Liu
   (2022, arXiv 2210.10857) fit a 78-parameter differentiable synthesizer
   (TorchSynth) to single animal sounds from ESC-50 and found gradient
