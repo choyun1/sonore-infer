@@ -687,6 +687,50 @@ def aba_streaming():
     )
 
 
+N01_SEMITONES = (0, 6, 12)
+N01_A_FREQS = (500, 1000, 2000)
+# Itatani & Klump (2014), Fig. 1B, read by eye: thresholds of 28, 34 and 40.5 % of the 40 ms tone
+N01_BIRD_THRESHOLDS_MS = (11.2, 13.6, 16.2)
+
+
+def starling_time_shift():
+    found = aba_map.collect([data("N01", "fits")])
+    model = Panel(300, 250, (-1, 13), (-40, 110), left=46)
+    model.axes(
+        list(N01_SEMITONES),
+        [-40, 0, 40, 80],
+        x_label="semitones (B above A)",
+        y_label="log odds, two streams vs one",
+        title="Model (human front end), seed 0",
+    )
+    model.horizontal(0)
+    legend = []
+    for a_freq, color in zip(N01_A_FREQS, ("s1", "s2", "s3"), strict=True):
+        points = [(st, aba_map.log_odds(found, st, 80, "vi_importance", a_freq)) for st in N01_SEMITONES]
+        model.line(points, color, tip=lambda x, y, f=a_freq: f"A {f} Hz, {x:g} st: {y:+.1f}")
+        legend.append((color, f"model, A at {a_freq} Hz", "line"))
+    birds = Panel(300, 250, (-1, 13), (0, 20), left=46)
+    birds.axes(
+        list(N01_SEMITONES),
+        [0, 5, 10, 15, 20],
+        x_label="semitones (B above A)",
+        y_label="delay threshold (ms)",
+        title="Starlings (Itatani & Klump 2014, read by eye)",
+    )
+    birds.line(
+        list(zip(N01_SEMITONES, N01_BIRD_THRESHOLDS_MS, strict=True)),
+        "s4",
+        tip=lambda x, y: f"{x:g} st: about {y:.1f} ms",
+    )
+    legend.append(("s4", "starlings' threshold for a delayed B tone", "line"))
+    return figure(
+        [model, birds],
+        "N01: starlings' ABA stimuli, the model's log odds and the birds' thresholds",
+        legend,
+        columns=2,
+    )
+
+
 # Source and room
 
 
@@ -1568,6 +1612,7 @@ PLOTS = {
     "B04-two-notes-seeds": two_notes_seeds,
     "C01-kernel-inferred": kernel_inferred,
     "C02-aba-streaming": aba_streaming,
+    "N01-starling-time-shift": starling_time_shift,
     "O01-online-buildup": online_buildup,
     "O01-lag-window": online_sweep,
     "O02-speed-agreement": speed_agreement,

@@ -48,7 +48,7 @@ not import the package.
 | Script | What it does |
 |---|---|
 | `grammar/compare_aba.py` | One stream or two for an ABA sequence by marginal likelihood (App. C.10); with `--stimulus time-shift`, for Itatani & Klump's starling stimuli (experiment N01) |
-| `grammar/aba_map.py` | The ABA map of log odds from `compare_aba.py` outputs, combining reruns of one hypothesis |
+| `grammar/aba_map.py` | The ABA map of log odds from `compare_aba.py` outputs, combining reruns of one hypothesis, one table per A frequency (N01) |
 | `grammar/aba_fit_steps.py` | How far one ABA hypothesis's fit has got after a given number of Adam steps |
 | `grammar/search_scene.py` | Searches for a stimulus's best hypothesis without being given its structure (decisions C9, C10) |
 | `grammar/search_starts.py` | Fits the search's two-note hypothesis to the just fifth (0 ms) from one of five starts |

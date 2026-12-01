@@ -1,0 +1,73 @@
+log odds two streams vs one, variational, A at 500 Hz
+semitones        80  (onset-to-onset, ms)
+        0     -23.7
+        6      50.5
+       12      61.7
+
+log odds two streams vs one, variational, A at 1000 Hz
+semitones        80  (onset-to-onset, ms)
+        0     -24.5
+        6      76.0
+       12      76.2
+
+log odds two streams vs one, variational, A at 2000 Hz
+semitones        80  (onset-to-onset, ms)
+        0     -27.1
+        6      98.9
+       12      78.5
+
+log odds two streams vs one, elbo, A at 500 Hz
+semitones        80  (onset-to-onset, ms)
+        0     -22.8
+        6      51.9
+       12      70.8
+
+log odds two streams vs one, elbo, A at 1000 Hz
+semitones        80  (onset-to-onset, ms)
+        0     -28.1
+        6      73.3
+       12      84.6
+
+log odds two streams vs one, elbo, A at 2000 Hz
+semitones        80  (onset-to-onset, ms)
+        0     -28.2
+        6      99.8
+       12      86.1
+
+log odds two streams vs one, laplace, A at 500 Hz
+semitones        80  (onset-to-onset, ms)
+        0     -36.3
+        6      43.2
+       12      89.6
+
+log odds two streams vs one, laplace, A at 1000 Hz
+semitones        80  (onset-to-onset, ms)
+        0     -30.7
+        6      67.8
+       12     104.6
+
+log odds two streams vs one, laplace, A at 2000 Hz
+semitones        80  (onset-to-onset, ms)
+        0     -30.7
+        6      99.6
+       12     102.3
+
+stimulus                   hypothesis  fit_steps  laplace  vi_importance  folder
+  500 Hz   0 st   80 ms  one        1165   -63623.4   -63625.8  results/data/N01/fits
+  500 Hz   6 st   80 ms  one        5363   -63705.2   -63702.2  results/data/N01/fits
+  500 Hz  12 st   80 ms  one        7289   -63751.4   -63713.4  results/data/N01/fits
+  500 Hz   0 st   80 ms  two        1225   -63659.7   -63649.5  results/data/N01/fits
+  500 Hz   6 st   80 ms  two        1225   -63662.0   -63651.7  results/data/N01/fits
+  500 Hz  12 st   80 ms  two        1225   -63661.8   -63651.7  results/data/N01/fits
+ 1000 Hz   0 st   80 ms  one        1167   -63635.1   -63626.3  results/data/N01/fits
+ 1000 Hz   6 st   80 ms  one        6194   -63733.2   -63728.0  results/data/N01/fits
+ 1000 Hz  12 st   80 ms  one        7486   -63769.8   -63731.1  results/data/N01/fits
+ 1000 Hz   0 st   80 ms  two        1222   -63665.8   -63650.8  results/data/N01/fits
+ 1000 Hz   6 st   80 ms  two        1222   -63665.4   -63652.0  results/data/N01/fits
+ 1000 Hz  12 st   80 ms  two        1222   -63665.2   -63654.9  results/data/N01/fits
+ 2000 Hz   0 st   80 ms  one        1166   -63633.2   -63628.5  results/data/N01/fits
+ 2000 Hz   6 st   80 ms  one        5341   -63763.1   -63754.7  results/data/N01/fits
+ 2000 Hz  12 st   80 ms  one        8374   -63766.0   -63734.5  results/data/N01/fits
+ 2000 Hz   0 st   80 ms  two        1224   -63663.9   -63655.6  results/data/N01/fits
+ 2000 Hz   6 st   80 ms  two        1223   -63663.5   -63655.8  results/data/N01/fits
+ 2000 Hz  12 st   80 ms  two        1222   -63663.7   -63656.0  results/data/N01/fits
