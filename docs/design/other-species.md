@@ -5,7 +5,8 @@ Status: **draft, not yet accepted by Cho.** Written 2026-11-30. AI-assisted
 9e00cfc, and a first literature search. No library code, tools or runs until
 Cho accepts this. The papers in §5 have not been read in full: every claim
 about their methods or numbers is marked **[to read]** and is to be checked
-against the paper before anything rests on it.
+against the paper before anything rests on it. Updated 2026-12-01: Itatani &
+Klump (2014) read (§5.1); the other papers are still unread.
 
 **How numbers and claims are marked.**
 
@@ -14,6 +15,11 @@ against the paper before anything rests on it.
 - **[search]**: from an abstract, snippet or citing paper found by web
   search on 2026-11-30, not from the paper itself.
 - **[to read]**: a claim about a paper that must be checked in the paper.
+- **[IK14 §, Fig.]**: read in Itatani & Klump (2014), PNAS 111(29),
+  doi 10.1073/pnas.1321487111, at the section or figure named (read
+  2026-12-01; notes in §5.1).
+- **[IK14 Fig. 1B, read off]**: a value read by eye from the paper's
+  figure, which gives no numbers in its text; good to about ±1 % shift.
 - **[estimate]**: my estimate, with its basis next to it.
 
 ## Decisions at a glance
@@ -113,13 +119,19 @@ yet; S is online-speed); experiment IDs N01, N02, ... in `results/`.
   For: the first and best-known study, close to Van Noorden's paradigm.
   Against: generalization is a step removed from "one stream or two", so
   the mapping (N6) carries more assumptions.
-- **(B) Starling ABA, objective task.** A later study of Klump's group
-  measured the threshold for detecting a time shift of the B tone in an
-  ABA triplet as an objective measure of streaming, alongside forebrain
-  recordings, with frequency separations including 6 semitones [search;
-  authors, year and numbers to read]. For: an objective threshold, which
-  the model can be asked to predict directly (N6 (A)). Against: needs the
-  model to do a timing task it has not done before.
+- **(B) Starling ABA, objective task.** Itatani & Klump (2014) measured
+  the threshold for detecting a delay of the B tone in one ABA- triplet
+  within a continuous background of regular triplets, as an objective
+  measure of streaming, while recording from field L [IK14 Results,
+  Methods]. Separations were 0, 6 and 12 semitones only, at one tempo
+  (80 ms onset to onset), and the threshold rose with separation: about
+  28 %, 34 % and 40.5 % of the 40 ms tone duration [IK14 Fig. 1B, read
+  off], all three pairwise differences significant [IK14 Results]. Details
+  in §5.1. For: an objective threshold, with psychometric functions (d′
+  at five shifts, Fig. 1A), which the model can be asked to predict
+  directly (N6 (A)). Against: needs the model to do a timing task it has
+  not done before; only three separations and one tempo, so it gives three
+  points, not a map like C02's.
 - **(C) Another species** (frogs, budgerigars, ferrets). Later; starlings
   connect to the existing work most directly.
 
@@ -174,7 +186,8 @@ for every number.
 ### N6. From log odds to the bird's task
 
 The model gives log odds of two streams over one. Birds do not report
-streams; they peck in a trained task. Something must connect the two.
+streams; in Itatani & Klump's Go/NoGo task they leave a perch when they
+detect a target [IK14 Methods]. Something must connect the two.
 
 **Options.**
 - **(A) Model the task.** For a time-shift task: the B tone is shifted by
@@ -183,8 +196,11 @@ streams; they peck in a trained task. Something must connect the two.
   evidence that it was shifted; the two are mixed by the posterior on the
   hypotheses. If B is in its own stream, the shift is no longer heard
   against the A tones' rhythm and detection should get harder as frequency
-  separation grows, which is the logic of the objective task [search; to
-  read]. For: the model predicts the bird's threshold, not a fitted stand-in
+  separation grows, which is the logic of the objective task, as Itatani &
+  Klump state it, citing Micheyl & Oxenham (2010) in humans [IK14
+  Introduction, Discussion]. Their shift delays the B tone only; the A
+  tones and the triplet's length stay fixed, so the A-to-B gap grows and
+  the B-to-A gap shrinks [IK14 Methods]. For: the model predicts the bird's threshold, not a fitted stand-in
   for it. Against: new code, and the rhythm prior's shape matters a great
   deal [O03].
 - **(B) Decision noise and lapse on the log odds**, fitted to the birds'
@@ -218,14 +234,67 @@ output and a `tools/` script, or is marked as an estimate.
 
 | Paper | Why | Status |
 |---|---|---|
-| MacDougall-Shackleton, Hulse, Gentner & White (1998), JASA 103(6), 3581-3587 | N2 (A): the first starling ABA data | citation checked [search]; content to read |
-| Klump group, starling ABA time-shift threshold with forebrain recordings (PMC4115563) | N2 (B), N6 (A) | authors and year to confirm; content to read |
+| MacDougall-Shackleton, Hulse, Gentner & White (1998), Auditory scene analysis by European starlings (Sturnus vulgaris): perceptual segregation of tone sequences, JASA 103(6), 3581-3587 | N2 (A): the first starling ABA data | citation checked in IK14's references; not in hand (Cho, 2026-12-01), content unverified |
+| Itatani & Klump (2014), Neural correlates of auditory streaming in an objective behavioral task, PNAS 111(29), 10738-10743 (PMC4115563) | N2 (B), N6 (A) | read 2026-12-01 (§5.1); supporting information (Figs. S1, S2) not in hand |
 | Bee, Micheyl, Oxenham & Klump (2010), J Comp Physiol A 196, 543-557 | Neural buildup in the starling forebrain; context for a later buildup experiment | citation checked [search] |
 | Starling ABA with amplitude-modulated tones (PMC3440405) | A second stimulus set | authors and year to confirm |
 | Langemann et al. (1995), starling auditory filters | N3 (B) | citation to confirm; content to read |
 | Dooling, Okanoya, Downing et al. (1986), Bull. Psychon. Soc. 24, 462-464 | Starling absolute thresholds and critical ratios; N3, N4 | citation checked [search]; content to read |
-| Bee & Micheyl (2008), the cocktail party problem in animal behaviour | Background | to read |
+| Bee & Micheyl (2008), The cocktail party problem: what is it? How can it be solved? And why should animal behaviorists study it? J Comp Psychol 122(3), 235-251 | Background | citation checked in IK14's references; to read |
 | Review chapter on perceptual organization in starlings (Springer, doi 10.1007/978-3-319-48690-1_3) | Background and further data sets | author and year to confirm; to read |
+
+### 5.1 Reading notes: Itatani & Klump (2014)
+
+Read from the PDF Cho supplied on 2026-12-01. The first page number,
+10738, is inferred from the article running to 10743 with its second page
+numbered 10739.
+
+- **Subjects and task** [Methods]: four wild-caught adult starlings
+  (1 male, 3 females), operant Go/NoGo. Regular ABA- triplets play
+  continuously as a background; after a random 2-7 s wait a target triplet
+  has its B tone delayed; a Go response is leaving the upper perch within
+  2 s of the target's end. Hits are rewarded with a mealworm.
+- **Stimuli** [Methods]: pure tones, 40 ms with 5 ms Hanning ramps;
+  40 ms silences within a triplet and 120 ms between triplets, so a
+  triplet lasts 320 ms and tones start every 80 ms; 65 dB SPL per triplet,
+  roved ±3 dB. B is always above A, by 0, 6 or 12 semitones. A and B are
+  placed equally far (in semitones) either side of the recording site's
+  characteristic frequency, so the frequencies change from site to site,
+  from 0.4 to 7.0 kHz [Results].
+- **Shifts and sessions** [Methods]: B delayed by 0 % (sham, 37.5 % of
+  targets) or 10, 30, 50, 70 or 90 % of the tone duration (12.5 % each).
+  88 trials per session in 11 blocks of 8; the first block (90 % shifts)
+  is warm-up and dropped. Two sessions per separation per recording site;
+  64 sites (sets of experiments) over the four birds.
+- **Analysis** [Methods]: hit rates fitted with a logistic
+  α + (β − α)/(1 + e^−(X−M)/S), threshold at 50 % response; d′ from test
+  and sham response rates. Subjects did not differ, so data are pooled
+  [Results].
+- **Results** [Results, Fig. 1]: d′ rises with shift and falls with
+  separation, with shallower functions at larger separations (shift ×
+  separation interaction, F(10, 1091) = 12.5). Thresholds rise with
+  separation, F(2, 126) = 46.8, every pair different (P < 0.001); about
+  28, 34 and 40.5 % of 40 ms, i.e. about 11, 14 and 16 ms [Fig. 1B, read
+  off]. d′ at 90 % shift is about 3.7, 3.5 and 3.1 [Fig. 1A, read off].
+  False alarms average 4.1 %; almost no Go responses at 10 % and nearly
+  100 % hits at 90 % [Results].
+- **About MacDougall-Shackleton et al. (1998)**, as Itatani & Klump
+  describe it [Discussion]: starlings "perceive segregated streams in a
+  subjective behavioral task at a Δf of 9 semitones and above" and have a
+  one-stream percept at half a semitone. This is their summary, not a
+  reading of that paper, which is still not in hand.
+- **What it means for the model** (my reading, to settle with Cho): the
+  task runs on a long continuous background, so the bird has heard many
+  regular triplets before each target; the C02 setup (four triplets,
+  3.1 s) is short by comparison, and O01's buildup may matter. The tempo,
+  80 ms onset to onset, lies inside C02's range (67 to 150 ms) [C02]. The
+  lowest A frequencies (0.4 kHz) are well below C02's 1000 Hz. In C02's
+  nearest cell (83 ms) the log odds are +92.1 at 6 semitones and +83.9 at
+  12 [C02, `data/C02/map.txt`]: the human-front-end model hears both as
+  firmly two streams, while the birds' thresholds still differ between
+  them. C02's stimuli differ (1000 Hz, 50 ms tones, four triplets), so
+  this is only a hint that log odds alone (N6 (B)) may not carry the
+  6-to-12 difference; N01 would say.
 
 ## 6. Order of work
 
