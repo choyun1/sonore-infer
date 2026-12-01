@@ -111,6 +111,13 @@ starling stimuli (`sonore_infer.stimuli.time_shift`):
 
     python tools/run_seeds.py --out n01 --only n01 --seeds 0 --tolerance 0.5 --jobs 4
 
+`other_species/rhythm_surprise.py` scores the stimulus's own onsets with
+the rhythm prior, with one stream and with two, for B-tone delays like
+Itatani & Klump's: the closed-form estimate behind N03's design
+(other-species.md §9.2). No fits.
+
+    python tools/other_species/rhythm_surprise.py --triplets 4 --target 3
+
 ## Machine and timing
 
 | Script | What it does |

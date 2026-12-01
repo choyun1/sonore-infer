@@ -1,6 +1,7 @@
 # Other species: design document
 
-Status: **accepted by Cho on 2026-12-01** (§8). Written 2026-11-30. AI-assisted
+Status: **N1 to N8 accepted by Cho on 2026-12-01** (§8); N9 to N12 (§9)
+proposed, not accepted. Written 2026-11-30. AI-assisted
 (Claude), from a conversation with Cho on the same date, the repository at
 9e00cfc, and a first literature search. No library code, tools or runs until
 Cho accepts this. The papers in §5 have not been read in full: every claim
@@ -32,8 +33,10 @@ Buus et al. (1995) and the Springer chapter.
 
 ## Decisions at a glance
 
-All eight accepted by Cho on 2026-12-01, as recommended. The options and
+N1 to N8 accepted by Cho on 2026-12-01, as recommended. The options and
 reasons are in §4; Cho's answers, with what each leaves open, are in §8.
+N9 to N12, the detail of N6 (A) for N03, are proposed in §9 and not yet
+accepted.
 
 | Decision | Recommended | Accepted |
 |---|---|---|
@@ -45,6 +48,10 @@ reasons are in §4; Cho's answers, with what each leaves open, are in §8.
 | N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 | Accepted 2026-12-01: (C) |
 | N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data | Accepted 2026-12-01 |
 | N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 | Accepted 2026-12-01 |
+| N9. N03's decision variable | The drop in the rhythm prior's log density when the B tone is delayed, per structure, mixed by the posterior on structures | Open (§9) |
+| N10. From that variable to Go responses | One criterion, set from the birds' 0-semitone threshold alone; 6 and 12 semitones predicted | Open (§9) |
+| N11. Onsets | The stimulus's own onsets first (no fits), then fits of a few delayed stimuli to check them | Open (§9) |
+| N12. Background length | N01's four triplets, with twelve as a check where no fits are needed | Open (§9) |
 
 ---
 
@@ -450,8 +457,10 @@ data.
    source.
 3. N1: README and index changes (one PR).
 4. N01 (one PR: tool, outputs, results page).
-5. N3 (B): the starling bandwidth function and its tests, then N02.
-6. N6 (A) design detail, then N03.
+5. N6 (A) design detail (§9), then N03.
+6. N3 (B): the starling bandwidth function and its tests, then N02.
+
+Steps 5 and 6 were swapped on 2026-12-01 (§8, amendment to N7).
 
 ## 7. Later, noted here so they are not lost
 
@@ -574,3 +583,146 @@ any margin under 10 (N8). Nine stimuli, 18 fits, on Cho's PC
 (`tools/run_seeds.py --only n01`); about 4 to 6 h at four at a time
 [estimate: C02's fits took 5000 to 6700 s each on the cloud CPU,
 `results/data/C02/seeds/`, and the PC CPU is 1.3 to 2 times faster].
+
+**Amendment to N7, 2026-12-01 (after N01, PR #113): N03 before N02.**
+N01 only checked that the model gives the expected sign; it predicts
+nothing the birds could refute, because its output is evidence for one
+stream against two and the birds' data are delay thresholds. N03 with the
+task model (N6 (A)) is the first result that can fail against the birds,
+so Cho chose to do it before N02. N02 then asks whether starling filters
+move N03's prediction towards the birds.
+
+## 9. N03: the birds' task in the model (N6 (A) in detail)
+
+Proposed 2026-12-01, **not accepted**. Decisions N9 to N12 are for Cho.
+
+### 9.1 The task and what the model has
+
+**The birds** [IK14 Methods, §5.1]: regular ABA- triplets play as a
+background; in a target triplet the B tone is delayed by 10 to 90 % of its
+40 ms (4 to 36 ms), the A tones and the triplet's length unchanged. The
+bird responds (Go) if it detects the target, within 2 s of the target's
+end. The threshold is the delay at 50 % Go on a fitted logistic; false
+alarms on sham targets average 4.1 %. Thresholds are about 11, 14 and
+16 ms at 0, 6 and 12 semitones [IK14 Fig. 1B, read off].
+
+**The model** [code]: each hypothesis is a set of whistle sources; each
+source's events have log durations and log rests (the silence from one
+event's end to the next event's onset) drawn from one normal-gamma
+family per source (`NormalGammaMarginal`, App. A.2), so a source whose
+rests are alike is more probable. The rests are exchangeable: the prior
+has no period or meter, only a shared mean and spread. A delayed B lowers
+that prior wherever B's source has regular rests. With one stream the
+source's rests are 40, 40 and 120 ms in turn and the delay changes the
+first two to 40 + d and 40 − d. With two streams the B source's rests are
+280 ms and become 280 + d and 280 − d; the A source is unchanged.
+
+### 9.2 What the model already says, before any run
+
+Drop in the rhythm prior's log density from the sham to the delayed
+target, the stimulus's own onsets, target triplet 3 of 4 (as N01) and
+triplet 11 of 12 [estimate: `tools/other_species/rhythm_surprise.py`,
+closed form, no fits]:
+
+| Delay (ms) | One stream, 4 triplets | Two streams, 4 | One stream, 12 | Two streams, 12 |
+| --- | --- | --- | --- | --- |
+| 11.2 | 0.28 | 0.007 | 0.35 | 0.013 |
+| 16.2 | 0.63 | 0.014 | 0.79 | 0.027 |
+| 36.0 | 5.76 | 0.068 | 8.58 | 0.132 |
+| 70.0 | (B overlaps the next A) | 0.26 | (overlap) | 0.51 |
+
+Read with N01's log odds (two streams by 50 or more at 6 and 12
+semitones, one stream by 23 or more at 0), this says, before any fit:
+
+- With one criterion for all separations (N10 (A)) set at the birds'
+  0-semitone threshold, two streams reach the same drop only at about 60
+  to 75 ms, beyond the birds' largest shift (36 ms) and beyond the 40 ms
+  gap before the next A. The model would predict thresholds about five
+  to six and a half times the 0-semitone one at 6 and 12 semitones; the birds' are
+  1.2 and 1.45 times.
+- 6 and 12 semitones would be predicted alike, because N01's posterior
+  puts all its weight on two streams at both. The birds differ.
+- The one-stream drop at the birds' own threshold is small (0.28 to 0.35
+  nats), so the model's timing judgement is weak everywhere; how weak
+  depends on the rhythm prior's parameters (Table A.1), set for human
+  scenes.
+
+So N03 (A), done as proposed, is expected to fail, and to fail in a
+specific way: too large a step from one stream to two, and none from 6 to
+12 semitones. The run is still worth doing, because the estimate assumes
+the fits find the stimulus's onsets and that the delay leaves the log odds
+as N01 found them; N11 (B) checks both.
+
+### N9. Decision variable
+
+- **(A) The drop in the rhythm prior's log density** from sham to target,
+  per structure, mixed by the posterior on structures (from the log
+  odds). For: in the model now, closed form, and the bird hears the whole
+  target before responding. Against: only the rhythm prior carries the
+  delay; the likelihood should be about the same for sham and target,
+  since a moved tone can be fitted as well as an unmoved one.
+- **(B) The posterior predictive of the target's rests given the
+  background** (Student-t from each source's normal-gamma posterior). The
+  same information read in order; it would matter online (O01), not here.
+- **(C) An explicit comparison of "regular" against "one B shifted"**
+  hypotheses. Needs a hypothesis the paper's model does not have.
+
+**Recommendation: (A).**
+
+### N10. From the variable to Go responses
+
+- **(A) One criterion, set from the birds' 0-semitone threshold**: the
+  delay where a structure's drop equals the drop at 11.2 ms with one stream
+  is that structure's predicted threshold, and 6 and 12 semitones are
+  predicted with no further fitting. Decision noise is needed only for the
+  slopes and false alarms, and can be set from the birds' 4.1 % false
+  alarms; it does not move the 50 % threshold.
+- **(B) Criterion and noise fitted to all three thresholds**: this is
+  N6 (B), the fallback, with P09's guards.
+- **(C) No number from the birds**: predict only the order of the three
+  thresholds.
+
+**Recommendation: (A)**, with (C) read off the same numbers.
+
+### N11. Onsets
+
+- **(A) The stimulus's own onsets**, as in §9.2. For: no fits, exact.
+  Against: assumes the fits find them, and that the log odds do not
+  change with the delay.
+- **(B) Fits of delayed stimuli**: both hypotheses on a few, to read the
+  fitted onsets and the log odds. Proposed: A at 1000 Hz, 0 and 6
+  semitones, delays of 16 and 36 ms, so 4 stimuli and 8 fits, about 3 to 4 h
+  on Cho's PC at four at a time [estimate: N01's fits took 1272 to 2230 s
+  each on the PC, `results/data/N01/fits/`]. Needs `time_shift_stimulus` to
+  take a delay for one triplet (a small code change with tests).
+
+**Recommendation: (A) for the prediction, then (B) as its check.**
+
+### N12. Background length
+
+The birds hear a continuous background; N01 used four triplets.
+
+- **(A) Four triplets, target the third**, as N01, so N01's log odds
+  apply.
+- **(B) Twelve triplets as well**, where no fits are needed (§9.2's
+  closed form); fits stay at four.
+
+**Recommendation: (B)**: both in the closed form, fits at four.
+
+### 9.3 If it fails as expected
+
+Each of these would be a decision of its own, not chosen now:
+
+- **All-or-none mixing.** The prediction is graded only where the log odds
+  are near 0. N02's wider filters may bring 6 semitones there; N02 then
+  tests that.
+- **A rhythm prior without a period.** Exchangeable rests cannot express
+  "every 320 ms", so a B source with one rest per triplet barely notices a
+  delay. A periodic or metrical prior would change the core model for
+  humans too, and O03 already found the rhythm prior behind its reset
+  failure.
+- **Timing across streams.** The task's logic is that timing across
+  streams is harder to judge [IK14 Introduction, Discussion], not that it
+  is impossible; the model, with independent sources, cannot compare A and
+  B at all once they are in separate streams.
+
