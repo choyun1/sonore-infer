@@ -4,7 +4,9 @@ Each job is one stimulus at one seed: (a) one mistuning of one condition
 (``scene_mistuned_harmonic.py``), (b) one two-note stimulus or control
 (``compare_two_notes.py``), both with the variational evidence. With ``--only
 aba``, the jobs are instead milestone (c)'s ABA map (``compare_aba.py``), one
-stimulus per job, GP sigma and lengthscale inferred. Jobs run in
+stimulus per job, GP sigma and lengthscale inferred; with ``--only n01``, the
+same for experiment N01's nine stimuli (Itatani & Klump's, ``compare_aba.py
+--stimulus time-shift``; design other-species N7). Jobs run in
 parallel, one CPU thread each. A job's output is written to a temporary file
 and renamed when the job succeeds, so finished jobs are the checkpoint: run the
 same command again to continue where it stopped, and stop at any time with
@@ -22,6 +24,7 @@ only the sampling in the evidence estimates. Seed 0 is the runs already made.
     python tools/run_seeds.py --out aba_one --only aba --seeds 0 --hypotheses one --tolerance 0.5
     python tools/run_seeds.py --out aba_seeds --only aba --seeds 1 2 3 4 --tolerance 0.5 --stimuli 3:0.083
     python tools/run_seeds.py --out converged --seeds 0 --tolerance 0.5   # (a) and (b), fits to convergence
+    python tools/run_seeds.py --out n01 --only n01 --seeds 0 --tolerance 0.5 --jobs 4   # experiment N01
 """
 
 import argparse
@@ -49,6 +52,9 @@ B_CONTROLS = [200.0, 200.0 * 2**0.5, 300.0, 400.0]
 # milestone (c) step 4: the ABA map, semitones x onset-to-onset intervals [s] (stimuli.bistability)
 ABA_SEMITONES = [1, 3, 6, 9, 12]
 ABA_INTERVALS = [0.067, 0.083, 0.1, 0.117, 0.134, 0.15]
+# experiment N01: Itatani & Klump's stimuli, A frequencies [Hz] x semitones (stimuli.time_shift)
+N01_A_FREQS = [500, 1000, 2000]
+N01_SEMITONES = [0, 6, 12]
 
 
 def jobs(seeds, only, steps=None, hypotheses=None, tolerance=None, stimuli=None):
@@ -76,6 +82,20 @@ def jobs(seeds, only, steps=None, hypotheses=None, tolerance=None, stimuli=None)
                                 str(interval),
                             ]
                             + ["--infer-kernel"]
+                            + (["--hypotheses", *hypotheses] if hypotheses else [])
+                            + common,
+                        )
+                    )
+        if only == "n01":
+            for a_freq in N01_A_FREQS:
+                for semitones in N01_SEMITONES:
+                    if stimuli and (semitones, a_freq) not in stimuli:
+                        continue
+                    out.append(
+                        (
+                            f"n01/a{a_freq}_st{semitones}_seed{seed}",
+                            ["grammar/compare_aba.py", "--stimulus", "time-shift"]
+                            + ["--a-freqs", str(a_freq), "--semitones", str(semitones), "--infer-kernel"]
                             + (["--hypotheses", *hypotheses] if hypotheses else [])
                             + common,
                         )
@@ -236,7 +256,9 @@ def main():
     parser.add_argument("--seeds", type=int, nargs="+", default=list(range(1, 10)))
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2), help="parallel jobs")
     parser.add_argument(
-        "--only", choices=["a", "b", "aba"], help="run only milestone (a) or (b), or the ABA map"
+        "--only",
+        choices=["a", "b", "aba", "n01"],
+        help="run only milestone (a) or (b), the ABA map, or experiment N01",
     )
     parser.add_argument(
         "--steps",
@@ -247,10 +269,11 @@ def main():
         "--stimuli",
         nargs="+",
         metavar="SEMITONES:INTERVAL",
-        help="ABA only: run only these stimuli, e.g. 3:0.083 (interval in s, as in the job names)",
+        help="ABA and N01 only: run only these stimuli, e.g. 3:0.083 for ABA (interval in s)"
+        " or 6:1000 for N01 (A frequency in Hz), as in the job names",
     )
     parser.add_argument(
-        "--hypotheses", nargs="+", choices=["one", "two"], help="ABA only: fit only these hypotheses"
+        "--hypotheses", nargs="+", choices=["one", "two"], help="ABA and N01 only: fit only these hypotheses"
     )
     parser.add_argument(
         "--tolerance",
@@ -260,13 +283,13 @@ def main():
     parser.add_argument("--heartbeat", type=float, default=5.0, help="minutes between 'still running' lines")
     parser.add_argument("--list", action="store_true", help="print the jobs and their state, then stop")
     args = parser.parse_args()
-    for sub in ("a", "b", "aba"):
+    for sub in ("a", "b", "aba", "n01"):
         (args.out / sub).mkdir(parents=True, exist_ok=True)
     for stale in args.out.glob("*/*.partial"):
         stale.unlink()
     if args.tolerance and not args.steps:
         args.steps = 15000
-    stimuli = {(int(st), float(dt)) for st, dt in (item.split(":") for item in args.stimuli or [])}
+    stimuli = {(int(st), float(x)) for st, x in (item.split(":") for item in args.stimuli or [])}
     all_jobs = jobs(args.seeds, args.only, args.steps, args.hypotheses, args.tolerance, stimuli)
     todo = [(name, argv) for name, argv in all_jobs if not (args.out / f"{name}.txt").exists()]
     done_before = len(all_jobs) - len(todo)

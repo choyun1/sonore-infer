@@ -41,13 +41,13 @@ not import the package.
 |---|---|
 | `bass/compare_two_notes.py` | One note or two (or one plus whistles) by marginal likelihood |
 | `bass/two_notes_summary.py` | Log-odds and threshold tables from `compare_two_notes.py` outputs |
-| `run_seeds.py` | Re-runs milestones (a) and (b) for more seeds, and the ABA map (`--only aba`), in parallel and resumably |
+| `run_seeds.py` | Re-runs milestones (a) and (b) for more seeds, the ABA map (`--only aba`) and experiment N01 (`--only n01`), in parallel and resumably |
 
 ## Milestone (c): scene grammar
 
 | Script | What it does |
 |---|---|
-| `grammar/compare_aba.py` | One stream or two for an ABA sequence by marginal likelihood (App. C.10) |
+| `grammar/compare_aba.py` | One stream or two for an ABA sequence by marginal likelihood (App. C.10); with `--stimulus time-shift`, for Itatani & Klump's starling stimuli (experiment N01) |
 | `grammar/aba_map.py` | The ABA map of log odds from `compare_aba.py` outputs, combining reruns of one hypothesis |
 | `grammar/aba_fit_steps.py` | How far one ABA hypothesis's fit has got after a given number of Adam steps |
 | `grammar/search_scene.py` | Searches for a stimulus's best hypothesis without being given its structure (decisions C9, C10) |
@@ -103,6 +103,13 @@ not import the package.
 | `measurements/table_a2_quartiles.py` | Which reading of Table A.2's parameters reproduces its quartiles (decision C3) |
 | `measurements/sonore_stimuli.py` | Writes every stimulus made with sonore to a file, and compares two such files, to check a sonore upgrade |
 | `measurements/streamed_cochleagram.py` | Our cochleagram from sonore's streamed gammatone envelopes, 10 ms at a time, against `Cochleagram`, and its time per block |
+
+## Other species (docs/design/other-species.md)
+
+Experiment N01 runs the milestone (c) tools on Itatani & Klump's (2014)
+starling stimuli (`sonore_infer.stimuli.time_shift`):
+
+    python tools/run_seeds.py --out n01 --only n01 --seeds 0 --tolerance 0.5 --jobs 4
 
 ## Machine and timing
 
