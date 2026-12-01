@@ -6,7 +6,10 @@ Status: **accepted by Cho on 2026-12-01** (§8). Written 2026-11-30. AI-assisted
 Cho accepts this. The papers in §5 have not been read in full: every claim
 about their methods or numbers is marked **[to read]** and is to be checked
 against the paper before anything rests on it. Updated 2026-12-01: Itatani &
-Klump (2014) read (§5.1); the other papers are still unread.
+Klump (2014) read (§5.1); MacDougall-Shackleton et al. (1998), Dooling et
+al. (1986), Bee et al. (2010) and Dolležal et al. (2012) read (§5.2 to
+§5.5). Still unread: Langemann et al. (1995), Bee & Micheyl (2008) and the
+Springer chapter.
 
 **How numbers and claims are marked.**
 
@@ -20,6 +23,11 @@ Klump (2014) read (§5.1); the other papers are still unread.
   2026-12-01; notes in §5.1).
 - **[IK14 Fig. 1B, read off]**: a value read by eye from the paper's
   figure, which gives no numbers in its text; good to about ±1 % shift.
+- **[MS98]**, **[D86]**, **[B10]**, **[DBK12]**: read in
+  MacDougall-Shackleton et al. (1998), Dooling et al. (1986), Bee et al.
+  (2010) and Dolležal et al. (2012), at the section or figure named (read
+  2026-12-01; notes in §5.2 to §5.5). "Read off" again means by eye from a
+  figure: about ±1 dB for D86, about ±2 % for MS98.
 - **[estimate]**: my estimate, with its basis next to it.
 
 ## Decisions at a glance
@@ -56,10 +64,14 @@ is the European starling hearing ABA sequences, because:
   across frequency separation and tempo [C02] and the buildup over time
   [O01];
 - starlings are the songbird in which ABA streaming has been studied, both
-  behaviourally and in the forebrain [search; §5];
-- starling frequency and temporal resolution are reported to be similar to
-  humans' [search], so the human cochleagram is a reasonable first
-  approximation and a clean baseline (N3).
+  behaviourally [MS98; IK14] and in the forebrain [B10; IK14];
+- starling frequency and temporal resolution are said to be similar to
+  humans' (Dolležal et al. 2012, citing Klump, Langemann & Gleich 2000,
+  which is not in hand) [DBK12 Introduction], so the human cochleagram is a
+  reasonable first approximation and a clean baseline (N3). Dooling et al.'s
+  critical ratios qualify "similar": the same 3 dB per octave slope as
+  humans', but 3.5 to 8 dB higher at matching frequencies [D86 Fig. 2, read
+  off; §5.3].
 
 Out of scope for now: field recordings and counting callers (Cho's plan for
 a separate repository, §7), other species, neural data as a target (the
@@ -112,13 +124,18 @@ yet; S is online-speed); experiment IDs N01, N02, ... in `results/`.
 
 **Options.**
 - **(A) Starling ABA, generalization data.** MacDougall-Shackleton, Hulse,
-  Gentner & White (1998), JASA 103, 3581-3587. As described by a citing
-  review, birds learned a rhythm discrimination and were then tested on
-  triplets whose middle tone differed in frequency, and generalization fell
-  as the frequency separation grew [search; method and numbers to read].
-  For: the first and best-known study, close to Van Noorden's paradigm.
-  Against: generalization is a step removed from "one stream or two", so
-  the mapping (N6) carries more assumptions.
+  Gentner & White (1998), JASA 103, 3581-3587. Seven birds learned to peck
+  one key for a galloping rhythm and another for either of two isochronous
+  rhythms, all at one frequency; unrewarded galloping probes then had
+  their middle tone at 1000 Hz and the outer tones at 1050, 1710 or
+  4538 Hz (0.8, 9.3 and 26.2 semitones). "Isochronous" responses rose
+  from about 25 % to 61 % and 67 % [MS98 Fig. 3, read off]; the 0.8
+  semitone probe did not differ from the galloping baseline, and the two
+  larger ones did not differ from the isochronous baseline [MS98 §III].
+  Details in §5.2. For: the first study, close to Van Noorden's paradigm,
+  and a response that is about rhythm, as streaming is. Against: three
+  separations, one slow tempo (100 ms tones, triplets every 400 ms), and
+  a generalization measure, so the mapping (N6) carries more assumptions.
 - **(B) Starling ABA, objective task.** Itatani & Klump (2014) measured
   the threshold for detecting a delay of the B tone in one ABA- triplet
   within a continuous background of regular triplets, as an objective
@@ -143,14 +160,22 @@ Cho to obtain the papers in §5; I read them before N6 and N7 are settled.
 
 **Options.**
 - **(A) Human cochleagram unchanged.** For: a baseline on which only the
-  stimuli differ from C02; starling resolution is reported to be similar to
-  humans' [search]. Against: "similar" is not "the same", and the human
-  range reaches below the starling's hearing.
+  stimuli differ from C02; starling resolution is said to be similar to
+  humans' [DBK12, citing a chapter not in hand]. Against: "similar" is not
+  "the same": starling critical ratios are 3.5 to 8 dB above humans' [D86
+  Fig. 2, read off], which, if critical ratios track filter widths, would
+  mean filters about 2 to 6 times wider [estimate: 10^(3.5/10) to
+  10^(8/10)]; and the human range reaches below the starling's hearing,
+  measured from about 0.25 kHz [D86 Fig. 1].
 - **(B) Starling cochleagram.** Bandwidths from starling notched-noise
-  auditory filters (Langemann et al., 1995) or critical ratios (Dooling,
-  Okanoya, Downing et al., 1986; critical ratios rise about 3 dB per
-  octave [search]), and a range set by the starling audiogram [to read].
-  Needs a species bandwidth function alongside `erb.py`'s human one.
+  auditory filters (Langemann et al., 1995, not in hand) or critical ratios
+  (Dooling, Okanoya, Downing et al., 1986: one bird, six frequencies from
+  0.5 to 5.7 kHz, rising about 3 dB per octave [D86 Results, Fig. 2]),
+  and a range set by the starling audiogram (about 0.25 to 7.5 kHz
+  measured [D86 Fig. 1]). Critical ratios give bandwidths only through an
+  assumed efficiency, so notched-noise filters are the better source if
+  Langemann et al. can be had. Needs a species bandwidth function alongside
+  `erb.py`'s human one.
 - **(C) Both, in that order.**
 
 **Recommendation: (C).** N01 runs (A), N02 runs (B). If the two give the
@@ -163,12 +188,22 @@ equally spaced on the human ERB scale or on the starling's own.
 ### N4. Threshold of hearing
 
 Terhardt's curve is human. The ABA tones (1000 Hz upwards at 70 dB in
-C02) are far above any plausible threshold [estimate: starling audiograms
-are typically most sensitive in the low kHz range; to read], so a threshold
-should change little for these stimuli.
+C02) are far above any plausible threshold [estimate when written:
+starling audiograms are typically most sensitive in the low kHz range;
+since confirmed for 1 to 2 kHz, 12 to 18 dB SPL, D86 Fig. 1, read off],
+so a threshold should change little for these stimuli.
 
 **Recommendation:** off, as now. A starling audiogram as an option only if
 a stimulus approaches threshold or a later species needs it.
+
+*Checked after acceptance (2026-12-01).* Dooling et al.'s starling
+thresholds are about 36 dB SPL at 0.27 kHz, 25 at 0.5, 18 at 1, 12 at 2,
+9 at 2.8 (the lowest), 16 at 4, 26 at 5.6 and 60 at about 7.5 kHz [D86
+Fig. 1, read off]. So the estimate holds for C02's tones (1 to 2 kHz at
+70 dB), but not for all of Itatani & Klump's: their tones run up to
+7 kHz at 65 dB ±3 [IK14 Methods], which is near threshold at the top.
+N01 should pick A frequencies whose B tones stay below about 5 kHz, or
+this decision should be reopened.
 
 ### N5. Priors
 
@@ -234,12 +269,12 @@ output and a `tools/` script, or is marked as an estimate.
 
 | Paper | Why | Status |
 |---|---|---|
-| MacDougall-Shackleton, Hulse, Gentner & White (1998), Auditory scene analysis by European starlings (Sturnus vulgaris): perceptual segregation of tone sequences, JASA 103(6), 3581-3587 | N2 (A): the first starling ABA data | citation checked in IK14's references; not in hand (Cho, 2026-12-01), content unverified |
+| MacDougall-Shackleton, Hulse, Gentner & White (1998), Auditory scene analysis by European starlings (Sturnus vulgaris): perceptual segregation of tone sequences, JASA 103(6), 3581-3587 | N2 (A): the first starling ABA data | read 2026-12-01 (§5.2) |
 | Itatani & Klump (2014), Neural correlates of auditory streaming in an objective behavioral task, PNAS 111(29), 10738-10743 (PMC4115563) | N2 (B), N6 (A) | read 2026-12-01 (§5.1); supporting information (Figs. S1, S2) not in hand |
-| Bee, Micheyl, Oxenham & Klump (2010), J Comp Physiol A 196, 543-557 | Neural buildup in the starling forebrain; context for a later buildup experiment | citation checked [search] |
-| Starling ABA with amplitude-modulated tones (PMC3440405) | A second stimulus set | authors and year to confirm |
-| Langemann et al. (1995), starling auditory filters | N3 (B) | citation to confirm; content to read |
-| Dooling, Okanoya, Downing et al. (1986), Bull. Psychon. Soc. 24, 462-464 | Starling absolute thresholds and critical ratios; N3, N4 | citation checked [search]; content to read |
+| Bee, Micheyl, Oxenham & Klump (2010), Neural adaptation to tone sequences in the songbird forebrain: patterns, determinants, and relation to the build-up of auditory streaming, J Comp Physiol A 196(8), 543-557, doi 10.1007/s00359-010-0542-4 | Neural adaptation in field L2; context for a later buildup experiment | read 2026-12-01 (§5.4), author manuscript |
+| Dolležal, Beutelmann & Klump (2012), Stream segregation in the perception of sinusoidally amplitude-modulated tones, PLoS One 7(9), e43615 (PMC3440405) | Was listed as a starling study; it is a human one (§5.5) | read 2026-12-01 from Europe PMC's open-access text |
+| Langemann et al. (1995), starling auditory filters | N3 (B) | citation to confirm; not in hand |
+| Dooling, Okanoya, Downing & Hulse (1986), Hearing in the starling (Sturnus vulgaris): absolute thresholds and critical ratios, Bull. Psychon. Soc. 24(6), 462-464 | Starling audiogram and critical ratios; N3, N4 | read 2026-12-01 (§5.3) |
 | Bee & Micheyl (2008), The cocktail party problem: what is it? How can it be solved? And why should animal behaviorists study it? J Comp Psychol 122(3), 235-251 | Background | citation checked in IK14's references; to read |
 | Review chapter on perceptual organization in starlings (Springer, doi 10.1007/978-3-319-48690-1_3) | Background and further data sets | author and year to confirm; to read |
 
@@ -281,8 +316,9 @@ numbered 10739.
 - **About MacDougall-Shackleton et al. (1998)**, as Itatani & Klump
   describe it [Discussion]: starlings "perceive segregated streams in a
   subjective behavioral task at a Δf of 9 semitones and above" and have a
-  one-stream percept at half a semitone. This is their summary, not a
-  reading of that paper, which is still not in hand.
+  one-stream percept at half a semitone. Against that paper itself (§5.2):
+  the separations were 0.8, 9.3 and 26.2 semitones, so "9 and above" is
+  right and "half a semitone" is in fact 0.8.
 - **What it means for the model** (my reading, to settle with Cho): the
   task runs on a long continuous background, so the bird has heard many
   regular triplets before each target; the C02 setup (four triplets,
@@ -296,6 +332,96 @@ numbered 10739.
   this is only a hint that log odds alone (N6 (B)) may not carry the
   6-to-12 difference; N01 would say.
 
+### 5.2 Reading notes: MacDougall-Shackleton et al. (1998)
+
+From the PDF Cho supplied on 2026-12-01.
+
+- **Subjects** [§II.A]: ten wild-caught adult male starlings; seven
+  completed (one died, two never reached criterion).
+- **Stimuli** [§II.C, Fig. 2]: 100 ms sine tones with 10 ms linear ramps,
+  at 1000, 1050, 1710 or 4538 Hz, 69 dB SPL, in 10 s sequences with 2 s
+  ramps. Galloping: three tones back to back, then 100 ms of silence
+  (tones every 100 ms within a triplet, a triplet every 400 ms).
+  Isochronous 1: a tone every 400 ms. Isochronous 2: a tone every 200 ms.
+  Training used one frequency per sequence. Probes are galloping with the
+  middle tone at 1000 Hz and the outer tones at 1050, 1710 or 4538 Hz, so
+  the outer tones alone form isochronous 2 and the middle tones
+  isochronous 1. (Fig. 2's "4358 Hz" is a misprint for 4538: the
+  difference it gives, 3538 Hz, fits 4538.)
+- **Task** [§II.D]: two-alternative keys, galloping versus isochronous;
+  training to 80 % correct took 5368 to 13 459 trials (mean 8296)
+  [§III]. Probes were 10 or 20 % of trials, unrewarded (or both keys
+  rewarded in the first group of two birds); 20 to 100+ responses per
+  probe per bird.
+- **Results** [§III, Fig. 3, read off]: isochronous responses about 85 %
+  to isochronous and 15 to 18 % to galloping baselines; to probes about
+  25 % (50 Hz, 0.8 semitones), 61 % (710 Hz, 9.3) and 67 % (3538 Hz,
+  26.2). One-way ANOVA F(4,24) = 24.6; 0.8 semitones not different from
+  the galloping baseline; 9.3 and 26.2 not different from the isochronous
+  baseline, and both above 0.8 (P < 0.001).
+- **For the model**: the tempo (triplets every 400 ms, tones abutting) is
+  outside C02's grid and much slower per triplet than Itatani & Klump's;
+  the outer tones are the higher ones, the opposite of C02's and Itatani &
+  Klump's B-above-A; the response is "which rhythm", which is close to
+  asking which of the two hypotheses' rhythms the bird hears. With only
+  three points and the two upper ones not different, it can check a sign
+  (0.8 one stream, 9.3 and 26.2 two) more than a threshold.
+
+### 5.3 Reading notes: Dooling et al. (1986)
+
+From the PDF Cho supplied on 2026-12-01.
+
+- **Method** [Method]: one male starling (from Hulse's laboratory),
+  operant key-pecking with an up-down tracking procedure; critical ratios
+  at six frequencies from 0.5 to 5.7 kHz in white noise.
+- **Audiogram** [Fig. 1, read off]: about 36 dB SPL at 0.27 kHz, 25 at
+  0.5, 18 at 1, 12 at 2, 9 at 2.8 (lowest), 16 at 4, 26 at 5.6, 60 at
+  about 7.5 kHz. Agrees with earlier heart-rate and classical-conditioning
+  thresholds except at very low frequencies [Results].
+- **Critical ratios** [Results, Fig. 2, read off]: starling about 20 dB at
+  0.5 kHz, 22.5 at 1, 25.5 at 2, 28 at 4, 33 at 5.7; human (Hawkins &
+  Stevens 1950, replotted) about 16.5, 17, 20.5 and 24.5 at 0.5, 1, 2 and
+  5.7 kHz. The text gives only the slope, "about 3 dB per octave", like
+  most vertebrates including humans [Abstract, Discussion].
+- **Absolute pitch** [Discussion]: cites Hulse, Cynx & Humpal (1984a, b)
+  for starlings' "overwhelming bias for relying on absolute frequency or
+  pitch cues", and argues from the critical ratios that the difference
+  from humans is central, not peripheral. Relevant to §7.
+
+### 5.4 Reading notes: Bee et al. (2010)
+
+From the author manuscript Cho supplied on 2026-12-01. Neural only; no
+behaviour.
+
+- **Method** [Materials and methods]: four awake starlings, 46 multi-unit
+  sites in field L2; ABA- triplets with A at the site's CF, B 0 to 12
+  semitones away in steps of 2; tone durations 25, 40 or 100 ms; onset to
+  onset 100 to 800 % of the tone duration; 29 triplets per sequence at
+  70 dB SPL, at least 7 s between sequences.
+- **Results** [Abstract]: responses adapt over several seconds; onset to
+  onset interval affects adaptation more than frequency separation or
+  tone duration in the range tested; a signal-detection model (after
+  Micheyl et al. 2005) turns this into predictions for buildup.
+- **For this design**: in 2010 it was "presently unknown whether starlings
+  (or any other nonhuman animals) experience the perceptual build-up"
+  [Introduction]. A buildup experiment (N7, later) still needs a
+  behavioural data set; this paper is not one.
+
+### 5.5 Reading notes: Dolležal et al. (2012)
+
+Read from Europe PMC's open-access full text on 2026-12-01 (PMC3440405;
+Cho thought it was the Itatani & Klump paper, but PubMed Central gives
+Dolležal, Beutelmann & Klump, PLoS One 2012).
+
+- It is a **human** study: ABA- sequences of amplitude-modulated tones
+  (carriers 1 and 4 kHz), listeners reporting one or two streams,
+  compared with Itatani & Klump's (2009) starling forebrain recordings
+  [Abstract]. It has no starling behaviour, so it is not a second starling
+  stimulus set, as §5's first version said.
+- Its use here is the claim that starling and human temporal and spectral
+  resolution are similar, which it takes from Klump, Langemann & Gleich
+  (2000), a book chapter not in hand [Introduction].
+
 ## 6. Order of work
 
 1. Cho answers N1 to N8 (§8), and obtains the papers.
@@ -308,8 +434,9 @@ numbered 10739.
 
 ## 7. Later, noted here so they are not lost
 
-- **Absolute pitch in songbirds.** Songbirds are reported to rely more on
-  absolute pitch than humans do when recognizing tone sequences [search].
+- **Absolute pitch in songbirds.** Starlings rely more on absolute pitch
+  than humans do when discriminating tone sequences (Hulse, Cynx & Humpal
+  1984, as cited by Dooling et al. [D86 Discussion]; not read here).
   The relative pitch direction (P) has the machinery to ask whether
   different priors reproduce that difference.
 - **Field recordings and counting callers.** Planned as a separate
