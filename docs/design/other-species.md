@@ -1,0 +1,253 @@
+# Other species: design document
+
+Status: **draft, not yet accepted by Cho.** Written 2026-11-30. AI-assisted
+(Claude), from a conversation with Cho on the same date, the repository at
+9e00cfc, and a first literature search. No library code, tools or runs until
+Cho accepts this. The papers in §5 have not been read in full: every claim
+about their methods or numbers is marked **[to read]** and is to be checked
+against the paper before anything rests on it.
+
+**How numbers and claims are marked.**
+
+- **[code]**: read in this repository at 9e00cfc.
+- **[C02]**, **[O03]**, ...: from that experiment's results page.
+- **[search]**: from an abstract, snippet or citing paper found by web
+  search on 2026-11-30, not from the paper itself.
+- **[to read]**: a claim about a paper that must be checked in the paper.
+- **[estimate]**: my estimate, with its basis next to it.
+
+## Decisions at a glance
+
+Recommendations for Cho. The options and reasons are in §4; Cho's answers
+go in §8.
+
+| Decision | Recommended |
+|---|---|
+| N1. Aim and naming | Broaden the README's aim from human perception to auditory perception tested on humans and other species; the direction is "Other species", decisions N, experiments N01... |
+| N2. First species and data | European starling, ABA streaming, compared with the bird's behavioural data; read the papers before choosing which data set leads |
+| N3. Front end | Run the human cochleagram first, then a starling one; the difference between the two is itself a result |
+| N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve |
+| N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time |
+| N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 |
+| N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data |
+| N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 |
+
+---
+
+## 1. Problem and scope
+
+sonore-infer infers what is in a scene by inverting a generative model of
+sound. Nothing in that requires the observer to be human: the observer is a
+front end (what the ear passes on), a likelihood, and priors (what the
+observer expects scenes to contain). Changing those is how the same engine
+would model another species.
+
+This direction asks whether the model, given another species' hearing,
+reproduces that species' behaviour in a scene-analysis task. The first case
+is the European starling hearing ABA sequences, because:
+
+- the project already has the human version, with full maps of log odds
+  across frequency separation and tempo [C02] and the buildup over time
+  [O01];
+- starlings are the songbird in which ABA streaming has been studied, both
+  behaviourally and in the forebrain [search; §5];
+- starling frequency and temporal resolution are reported to be similar to
+  humans' [search], so the human cochleagram is a reasonable first
+  approximation and a clean baseline (N3).
+
+Out of scope for now: field recordings and counting callers (Cho's plan for
+a separate repository, §7), other species, neural data as a target (the
+forebrain studies are context, not data the model is fitted to), and
+absolute pitch in songbirds (noted in §7 as a later link to the relative
+pitch direction).
+
+## 2. Already settled with Cho (2026-11-30)
+
+| # | Question | Answer |
+|---|---|---|
+| S1 | Tool for field monitoring, or a model of the animal's hearing? | The model of the animal's hearing first. Field counting later, in its own repository, depending on this one. |
+| S2 | Here or a separate repository? | Here. sonore-infer is an inference engine, and "the inferer does not have to be human" (Cho). |
+| S3 | First case | Starling ABA streaming, building on C02 and O01. |
+
+## 3. What the model has now that matters here
+
+- **Front end** [code]: `Cochleagram`, 64 gammatone channels from 20 to
+  9423 Hz, equally spaced in ERB number on the human (Glasberg & Moore)
+  scale in `erb.py`, half-ERB bandwidths, 25 ms windows every 10 ms, a
+  20 dB floor. From A02 on the experiments use BASS's FFT approximation of
+  it. A starling front end means a different bandwidth-against-frequency
+  function and, possibly, frequency range; the class already takes the
+  range and bandwidth factor as arguments, but the ERB scale itself is fixed.
+- **Threshold of hearing** [code]: `hearing.py` has Terhardt, Stoll &
+  Seewann's (1982) human curve as an option, off by default since decision
+  P13.
+- **Rhythm prior** [O03]: each source's log rests between events share one
+  mean and precision, integrated out (`priors.NormalGammaMarginal`). O03
+  found it drives the model's response to timing changes. This matters for
+  N6: the starling's behavioural measure (as found by search) is detecting a
+  shift in the B tone's timing, which is a rhythm question.
+- **ABA hypotheses** [C02]: one stream (one whistle source with every tone
+  as an event) against two (one whistle with the A tones, one with the B
+  tones), each fitted from the stimulus's own tones, variational evidence.
+
+## 4. Decisions for Cho
+
+### N1. Aim and naming
+
+The README says the aim is "a model of human auditory perception". With
+this direction it is a model of auditory perception tested on humans and
+other species.
+
+**Recommendation:** change that sentence and add the direction to the
+README's list and to `docs/README.md`. Decision letter **N** (not used
+yet; S is online-speed); experiment IDs N01, N02, ... in `results/`.
+
+### N2. First species and data
+
+**Options.**
+- **(A) Starling ABA, generalization data.** MacDougall-Shackleton, Hulse,
+  Gentner & White (1998), JASA 103, 3581-3587. As described by a citing
+  review, birds learned a rhythm discrimination and were then tested on
+  triplets whose middle tone differed in frequency, and generalization fell
+  as the frequency separation grew [search; method and numbers to read].
+  For: the first and best-known study, close to Van Noorden's paradigm.
+  Against: generalization is a step removed from "one stream or two", so
+  the mapping (N6) carries more assumptions.
+- **(B) Starling ABA, objective task.** A later study of Klump's group
+  measured the threshold for detecting a time shift of the B tone in an
+  ABA triplet as an objective measure of streaming, alongside forebrain
+  recordings, with frequency separations including 6 semitones [search;
+  authors, year and numbers to read]. For: an objective threshold, which
+  the model can be asked to predict directly (N6 (A)). Against: needs the
+  model to do a timing task it has not done before.
+- **(C) Another species** (frogs, budgerigars, ferrets). Later; starlings
+  connect to the existing work most directly.
+
+**Recommendation: starlings, with (B) as the lead data set if the paper
+gives thresholds by frequency separation, and (A) as a second check.**
+Cho to obtain the papers in §5; I read them before N6 and N7 are settled.
+
+### N3. Front end
+
+**Options.**
+- **(A) Human cochleagram unchanged.** For: a baseline on which only the
+  stimuli differ from C02; starling resolution is reported to be similar to
+  humans' [search]. Against: "similar" is not "the same", and the human
+  range reaches below the starling's hearing.
+- **(B) Starling cochleagram.** Bandwidths from starling notched-noise
+  auditory filters (Langemann et al., 1995) or critical ratios (Dooling,
+  Okanoya, Downing et al., 1986; critical ratios rise about 3 dB per
+  octave [search]), and a range set by the starling audiogram [to read].
+  Needs a species bandwidth function alongside `erb.py`'s human one.
+- **(C) Both, in that order.**
+
+**Recommendation: (C).** N01 runs (A), N02 runs (B). If the two give the
+same streaming pattern, the result says that the periphery is not where
+the species differ in this task, which is worth knowing on its own.
+
+Open for (B): which data set sets the bandwidths, and whether channels stay
+equally spaced on the human ERB scale or on the starling's own.
+
+### N4. Threshold of hearing
+
+Terhardt's curve is human. The ABA tones (1000 Hz upwards at 70 dB in
+C02) are far above any plausible threshold [estimate: starling audiograms
+are typically most sensitive in the low kHz range; to read], so a threshold
+should change little for these stimuli.
+
+**Recommendation:** off, as now. A starling audiogram as an option only if
+a stimulus approaches threshold or a later species needs it.
+
+### N5. Priors
+
+The paper's priors (Tables A.1 and A.2) describe a human's expectations of
+sound sources. A starling's expectations (song frequency range, call and
+note rhythms) may differ, and that may be where the species really differ.
+
+**Options.** (A) Paper priors unchanged. (B) Species priors from starling
+song statistics. (C) (A) first, then (B) as its own experiment.
+
+**Recommendation: (C).** Change one thing at a time, as milestone (a) did
+(A01 to A05). Species priors need their own design document, with a source
+for every number.
+
+### N6. From log odds to the bird's task
+
+The model gives log odds of two streams over one. Birds do not report
+streams; they peck in a trained task. Something must connect the two.
+
+**Options.**
+- **(A) Model the task.** For a time-shift task: the B tone is shifted by
+  some amount; under each hypothesis the model's posterior on the B tone's
+  timing, through the rhythm prior of the source it belongs to, gives the
+  evidence that it was shifted; the two are mixed by the posterior on the
+  hypotheses. If B is in its own stream, the shift is no longer heard
+  against the A tones' rhythm and detection should get harder as frequency
+  separation grows, which is the logic of the objective task [search; to
+  read]. For: the model predicts the bird's threshold, not a fitted stand-in
+  for it. Against: new code, and the rhythm prior's shape matters a great
+  deal [O03].
+- **(B) Decision noise and lapse on the log odds**, fitted to the birds'
+  data, as P09 did for Shepard's listeners. For: exists, cheap. Against:
+  fitted parameters can hide a mismatch; P09 found that a curve in the
+  stimulus alone could beat the model.
+- **(C) Both:** (A) as the prediction, (B) as the fallback, with P09's
+  guards against overfitting.
+
+**Recommendation: (C), settled in detail after the papers are read.**
+
+### N7. Experiments
+
+- **N01.** The birds' stimuli (N2), human front end and priors, the C02
+  hypotheses and settings. The question is only what the C02 model does
+  on these stimuli.
+- **N02.** N01 with the starling front end (N3 (B)).
+- **N03.** N6's mapping against the birds' data, on N01 and N02.
+- Later, each with its own decisions: species priors (N5 (B)); buildup
+  online (the forebrain buildup study, §5, is neural, so a behavioural
+  data set would be needed first); a second species.
+
+### N8. What counts as agreement
+
+As in "Against the paper": the animals are the reference, not the human
+model. Seeds as in C02 and B04: any log-odds margin under 10 is rerun on
+seeds 1 to 4. Everything on the results pages comes from a committed
+output and a `tools/` script, or is marked as an estimate.
+
+## 5. Reading list (for Cho to obtain)
+
+| Paper | Why | Status |
+|---|---|---|
+| MacDougall-Shackleton, Hulse, Gentner & White (1998), JASA 103(6), 3581-3587 | N2 (A): the first starling ABA data | citation checked [search]; content to read |
+| Klump group, starling ABA time-shift threshold with forebrain recordings (PMC4115563) | N2 (B), N6 (A) | authors and year to confirm; content to read |
+| Bee, Micheyl, Oxenham & Klump (2010), J Comp Physiol A 196, 543-557 | Neural buildup in the starling forebrain; context for a later buildup experiment | citation checked [search] |
+| Starling ABA with amplitude-modulated tones (PMC3440405) | A second stimulus set | authors and year to confirm |
+| Langemann et al. (1995), starling auditory filters | N3 (B) | citation to confirm; content to read |
+| Dooling, Okanoya, Downing et al. (1986), Bull. Psychon. Soc. 24, 462-464 | Starling absolute thresholds and critical ratios; N3, N4 | citation checked [search]; content to read |
+| Bee & Micheyl (2008), the cocktail party problem in animal behaviour | Background | to read |
+| Review chapter on perceptual organization in starlings (Springer, doi 10.1007/978-3-319-48690-1_3) | Background and further data sets | author and year to confirm; to read |
+
+## 6. Order of work
+
+1. Cho answers N1 to N8 (§8), and obtains the papers.
+2. I read them and update N2, N3 and N6 with what they say, marked by
+   source.
+3. N1: README and index changes (one PR).
+4. N01 (one PR: tool, outputs, results page).
+5. N3 (B): the starling bandwidth function and its tests, then N02.
+6. N6 (A) design detail, then N03.
+
+## 7. Later, noted here so they are not lost
+
+- **Absolute pitch in songbirds.** Songbirds are reported to rely more on
+  absolute pitch than humans do when recognizing tone sequences [search].
+  The relative pitch direction (P) has the machinery to ask whether
+  different priors reproduce that difference.
+- **Field recordings and counting callers.** Planned as a separate
+  repository that depends on sonore-infer; it needs sonore-infer to keep a
+  stable public interface for scenes, search and evidence. That would be a
+  decision in its own right when the time comes.
+
+## 8. Cho's answers
+
+(To be filled in.)

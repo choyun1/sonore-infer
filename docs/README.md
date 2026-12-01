@@ -34,6 +34,7 @@ has its own design documents, tools and results.
 | | [design/relative-pitch-dominance.md](design/relative-pitch-dominance.md): a hearing threshold and spectral dominance in the likelihood, after experiment P09, and their check on earlier results | P19-P23 | 2026-10-28, P22-P23 2026-10-30 |
 | | [design/relative-pitch-group-iii.md](design/relative-pitch-group-iii.md): Group III's errors at small steps as noise on the heard interval, after experiment P09 | P24-P26 | 2026-11-02 |
 | | [design/relative-pitch-seeds.md](design/relative-pitch-seeds.md): Shepard pairs on other seeds, run as experiment P12 | P27 | 2026-11-01 |
+| **Other species** (draft; not yet one of the directions above) | [design/other-species.md](design/other-species.md): the same engine with another species as the observer, starting with European starlings hearing ABA sequences | N1-N8 | draft |
 
 ## Names used across the code
 
