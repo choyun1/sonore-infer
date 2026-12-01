@@ -8,8 +8,8 @@ about their methods or numbers is marked **[to read]** and is to be checked
 against the paper before anything rests on it. Updated 2026-12-01: Itatani &
 Klump (2014) read (§5.1); MacDougall-Shackleton et al. (1998), Dooling et
 al. (1986), Bee et al. (2010) and Dolležal et al. (2012) read (§5.2 to
-§5.5). Still unread: Langemann et al. (1995), Bee & Micheyl (2008) and the
-Springer chapter.
+§5.5). Bee & Micheyl (2008) read (§5.6). Still unread: Langemann et al. (1995),
+Buus et al. (1995) and the Springer chapter.
 
 **How numbers and claims are marked.**
 
@@ -276,7 +276,7 @@ output and a `tools/` script, or is marked as an estimate.
 | Langemann, Klump & Dooling (1995), Critical bands and critical-ratio bandwidth in the European starling, Hear Res 84, 167-176 | N3 (B) | citation checked in Europe PMC 2026-12-01; not in hand |
 | Buus, Klump, Gleich & Langemann (1995), An excitation-pattern model for the starling (Sturnus vulgaris), JASA 98, 112-124 | N3 (B): possibly a ready-made starling front end | found and citation checked in Europe PMC 2026-12-01; not in hand |
 | Dooling, Okanoya, Downing & Hulse (1986), Hearing in the starling (Sturnus vulgaris): absolute thresholds and critical ratios, Bull. Psychon. Soc. 24(6), 462-464 | Starling audiogram and critical ratios; N3, N4 | read 2026-12-01 (§5.3) |
-| Bee & Micheyl (2008), The cocktail party problem: what is it? How can it be solved? And why should animal behaviorists study it? J Comp Psychol 122(3), 235-251 | Background | citation checked in IK14's references; to read |
+| Bee & Micheyl (2008), The cocktail party problem: what is it? How can it be solved? And why should animal behaviorists study it? J Comp Psychol 122(3), 235-251 | Background | read 2026-12-01, author manuscript (§5.6) |
 | Klump (2016), Perceptual and neural mechanisms of auditory scene analysis in the European starling, in Psychological Mechanisms in Animal Communication (Springer), doi 10.1007/978-3-319-48690-1_3 | Background and further data sets | citation checked in Crossref 2026-12-01; not in hand |
 
 ### 5.1 Reading notes: Itatani & Klump (2014)
@@ -422,6 +422,26 @@ Dolležal, Beutelmann & Klump, PLoS One 2012).
 - Its use here is the claim that starling and human temporal and spectral
   resolution are similar, which it takes from Klump, Langemann & Gleich
   (2000), a book chapter not in hand [Introduction].
+
+### 5.6 Reading notes: Bee & Micheyl (2008)
+
+From the author manuscript Cho supplied on 2026-12-01. A review; no new
+data.
+
+- **Animal streaming data it lists** [section "Integrating and segregating
+  sequential sounds", subsection on non-human animals]: starlings
+  (MacDougall-Shackleton et al. 1998, behaviour; Bee & Klump 2004, 2005,
+  field L2), goldfish (Fay 1998, 2000, classical conditioning), Japanese
+  macaques (Izumi 2001, interleaved melodies), and suggestive work in a
+  katydid and in frogs. These are the candidates for a second species
+  (N7, later); none is read here.
+- **Its account of MacDougall-Shackleton et al.** calls the stimuli ABA-
+  triplets and the response a report of galloping or isochronous; the
+  paper's own probes are three abutting tones then a gap, with the middle
+  tone at 1000 Hz and the outer ones higher (§5.2). Close, but a model
+  run should follow the paper, not the review.
+- **Frogs** that interdigitate calls (Kassina kuvangensis) are offered as
+  a natural ABA-like case [same section]. Noted for §7 only.
 
 ## 6. Order of work
 
