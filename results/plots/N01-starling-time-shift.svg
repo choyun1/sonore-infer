@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 638 316" width="638" height="316" role="img" aria-label="N01: starlings&#x27; ABA stimuli, the model&#x27;s log odds and the birds&#x27; thresholds">
+<style>
+:root { --background: #f6f7f5; --text: #1b1d1c; --muted: #5d625f; --rule: #dcdfdb;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #b07c00; --s5: #6b6f6c;
+  --q1: #b9d3f2; --q2: #85b1e8; --q3: #4f8bdc; --q4: #2a69bd; --q5: #163f78; --diamond: #1b1d1c }
+@media (prefers-color-scheme: dark) { :root { --background: #1f2221; --text: #e9ebe8; --muted: #a3a8a4;
+  --rule: #333836; --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #9a9f9b;
+  --q1: #24446e; --q2: #2f5d9a; --q3: #3f7ccc; --q4: #78a8e8; --q5: #b8d3f5; --diamond: #e9ebe8 } }
+.background { fill: var(--background) }
+text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--muted) }
+.tick { font-size: 10px; font-variant-numeric: tabular-nums }
+.label { font-size: 10.5px }
+.title { font-size: 11px; font-weight: 600; fill: var(--text) }
+.note { font-size: 9.5px }
+.legend { font-size: 12px }
+.grid { stroke: var(--rule); stroke-width: 1 }
+.axis { stroke: var(--muted); stroke-width: 1 }
+.zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3 }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round }
+.vertical { stroke-width: 1.5 }
+.dash { stroke-dasharray: 5 4 }
+.marker { stroke: var(--background); stroke-width: 1.5 }
+.diamond { fill: none; stroke: var(--diamond); stroke-width: 2 }
+.s1 { stroke: var(--s1) } circle.s1 { fill: var(--s1) }
+.s2 { stroke: var(--s2) } circle.s2 { fill: var(--s2) }
+.s3 { stroke: var(--s3) } circle.s3 { fill: var(--s3) }
+.s4 { stroke: var(--s4) } circle.s4 { fill: var(--s4) }
+.s5 { stroke: var(--s5) } circle.s5 { fill: var(--s5) }
+circle.q1 { fill: var(--q1) } circle.q2 { fill: var(--q2) } circle.q3 { fill: var(--q3) }
+circle.q4 { fill: var(--q4) } circle.q5 { fill: var(--q5) }
+</style>
+<rect class="background" width="638" height="316" rx="8"/>
+<g transform="translate(14 14)"><line class="line s1" x1="1.0" x2="21.0" y1="8.0" y2="8.0"/><text class="legend" x="26.0" y="12.0" text-anchor="start">model, A at 500 Hz</text><line class="line s2" x1="167.0" x2="187.0" y1="8.0" y2="8.0"/><text class="legend" x="192.0" y="12.0" text-anchor="start">model, A at 1000 Hz</text><line class="line s3" x1="340.0" x2="360.0" y1="8.0" y2="8.0"/><text class="legend" x="365.0" y="12.0" text-anchor="start">model, A at 2000 Hz</text><line class="line s4" x1="1.0" x2="21.0" y1="26.0" y2="26.0"/><text class="legend" x="26.0" y="30.0" text-anchor="start">starlings&#x27; threshold for a delayed B tone</text></g>
+<g transform="translate(14 52)"><line class="grid" x1="46.0" x2="290.0" y1="220.0" y2="220.0"/><text class="tick" x="41.0" y="223.5" text-anchor="end">-40</text><line class="grid" x1="46.0" x2="290.0" y1="167.2" y2="167.2"/><text class="tick" x="41.0" y="170.7" text-anchor="end">0</text><line class="grid" x1="46.0" x2="290.0" y1="114.4" y2="114.4"/><text class="tick" x="41.0" y="117.9" text-anchor="end">40</text><line class="grid" x1="46.0" x2="290.0" y1="61.6" y2="61.6"/><text class="tick" x="41.0" y="65.1" text-anchor="end">80</text><line class="axis" x1="46.0" x2="290.0" y1="220.0" y2="220.0"/><line class="axis" x1="63.4" x2="63.4" y1="220.0" y2="224.0"/><text class="tick" x="63.4" y="235.0" text-anchor="middle">0</text><line class="axis" x1="168.0" x2="168.0" y1="220.0" y2="224.0"/><text class="tick" x="168.0" y="235.0" text-anchor="middle">6</text><line class="axis" x1="272.6" x2="272.6" y1="220.0" y2="224.0"/><text class="tick" x="272.6" y="235.0" text-anchor="middle">12</text><text class="label" x="168.0" y="248.0" text-anchor="middle">semitones (B above A)</text><text class="label" x="10.0" y="121.0" text-anchor="middle" transform="rotate(-90 10 121.0)">log odds, two streams vs one</text><text class="title" x="46.0" y="14.0" text-anchor="start">Model (human front end), seed 0</text><line class="zero" x1="46.0" x2="290.0" y1="167.2" y2="167.2"/><path class="line s1" d="M63.4,198.4 L168.0,100.5 L272.6,85.7"/><circle class="marker s1" cx="63.4" cy="198.4" r="3"><title>A 500 Hz, 0 st: -23.7</title></circle><circle class="marker s1" cx="168.0" cy="100.5" r="3"><title>A 500 Hz, 6 st: +50.5</title></circle><circle class="marker s1" cx="272.6" cy="85.7" r="3"><title>A 500 Hz, 12 st: +61.7</title></circle><path class="line s2" d="M63.4,199.5 L168.0,66.8 L272.6,66.6"/><circle class="marker s2" cx="63.4" cy="199.5" r="3"><title>A 1000 Hz, 0 st: -24.5</title></circle><circle class="marker s2" cx="168.0" cy="66.8" r="3"><title>A 1000 Hz, 6 st: +76.0</title></circle><circle class="marker s2" cx="272.6" cy="66.6" r="3"><title>A 1000 Hz, 12 st: +76.2</title></circle><path class="line s3" d="M63.4,202.9 L168.0,36.6 L272.6,63.5"/><circle class="marker s3" cx="63.4" cy="202.9" r="3"><title>A 2000 Hz, 0 st: -27.1</title></circle><circle class="marker s3" cx="168.0" cy="36.6" r="3"><title>A 2000 Hz, 6 st: +98.9</title></circle><circle class="marker s3" cx="272.6" cy="63.5" r="3"><title>A 2000 Hz, 12 st: +78.5</title></circle></g>
+<g transform="translate(324 52)"><line class="grid" x1="46.0" x2="290.0" y1="220.0" y2="220.0"/><text class="tick" x="41.0" y="223.5" text-anchor="end">0</text><line class="grid" x1="46.0" x2="290.0" y1="170.5" y2="170.5"/><text class="tick" x="41.0" y="174.0" text-anchor="end">5</text><line class="grid" x1="46.0" x2="290.0" y1="121.0" y2="121.0"/><text class="tick" x="41.0" y="124.5" text-anchor="end">10</text><line class="grid" x1="46.0" x2="290.0" y1="71.5" y2="71.5"/><text class="tick" x="41.0" y="75.0" text-anchor="end">15</text><line class="grid" x1="46.0" x2="290.0" y1="22.0" y2="22.0"/><text class="tick" x="41.0" y="25.5" text-anchor="end">20</text><line class="axis" x1="46.0" x2="290.0" y1="220.0" y2="220.0"/><line class="axis" x1="63.4" x2="63.4" y1="220.0" y2="224.0"/><text class="tick" x="63.4" y="235.0" text-anchor="middle">0</text><line class="axis" x1="168.0" x2="168.0" y1="220.0" y2="224.0"/><text class="tick" x="168.0" y="235.0" text-anchor="middle">6</text><line class="axis" x1="272.6" x2="272.6" y1="220.0" y2="224.0"/><text class="tick" x="272.6" y="235.0" text-anchor="middle">12</text><text class="label" x="168.0" y="248.0" text-anchor="middle">semitones (B above A)</text><text class="label" x="10.0" y="121.0" text-anchor="middle" transform="rotate(-90 10 121.0)">delay threshold (ms)</text><text class="title" x="46.0" y="14.0" text-anchor="start">Starlings (Itatani &amp; Klump 2014, read by eye)</text><path class="line s4" d="M63.4,109.1 L168.0,85.4 L272.6,59.6"/><circle class="marker s4" cx="63.4" cy="109.1" r="3"><title>0 st: about 11.2 ms</title></circle><circle class="marker s4" cx="168.0" cy="85.4" r="3"><title>6 st: about 13.6 ms</title></circle><circle class="marker s4" cx="272.6" cy="59.6" r="3"><title>12 st: about 16.2 ms</title></circle></g>
+</svg>

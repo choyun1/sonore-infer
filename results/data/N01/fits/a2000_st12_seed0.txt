@@ -1,0 +1,5 @@
+Itatani & Klump (2014) stimuli, 15000 Adam steps at most, stopping at a rise under 0.5 over 1000, 128 samples, seed 0, fft-bass-gain cochleagram, trajectories, all timing inferred, GP sigma and lengthscale inferred
+stimulus  hypothesis  n_params  structure  fit_steps  laplace  importance  ess  floored  log_joint_at_mode  seconds  elbo  vi_importance  vi_ess
+2000 Hz 12 st 80 ms  one     652   -11.34       8374   -63766.0   -63758.6     1    0   -63074.5   1597.7   -63749.1   -63734.5     3
+2000 Hz 12 st 80 ms  two    1280   -11.31       1222   -63663.7   -63661.7     2    0   -61942.1   1964.6   -63663.0   -63656.0     2
+2000 Hz 12 st 80 ms  log odds two vs one: laplace 102.4, importance 96.9, elbo 86.2, variational 78.5
