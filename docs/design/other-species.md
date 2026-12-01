@@ -273,10 +273,11 @@ output and a `tools/` script, or is marked as an estimate.
 | Itatani & Klump (2014), Neural correlates of auditory streaming in an objective behavioral task, PNAS 111(29), 10738-10743 (PMC4115563) | N2 (B), N6 (A) | read 2026-12-01 (§5.1); supporting information (Figs. S1, S2) not in hand |
 | Bee, Micheyl, Oxenham & Klump (2010), Neural adaptation to tone sequences in the songbird forebrain: patterns, determinants, and relation to the build-up of auditory streaming, J Comp Physiol A 196(8), 543-557, doi 10.1007/s00359-010-0542-4 | Neural adaptation in field L2; context for a later buildup experiment | read 2026-12-01 (§5.4), author manuscript |
 | Dolležal, Beutelmann & Klump (2012), Stream segregation in the perception of sinusoidally amplitude-modulated tones, PLoS One 7(9), e43615 (PMC3440405) | Was listed as a starling study; it is a human one (§5.5) | read 2026-12-01 from Europe PMC's open-access text |
-| Langemann et al. (1995), starling auditory filters | N3 (B) | citation to confirm; not in hand |
+| Langemann, Klump & Dooling (1995), Critical bands and critical-ratio bandwidth in the European starling, Hear Res 84, 167-176 | N3 (B) | citation checked in Europe PMC 2026-12-01; not in hand |
+| Buus, Klump, Gleich & Langemann (1995), An excitation-pattern model for the starling (Sturnus vulgaris), JASA 98, 112-124 | N3 (B): possibly a ready-made starling front end | found and citation checked in Europe PMC 2026-12-01; not in hand |
 | Dooling, Okanoya, Downing & Hulse (1986), Hearing in the starling (Sturnus vulgaris): absolute thresholds and critical ratios, Bull. Psychon. Soc. 24(6), 462-464 | Starling audiogram and critical ratios; N3, N4 | read 2026-12-01 (§5.3) |
 | Bee & Micheyl (2008), The cocktail party problem: what is it? How can it be solved? And why should animal behaviorists study it? J Comp Psychol 122(3), 235-251 | Background | citation checked in IK14's references; to read |
-| Review chapter on perceptual organization in starlings (Springer, doi 10.1007/978-3-319-48690-1_3) | Background and further data sets | author and year to confirm; to read |
+| Klump (2016), Perceptual and neural mechanisms of auditory scene analysis in the European starling, in Psychological Mechanisms in Animal Communication (Springer), doi 10.1007/978-3-319-48690-1_3 | Background and further data sets | citation checked in Crossref 2026-12-01; not in hand |
 
 ### 5.1 Reading notes: Itatani & Klump (2014)
 
@@ -442,7 +443,36 @@ Dolležal, Beutelmann & Klump, PLoS One 2012).
 - **Field recordings and counting callers.** Planned as a separate
   repository that depends on sonore-infer; it needs sonore-infer to keep a
   stable public interface for scenes, search and evidence. That would be a
-  decision in its own right when the time comes.
+  decision in its own right when the time comes. Papers Cho supplied on
+  2026-12-01 for it (read for their bearing only, not in full): BioCPPNet
+  (Bermant 2021, Sci Rep 11, 23502), supervised U-Net separation of two
+  or three same-species callers, trained on synthetic mixtures with the
+  number of sources fixed and known, and noting that real-world mixtures
+  and unsupervised training are open; Bermant et al. (2019), CNN and RNN
+  detection and classification of sperm whale clicks and codas; AVES
+  (Hagiwara 2022), a self-supervised encoder for animal vocalizations;
+  BEANS (Hagiwara et al. 2022), a benchmark of classification and
+  detection on 12 datasets. None infers the number of callers or gives a
+  posterior over call-to-caller assignment, the niche named in the
+  handoff. AVES or BEANS-trained detectors could serve as proposals, and
+  BEANS's detection sets as test data.
+- **Analysis by synthesis of animal sounds.** Hagiwara, Cusimano & Liu
+  (2022, arXiv 2210.10857) fit a 78-parameter differentiable synthesizer
+  (TorchSynth) to single animal sounds from ESC-50 and found gradient
+  methods poor and evolutionary search best (their Table 1). It is one
+  source, no scene and no priors over sources, but its failure of
+  gradients on a synthesizer is worth comparing with our gradient fits if
+  animal-call source types are ever added.
+- **Other species and tasks.** Kastelein et al. (2023, JASA 154, 81-94)
+  measured masking release by amplitude-modulated noise in two harbor
+  seals at 4 and 32 kHz. Detection in modulated noise is a scene question
+  for this model (is a tone source present beside a noise source?), but
+  starlings have the same kind of data from the same group (Klump &
+  Langemann 1995, comodulation masking release, Hear Res 87; Langemann &
+  Klump 2007, Eur J Neurosci 26; citations from Europe PMC, not read), so a
+  starling masking experiment would come before a second species.
+- **Not relevant here.** Hoffman et al. (2023), a benchmark for
+  accelerometer and other bio-logger data, with no audio.
 
 ## 8. Accepted
 
