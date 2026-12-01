@@ -550,3 +550,15 @@ Regensburg refused access). Cho accepted both stand-ins:
 
 If Langemann et al. or Buus et al. become available, they replace the
 critical-ratio estimate.
+
+**N01's stimuli and run, accepted by Cho on 2026-12-01.** Itatani & Klump's
+regular triplets (`stimuli.time_shift`): 40 ms tones with 5 ms raised-cosine
+ramps, a tone slot every 80 ms, 65 dB, no level rove; B 0, 6 or 12
+semitones above A; A at 0.5, 1 and 2 kHz, so every tone stays below 5 kHz
+(N4). Otherwise as C02: four triplets in 3.1 s with a 50 ms lead, the same
+two hypotheses, GP kernels inferred, fits to the 0.5-per-1000-steps rule
+(at most 15 000 steps), variational evidence, seed 0, and seeds 1 to 4 for
+any margin under 10 (N8). Nine stimuli, 18 fits, on Cho's PC
+(`tools/run_seeds.py --only n01`); about 4 to 6 h at four at a time
+[estimate: C02's fits took 5000 to 6700 s each on the cloud CPU,
+`results/data/C02/seeds/`, and the PC CPU is 1.3 to 2 times faster].

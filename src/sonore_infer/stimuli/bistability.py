@@ -47,14 +47,19 @@ def bistability_stimulus(
     total_duration: float = TOTAL_DURATION,
     fs: float = FS,
     lead: float = 0.0,
+    a_freq: float = A_FREQ,
+    tone_duration: float = TONE_DURATION,
+    level_db: float = TONE_LEVEL_DB,
+    ramp: float = RAMP,
 ) -> so.Sound:
     """One ABA sequence, B ``semitones`` above A, starting after ``lead`` s of
-    silence and padded to ``total_duration``."""
-    freqs = {"A": A_FREQ, "B": A_FREQ * 2 ** (semitones / 12)}
+    silence and padded to ``total_duration``. The last four arguments default
+    to the paper's values; ``stimuli.time_shift`` sets them to another study's."""
+    freqs = {"A": a_freq, "B": a_freq * 2 ** (semitones / 12)}
     total_samples = round(total_duration * fs)
     tones = []
     for onset, name in tone_onsets(onset_interval, repeats, lead):
-        tone = sinusoid(TONE_DURATION, fs, freqs[name], TONE_LEVEL_DB).ramp(RAMP, shape="cosine")
+        tone = sinusoid(tone_duration, fs, freqs[name], level_db).ramp(ramp, shape="cosine")
         tones.append(tone.pad_to(tone.n_samples + round(onset * fs), align="end"))
     sequence = so.mix(tones)
     return sequence.pad_to(total_samples)
