@@ -19,18 +19,18 @@ against the paper before anything rests on it.
 ## Decisions at a glance
 
 Recommendations for Cho. The options and reasons are in §4; Cho's answers
-go in §8.
+are recorded in §8 as Cho gives them.
 
-| Decision | Recommended |
-|---|---|
-| N1. Aim and naming | Broaden the README's aim from human perception to auditory perception tested on humans and other species; the direction is "Other species", decisions N, experiments N01... |
-| N2. First species and data | European starling, ABA streaming, compared with the bird's behavioural data; read the papers before choosing which data set leads |
-| N3. Front end | Run the human cochleagram first, then a starling one; the difference between the two is itself a result |
-| N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve |
-| N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time |
-| N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 |
-| N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data |
-| N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 |
+| Decision | Recommended | Cho's answer |
+|---|---|---|
+| N1. Aim and naming | Broaden the README's aim from human perception to auditory perception tested on humans and other species; the direction is "Other species", decisions N, experiments N01... | Accepted 2026-12-01 |
+| N2. First species and data | European starling, ABA streaming, compared with the bird's behavioural data; read the papers before choosing which data set leads | open |
+| N3. Front end | Run the human cochleagram first, then a starling one; the difference between the two is itself a result | open |
+| N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve | open |
+| N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time | open |
+| N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 | open |
+| N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data | open |
+| N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 | open |
 
 ---
 
@@ -250,4 +250,7 @@ output and a `tools/` script, or is marked as an estimate.
 
 ## 8. Cho's answers
 
-(To be filled in.)
+- **N1** accepted as recommended on 2026-12-01: the README's aim becomes
+  auditory perception tested on humans and other species; the direction is
+  "Other species", decisions N, experiments N01, N02, ...
+- N2 to N8: not yet answered.
