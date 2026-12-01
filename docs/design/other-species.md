@@ -1,6 +1,6 @@
 # Other species: design document
 
-Status: **draft, not yet accepted by Cho.** Written 2026-11-30. AI-assisted
+Status: **accepted by Cho on 2026-12-01** (§8). Written 2026-11-30. AI-assisted
 (Claude), from a conversation with Cho on the same date, the repository at
 9e00cfc, and a first literature search. No library code, tools or runs until
 Cho accepts this. The papers in §5 have not been read in full: every claim
@@ -24,10 +24,10 @@ Klump (2014) read (§5.1); the other papers are still unread.
 
 ## Decisions at a glance
 
-Recommendations for Cho. The options and reasons are in §4; Cho's answers
-are recorded in §8 as Cho gives them.
+All eight accepted by Cho on 2026-12-01, as recommended. The options and
+reasons are in §4; Cho's answers, with what each leaves open, are in §8.
 
-| Decision | Recommended | Cho's answer |
+| Decision | Recommended | Accepted |
 |---|---|---|
 | N1. Aim and naming | Broaden the README's aim from human perception to auditory perception tested on humans and other species; the direction is "Other species", decisions N, experiments N01... | Accepted 2026-12-01 |
 | N2. First species and data | European starling, ABA streaming, compared with the bird's behavioural data; read the papers before choosing which data set leads | Accepted 2026-12-01: Itatani & Klump (2014) leads |
@@ -36,7 +36,7 @@ are recorded in §8 as Cho gives them.
 | N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time | Accepted 2026-12-01: (C) |
 | N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 | Accepted 2026-12-01: (C) |
 | N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data | Accepted 2026-12-01 |
-| N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 | open |
+| N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 | Accepted 2026-12-01 |
 
 ---
 
@@ -317,7 +317,7 @@ numbered 10739.
   stable public interface for scenes, search and evidence. That would be a
   decision in its own right when the time comes.
 
-## 8. Cho's answers
+## 8. Accepted
 
 - **N1** accepted as recommended on 2026-12-01: the README's aim becomes
   auditory perception tested on humans and other species; the direction is
@@ -348,4 +348,10 @@ numbered 10739.
   order. N01's exact stimuli (which A frequencies from Itatani & Klump's
   0.4 to 7 kHz, how many triplets stand in for their continuous
   background) and its run time are proposed to Cho before anything runs.
-- N8: not yet answered.
+- **N8** accepted as recommended on 2026-12-01: the birds' data are the
+  reference, not the human model; any log-odds margin under 10 is rerun on
+  seeds 1 to 4, as in C02 and B04; every number on a results page comes
+  from a committed output and a `tools/` script, or is marked as an
+  estimate.
+
+Cho answered N1 to N8 one at a time on 2026-12-01, each as recommended.

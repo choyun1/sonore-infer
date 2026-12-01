@@ -4,9 +4,10 @@
 > work was done with AI assistance (Claude) and has not yet been checked
 > carefully. Numbers, methods and interpretations may change.
 
-sonore-infer is research code for a model of human hearing: one that,
-given a sound, infers which sources made it, and that should hear what
-listeners hear in listening experiments, including their errors. It builds
+sonore-infer is research code for a model of hearing, tested on humans and
+other species: one that, given a sound, infers which sources made it, and
+that should hear what listeners hear in listening experiments, including
+their errors. It builds
 on Cusimano, Hewitt & McDermott (2024), *Listening with generative models*
 (Cognition 253, 105874), and is written from the paper, not from its code.
 Pre-alpha.
@@ -59,7 +60,7 @@ estimated.
 
 ## What has been done
 
-The work runs in five directions. Each has its design documents and its
+The work runs in six directions. Each has its design documents and its
 results pages.
 
 | Direction | What it asks | Results |
@@ -69,6 +70,7 @@ results pages.
 | Online inference | The evidence accumulated window by window as the sound arrives, the buildup of streaming (Fig. 8F), and its reset after silence | [O01](../results/O01-online-buildup.md), [O02](../results/O02-online-speed.md), [O03](../results/O03-order-effects.md) |
 | Relative pitch | Whether the model hears the direction of a step between Shepard tones as Shepard's (1964) listeners did | [P01–P13](../results/README.md#experiments) |
 | Source and room | Whether a room's reverberation time can be told apart from the source from one sound | [R01](../results/R01-source-and-room.md), [R02](../results/R02-atypical-rooms.md) |
+| Other species | Whether the same engine, given a starling's hearing, matches starlings' thresholds for hearing a time shift in ABA triplets (Itatani & Klump, 2014) | none yet ([design](design/other-species.md)) |
 
 The [results index](../results/README.md) lists every experiment with its
 result in one line, and what is planned next: more order effects in

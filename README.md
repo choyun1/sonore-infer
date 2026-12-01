@@ -8,8 +8,9 @@ sound (analysis by synthesis), building on Cusimano, Hewitt & McDermott (2024),
 [sonore](https://github.com/choyun1/sonore) as the NumPy reference that its
 renderers are tested against.
 
-The aim is a model of human auditory perception: one that reproduces
-listening experiments, including listeners' errors. Research code, pre-alpha.
+The aim is a model of auditory perception, tested on humans and other
+species: one that reproduces listening experiments, including listeners'
+errors. Research code, pre-alpha.
 This project is developed with AI assistance (Claude).
 
 ## Install and test
@@ -27,11 +28,12 @@ runs the same commands on Linux and Windows, Python 3.11 and 3.14.
 
 ## Directions
 
-The work runs in five directions, each with its own design documents in
+The work runs in six directions, each with its own design documents in
 `docs/design/`: reproducing the paper's model (BASS) and testing it on new
 stimuli (milestones (a) and (b)); our own scene grammar (milestone (c));
-online inference; relative pitch from Shepard tones; and inferring a source
-together with its room.
+online inference; relative pitch from Shepard tones; inferring a source
+together with its room; and other species, starting with starlings hearing
+ABA sequences.
 [docs/README.md](docs/README.md) lists the documents by direction.
 
 ## Where things are
