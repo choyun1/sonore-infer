@@ -667,7 +667,11 @@ as N01 found them; N11 (B) checks both.
 - **(C) An explicit comparison of "regular" against "one B shifted"**
   hypotheses. Needs a hypothesis the paper's model does not have.
 
-**Recommendation: (A).**
+**Recommendation: (A).** None of the three is taken from a paper: the
+rhythm prior is the paper's (App. A.2) and the task's logic is Itatani &
+Klump's, but reading a timing judgement from the drop in that prior is our
+proposal. The literature on models of time-shift detection in streaming
+has not been searched.
 
 ### N10. From the variable to Go responses
 
