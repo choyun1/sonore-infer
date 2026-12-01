@@ -532,3 +532,21 @@ data.
   estimate.
 
 Cho answered N1 to N8 one at a time on 2026-12-01, each as recommended.
+
+**Amendment, 2026-12-01 (after the merge of PR #110): N3 (B)'s source.**
+Langemann et al. (1995), Buus et al. (1995) and Klump (2016) cannot be
+obtained for now (Cho; Buus et al.'s repository copy at the University of
+Regensburg refused access). Cho accepted both stand-ins:
+
+- **Starling bandwidths from Dooling et al.'s critical ratios** (§5.3),
+  converted to bandwidths with an assumed detection efficiency, as the
+  human critical-ratio bandwidth relates to the ERB. The efficiency is an
+  assumption, so the bandwidths are marked [estimate] wherever they
+  appear, with their dependence on it shown.
+- **N02 run first as a sensitivity test**: N01's stimuli with the human
+  filters widened by factors of 2, 3 and 4 (`bandwidth_factor`, already an
+  argument of the cochleagram), to learn whether filter width moves the
+  pattern at 0, 6 and 12 semitones before a starling value is fixed.
+
+If Langemann et al. or Buus et al. become available, they replace the
+critical-ratio estimate.
