@@ -22,15 +22,19 @@ import math
 import os
 import re
 import sys
+from pathlib import Path
 
 from sonore_infer.thresholds import probability_from_log_odds, threshold
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 # the summaries this script draws from live with their experiments' scripts
-sys.path[:0] = [os.path.join(TOOLS, folder) for folder in ("bass", "grammar", "online", "relative_pitch")]
+sys.path[:0] = [
+    os.path.join(TOOLS, folder) for folder in ("bass", "grammar", "online", "other_species", "relative_pitch")
+]
 
 import aba_map  # noqa: E402
 import mistuning_thresholds  # noqa: E402
+import n03_summary  # noqa: E402
 import pair_summary  # noqa: E402
 import reset_summary  # noqa: E402
 import two_notes_summary  # noqa: E402
@@ -729,6 +733,61 @@ def starling_time_shift():
         legend,
         columns=2,
     )
+
+
+N03_TRIPLETS = 23  # the online runs: 22 background triplets, then the target
+N03_BIRD_THRESHOLD_MS = 11.2  # Itatani & Klump (2014), Fig. 1B, 0 semitones, read by eye
+
+
+def n03_task():
+    runs = {}
+    folder = data("N03", "runs")
+    for name in sorted(os.listdir(folder)):
+        match = n03_summary.NAME.fullmatch(name)
+        if match:
+            key = (int(match["st"]), int(match["d"]))
+            runs.setdefault(key, {})[match["h"]] = n03_summary.read(Path(folder, name))
+
+    def mixed(st, delay):
+        one, two = runs[st, delay]["one"], runs[st, delay]["two"]
+        odds = two[0] - one[0]
+        p_two = 1 / (1 + math.exp(-odds)) if odds > -700 else 0.0
+        return p_two * two[1] + (1 - p_two) * one[1]
+
+    # decision N10's criterion: the one-stream drop at the birds' 0-semitone threshold, background going on
+    criterion = n03_summary.closed_form(N03_TRIPLETS + 1, N03_TRIPLETS, N03_BIRD_THRESHOLD_MS)[0]
+    delays = sorted({delay for _, delay in runs})
+    curve_ms = [0.5 * k for k in range(0, 79)]
+    panels = []
+    layout = ((0, 0, 11, [0, 2, 4, 6, 8, 10]), (6, 1, 0.5, [0, 0.1, 0.2, 0.3, 0.4, 0.5]))
+    for st, structure, y_top, ticks in layout:
+        panel = Panel(300, 250, (0, 40), (0, y_top), left=46)
+        panel.axes(
+            [0, 10, 20, 30, 40],
+            ticks,
+            x_label="B-tone delay (ms)",
+            y_label="drop in the rhythm prior (nats)",
+            title=f"{st} semitones ({'one stream' if structure == 0 else 'two streams'} wins)",
+        )
+        for title, triplets in (("last", N03_TRIPLETS), ("next", N03_TRIPLETS + 1)):
+            points = [(d, n03_summary.closed_form(triplets, N03_TRIPLETS, d)[structure]) for d in curve_ms]
+            points = [(d, v) for d, v in points if v == v and v <= y_top]
+            panel.line(points, "s1" if title == "last" else "s2", dash=True, markers=False)
+        panel.line(
+            [(d, mixed(st, d)) for d in delays],
+            "s3",
+            tip=lambda x, y, st=st: f"{st} st, {x:g} ms: {y:.3f}",
+        )
+        panel.horizontal(criterion, "zero")
+        panels.append(panel)
+    legend = [
+        ("s3", "online runs, mixed over structures", "line"),
+        ("s1", "closed form, target last (as the runs)", "dash"),
+        ("s2", "closed form, one more triplet after it (as the birds)", "dash"),
+        ("zero", f"criterion: one stream at {N03_BIRD_THRESHOLD_MS} ms", "dash"),
+    ]
+    label = "N03: the task variable against the B-tone delay, 0 and 6 semitones"
+    return figure(panels, label, legend, columns=2)
 
 
 # Source and room
@@ -1613,6 +1672,7 @@ PLOTS = {
     "C01-kernel-inferred": kernel_inferred,
     "C02-aba-streaming": aba_streaming,
     "N01-starling-time-shift": starling_time_shift,
+    "N03-task-variable": n03_task,
     "O01-online-buildup": online_buildup,
     "O01-lag-window": online_sweep,
     "O02-speed-agreement": speed_agreement,
