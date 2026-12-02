@@ -46,3 +46,34 @@ def test_lead_shifts_every_tone():
 
 def test_highest_tone_below_5_khz():
     assert max(ts.A_FREQS) * 2 ** (max(ts.SEMITONES) / 12) < 5000
+
+
+def test_target_delays_only_its_b_tone():
+    delay = 0.016
+    sound = ts.time_shift_stimulus(1000.0, 6, target=2, delay=delay)
+    regular = ts.time_shift_stimulus(1000.0, 6)
+    t = np.arange(800) / FS
+    phase = (np.arange(100) + 0.5) / 100
+    gain = np.ones(800)
+    gain[:100] = (1 - np.cos(np.pi * phase)) / 2
+    gain[-100:] = gain[:100][::-1]
+    tone = np.sqrt(2) * 1e-6 * 10 ** (65 / 20) * np.cos(2 * np.pi * 1000.0 * 2**0.5 * t) * gain
+    expected = regular.data[:, 0].copy()
+    on_time, late = round(9 * 0.080 * FS), round((9 * 0.080 + delay) * FS)  # triplet 3's B is slot 9
+    expected[on_time : on_time + 800] -= tone
+    expected[late : late + 800] += tone
+    np.testing.assert_allclose(sound.data[:, 0], expected, rtol=0, atol=1e-12)
+
+
+def test_onsets_move_only_the_target_b():
+    regular = ts.time_shift_onsets(4, 0.05)
+    delayed = ts.time_shift_onsets(4, 0.05, target=1, delay=0.036)
+    moved = [j for j, (a, b) in enumerate(zip(regular, delayed, strict=True)) if a != b]
+    assert moved == [4]
+    assert delayed[4] == pytest.approx((regular[4][0] + 0.036, "B"))
+
+
+@pytest.mark.parametrize("target, delay", [(None, 0.01), (4, 0.01), (0, 0.04), (0, -0.001)])
+def test_bad_targets_are_refused(target, delay):
+    with pytest.raises(ValueError):
+        ts.time_shift_onsets(4, 0.0, target, delay)
