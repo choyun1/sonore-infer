@@ -267,6 +267,12 @@ def run(name, argv, out_dir, running, progress):
     if code == 0:
         partial.replace(target)
     progress.job_finished(name, code)
+    if code:
+        # show why on the console as well, not only in the .partial file
+        tail = "".join(errors[-15:]) or "(nothing on stderr)\n"
+        print(f"---------- {name} failed with exit code {code}; last lines of its stderr:", flush=True)
+        print(tail, end="", flush=True)
+        print("----------", flush=True)
     return code
 
 
@@ -303,6 +309,14 @@ def main():
     parser.add_argument("--heartbeat", type=float, default=5.0, help="minutes between 'still running' lines")
     parser.add_argument("--list", action="store_true", help="print the jobs and their state, then stop")
     args = parser.parse_args()
+    try:  # the jobs run with this same interpreter, so it must be the one sonore-infer is installed in
+        import sonore_infer  # noqa: F401
+    except ImportError:
+        sys.exit(
+            f"{sys.executable} cannot import sonore_infer: run this with the project's environment, "
+            "e.g. .venv\\Scripts\\python.exe on Windows or .venv/bin/python elsewhere"
+        )
+    print(f"jobs run with {sys.executable}", flush=True)
     for sub in ("a", "b", "aba", "n01", "n03"):
         (args.out / sub).mkdir(parents=True, exist_ok=True)
     for stale in args.out.glob("*/*.partial"):

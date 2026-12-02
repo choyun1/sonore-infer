@@ -29,6 +29,7 @@ are. After the last window it prints:
 
 import argparse
 import math
+import sys
 import time
 
 import torch
@@ -151,6 +152,8 @@ def main():
 
         def report(step, name=name):
             w = step.window
+            # progress for tools/run_seeds.py, which shows "status:" lines on the console
+            print(f"status: {name} {w.end:.1f} of {total:.1f} s of sound", file=sys.stderr, flush=True)
             print(
                 f"window: {name}  {w.end:.3f}  {w.n_free:4d}  {w.term:9.2f}  {w.total:10.2f}"
                 f"  {step.structure_log_prior:6.2f}  {w.floored:2d}  {w.log_joint:10.2f}"
