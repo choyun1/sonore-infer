@@ -30,7 +30,7 @@ not import the package.
 |---|---|
 | `bass/fit_mistuned_harmonic.py` | First step: best fits of one source and of two, without priors |
 | `bass/compare_mistuned_harmonic.py` | One source or two by marginal likelihood. Its flags add the model's parts one at a time (FFT cochleagram, inferred timing, trajectories), as the steps of milestone (a) were run |
-| `bass/scene_mistuned_harmonic.py` | The full model of the previous script re-run through `sonore_infer.scene`, printing the same table so the two can be compared line by line |
+| `bass/scene_mistuned_harmonic.py` | The full model of the previous script re-run through `sonore_infer.scene`, printing the same table so the two can be compared line by line; `--cochleagram gammatone` and `--correlogram` add the options of design timing-likelihood (T2 to T7) |
 | `bass/mistuning_thresholds.py` | Thresholds (Eqn 2) from the output of `compare_mistuned_harmonic.py` |
 | `bass/variational_thresholds.py` | Thresholds (Eqn 2) by all four evidence estimates, from `scene_mistuned_harmonic.py` run with `--variational-steps` |
 | `bass/sparse_options.py` | The relative-pitch-prior options (sparse spectra, a lower f0 floor) for the milestone (a) and (b) tools, scoring each start's mode separately (decision P14) |

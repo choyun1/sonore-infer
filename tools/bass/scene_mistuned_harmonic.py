@@ -11,6 +11,14 @@ With ``--sparse-spectrum``, the option of design
 relative-pitch-prior: each start with the mistuned harmonic 30 dB down gets a
 twin with it marked absent, the one-source hypothesis gets such a start too,
 and each start is scored on its own (``sparse_options.py``).
+
+With ``--correlogram`` (design timing-likelihood, T2 and T5), the likelihood
+gets a second term on a correlogram (``autocorrelation`` is T2 (A1),
+``yin`` T2 (A2), ``linear`` the unrectified control of T3) with SD
+``--sigma-r``. Each start is then fitted on the cochleagram alone first, and
+the fit with both terms continues from there (T7). ``--cochleagram
+gammatone`` uses true gammatone filters instead of BASS's FFT cochleagram
+(T4).
 """
 
 import argparse
@@ -20,7 +28,9 @@ import time
 import sparse_options
 import torch
 
-from sonore_infer.cochleagram import FFTCochleagram
+from sonore_infer.cochleagram import Cochleagram, FFTCochleagram
+from sonore_infer.correlogram import Correlogram, WithCorrelogram
+from sonore_infer.fit import fit as fit_params
 from sonore_infer.hearing import dominance_sigma
 from sonore_infer.scene import Harmonic, Scene, SceneTiming, Whistle, evaluate
 from sonore_infer.stimuli import mistuned_harmonic as mh
@@ -41,6 +51,22 @@ def variational_columns(r1, r2):
         f"  {r2.log_posterior_elbo - r1.log_posterior_elbo:13.1f}"
         f"  {r2.log_posterior_variational - r1.log_posterior_variational:14.1f}"
     )
+
+
+def warm_start(scene, init, observed, cochleagram, args):
+    """Fit ``init`` on the cochleagram alone, as the start of the fit with
+    both terms (design timing-likelihood T7)."""
+    return fit_params(
+        scene.render,
+        init,
+        observed,
+        cochleagram,
+        learning_rates=scene.learning_rates(),
+        steps=args.steps,
+        log_prior=scene.log_prior,
+        patience=1000 if args.tolerance else None,
+        tolerance=args.tolerance if args.tolerance else 1.0,
+    ).params
 
 
 def main():
@@ -81,10 +107,38 @@ def main():
         action="store_true",
         help="likelihood SD per channel by spectral dominance (design relative-pitch-dominance P20)",
     )
+    parser.add_argument(
+        "--cochleagram",
+        choices=["fft", "gammatone"],
+        default="fft",
+        help="BASS's FFT cochleagram (default) or true gammatone filters (design timing-likelihood T4)",
+    )
+    parser.add_argument(
+        "--correlogram",
+        choices=["none", "autocorrelation", "yin", "linear"],
+        default="none",
+        help="add a correlogram term to the likelihood (design timing-likelihood T2, T3)",
+    )
+    parser.add_argument(
+        "--sigma-r", type=float, default=1.0, help="SD of the correlogram term (design timing-likelihood T5)"
+    )
     args = parser.parse_args()
     dtype = torch.float64
-    cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)
-    sigma = dominance_sigma(cochleagram.cfs) if args.dominance else 10.0
+    level_cochleagram = (FFTCochleagram if args.cochleagram == "fft" else Cochleagram)(
+        threshold_floor=args.threshold_floor
+    )
+    sigma_db = dominance_sigma(level_cochleagram.cfs) if args.dominance else 10.0
+    if args.correlogram != "none" and (args.sparse_spectrum or args.dominance):
+        parser.error("--correlogram is not combined with --sparse-spectrum or --dominance")
+    if args.correlogram == "none":
+        cochleagram, timing_term = level_cochleagram, None
+    else:
+        timing_term = Correlogram(
+            Cochleagram(threshold_floor=args.threshold_floor),
+            measure="yin" if args.correlogram == "yin" else "autocorrelation",
+            rectify=args.correlogram != "linear",
+        )
+        cochleagram = WithCorrelogram(level_cochleagram, timing_term, sigma_r=args.sigma_r)
     harmonic = Harmonic(
         "h0",
         len(mh.harmonic_numbers(args.f0)),
@@ -100,12 +154,19 @@ def main():
         f"{args.steps} Adam steps"
         + (f" at most, stopping at a rise under {args.tolerance} over 1000" if args.tolerance else "")
         + f", {args.samples} samples, seed {args.seed}, "
-        "fft-bass-gain cochleagram, cosine phases, whistle timing inferred, trajectories, "
+        + ("fft-bass-gain" if args.cochleagram == "fft" else "gammatone")
+        + " cochleagram, cosine phases, whistle timing inferred, trajectories, "
         "harmonic timing inferred (through sonore_infer.scene)"
         + (", GP sigma and lengthscale inferred" if args.infer_kernel else "")
         + sparse_options.describe(args)
         + (", threshold floor" if args.threshold_floor else "")
         + (", dominance" if args.dominance else "")
+        + (
+            f", {args.correlogram} correlogram term, sigma_r {args.sigma_r:g}"
+            f" (lags to {timing_term.max_lag * 1000:g} ms every {timing_term.lag_step} samples)"
+            if timing_term
+            else ""
+        )
     )
     print(
         f"log prior of structure: one source {one.structure_log_prior():.2f}, "
@@ -124,7 +185,9 @@ def main():
     for percent in args.percents:
         start = time.perf_counter()
         sound = mh.mistuned_harmonic_stimulus(args.f0, args.harmonic, percent)
-        observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=dtype))
+        waveform = torch.tensor(sound.data[:, 0], dtype=dtype)
+        observed = cochleagram(waveform)
+        sigma = cochleagram.sigma(observed, waveform.shape[-1]) if timing_term else sigma_db
         base = harmonic.initial(TIMING, f0=args.f0, level_db=mh.COMPONENT_LEVEL_DB, **timing)
         mistuned_freq = args.harmonic * args.f0 + args.f0 * percent / 100
         inits = []
@@ -143,6 +206,10 @@ def main():
             one_inits = sparse_options.with_sparse_starts(one, [base, base | {"h0.spectrum_db": dropped}])
             inits = sparse_options.with_sparse_starts(two, inits)
         fit = sparse_options.evaluate_modes if args.sparse_spectrum else evaluate
+        if timing_term:
+            level_observed = level_cochleagram(waveform)
+            one_inits = [warm_start(one, init, level_observed, level_cochleagram, args) for init in one_inits]
+            inits = [warm_start(two, init, level_observed, level_cochleagram, args) for init in inits]
         generator = torch.Generator().manual_seed(args.seed)
         r1 = fit(
             one,
