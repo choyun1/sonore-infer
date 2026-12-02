@@ -126,6 +126,11 @@ stimulus's own onsets.
 
     python tools/other_species/time_shift_online.py --a-freq 1000 --semitones 6 --triplets 23 --delay-ms 16
 
+N03's twelve online runs (0 and 6 semitones, delays of 0, 16 and 36 ms, both
+hypotheses), resumable, in parallel:
+
+    python tools/run_seeds.py --out n03 --only n03 --seeds 0 --jobs 6
+
 ## Machine and timing
 
 | Script | What it does |
