@@ -184,10 +184,9 @@ def variational_evidence(
         draws = vector + (mean + noise * log_scale.exp()) @ whitening.T
         values: list[torch.Tensor] = []
         for draw in draws:
-            with torch.no_grad():
-                inside = math.isfinite(flat_log_joint(draw).item())
-            if inside:
-                values.append(flat_log_joint(draw))
+            value = flat_log_joint(draw)  # evaluated once; a draw outside the support is left out
+            if math.isfinite(value.item()):
+                values.append(value)
         if not values:
             continue
         elbo = torch.stack(values).mean() + log_scale.sum() + gaussian_entropy

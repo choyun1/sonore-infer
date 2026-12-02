@@ -53,9 +53,15 @@ def variational_columns(r1, r2):
     )
 
 
-def warm_start(scene, init, observed, cochleagram, args):
+def warm_start(scene, init, observed, cochleagram, args, report):
     """Fit ``init`` on the cochleagram alone, as the start of the fit with
     both terms (design timing-likelihood T7)."""
+    limit = (
+        f"up to {args.steps} steps, stopping at a rise under {args.tolerance}"
+        if args.tolerance
+        else f"{args.steps} steps"
+    )
+    report(f"warm start on the cochleagram alone (Adam, {limit})")
     return fit_params(
         scene.render,
         init,
@@ -208,8 +214,23 @@ def main():
         fit = sparse_options.evaluate_modes if args.sparse_spectrum else evaluate
         if timing_term:
             level_observed = level_cochleagram(waveform)
-            one_inits = [warm_start(one, init, level_observed, level_cochleagram, args) for init in one_inits]
-            inits = [warm_start(two, init, level_observed, level_cochleagram, args) for init in inits]
+            one_inits = [
+                warm_start(
+                    one, init, level_observed, level_cochleagram, args, status(f"{percent:g}%, one source")
+                )
+                for init in one_inits
+            ]
+            inits = [
+                warm_start(
+                    two,
+                    init,
+                    level_observed,
+                    level_cochleagram,
+                    args,
+                    status(f"{percent:g}%, harmonic plus whistle"),
+                )
+                for init in inits
+            ]
         generator = torch.Generator().manual_seed(args.seed)
         r1 = fit(
             one,
