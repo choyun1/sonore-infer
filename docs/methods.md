@@ -254,6 +254,26 @@ differentiation. Experiment B03 uses $\sigma_y = 5$ dB.
   $w(f) = [1 + 0.07 (f/700 - 700/f)^2]^{-1/2}$ ($f$ in Hz; Terhardt et
   al., Eq. 12), weights the channels by spectral dominance
   (`hearing.dominance_sigma`).
+- **Correlogram term, an option off by default** (design
+  timing-likelihood, T2 to T7; no results yet; `correlogram.Correlogram`,
+  `correlogram.WithCorrelogram`). Each channel's gammatone output
+  $g_c(t)$ is half-wave rectified, $h_c = \max(g_c, 0)$ (or not, for the
+  linear control of T3). In time window $m$ (the cochleagram's: Hann
+  window $\tilde w$ normalized to sum to 1, 25 ms every 10 ms), at lag
+  $\tau$ from 0 to 35 ms,
+  $r_{cm}(\tau) = \sum_n \tilde w[n]\, h_c(mR + n)\, h_c(mR + n + \tau)$.
+  The term compares either $r_{cm}(\tau) / r_{cm}(0)$ (T2 (A1)) or
+  YIN's normalized difference function (T2 (A2); de Cheveigné & Kawahara,
+  2002), built from
+  $d_{cm}(\tau) = \sum_n \tilde w[n]\,(h_c(mR+n) - h_c(mR+n+\tau))^2$
+  divided by its mean over lags 1 to $\tau$. Denominators are floored
+  at the power of a rectified sinusoid at 20 dB. Every 5th lag (0.25 ms)
+  is kept, and each value is an independent Gaussian with SD $\sigma_r$,
+  added to the cochleagram's term:
+  $\log p = \sum_{c,m} \log \mathcal N(y_{cm}; c_{cm}(\boldsymbol\theta), \sigma_y^2)
+  + \sum_{c,m,\tau} \log \mathcal N(\rho^{\text{obs}}_{cm\tau}; \rho_{cm\tau}(\boldsymbol\theta), \sigma_r^2)$,
+  with $\rho$ the chosen measure. Fits start from a fit on the cochleagram
+  alone (T7).
 
 ### 1.7 The cochleagram
 

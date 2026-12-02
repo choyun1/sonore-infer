@@ -58,6 +58,7 @@ ABA streaming, Shepard tones)
 |---|---|
 | `cochleagram.py` | Differentiable cochleagram (gammatone, and BASS's FFT approximation) and the Gaussian likelihood |
 | `hearing.py` | Threshold of hearing and spectral dominance (Terhardt, Stoll & Seewann, 1982), options on the cochleagram and likelihood, off by default |
+| `correlogram.py` | Correlogram (rectified autocorrelation or YIN's difference function per channel) as a second likelihood term, an option off by default (design timing-likelihood) |
 | `sources.py` | Renderers: harmonic tone, whistle, events with inferred timing, trajectories |
 | `priors.py` | The paper's priors (App. A, Tables A.1-A.2) |
 | `scene.py` | A hypothesis as a list of sources; fitting and evidence for it |
