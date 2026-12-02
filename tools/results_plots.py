@@ -687,6 +687,50 @@ def aba_streaming():
     )
 
 
+N01_SEMITONES = (0, 6, 12)
+N01_A_FREQS = (500, 1000, 2000)
+# Itatani & Klump (2014), Fig. 1B, read by eye: thresholds of 28, 34 and 40.5 % of the 40 ms tone
+N01_BIRD_THRESHOLDS_MS = (11.2, 13.6, 16.2)
+
+
+def starling_time_shift():
+    found = aba_map.collect([data("N01", "fits")])
+    model = Panel(300, 250, (-1, 13), (-40, 110), left=46)
+    model.axes(
+        list(N01_SEMITONES),
+        [-40, 0, 40, 80],
+        x_label="semitones (B above A)",
+        y_label="log odds, two streams vs one",
+        title="Model (human front end), seed 0",
+    )
+    model.horizontal(0)
+    legend = []
+    for a_freq, color in zip(N01_A_FREQS, ("s1", "s2", "s3"), strict=True):
+        points = [(st, aba_map.log_odds(found, st, 80, "vi_importance", a_freq)) for st in N01_SEMITONES]
+        model.line(points, color, tip=lambda x, y, f=a_freq: f"A {f} Hz, {x:g} st: {y:+.1f}")
+        legend.append((color, f"model, A at {a_freq} Hz", "line"))
+    birds = Panel(300, 250, (-1, 13), (0, 20), left=46)
+    birds.axes(
+        list(N01_SEMITONES),
+        [0, 5, 10, 15, 20],
+        x_label="semitones (B above A)",
+        y_label="delay threshold (ms)",
+        title="Starlings (Itatani & Klump 2014, read by eye)",
+    )
+    birds.line(
+        list(zip(N01_SEMITONES, N01_BIRD_THRESHOLDS_MS, strict=True)),
+        "s4",
+        tip=lambda x, y: f"{x:g} st: about {y:.1f} ms",
+    )
+    legend.append(("s4", "starlings' threshold for a delayed B tone", "line"))
+    return figure(
+        [model, birds],
+        "N01: starlings' ABA stimuli, the model's log odds and the birds' thresholds",
+        legend,
+        columns=2,
+    )
+
+
 # Source and room
 
 
@@ -1434,6 +1478,43 @@ def earlier_experiments_hearing():
     return figure(panels, "P07 and P10: mistuned harmonic with the relative-pitch options", legend)
 
 
+def earlier_experiments_alone():
+    panels = []
+    for f0, harmonic, y_range, y_ticks in (
+        (100, 1, (-30, 30), [-30, -15, 0, 15, 30]),
+        (200, 2, (-30, 120), [0, 40, 80, 120]),
+    ):
+        panel = Panel(340, 230, (0, 30), y_range, left=44)
+        panel.axes(
+            list(MISTUNINGS),
+            y_ticks,
+            x_label="mistuning, % of f0",
+            y_label="log odds, two sources vs one",
+            title=f"{f0} Hz, harmonic {harmonic}",
+        )
+        panel.horizontal(0)
+        name = f"f0-{f0}_h{harmonic}_p*.txt"
+        for parts, color, label, dash in (
+            (("P07", "baseline-0.8.0", name), "s5", "baseline", True),
+            (("P13", "floor30", "mistuned", name), "s1", "30 Hz floor alone", False),
+            (("P13", "threshold", "mistuned", name), "s2", "threshold of hearing alone", False),
+        ):
+            panel.line(
+                mistuned_odds(*parts),
+                color,
+                dash=dash,
+                tip=lambda x, y, label=label: f"{label}, {x:g}%: {y:+.1f}",
+            )
+        panels.append(panel)
+    legend = [
+        ("s5", "dense spectra, 87.5 Hz floor (P07 baseline; 100/1 at 25% failed)", "dash"),
+        ("s1", "30 Hz floor alone (P13)", "line"),
+        ("s2", "threshold of hearing alone (P13)", "line"),
+    ]
+    title = "P13: mistuned harmonic with the 30 Hz floor or the threshold of hearing alone"
+    return figure(panels, title, legend)
+
+
 # O03: reset of streaming after silence
 
 BM_SILENCES = (0, 0.5, 1, 2, 4, 8)
@@ -1531,6 +1612,7 @@ PLOTS = {
     "B04-two-notes-seeds": two_notes_seeds,
     "C01-kernel-inferred": kernel_inferred,
     "C02-aba-streaming": aba_streaming,
+    "N01-starling-time-shift": starling_time_shift,
     "O01-online-buildup": online_buildup,
     "O01-lag-window": online_sweep,
     "O02-speed-agreement": speed_agreement,
@@ -1546,6 +1628,7 @@ PLOTS = {
     "P09-shepard-listener-noise": shepard_listener_noise,
     "P10-earlier-experiments-hearing": earlier_experiments_hearing,
     "P11-group-iii-interval-noise": group_iii_interval_noise,
+    "P13-earlier-experiments-alone": earlier_experiments_alone,
     "R01-likelihood-slice": likelihood_slice,
     "R01-interval-coverage": interval_coverage,
     "R02-atypical-rooms": atypical_rooms,

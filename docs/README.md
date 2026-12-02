@@ -12,7 +12,7 @@ website (see [`website/`](../website/README.md)).
 
 ## Design documents, by direction
 
-The project has five directions. They share the package (whose modules are
+The project has six directions. They share the package (whose modules are
 arranged by what they are, not by direction; see the main README), but each
 has its own design documents, tools and results.
 
@@ -35,6 +35,7 @@ has its own design documents, tools and results.
 | | [design/relative-pitch-dominance.md](design/relative-pitch-dominance.md): a hearing threshold and spectral dominance in the likelihood, after experiment P09, and their check on earlier results | P19-P23 | 2026-10-28, P22-P23 2026-10-30 |
 | | [design/relative-pitch-group-iii.md](design/relative-pitch-group-iii.md): Group III's errors at small steps as noise on the heard interval, after experiment P09 | P24-P26 | 2026-11-02 |
 | | [design/relative-pitch-seeds.md](design/relative-pitch-seeds.md): Shepard pairs on other seeds, run as experiment P12 | P27 | 2026-11-01 |
+| **Other species** | [design/other-species.md](design/other-species.md): the same engine with another species as the observer, starting with European starlings hearing ABA sequences | N1-N8 | 2026-12-01 |
 
 ## Names used across the code
 
@@ -47,7 +48,7 @@ has its own design documents, tools and results.
 - **Decision numbers** carry the letter of their document: D (design-v1),
   B (milestone-b), R (source-reverb), C (milestone-c), O (online),
   S (online-speed), E (order-effects), L (live-input), P (relative-pitch),
-  T (timing-likelihood).
+  N (other-species), T (timing-likelihood).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, O01–O03,
   P01–P12, R01, R02; pages in [`results/`](../results/README.md)) and share
   letters with decision numbers, which have none (B1),
