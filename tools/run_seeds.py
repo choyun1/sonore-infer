@@ -6,7 +6,9 @@ Each job is one stimulus at one seed: (a) one mistuning of one condition
 aba``, the jobs are instead milestone (c)'s ABA map (``compare_aba.py``), one
 stimulus per job, GP sigma and lengthscale inferred; with ``--only n01``, the
 same for experiment N01's nine stimuli (Itatani & Klump's, ``compare_aba.py
---stimulus time-shift``; design other-species N7). Jobs run in
+--stimulus time-shift``; design other-species N7); with ``--only n03``,
+experiment N03's online runs (``other_species/time_shift_online.py``, one
+hypothesis per job, O02's online defaults; the seed is not used). Jobs run in
 parallel, one CPU thread each. A job's output is written to a temporary file
 and renamed when the job succeeds, so finished jobs are the checkpoint: run the
 same command again to continue where it stopped, and stop at any time with
@@ -25,6 +27,7 @@ only the sampling in the evidence estimates. Seed 0 is the runs already made.
     python tools/run_seeds.py --out aba_seeds --only aba --seeds 1 2 3 4 --tolerance 0.5 --stimuli 3:0.083
     python tools/run_seeds.py --out converged --seeds 0 --tolerance 0.5   # (a) and (b), fits to convergence
     python tools/run_seeds.py --out n01 --only n01 --seeds 0 --tolerance 0.5 --jobs 4   # experiment N01
+    python tools/run_seeds.py --out n03 --only n03 --seeds 0 --jobs 6                    # experiment N03
 """
 
 import argparse
@@ -55,6 +58,11 @@ ABA_INTERVALS = [0.067, 0.083, 0.1, 0.117, 0.134, 0.15]
 # experiment N01: Itatani & Klump's stimuli, A frequencies [Hz] x semitones (stimuli.time_shift)
 N01_A_FREQS = [500, 1000, 2000]
 N01_SEMITONES = [0, 6, 12]
+# experiment N03 (design other-species §9, N11 (B)): the time-shift task online, A at 1000 Hz, a background
+# of 22 triplets and a target, its B tone delayed by these ms (0 for a sham); one hypothesis per job
+N03_SEMITONES = [0, 6]
+N03_DELAYS_MS = [0, 16, 36]
+N03_TRIPLETS = 23
 
 
 def jobs(seeds, only, steps=None, hypotheses=None, tolerance=None, stimuli=None):
@@ -100,6 +108,18 @@ def jobs(seeds, only, steps=None, hypotheses=None, tolerance=None, stimuli=None)
                             + common,
                         )
                     )
+        if only == "n03":
+            for semitones in N03_SEMITONES:
+                for delay in N03_DELAYS_MS:
+                    for hypothesis in hypotheses or ["one", "two"]:
+                        out.append(
+                            (
+                                f"n03/a1000_st{semitones}_d{delay}_{hypothesis}_seed{seed}",
+                                ["other_species/time_shift_online.py", "--a-freq", "1000"]
+                                + ["--semitones", str(semitones), "--triplets", str(N03_TRIPLETS)]
+                                + ["--delay-ms", str(delay), "--only", hypothesis],
+                            )
+                        )
         if only in (None, "a"):
             for f0, harmonic in A_CONDITIONS:
                 for percent in A_PERCENTS:
@@ -247,6 +267,12 @@ def run(name, argv, out_dir, running, progress):
     if code == 0:
         partial.replace(target)
     progress.job_finished(name, code)
+    if code:
+        # show why on the console as well, not only in the .partial file
+        tail = "".join(errors[-15:]) or "(nothing on stderr)\n"
+        print(f"---------- {name} failed with exit code {code}; last lines of its stderr:", flush=True)
+        print(tail, end="", flush=True)
+        print("----------", flush=True)
     return code
 
 
@@ -257,8 +283,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2), help="parallel jobs")
     parser.add_argument(
         "--only",
-        choices=["a", "b", "aba", "n01"],
-        help="run only milestone (a) or (b), the ABA map, or experiment N01",
+        choices=["a", "b", "aba", "n01", "n03"],
+        help="run only milestone (a) or (b), the ABA map, or experiment N01 or N03",
     )
     parser.add_argument(
         "--steps",
@@ -283,7 +309,15 @@ def main():
     parser.add_argument("--heartbeat", type=float, default=5.0, help="minutes between 'still running' lines")
     parser.add_argument("--list", action="store_true", help="print the jobs and their state, then stop")
     args = parser.parse_args()
-    for sub in ("a", "b", "aba", "n01"):
+    try:  # the jobs run with this same interpreter, so it must be the one sonore-infer is installed in
+        import sonore_infer  # noqa: F401
+    except ImportError:
+        sys.exit(
+            f"{sys.executable} cannot import sonore_infer: run this with the project's environment, "
+            "e.g. .venv\\Scripts\\python.exe on Windows or .venv/bin/python elsewhere"
+        )
+    print(f"jobs run with {sys.executable}", flush=True)
+    for sub in ("a", "b", "aba", "n01", "n03"):
         (args.out / sub).mkdir(parents=True, exist_ok=True)
     for stale in args.out.glob("*/*.partial"):
         stale.unlink()

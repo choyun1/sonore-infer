@@ -118,6 +118,19 @@ Itatani & Klump's: the closed-form estimate behind N03's design
 
     python tools/other_species/rhythm_surprise.py --triplets 4 --target 3
 
+`other_species/time_shift_online.py` runs N03's task online (§9, N11): a
+regular background, then a target triplet with its B tone delayed, both
+hypotheses with O02's online defaults, and prints the log odds and the
+task variable (the rhythm prior's drop) at the fitted and at the
+stimulus's own onsets.
+
+    python tools/other_species/time_shift_online.py --a-freq 1000 --semitones 6 --triplets 23 --delay-ms 16
+
+N03's twelve online runs (0 and 6 semitones, delays of 0, 16 and 36 ms, both
+hypotheses), resumable, in parallel:
+
+    python tools/run_seeds.py --out n03 --only n03 --seeds 0 --jobs 6
+
 ## Machine and timing
 
 | Script | What it does |

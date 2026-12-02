@@ -1,7 +1,7 @@
 # Other species: design document
 
 Status: **N1 to N8 accepted by Cho on 2026-12-01** (§8); N9 to N12 (§9)
-proposed, not accepted. Written 2026-11-30. AI-assisted
+accepted on 2026-12-02. Written 2026-11-30. AI-assisted
 (Claude), from a conversation with Cho on the same date, the repository at
 9e00cfc, and a first literature search. No library code, tools or runs until
 Cho accepts this. The papers in §5 have not been read in full: every claim
@@ -35,8 +35,8 @@ Buus et al. (1995) and the Springer chapter.
 
 N1 to N8 accepted by Cho on 2026-12-01, as recommended. The options and
 reasons are in §4; Cho's answers, with what each leaves open, are in §8.
-N9 to N12, the detail of N6 (A) for N03, are proposed in §9 and not yet
-accepted.
+N9 to N12, the detail of N6 (A) for N03, are in §9, accepted by Cho on
+2026-12-02 as recommended.
 
 | Decision | Recommended | Accepted |
 |---|---|---|
@@ -48,10 +48,10 @@ accepted.
 | N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 | Accepted 2026-12-01: (C) |
 | N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data | Accepted 2026-12-01 |
 | N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 | Accepted 2026-12-01 |
-| N9. N03's decision variable | An ideal observer for the task: the log likelihood ratio of "B delayed" to "sham" under the whole model, mixed over structures; in closed form it is the rhythm prior's drop | Open (§9) |
-| N10. From that variable to Go responses | One criterion, set from the birds' 0-semitone threshold alone; 6 and 12 semitones predicted | Open (§9) |
-| N11. How the model hears the session | Online, as the sound arrives (O01's machinery), on short stretches to check the closed form; the closed form for the whole session | Open (§9) |
-| N12. How much rhythm history counts | All of it, as the model is now: the whole session's background | Open (§9) |
+| N9. N03's decision variable | An ideal observer for the task: the log likelihood ratio of "B delayed" to "sham" under the whole model, mixed over structures; in closed form it is the rhythm prior's drop | Accepted 2026-12-02 (§9) |
+| N10. From that variable to Go responses | One criterion, set from the birds' 0-semitone threshold alone; 6 and 12 semitones predicted | Accepted 2026-12-02 (§9) |
+| N11. How the model hears the session | Online, as the sound arrives (O01's machinery), on short stretches to check the closed form; the closed form for the whole session | Accepted 2026-12-02 (§9) |
+| N12. How much rhythm history counts | All of it, as the model is now: the whole session's background | Accepted 2026-12-02 (§9) |
 
 ---
 
@@ -592,12 +592,20 @@ task model (N6 (A)) is the first result that can fail against the birds,
 so Cho chose to do it before N02. N02 then asks whether starling filters
 move N03's prediction towards the birds.
 
+**N9 to N12 accepted by Cho on 2026-12-02**, all as recommended (§9),
+after PR #115 merged: N9 (C), an ideal observer for the task with the
+rhythm prior's drop as its closed form; N10 (A), one criterion from the
+birds' 0-semitone threshold; N11 (C), online runs on short stretches to
+check the closed form, which covers the whole session; N12 (A), all the
+rhythm history counts. Next: a stimulus with a delayed target, the task
+scoring in an online tool, and one stimulus timed before the rest run.
+
 ## 9. N03: the birds' task in the model (N6 (A) in detail)
 
 Proposed 2026-12-01, revised 2026-12-02 after Cho's questions (the readout
 should come from the task, not from a feature we pick; and the task is
 really about how the rhythm prior builds up over the background).
-**Not accepted.** Decisions N9 to N12 are for Cho.
+**Accepted by Cho on 2026-12-02**, N9 to N12 all as recommended (§8).
 
 ### 9.1 The task and what the model has
 
