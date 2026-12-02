@@ -1,0 +1,21 @@
+Itatani & Klump (2014) time-shift task, A 1000 Hz, 0 st, 23 triplets, target the last, B delayed 16 ms; window 100 ms, lag 1 s, at most 2000 Adam steps per window, patience 50, past summarized, fft-bass-gain cochleagram, all timing inferred
+window: hypothesis  end  n_free  term  total  structure  floored  log_joint  seconds  steps
+window: one  0.500   114   -9957.29    -9957.29   -4.82   0    -9824.51   37.97  251
+window: one  1.000   222  -10347.51   -20304.80   -7.88   0   -20036.11   26.58  271
+window: one  1.500   222  -10354.53   -30659.33  -11.64   0   -30250.72   33.83  263
+window: one  2.000   224  -10349.97   -41009.30  -15.43   0   -40463.74   38.49  250
+window: one  2.500   224  -10352.31   -51361.61  -19.23   0   -50675.80   41.08  250
+window: one  3.000   224  -10345.10   -61706.71  -22.36   0   -60882.94   64.56  250
+window: one  3.500   222  -10349.45   -72056.16  -26.19   0   -71093.69   79.62  250
+window: one  4.000   224  -10348.08   -82404.24  -30.03   0   -81304.49   76.82  250
+window: one  4.500   222  -10343.83   -92748.07  -33.20   0   -91510.13   83.08  250
+window: one  5.000   224  -10350.14  -103098.21  -37.06   0  -101720.23  172.89  250
+window: one  5.500   222  -10340.71  -113438.92  -40.24   0  -111925.56  226.52  250
+window: one  6.000   224  -10354.61  -123793.53  -44.81   0  -122139.03  223.29  250
+window: one  6.500   224  -10343.07  -134136.60  -48.01   0  -132344.40  268.13  250
+window: one  7.000   224  -10348.86  -144485.46  -51.90   0  -142552.98  444.80  250
+window: one  7.410   222   -8477.96  -152963.42  -54.33   0  -150920.62  451.17  250
+seconds: one  2269
+task: hypothesis  fitted_b_onset  on_time_onset  drop  drop_at_stimulus_onsets
+task: one  7.1861  7.1700     0.826     0.836
+wall 2270 s

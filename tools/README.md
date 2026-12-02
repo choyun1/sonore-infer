@@ -131,6 +131,12 @@ hypotheses), resumable, in parallel:
 
     python tools/run_seeds.py --out n03 --only n03 --seeds 0 --jobs 6
 
+`other_species/n03_summary.py` tabulates those runs (log odds, the drops
+at fitted and at stimulus onsets, the mixed task variable, the closed form
+with the target last and with one more triplet, hours per run):
+
+    python tools/other_species/n03_summary.py n03/n03
+
 ## Machine and timing
 
 | Script | What it does |
