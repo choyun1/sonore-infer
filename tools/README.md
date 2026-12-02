@@ -137,6 +137,17 @@ with the target last and with one more triplet, hours per run):
 
     python tools/other_species/n03_summary.py n03/n03
 
+## Rhythm prior (docs/design/rhythm-prior.md)
+
+`rhythm/rhythm_prior_candidates.py` scores candidate rhythm priors (the
+present one, and periodic, independent-mean, floored and discounted
+forms) at the tones' nominal onsets, with no fits: the rhythm prior's
+log odds of two streams over one for regular ABA- triplets, and N03's
+criterion and two-stream threshold.
+
+    python tools/rhythm/rhythm_prior_candidates.py aba --triplets 4 23 60
+    python tools/rhythm/rhythm_prior_candidates.py n03 --triplets 24 --memory 4
+
 ## Machine and timing
 
 | Script | What it does |
