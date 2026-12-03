@@ -10,7 +10,9 @@ never preferred, which the paper reports as not measurable.
 A row is left out, and listed, when either evidence estimate is unreliable:
 the Laplace approximation had to floor a Hessian eigenvalue (a flat
 direction, where its Gaussian is far wider than the posterior), or the
-importance-sampling estimate is not finite.
+importance-sampling estimate is not finite. With ``--keep-floored`` such rows
+are kept for the Laplace threshold instead (the importance-sampling threshold
+is then left blank for that condition, since its estimate there is not usable).
 
     python tools/bass/mistuning_thresholds.py coarse/f0-*_h*.txt fine/f0-*_h*.txt
 """
@@ -26,11 +28,12 @@ ROW = re.compile(r"\s*(\d+(?:\.\d+)?)" + r"\s+(-?(?:[\d.]+|inf|nan))" * 9 + r"\s
 FLOORED = re.compile(r"\s*note: floored Hessian eigenvalues H1 (\d+), H2 (\d+)")
 
 
-def read(path):
+def read(path, keep_floored=False):
     """(f0, harmonic, rows, left out) of one output file.
 
     ``rows`` maps each kept mistuning to its log odds (Laplace, importance
-    sampling); ``left out`` lists the mistunings dropped as unreliable.
+    sampling); ``left out`` lists the mistunings dropped as unreliable, or,
+    with ``keep_floored``, the unreliable mistunings kept for Laplace only.
     """
     f0 = harmonic = None
     rows, left_out = {}, []
@@ -48,6 +51,8 @@ def read(path):
                 left_out.append(percent)
     if f0 is None:
         raise ValueError(f"{path} is not an output of tools/bass/compare_mistuned_harmonic.py")
+    if keep_floored:
+        return f0, harmonic, rows, sorted(set(left_out))
     for percent in left_out:
         rows.pop(percent, None)
     return f0, harmonic, rows, sorted(set(left_out))
@@ -56,14 +61,22 @@ def read(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("outputs", nargs="+")
+    parser.add_argument(
+        "--keep-floored",
+        action="store_true",
+        help="keep rows with an unreliable evidence estimate for the Laplace threshold "
+        "(no importance-sampling threshold where any is kept)",
+    )
     args = parser.parse_args()
     conditions, left_out = {}, []
     for path in args.outputs:
-        f0, harmonic, rows, dropped = read(path)
+        f0, harmonic, rows, dropped = read(path, args.keep_floored)
         conditions.setdefault((f0, harmonic), {}).update(rows)
         left_out += [(f0, harmonic, percent) for percent in dropped]
+    action = "kept for Laplace only" if args.keep_floored else "left out"
     for f0, harmonic, percent in left_out:
-        print(f"left out: f0 {f0:g} Hz, harmonic {harmonic}, {percent:g}% (unreliable evidence estimate)")
+        print(f"{action}: f0 {f0:g} Hz, harmonic {harmonic}, {percent:g}% (unreliable evidence estimate)")
+    unreliable = {(f0, harmonic) for f0, harmonic, _ in left_out} if args.keep_floored else set()
     print("f0_hz  harmonic  n_mistunings  threshold_laplace  threshold_is  p_two_at_max")
     for (f0, harmonic), rows in sorted(conditions.items()):
         percents = sorted(rows)
@@ -71,10 +84,11 @@ def main():
         importance = [rows[percent][1] for percent in percents]
         tau_laplace = threshold(percents, probability_from_log_odds(laplace))
         tau_importance = threshold(percents, probability_from_log_odds(importance))
+        importance_text = "-" if (f0, harmonic) in unreliable else f"{tau_importance:.1f}"
         p_two = probability_from_log_odds(laplace[-1])
         print(
             f"{f0:5g}  {harmonic:8d}  {len(percents):12d}"
-            f"  {tau_laplace:17.1f}  {tau_importance:12.1f}  {p_two:12.3f}"
+            f"  {tau_laplace:17.1f}  {importance_text:>12s}  {p_two:12.3f}"
         )
 
 

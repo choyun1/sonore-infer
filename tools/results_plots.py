@@ -1655,6 +1655,88 @@ def reset_cusack(key="second", label="O03: Cusack et al. (2004), second sequence
     return figure(panels, label, legend)
 
 
+# T: timing in the likelihood
+
+# Moore et al. (1986) as drawn in Fig. 7D (left), read by pixel off the log axis: (f0, harmonic) -> listeners
+T01_LISTENERS = {
+    (100, 1): [5.0, 4.0, 5.0],
+    (100, 2): [5.0, 2.1, 1.9, 2.5],
+    (100, 3): [4.0, 4.0, 1.8, 1.0],
+    (200, 1): [1.4, 1.8, 2.0, 4.6],
+    (200, 2): [2.4, 1.3, 1.9, 2.0],
+    (200, 3): [1.4, 2.1, 1.3, 1.8],
+    (400, 1): [2.1, 2.0, 2.6, 0.8],
+    (400, 2): [1.5, 1.4, 2.0, 0.8],
+    (400, 3): [2.5, 1.9, 1.0, 0.8],
+}
+
+
+def t01_conditions(folder, pattern):
+    """{(f0, harmonic): {percent: (laplace, is)}} from data/T01/<folder>, floored rows kept."""
+    conditions = {}
+    for path in sorted(glob.glob(data("T01", folder, pattern))):
+        f0, harmonic, rows, _ = mistuning_thresholds.read(path, keep_floored=True)
+        conditions.setdefault((int(f0), harmonic), {}).update(rows)
+    return conditions
+
+
+def t01_thresholds():
+    """Thresholds per condition on a log axis: listeners, the baseline and both correlogram terms.
+
+    A term never at two sources on its grid is drawn just past the grid's last level."""
+    series = [
+        ("s5", "gammatone only (baseline)", t01_conditions("baseline", "f0-*.txt")),
+        ("s1", "+ rectified correlogram, sigma_r 4", t01_conditions("heldout", "*_autocorrelation_*.txt")),
+        ("s2", "+ linear correlogram, sigma_r 8", t01_conditions("heldout", "*_linear_*.txt")),
+    ]
+    series[1][2][(200, 1)] = t01_conditions("sweep", "*_autocorrelation_sigma4.txt")[(200, 1)]
+    conditions = [(f0, harmonic) for f0 in (100, 200, 400) for harmonic in (1, 2, 3)]
+    row_height, top = 26, 16
+    panel = Panel(
+        640,
+        top + row_height * len(conditions) + 40,
+        (0.7, 30),
+        (0, 1),
+        left=118,
+        right=20,
+        top=top,
+        bottom=40,
+        x_scale=math.log10,
+    )
+    parts = []
+    for value in (1, 2, 5, 10, 20):
+        x = panel.x(value)
+        parts.append(line_element("grid", x, x, top - 6, panel.plot_bottom))
+        parts.append(text_element("tick", x, panel.plot_bottom + 15, value, "middle"))
+    middle_x = (panel.left + panel.plot_right) / 2
+    label = "threshold (% of f0, log scale)"
+    parts.append(text_element("label", middle_x, panel.height - 6, label, "middle"))
+    for index, (f0, harmonic) in enumerate(conditions):
+        y = top + row_height * index + row_height / 2
+        label = f"{f0} Hz, h{harmonic}" + (" (fit)" if (f0, harmonic) == (200, 1) else "")
+        parts.append(text_element("tick", panel.left - 10, y + 4, label, "end"))
+        parts.append(line_element("grid", panel.left, panel.plot_right, y, y))
+        listeners = T01_LISTENERS[(f0, harmonic)]
+        mean = math.exp(sum(map(math.log, listeners)) / len(listeners))
+        parts.append(diamond(panel.x(mean), y, 7, f"Listeners: geometric mean {mean:.1f}%"))
+        for order, (color, name, loaded) in enumerate(series):
+            if (f0, harmonic) not in loaded:  # the linear term was not run at sigma_r 8 on 200/1
+                continue
+            rows = loaded[(f0, harmonic)]
+            mistunings = sorted(rows)
+            value = threshold(mistunings, probability_from_log_odds([rows[m][0] for m in mistunings]))
+            never = all(rows[m][0] < 0 for m in mistunings)
+            text = f"over {mistunings[-1]:g}%" if never else f"{value:.1f}%"
+            x = panel.x(mistunings[-1] * 1.1 if never else value)
+            offset = 4 * (order - 1)  # equal thresholds stay visible
+            parts.append(circle_element(f"marker {color}", x, y + offset, 4.5, f"{name}: {text}"))
+    panel.items = parts
+    legend = [(color, name, "dot") for color, name, _ in series] + [
+        ("", "listeners (Moore et al. 1986, geometric mean)", "diamond")
+    ]
+    return figure([panel], "T01 thresholds against listeners", legend)
+
+
 PLOTS = {
     "milestone-a-thresholds": threshold_ladder,
     "A01-gammatone-baseline": lambda: mistuning_grid("A01"),
@@ -1692,6 +1774,7 @@ PLOTS = {
     "R01-likelihood-slice": likelihood_slice,
     "R01-interval-coverage": interval_coverage,
     "R02-atypical-rooms": atypical_rooms,
+    "T01-thresholds": t01_thresholds,
 }
 
 

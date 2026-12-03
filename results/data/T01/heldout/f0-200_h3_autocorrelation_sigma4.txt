@@ -1,0 +1,11 @@
+f0 200 Hz, harmonic 3 mistuned; 6000 Adam steps at most, stopping at a rise under 0.5 over 1000, 128 samples, seed 0, gammatone cochleagram, cosine phases, whistle timing inferred, trajectories, harmonic timing inferred (through sonore_infer.scene), frequency floor 30 Hz, autocorrelation correlogram term, sigma_r 4 (lags to 35 ms every 5 samples)
+# transcribed from the PC run timing/step3 (one job per mistuning, rows merged here)
+log prior of structure: one source -2.05, two sources -4.54
+percent  logZ1_laplace  logZ1_is  ess1  logZ2_laplace  logZ2_is  ess2  log_odds_laplace  log_odds_is  seconds
+      1     -1008578.1  -1008578.3    16     -1008598.3  -1008597.9    15             -22.7        -22.1   6403.0
+      2     -1008600.6  -1008600.8    23     -1008628.6  -1008626.5     8             -30.4        -28.2   6410.2
+      3     -1008635.0  -1008635.1    26     -1008663.9  -1008659.3     2             -31.4        -26.7   7202.5
+      5     -1008722.4  -1008722.6    24     -1008634.1      -inf   nan              85.8         -inf   7516.1
+         note: floored Hessian eigenvalues H1 0, H2 3
+     10     -1008883.9  -1008885.7    13     -1008651.9      -inf   nan             229.6         -inf   6817.2
+         note: floored Hessian eigenvalues H1 0, H2 3

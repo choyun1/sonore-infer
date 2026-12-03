@@ -60,7 +60,7 @@ estimated.
 
 ## What has been done
 
-The work runs in six directions. Each has its design documents and its
+The work runs in seven directions. Each has its design documents and its
 results pages.
 
 | Direction | What it asks | Results |
@@ -70,12 +70,13 @@ results pages.
 | Online inference | The evidence accumulated window by window as the sound arrives, the buildup of streaming (Fig. 8F), and its reset after silence | [O01](../results/O01-online-buildup.md), [O02](../results/O02-online-speed.md), [O03](../results/O03-order-effects.md) |
 | Relative pitch | Whether the model hears the direction of a step between Shepard tones as Shepard's (1964) listeners did | [P01–P13](../results/README.md#experiments) |
 | Source and room | Whether a room's reverberation time can be told apart from the source from one sound | [R01](../results/R01-source-and-room.md), [R02](../results/R02-atypical-rooms.md) |
+| Timing in the likelihood | Whether a correlogram term in the likelihood, beside the cochleagram, brings the mistuned-harmonic thresholds to listeners', and whether timing or only finer frequency does it | [T01](../results/T01-timing-correlogram.md) |
 | Other species | Whether the same engine, given a starling's hearing, matches starlings' thresholds for hearing a time shift in ABA triplets (Itatani & Klump, 2014) | none yet ([design](design/other-species.md)) |
 
 The [results index](../results/README.md) lists every experiment with its
 result in one line, and what is planned next: more order effects in
-streaming (the previous trial's context, attention), and a likelihood that
-keeps timing and phase.
+streaming (the previous trial's context, attention), and the timing likelihood on
+Shepard's minor-third complex.
 
 ## Where things are
 

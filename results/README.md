@@ -136,6 +136,10 @@ What every experiment here shares unless its page says otherwise:
   P06), and whether the step between two is heard as up or down (P03, P08),
   compared with Shepard's listeners (P09). The options these needed are
   rechecked on earlier experiments (P07, P10, P13).
+- **T, timing in the likelihood.** Not in the paper. A correlogram term
+  added to the cochleagram's likelihood, and a linear control that carries
+  fine frequency but no timing, on the mistuned harmonic against listeners
+  (T01).
 
 ## Experiments
 
@@ -175,6 +179,7 @@ What every experiment here shares unless its page says otherwise:
 | [P13](P13-earlier-experiments-alone.md) | P07's mistuned harmonic and two notes, and ABA at 1, 3 and 6 semitones, with the 30 Hz floor or the threshold of hearing alone | Fig. 7D, Fig. 8D; none for two notes | first pass, one seed | The 30 Hz floor changes nothing (same modes; Laplace within 0.1); the threshold of hearing changes only 100/1, where two sources are never preferred up to 30%, as with dominance |
 | [R01](R01-source-and-room.md) | Source and room (RT60) from one sound | none in this paper | done | RT60 within 3%; 90% intervals cover 66% (overconfident) |
 | [R02](R02-atypical-rooms.md) | Atypical rooms, exponential room model | none in this paper | done | Biased like T20 × 3; time-reversed rooms do not fit |
+| [T01](T01-timing-correlogram.md) | Mistuned harmonic with a correlogram term (rectified, and linear control), σ_r fitted at 200/1 | none (listeners of Fig. 7D) | first pass, one seed; P06 not run | Both terms bring the held-out 200 and 400 Hz conditions to 1–4% (listeners 1.3–1.9%; cochleagram alone 4–13%); 100 Hz h2/h3 still 7.5% or more (listeners 2–3%); rectified and linear about the same, so the gain is not shown to be timing |
 
 ## Planned
 
@@ -223,7 +228,9 @@ document with its decisions for Cho before any run.
   section below).
 - **Timing in the likelihood** (Cho, 2026-10-18; design accepted
   2026-12-01, decisions T1 to T7:
-  [timing-likelihood.md](../docs/design/timing-likelihood.md)). The likelihood compares
+  [timing-likelihood.md](../docs/design/timing-likelihood.md)). First
+  pass on the mistuned harmonic done as [T01](T01-timing-correlogram.md);
+  next: P06's minor-third complex and P05 as a no-harm check. The likelihood compares
   BASS's cochleagram: 64 half-ERB channels from a magnitude spectrum,
   25 ms windows every 10 ms. It keeps no phase, so no phase locking,
   temporal fine structure or interaural time differences, and it smooths

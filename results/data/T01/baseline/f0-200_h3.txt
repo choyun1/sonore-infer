@@ -1,0 +1,18 @@
+f0 200 Hz, harmonic 3 mistuned; transcribed from the PC run timing/step2b
+percent  logZ1_laplace  logZ1_is  ess1  logZ2_laplace  logZ2_is  ess2  log_odds_laplace  log_odds_is  seconds
+      0        -9971.8   -9972.1    22        -9989.8   -9988.2     6             -20.5        -18.6    522.3
+      1        -9972.2   -9972.5    23        -9982.0   -9987.3     2             -12.3        -17.2    495.6
+         note: floored Hessian eigenvalues H1 0, H2 1
+      2        -9973.0   -9973.4    25        -9979.0      -inf   nan              -8.5         -inf    508.2
+         note: floored Hessian eigenvalues H1 0, H2 1
+      3        -9974.3   -9974.7    26        -9993.2   -9995.4     1             -21.4        -23.2    498.2
+         note: floored Hessian eigenvalues H1 0, H2 1
+      5        -9978.4   -9978.9    25        -9997.6  -10359.9     1             -21.7       -383.5    479.2
+         note: floored Hessian eigenvalues H1 0, H2 1
+      7        -9984.4   -9984.9    26       -10006.2  -16308.4     1             -24.3      -6325.9    484.2
+         note: floored Hessian eigenvalues H1 0, H2 1
+     10        -9996.5   -9997.2    25       -10012.5  -10008.7     3             -18.5        -14.0    480.9
+     15       -10022.5  -10023.6     7       -10018.4  -10018.7     7               1.5          2.5    478.7
+     20       -10057.5  -10059.5     8       -10028.2  -10028.9     7              26.8         28.1    475.9
+     30       -10126.2  -325868.3     1       -10056.2  -10056.8    11              67.5     315809.0    476.3
+         note: floored Hessian eigenvalues H1 2, H2 0

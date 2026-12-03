@@ -260,7 +260,8 @@ differentiation. Experiment B03 uses $\sigma_y = 5$ dB.
   al., Eq. 12), weights the channels by spectral dominance
   (`hearing.dominance_sigma`).
 - **Correlogram term, an option off by default** (design
-  timing-likelihood, T2 to T7; no results yet; `correlogram.Correlogram`,
+  timing-likelihood, T2 to T7; results in
+  [T01](../results/T01-timing-correlogram.md); `correlogram.Correlogram`,
   `correlogram.WithCorrelogram`). Each channel's gammatone output
   $g_c(t)$ is half-wave rectified, $h_c = \max(g_c, 0)$ (or not, for the
   linear control of T3). In time window $m$ (the cochleagram's: Hann
