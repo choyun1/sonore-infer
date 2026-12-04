@@ -1,354 +1,550 @@
 # Priors from natural sound statistics — design
 
 Status: **proposed, not accepted.** Written 2026-12-03 at Cho's request,
-after the project chat of that day: the model's priors have been chosen by
-hand and changed after misses (the timing likelihood, then the rhythm prior
-of PR #119), which is model engineering, not a test. Decisions are
-numbered G1 to G11 (G for grounding). AI-assisted (Claude); code as of
-`9d2dcc5`. Design only: nothing here is built or run.
+after the project chat of that day. Revised 2026-12-04, also at Cho's
+request: the first version used terms it did not define. Each claim now
+says what was measured, what it was compared with, which test was used, and
+what the result means for this project. Decisions are numbered G1 to G11
+(G for grounding). AI-assisted (Claude); code as of `9d2dcc5`. This is a
+design only. Nothing here is built or run.
 
-**How numbers and sources are marked.**
+**Why this note.** Until now the model's priors (its built-in beliefs about
+what sound sources are like) have been set by hand, and changed after a
+result missed: first a timing likelihood, then a new rhythm prior (PR #119,
+decisions M1 to M8, not accepted). Changing the model after each miss
+until it fits is model engineering. It does not test the model. This note
+proposes a rule for when the model may change, a fixed set of results
+every change is judged on, and a pilot that sets one prior, event timing,
+from recordings of natural sounds.
+
+**How sources are marked.**
 
 - **[paper §x]**: Cusimano, Hewitt & McDermott (2024), *Listening with
-  generative models*, Cognition 253, 105874. For this note I read in full
-  §2.6, §3.2.1, §4.3.4, §4.3.6, App. A.2 (temporal priors) and App. A's
-  section on fitting source priors to natural sounds.
-- **[abstract]**: read only the abstract or a summary of it, not the
-  full text.
+  generative models*, Cognition 253, 105874, in the project files. For
+  this note I read in full: §2.5 to §2.6 (how the paper compares its model
+  with listeners), §3.2.1 (lesions), §4.3.4 (learning), §4.3.6 (time),
+  App. A.2 (temporal priors), App. A's part on fitting priors to natural
+  sounds, Table A.2, and App. D (the comparison measure and its
+  statistics).
+- **[abstract]**: I read only the abstract or a summary of it.
 - **[measured]**: from a script or results page in this repository.
-- **[licence page]**: the licence as stated on the data provider's own
-  page or registry entry, seen on 2026-12-03 through a web search summary;
-  to be checked on the page itself before any download.
-- **[from memory]**: not checked for this note; to be checked before it is
-  relied on.
-- **[inference]**: mine, with its basis next to it.
+- **[licence page]**: the licence as stated on the provider's own page or
+  registry entry, seen on 2026-12-03 through a web search summary; to be
+  read on the page itself before any download.
+- **[from memory]**: not checked for this note.
+- **[inference]**: my reasoning, with its basis next to it.
+
+**Terms used throughout.**
+
+- **Log odds** (of two streams, or two sources): the natural log of how
+  much more probable the model finds the two-source explanation than the
+  one-source explanation, given the sound. Positive means it hears two.
+  +3 is about 20 to 1; +10 about 22 000 to 1.
+- **Rest**: the silence between the end of one event (one tone, one
+  syllable) and the start of the next event from the same source [paper
+  Eqns A.11 to A.12].
+- **st**: semitones, the frequency gap between the A and B tones in an
+  ABA sequence.
+- **Closed form**: computed directly from a formula at the stimulus's
+  known tone times, with no fitting of the model to the sound. Runs in
+  seconds. The tool `tools/rhythm/rhythm_prior_candidates.py` (on PR
+  #119's branch) does this for the timing prior.
 
 ## Decisions at a glance
 
 | Decision | Recommendation |
 |---|---|
-| G1. When the model may change | (A) Only for a stated structural reason, or a value measured from sound corpora by a fixed procedure; observer parameters calibrated once on a named datum; never to rescue one result; predictions written before each test |
-| G2. The benchmark set | (A) Nine items from existing results (§3), each with its listener or animal reference and a pass criterion stated now, known misses included |
-| G3. How a change is judged | (A) On all nine items, reported as a table of pass or miss with the numbers; no single weighted score |
-| G4. Which prior first | (A) Event timing (rests and durations): the one prior the paper set by hand that drives our misses |
-| G5. What counts as an event in a corpus | (B) One fixed onset and offset detector on recordings of one source, the same for every corpus; corpus annotations only as a check |
-| G6. Corpora for the pilot | (A) Four kinds (speech, music, environmental, birdsong), one open corpus each, licences recorded; no audio committed |
-| G7. Fitting and testing the form | (A) Fit each candidate form by marginal likelihood on half of each corpus and compare forms on the other half; PR #119's M2 to M4 become hypotheses tested this way |
-| G8. The sampling problem | (A) Report every corpus separately; a prediction counts only if it holds for all four; a difference between corpora is a prediction about experience |
-| G9. Whose exposure | (B) A second stage: fixed-site archives as the habitat, resampled by behaviour, and worn recordings where they exist; all unlabelled, so the model's own inference finds the events; robustness across the three is the test |
-| G10. Current work | Timing likelihood runs go on unchanged; PR #119 stays on hold; the starlings' next step is a starling corpus; N03's miss stays recorded as it is |
-| G11. Order of work | Accept this note; freeze the benchmark; corpora and event detector; fits; closed-form checks; then reruns |
+| G1. When the model may change | (A) Three kinds of change, each with one allowed route (§2). Never changed because one result missed. Expected results written down before each test |
+| G2. The fixed set of results | (A) Nine existing results, each with its listener or animal data and a pass rule written now, including the four that miss today |
+| G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept |
+| G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses |
+| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it |
+| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licences recorded, no audio committed |
+| G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half |
+| G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus |
+| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behaviour, and recordings from microphones the listener wears |
+| G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is |
+| G11. Order of work | Accept this note, freeze the nine results, gather corpora, fit, check in closed form, then rerun |
 
-## 1. The principle, and what is hand-set now
+## 1. What the paper already measured from sound, and what it showed
 
-The model rests on one assumption: hearing infers the sources most likely
-to have made a sound, under a generative model of how sources make sound
-[paper §1]. The paper's position is that the model's structure stands in
-for "ecological adaptation to natural scene statistics" (citing Młynarski &
-McDermott, 2019) and that sequence and spectral priors "could be learned
-from data" [paper §4.3.4]. This note takes that literally: the model's
-beliefs about sources should be measured from sound, not set to make an
-experiment come out.
+### 1.1 Which priors the paper fitted to recordings
 
-The paper already did this for part of the model. Its Gaussian-process
-priors (the spread and lengthscale of f0, amplitude and spectrum
-trajectories) were fitted by variational inference to about one minute of
-two-second clips: speech (PTDB-TUG), music (URMP), birdsong (SynthBirdsDB)
-and McDermott & Simoncelli's textures, conditioning on annotated onsets,
-offsets and f0 [paper App. A, "Gaussian process source priors"]. Two of
-its lesions bear on this note [paper §3.2.1]:
+The paper's model describes a sound as a few sources. Each source makes
+events (a tone, a syllable). Within an event, the f0 and the level follow
+smooth curves over time, and the spectrum is a smooth curve over
+frequency. These curves are drawn from Gaussian processes (GPs). Each GP
+has two numbers per source that matter here [paper App. A, Table A.2]:
 
-- **Uniform instead of fitted** GP priors did not change the aggregate
-  match to listeners (p = 0.30). The paper reads this as structure (events
-  with onsets and offsets, smooth trajectories) mattering more than the
-  fitted shapes.
-- **Fixed source parameters** (every source the same) made the match
-  worse (p < 0.01), including the context effects in sequential grouping.
+- **σ (variance)**: how far the curve wanders from its mean. For f0, a
+  small σ is a steady pitch, a large σ a pitch that moves a lot.
+- **ℓ (lengthscale)**: how quickly the curve changes. For f0, ℓ of 0.3 s
+  means the pitch can change within a third of a second; 5 s means it
+  drifts slowly.
 
-So a fitted prior may change little where the structure already does the
-work. That is a reason to start where it does not, which is timing.
+Each new source draws its own σ and ℓ from a prior, so the model expects
+some sources to be steady and others to wobble. That prior is what the
+paper fitted to recordings: it inferred scenes for about one minute of
+two-second clips, with one source per clip, and chose the prior that made
+those clips most probable [paper App. A, "Gaussian process source
+priors"]. The clips were speech (PTDB-TUG), music (URMP), birdsong
+(SynthBirdsDB) and noise textures (McDermott & Simoncelli's set). The
+result is concentrated. For example, the fitted prior puts the f0
+lengthscale's middle half between 0.31 and 5.5 s, with median 2.5 s
+[paper Table A.2, Q1 to Q3 from 5000 samples].
 
-What is set by hand now [paper Table A.1; results/README.md; design
-documents]:
+The paper did **not** fit the timing prior. That prior says how long a
+source's events and rests are and how regular they are. Its settings
+(written μ0 −1, λ0 0.5, α0 2.5, β0 1) were set by hand [paper Table A.1].
+§4 explains it.
 
-| Parameter | Value | Set by |
-|---|---|---|
-| Event timing: normal-gamma on each source's log rests and log durations | μ0 −1, λ0 0.5, α0 2.5, β0 1 | the paper, by hand; never fitted to sound |
-| Number of sources | Poisson, 1 per second | the paper, by hand |
-| Events per source | Geometric, p 0.5 | the paper, by hand |
-| GP means | uniform, bounds by hand | the paper |
-| Likelihood SD | 10 dB | BASS's code |
-| f0 floor | 30 Hz | this project (decision P13, 2026-11-06) |
-| Reset after silence | 0.5 s | this project (decision E12) |
-| Rhythm prior memory | 2 s (proposed, PR #119 M6) | this project, a placeholder |
-| Correlogram term's SD σ_r | fitted to one listener threshold | this project (decision T5) |
+### 1.2 What the paper's lesions showed
 
-Not every row is a belief about the world. The likelihood SD, σ_r, the
-decision noise of P09 and N03's criterion (decision N10) describe the
-listener's noise or decision, not sound sources, and no corpus can supply
-them. G1 treats them as their own class.
+A lesion here is a changed copy of the model, rerun on the same
+experiments to see whether the change matters [paper §2.6, §3.2.1].
+
+**The measure.** The paper ran 12 listening experiments from its Figs. 6
+to 8 [paper App. D.1 to D.12]: the continuity illusion, homophonic
+continuity, spectral completion, co-modulation masking release, frequency
+modulation, the mistuned harmonic, onset asynchrony, cancelled harmonics,
+frequency proximity, ABA bistability, buildup of streaming, and two
+effects of context. For each experiment it computes how far the model's
+results are from the listeners' [paper Eqn 3, App. D]:
+
+1. Correlate model and listener results across the experiment's
+   conditions, giving r. For threshold experiments this is a Spearman
+   (rank) correlation of thresholds. For experiments that report an
+   average judgement it is a Pearson correlation. For the few judged by
+   eye it is a Pearson correlation between cochleagrams.
+2. Compute the same correlation for a dummy model that just returns the
+   stimulus, as if it heard one source identical to the sound. Call it
+   r_baseline.
+3. Dissimilarity = (1 − r) / (1 − r_baseline), or 1 if r is not above
+   r_baseline. So 0 means the model matches listeners perfectly, and 1
+   means it does no better than the dummy.
+
+The "aggregate match" is this dissimilarity averaged over the 12
+experiments, with equal weight [paper App. D.13].
+
+**The test.** The paper resampled each experiment's data points 1000
+times (bootstrap), recomputed the average dissimilarity for the full model
+and for the lesioned model each time, and looked at the distribution of
+the difference between them [paper App. D.13]. The p-value asks whether
+the lesioned model is further from listeners than the full model by more
+than that resampling noise.
+
+**Lesion "Uniform".** For each GP (f0, level, spectrum), the prior on σ
+and ℓ was made uniform, instead of the shape fitted to recordings [paper
+App. D.14]. So a new source was as likely to have a slowly drifting pitch
+as a fast-wobbling one, anywhere within the allowed range. (The allowed
+range is presumably Table A.2's bounds, such as 0.1 to 10 s for the f0
+lengthscale; App. D.14 does not say [inference].) Result: the average
+dissimilarity did not increase; p = 0.30, so no evidence of a difference
+[paper §3.2.1.2]. The bar heights are in Fig. 9A, which I cannot read from
+the text.
+
+**Lesion "Fixed".** Every source was given the same settings: the most
+probable value of each prior, for timing and for the GPs [paper App.
+D.14]. So all sources had the same typical event length, the same
+regularity, and the same pitch and level wobble. Result: the average
+dissimilarity rose, p < 0.01, notably for grouping by frequency modulation
+and for the context effects in sequential grouping [paper §3.2.1.1, Fig.
+E.1].
+
+**What the paper concludes** [paper §3.2.1.2]: the match to listeners
+comes "more by the model's overall structure (e.g., events with discrete
+onsets/offsets, smooth amplitude trajectories) than by the fine-tuning of
+the source priors to everyday sounds". In plain terms: what matters is
+*what kinds of things* the model believes in (sounds come from sources,
+sources make separate events, curves within an event are smooth, different
+sources can differ). The exact distribution of how smooth, fitted from
+recordings, did not matter on these 12 experiments.
+
+**What it means for this project** [inference from the above]:
+
+- Refitting the GP priors to new corpora is unlikely to move our results,
+  because a flat prior did as well as a fitted one on experiments much
+  like ours (several are the same: mistuned harmonic, ABA, buildup).
+- Two limits on that reading. "No evidence of a difference" over 12
+  experiments of simple synthetic tones is not proof of no difference;
+  natural sounds could separate the two. And the Fixed lesion fixed the
+  timing prior together with the GP priors, so its effect cannot be put
+  down to timing alone.
+- The timing prior was never fitted, and never lesioned on its own. It is
+  where measuring from sound has not been tried, and where our misses
+  are (§4, G4).
+
+### 1.3 What is set by hand now
+
+| Setting | Value | What it does | Set by |
+|---|---|---|---|
+| Timing prior (normal-gamma on log rests and log durations) | μ0 −1, λ0 0.5, α0 2.5, β0 1 | How long a source's rests and events are expected to be, and how regular (§4) | The paper, by hand |
+| Number of sources | Poisson, 1 per second | How many sources a scene is expected to have | The paper, by hand |
+| Events per source | Geometric, p 0.5 | How many events a source is expected to make | The paper, by hand |
+| GP means | Uniform, bounds by hand | The range of average f0, level | The paper, by hand |
+| Likelihood SD | 10 dB | How far the cochleagram may differ from the rendered scene before a fit is penalized: the listener's internal noise | BASS's code |
+| f0 floor | 30 Hz | The lowest f0 a harmonic source may have | This project (decision P13) |
+| Reset after silence | 0.5 s | After this much silence, the online model forgets its current scene | This project (decision E12) |
+| Rhythm memory τ_m | 2 s, proposed | How long past rests count when predicting the next | PR #119 (M6), a placeholder |
+| Correlogram SD σ_r | Fitted to one listener threshold | Like the likelihood SD, for the timing likelihood | This project (decision T5) |
+
+Some rows are beliefs about sound sources (timing prior, number of
+sources, f0 floor). Others describe the listener's own noise or decision
+rule (likelihood SD, σ_r, P09's decision noise, N03's criterion from
+decision N10). No recording can supply the second kind, because they are
+properties of the listener, not of sound. G1 gives them their own route.
 
 ## 2. The rule (G1)
 
 ### G1. When the model may change
 
-- **(A) Three classes, each with its own route:**
-  1. *Structure* (what a source, an event or a scene is): changed only for
-     a reason stated in terms of how sounds are made, before the change is
-     tested, and preferably checked against corpora (G7).
-  2. *Priors on sources* (beliefs about the world): set only from
-     corpus statistics by a procedure fixed in advance (G5 to G8).
-  3. *Observer parameters* (noise, criterion): calibrated once on one
-     named datum, with every other item held out (as T5 and N10 already
-     do), then frozen.
+- **(A) Three kinds of change, each with one allowed route:**
+  1. *Structure*, what the model believes exists (sources, events,
+     smooth curves, a shared beat): changed only for a reason about how
+     sounds are made, written before the change is tested. Where possible
+     the reason is checked on recordings (G7). Example: "sources often
+     repeat a pattern of rests" is a claim about sound that a corpus can
+     support or not.
+  2. *Priors on sources*, the numbers inside the structure: set only from
+     recordings, by a procedure fixed before the numbers are seen (G5 to
+     G8).
+  3. *Listener parameters* (internal noise, decision criterion): set once
+     from one named listener result, with every other result left out of
+     the setting and used only to test it. T5 already does this for σ_r
+     (set on one mistuned-harmonic threshold, tested on the other eight
+     conditions), and N10 for N03's criterion (set on the birds' 0 st
+     threshold, tested at 6 and 12 st). Then frozen.
 
-  In every class: never changed because one result missed. Before each
-  test the model is frozen at a commit, and the expected result on every
-  benchmark item (G2) is written in the PR before any run.
+  For all three: never changed because one result missed. Before each
+  test, the model is frozen at a commit, and the PR states what it is
+  expected to give on each of the nine results of G2, before any run.
 - **(B) As (A), but priors may also be fitted to listener data** when no
-  corpus is available.
+  recordings are available.
 
-**Recommendation: (A).** (B) is how the project drifted. Where no corpus
-exists, the prior stays at the paper's value and the gap is reported.
+**Recommendation: (A).** (B) is how the project drifted. Where no
+recordings exist, a prior stays at the paper's value and the gap is
+reported. Existing hand-set values stay until recordings replace them, and
+are labelled as hand-set on the Methods page. None is refitted to past
+results.
 
-Existing hand-set values stay until a corpus replaces them, labelled as
-hand-set on the Methods page. None is refitted to past results.
+**What it means for us:** a miss stays a miss until something measured
+from sound, or a structural reason stated in advance, changes it.
 
-## 3. The benchmark set (G2, G3)
+## 3. The fixed set of results (G2, G3)
 
-### G2. The benchmark set
+### G2. The fixed set of results
 
-- **(A) Nine items**, from results already in the repository, spread over
-  unrelated phenomena, with the reference and a pass criterion fixed now:
+- **(A) Nine results already in the repository**, spread over unrelated
+  effects, each with its reference data and a pass rule written now:
 
-| # | Item (results) | Reference | Pass criterion | Now |
+| # | Result (page) | Reference data | Pass rule | Today |
 |---|---|---|---|---|
-| 1 | Mistuned harmonic, 9 conditions ([A08](../../results/A08-ten-seeds.md)) | Moore, Glasberg & Peters (1986), via paper Fig. 7D: about 1–5% of f0 | Thresholds rank like listeners' across f0 (Spearman, as the paper does), and 100 Hz harmonic 1 within 2x of listeners | Ranks near the paper's; **100/1 at 25%: miss** |
-| 2 | ABA streaming map ([C02](../../results/C02-aba-streaming.md)) | van Noorden (1975) via paper Fig. 8D | One stream at 1 st, two from 6 st (3 st not scored: listeners are near the boundary) | Pass |
-| 3 | Buildup of streaming ([O01](../../results/O01-online-buildup.md)) | Paper Fig. 8F listeners | Log odds rise over the first seconds at 4 and 8 st | Pass |
-| 4 | Reset after silence ([O03](../../results/O03-order-effects.md)) | Cusack et al. (2004) Exp. 3; Beauvois & Meddis (1997) | After 1 s of silence, buildup restarts | Pass only with the E12 reset rule; without it, miss |
-| 5 | Identical tones stay one stream | Sense, and Bendixen et al. (2010) [abstract]: regularity does not by itself segregate | 0-semitone ABA one stream at 60 triplets | Rhythm prior alone +228 at 60 triplets (PR #119 §2): **projected miss** after about 30 s [estimate in PR #119] |
-| 6 | Shepard pairs ([P12](../../results/P12-shepard-seeds.md)) | Shepard (1964) Group I | P(up) at 5 steps within 0.1 of 0.53, and no more than half the pairs at P(up) 0 or 1 | 0.40–0.43, and **overconfident: miss** |
-| 7 | Two simultaneous notes ([B04](../../results/B04-two-notes-seeds.md)) | None graded; sense | Fifth and tritones two notes at 0 ms; octave one | Pass (a sense check, not a listener comparison) |
-| 8 | One Shepard tone ([P01](../../results/P01-shepard-one-tone.md)) | Shepard (1964) §I: one tone | One harmonic source preferred | **Miss** with default options (whistles win at 7 of 10) |
-| 9 | Starlings' time shift ([N03](../../results/N03-starling-task.md)) | Itatani & Klump (2014) Fig. 1B: about 11, 14, 16 ms | 6 st within 2x of 14 ms, with the criterion from 0 st (N10) | **46 ms: miss** |
+| 1 | Mistuned harmonic, 9 conditions: how far a harmonic must be mistuned before it is heard as a separate tone ([A08](../../results/A08-ten-seeds.md)) | Moore, Glasberg & Peters (1986), as shown in paper Fig. 7D: about 1–5% of f0 | Thresholds in the same rank order as listeners' (Spearman correlation, as the paper uses), and the 100 Hz, harmonic 1 threshold within 2x of listeners' | Rank order near the paper's model; **100 Hz harmonic 1 at 25% against about 1–5%: miss** |
+| 2 | ABA streaming: one stream or two by tone gap and rate ([C02](../../results/C02-aba-streaming.md)) | van Noorden (1975), as shown in paper Fig. 8D | Log odds negative (one stream) at 1 st, positive (two) from 6 st. 3 st not scored: listeners are near the boundary there | Pass |
+| 3 | Buildup: two streams become more likely as an ABA sequence goes on ([O01](../../results/O01-online-buildup.md)) | Listeners in paper Fig. 8F | Log odds rise over the first seconds at 4 and 8 st | Pass |
+| 4 | Reset: after a silence, buildup starts again ([O03](../../results/O03-order-effects.md)) | Cusack et al. (2004), Exp. 3; Beauvois & Meddis (1997) | After 1 s of silence, the log odds start again from where a fresh sequence starts | Pass only with E12's reset rule; without it, miss |
+| 5 | Identical tones (ABA at 0 st) stay one stream | Common sense, and Bendixen et al. (2010) [abstract]: a regular rhythm does not by itself split a sequence | Log odds negative at 60 triplets (about 19 s) | **Projected miss**: the timing prior alone gives +228 for two streams at 60 triplets, and the full model is projected to flip to two streams after about 30 s (PR #119 §2, an estimate) |
+| 6 | Shepard pairs: is the step between two Shepard tones heard as up or down ([P12](../../results/P12-shepard-seeds.md)) | Shepard (1964), Group I listeners | P(up) at 5 steps within 0.1 of listeners' 0.53, and at most half of the 90 pairs with P(up) exactly 0 or 1 | P(up) 0.40–0.43, and **too certain (most pairs 0 or 1): miss** |
+| 7 | Two simultaneous notes ([B04](../../results/B04-two-notes-seeds.md)) | No graded listener data; common sense | Two notes for the fifth and the tritones starting together; one for the octave | Pass (a sanity check, not a listener comparison) |
+| 8 | One Shepard tone alone ([P01](../../results/P01-shepard-one-tone.md)) | Shepard (1964) §I: heard as one tone | One harmonic source preferred over separate whistles | **Miss**: whistles win at 7 of 10 tones |
+| 9 | Starlings' time-shift task ([N03](../../results/N03-starling-task.md)) | Itatani & Klump (2014), Fig. 1B: delay thresholds about 11, 14, 16 ms at 0, 6, 12 st | 6 st threshold within 2x of 14 ms, with the criterion set at 0 st (N10) | **46 ms: miss** |
 
-  R01 and R02 (source and room) use a different model and compare with
-  the true RT60, not listeners; they are left out.
+  Left out: R01 and R02 (source and room). They use a different model and
+  are compared with the true reverberation time, not with listeners.
 - **(B) Every results page.** More coverage, but several pages are steps
-  toward another page (A01 to A04), and the cost of a full rerun grows
-  with each.
+  toward a later one (A01 to A04 build up to A05), and each page adds
+  rerun cost.
 
-**Recommendation: (A).** Items are added only with their criterion and the
-model's predicted result written before the run.
+**Recommendation: (A).** A result is added to the set only with its pass
+rule and the model's expected outcome written before it is run.
 
 ### G3. How a change is judged
 
-- **(A) The table above, rerun:** pass or miss per item, with the number.
-  A change is kept if it turns no pass into a miss; a gain on one item does
-  not pay for a loss on another.
-- **(B) One aggregate score**, the paper's dissimilarity averaged over
-  items [paper §2.5, Eqn 3].
+- **(A) The table above, rerun:** pass or miss on each of the nine, with
+  the numbers. A change is kept only if no pass becomes a miss. A gain on
+  one result does not pay for a loss on another.
+- **(B) One average score**: the paper's dissimilarity (§1.2) averaged
+  over the nine.
 
-**Recommendation: (A).** An aggregate needs weights, another free choice,
-and hides which item moved. The paper's score can be reported beside it.
+**Recommendation: (A).** An average needs weights, which is another free
+choice, and it hides which result moved. The paper's average can be shown
+beside the table.
 
-Cost is not known yet: the first full rerun records the PC hours for each
-item. Items 5 and 9 have closed forms (PR #119's tool) and can be checked
-in seconds for any rhythm prior [measured: PR #119 §2 and §4].
+Rerun cost is not known yet. The first full rerun records the PC hours for
+each result. Results 5 and 9 have closed forms and can be checked in
+seconds for any timing prior [measured: PR #119 §2 and §4].
 
-## 4. The rhythm prior pilot (G4 to G9)
+## 4. The timing prior pilot (G4 to G9)
+
+### 4.1 The timing prior, in plain terms
+
+Each source in the model has two hidden numbers for its rests (and,
+separately, two for its event durations) [paper App. A.2, Eqns A.9 to
+A.10]:
+
+- a **typical rest**, on a log scale (μ): whether the source's events come
+  quickly or slowly;
+- a **regularity** (λ, the inverse of the spread of log rests): whether
+  every rest is about the same, as in a metronome, or they vary, as in
+  speech.
+
+Each rest is drawn around the source's typical value with that spread.
+The prior over the two numbers is a normal-gamma with four settings:
+
+- μ0 = −1: across sources, the typical rest is centred on e^−1 = 0.37 s.
+- α0 = 2.5, β0 = 1: how regular sources are expected to be, and how
+  variable that is across sources.
+- λ0 = 0.5: how widely typical rests spread around 0.37 s. In this prior
+  that spread also shrinks as regularity grows, so a source with very
+  regular short rests (such as 40 ms, far from 0.37 s) is judged less
+  likely than its regularity alone would say. PR #119 (M3) calls this
+  "the mean coupled to the precision".
+
+Three things follow from this prior, all relevant to the misses
+[measured: PR #119 §1 and §2]:
+
+- Only the set of rests counts, not their order. A source whose rests go
+  40, 40, 120, 40, 40, 120 ms (a gallop) is scored as irregular, however
+  long it repeats.
+- All past rests count forever. A long, perfectly regular sequence makes
+  the model ever more certain about that source.
+- The two together push ABA towards two streams with time even at 0 st,
+  where the A and B tones are identical (result 5): two metronomes become
+  very certain; one galloping source never does.
 
 ### G4. Which prior first
 
-- **(A) Event timing:** the normal-gamma on log rests and log durations.
-  The paper never fitted it (§1), and it decides items 4, 5 and 9: it is
-  the cause in O03 (decision E8) and sets N03 [measured: N03 page; PR #119
-  §2].
-- **(B) The GP priors**, refitted to our own corpora. The paper found
-  fitted against uniform made no difference to its aggregate (§1).
-- **(C) The number of sources** (Poisson rate).
+- **(A) The timing prior.** The paper never fitted it (§1.1). It is the
+  cause of three misses or near-misses: the reset (result 4, found as the
+  cause by decision E8), identical tones (result 5) and the starlings
+  (result 9) [measured: N03 page; PR #119 §2].
+- **(B) The GP priors**, refitted to our own corpora. The paper's
+  Uniform lesion suggests this would change little (§1.2).
+- **(C) The number of sources** (the Poisson rate).
 
 **Recommendation: (A).**
 
-### G5. What counts as an event in a corpus
+### G5. How to find events in a recording
 
-The model's event is a stretch of sound from one source between an onset
-and an offset; the rest is the silence before the next onset [paper
-Eqns A.9–A.12]. A corpus has to be cut into such events.
+To measure rests, a recording must be cut into events: where each starts
+and stops. This must happen for one source at a time, since rests belong
+to a source.
 
-- **(A) Each corpus's own annotations**: notes for music, syllables for
-  birdsong, syllables or words for speech. Each corpus then brings its own
-  unit, a free choice per corpus.
-- **(B) One detector for every corpus**: onsets and offsets from the
-  cochleagram envelope of a single-source recording, with its threshold
-  and minimum gap fixed once, before any statistic is seen.
-  Annotations, where they exist, only check it.
-- **(C) The model's own inference**: run the scene model on each
-  recording and read the events it infers. The most faithful (a listener
-  never gets labels), but costly, and circular until checked.
+- **(A) Each corpus's own labels**: note times for music, syllables for
+  birdsong, syllables or words for speech. But each corpus then defines an
+  event its own way (is a speech event a syllable or a word?), a free
+  choice per corpus that can shift the statistics.
+- **(B) One detector for every corpus**: on a recording of one source,
+  mark an onset when the level rises above a threshold and an offset when
+  it falls below, with a minimum gap. Its two or three settings are fixed
+  once, before any rest statistic is looked at. Labels, where a corpus has
+  them, are only used to check the detector.
+- **(C) The model itself**: run the scene model on each recording and
+  take the events it infers. Closest to what a listener does (nobody
+  gives a listener labels), but slow, and circular until checked.
 
-**Recommendation: (B) for the pilot**, checked against (A) where a corpus
-has annotations, and (C) as the second stage (G9).
+**Recommendation: (B) for the pilot**, checked against (A) where labels
+exist, and (C) later (G9).
 
-### G6. Corpora for the pilot
+**What a result means:** if (B) and (A) give similar rest distributions on
+the corpora that have labels, the detector can be trusted on corpora that
+do not.
+
+### G6. Which recordings
 
 One open corpus of single sources per kind. Licences from the providers'
-pages where marked; the rest to check before download.
+pages where marked; the rest to check before any download.
 
 | Kind | Candidate | Licence | Why |
 |---|---|---|---|
-| Speech | LibriSpeech, a subset (one talker per file) | CC BY 4.0 [from memory: OpenSLR]; MFA word and phone alignments exist (Zenodo 2619474; a mirror states CC BY 4.0) | Read speech; alignments check the detector. Conversational speech would differ; noted, not in the pilot |
-| Music | URMP (one instrument per stem, note annotations), used by the paper | **Not found**: the site asks for a registration form and a citation [licence page] | Separate stems give one source per file. If its terms do not allow derived statistics to be published, MAESTRO (piano, aligned MIDI, CC BY-NC-SA 4.0 [from memory]) instead |
-| Environmental | Single-label clips from FSD50K (footsteps, knocking, dripping, hammering) | Per clip CC0, CC BY or CC BY-NC [from memory] | Rhythmic everyday sources |
+| Speech | LibriSpeech, a subset (one talker per file) | CC BY 4.0 [from memory: OpenSLR]. Word and phone timings made with the Montreal Forced Aligner exist (Zenodo 2619474; one mirror states CC BY 4.0) | Read speech, with timings to check the detector. Conversation would differ; noted, not in the pilot |
+| Music | URMP: each instrument recorded separately, with note times. The paper used it | **Not found.** The site asks for a registration form and a citation [licence page] | One instrument per file is one source. If its terms do not allow publishing numbers derived from it, MAESTRO instead (piano, with aligned note times, CC BY-NC-SA 4.0 [from memory]) |
+| Everyday sounds | FSD50K clips with one label each: footsteps, knocking, dripping, hammering | Per clip CC0, CC BY or CC BY-NC [from memory] | Everyday sources with a rhythm |
 | Birdsong | xeno-canto, one species at a time, focal recordings (2184 *Sturnus* recordings listed [xeno-canto genus page]) | Per recording, mostly CC BY-NC-SA [from memory] | Also the starling corpus (G10) |
 
 Rules, as for BASS's code (licence check, 2026-10-16): no audio is
-committed. The repository holds a manifest (recording IDs, URLs, licence
-of each), the scripts, and the derived statistics. Prefer CC0 and CC BY;
-where a corpus is non-commercial, only derived numbers are published, and
-the manifest says so. Whether summary statistics of NC recordings may sit
-in an MIT repository is for Cho to decide [inference: they are numbers
-about the recordings, not copies of them; not legal advice].
+committed. The repository holds a list of recordings (IDs, URLs, the
+licence of each), the scripts, and the numbers derived from them. Prefer
+CC0 and CC BY. For non-commercial (NC) corpora, only derived numbers are
+published, and the list says so. Whether numbers derived from NC
+recordings may sit in an MIT-licensed repository is for Cho to decide
+[inference: they describe the recordings and are not copies of them; not
+legal advice].
 
-### G7. Fitting and testing the form
+### G7. How to fit the timing prior, and test its form
 
-- **(A) Marginal likelihood, held out.** Split each corpus by recording
-  (and talker or bird) into halves. On the first, fit each candidate
-  timing prior's hyperparameters by maximizing the marginal likelihood of
-  its event sequences, as the paper fitted its GP priors [paper App. A].
-  On the second, compare forms by log likelihood per rest. The candidates
-  are PR #119's:
-  - exchangeable (now) against periodic with up to 3 positions (M2);
-  - mean coupled to the precision (now) against independent (M3);
-  - unlimited memory against discounted with time constant τ_m (M4).
+The fit and the test both use the same quantity: **how probable the prior
+makes the rests actually observed.** For one source, multiply together
+the probability the prior gives each rest, averaged over the source's
+unknown typical rest and regularity. This is the marginal likelihood. Its
+log, divided by the number of rests, is the average log probability per
+rest. Higher means the prior predicts real rests better.
 
-  Each fit gives μ0, the spreads, α0, β0 and τ_m with intervals from a
-  bootstrap over recordings.
-- **(B) Moments only:** take the mean and spread of log rests per corpus
-  and set the normal-gamma from them, with no test of form.
+- **(A) Fit on one half, test on the other.** Split each corpus into two
+  halves by recording (and by talker or bird, so that no talker is in
+  both).
+  - *Fit:* on the first half, choose each candidate form's settings (μ0,
+    the spreads, α0, β0, and τ_m where the form has one) to make the
+    observed rests most probable. This is how the paper fitted its GP
+    priors [paper App. A].
+  - *Test:* on the second half, compute the average log probability per
+    rest under each fitted form. The form with the higher value predicts
+    unseen natural rests better. A bootstrap over recordings gives the
+    uncertainty of each setting and of each difference between forms.
+  - *Candidate forms*, from PR #119:
+    - order ignored (now) against a repeating pattern of up to 3 rest
+      lengths (M2), which would let a gallop count as regular;
+    - typical rest tied to regularity (now) against independent of it
+      (M3);
+    - all past rests counting forever (now) against old rests fading
+      with time constant τ_m (M4): a rest τ_m seconds old counts e^−1 =
+      0.37 as much as the latest one.
+- **(B) Averages only:** take the mean and spread of log rests in each
+  corpus and set the prior from them, with no test of which form fits.
 
-**Recommendation: (A).** It makes PR #119's structural choices testable on
-sound instead of on our own results. τ_m then means how long a natural
-source's rhythm stays predictable, a property of sources. Listeners' own
-integration window, several seconds for texture statistics and longer for
-variable textures (McWalter & McDermott, 2018 [abstract]), becomes a
-check, not a fit.
+**Recommendation: (A).** It turns PR #119's structural ideas into claims
+about natural sound that the recordings can support or reject, instead of
+choosing them by how they change our own results.
 
-What corpora are expected to show [abstract-level sources]: speech
-envelopes peak near 5 Hz and Western music near 2 Hz, with speech
-consistent across 9 languages (Ding et al., 2017); rhythms in music and
-in nightingale song cluster at small integer ratios, but not in zebra
-finches (Roeske et al., 2020); listeners' rhythm priors peak at integer
-ratios and differ between US listeners and the Tsimane, matching their
-music (Jacoby & McDermott, 2017). So μ0 is likely to differ between corpora
-and periodic forms to fit music and some birdsong better than speech
-[inference from these abstracts].
+**What a result means for us:**
+
+- If the repeating-pattern form predicts held-out rests better than
+  order-ignored, sources in nature do repeat rest patterns, which is the
+  structural reason G1 asks for.
+- τ_m is then a property of sound: how long a natural source's rhythm
+  stays predictable. Listeners' own averaging window can be compared
+  with it but is not used to set it. McWalter & McDermott (2018)
+  [abstract] found listeners average texture statistics over several
+  seconds, and longer for more variable textures.
+- The fitted forms go into the closed-form checks of results 5 and 9.
+
+**What the corpora may show** [abstract-level sources; the expectations
+are my inference from them]: speech level fluctuates fastest near 5 Hz and
+Western music near 2 Hz, with speech similar across 9 languages (Ding et
+al., 2017), so typical rests should differ between speech and music.
+Rhythms in music and in nightingale song cluster at small integer ratios
+(1:1, 1:2), but not in zebra finch song (Roeske et al., 2020), so the
+repeating-pattern form may fit music and some birdsong better than speech.
+Listeners' own rhythm priors peak at integer ratios and differ between US
+listeners and the Tsimane in a way that matches each group's music (Jacoby
+& McDermott, 2017), which is direct evidence that this prior is learned
+from what one hears.
 
 ### G8. The sampling problem
 
-No one has the distribution of sounds over a lifetime, the listener
-included: a brain also learns from a finite, biased sample.
+No one has the full set of sounds a listener hears in a lifetime, and the
+listener's brain also learned from a limited, biased sample. So the
+question is not which corpus is "true", but whether the conclusions depend
+on the corpus.
 
-- **(A) Robust statistics, sensitivity as a test, differences as
-  predictions.** Fit every corpus separately and an equal-weight pool. A
-  benchmark prediction counts only if it holds with every corpus's prior.
-  Where it flips between corpora, the experiment depends on experience,
-  and that dependence is a prediction to test on listeners with different
-  histories (musicians, speakers of tonal languages, other species).
-- **(B) One pooled corpus** as "natural sound".
+- **(A) Fit each corpus separately**, and also a pool with equal weight
+  per corpus. Run the closed-form checks (results 5 and 9) with each
+  fitted prior. A prediction counts only if it comes out the same (same
+  pass or miss, same sign of log odds) with all four. If it differs
+  between corpora, the result depends on what the listener has heard.
+  That is then a prediction for listeners with different histories:
+  musicians, speakers of tonal languages, other species.
+- **(B) One pooled corpus** treated as "natural sound".
 
-**Recommendation: (A).** The pool's weights are themselves a choice; (A)
-reports them rather than hiding them.
+**Recommendation: (A).** The pool's weights are themselves a choice. (A)
+shows them instead of hiding them.
 
-### G9. Whose exposure: fixed sites, wearers, and behaviour
+### G9. Whose sound exposure
 
-Cho raised continuous recordings at one place over weeks to a year, and
-then the catch (2026-12-03): no animal sits at one point round the clock.
-What it hears is the habitat's soundscape filtered by its behaviour: where
+Cho first raised long recordings at one place over weeks to a year, then
+pointed out the catch (2026-12-03): no animal sits at one point round the
+clock. What it hears is the place's sound filtered by its behaviour: where
 it goes, when it is active, how close it gets to each source, and its own
-and its group's calls. So there are three kinds of sample, each wrong in a
+calls and its group's. So there are three kinds of sample, each wrong in a
 different way:
 
 | Kind | Example | Access and licence | What it gets wrong |
 |---|---|---|---|
-| Fixed site | Australian Acoustic Observatory (A2O): continuous recordings at fixed sites across Australia, two-hour FLAC files | CC BY 4.0 [licence page] | No behaviour: every hour and every distance weighted alike. The habitat, not the listener |
-| | MBARI Pacific Ocean Sound (AWS Open Data): continuous hydrophone, Monterey Bay | CC BY 4.0 [licence page] | As above; a marine habitat |
-| Carried by the listener (humans) | HomeBank: daylong child-worn audio, mostly LENA recorders | Raw audio for consortium members only; a redacted set is public [HomeBank site and VanDam et al., 2016, abstract-level] | Children in homes, mostly; restricted |
-| | Ego4D: head-worn video, part with audio | Ego4D licence agreement, by application [secondary pages; agreement not read] | Selected activities; not daylong |
-| Carried by the listener (birds) | Microphone backpacks, 0.75 g, on small songbirds (Gill et al., 2016, *Methods Ecol. Evol.*; on zebra finches) and on free-living jackdaws (Stowell, Benetos & Gill, arXiv 1612.05489) [abstract-level] | Some data on Dryad; licences per dataset, not checked | Dominated by the wearer's own calls and body sounds; few species; none on starlings found |
+| Fixed site | Australian Acoustic Observatory (A2O): continuous recordings at fixed sites across Australia, in two-hour files | CC BY 4.0 [licence page] | No behaviour: every hour and every distance weighted alike. The habitat, not the listener |
+| | MBARI Pacific Ocean Sound (AWS Open Data): continuous hydrophone, Monterey Bay | CC BY 4.0 [licence page] | The same; a marine habitat |
+| Worn by a human | HomeBank: daylong recordings worn by children, mostly on LENA recorders | Raw audio for members of its consortium only; a redacted set is public [HomeBank site; VanDam et al., 2016, abstract] | Mostly children at home; restricted |
+| | Ego4D: head-worn video, part with audio | Ego4D licence agreement, by application [secondary pages; agreement not read] | Chosen activities; not daylong |
+| Worn by a bird | Microphone backpacks of 0.75 g on small songbirds (Gill et al., 2016, *Methods Ecol. Evol.*, zebra finches) and on free-living jackdaws (Stowell, Benetos & Gill, arXiv 1612.05489) [abstract] | Some data on Dryad; licences not checked | Dominated by the wearer's own calls and body sounds; few species; none on starlings found |
 | Curated clips | G6's corpora | G6 | Chosen by people for being clean single sources |
 
-All the fixed-site and worn recordings are mixtures: nothing labels which
+All the fixed-site and worn recordings are mixtures: nothing says which
 sound came from which source.
 
-- **(A) Use them in the pilot**, with a detector or separator.
-- **(B) A second stage, with robustness across kinds as the test.** The
-  model infers the scenes (G5 (C)), the priors are refitted from the
-  inferred events, and the loop repeats until it settles (empirical
-  Bayes); listeners also learn from mixtures only. Run it on (i) a fixed
-  site, (ii) the same site resampled by a behavioural weighting (activity
-  hours, and level scaled by a distance distribution), stated in advance
-  from the species' published behaviour, and (iii) worn recordings where
-  they exist. As in G8, a prediction counts only if it holds across the
-  three; where it does not, behaviour is part of the answer.
+- **(A) Use them in the pilot**, with a detector or a source separator.
+- **(B) A second stage.** The model infers the scenes in these recordings
+  (G5 (C)), the timing prior is refitted from the inferred events, and
+  the two steps repeat until the prior stops changing. (This is called
+  empirical Bayes; it is how a listener who only ever hears mixtures could
+  learn.) Run it on (i) a fixed site, (ii) the same site reweighted by
+  the animal's behaviour, with weights for activity hours and for distance
+  to sources taken in advance from published behaviour of the species,
+  and (iii) worn recordings where they exist. As in G8, a prediction
+  counts only if it comes out the same on all three. Where it does not,
+  behaviour is part of the answer.
 
-**Recommendation: (B).** A fixed site is a bound on the habitat, not the
-listener's sample. For starlings, introduced and widespread in south-east
-Australia [from memory], A2O sites there are the candidate habitat; which
-sites hear starlings is to be checked, and no starling-borne recordings
-were found.
+**Recommendation: (B).** A fixed site bounds what the habitat offers; it
+is not the listener's sample. Starlings are introduced and widespread in
+south-east Australia [from memory], so A2O sites there are candidates for
+a starling's habitat. Which sites record starlings is still to be checked,
+and I found no recordings from starling-worn microphones.
 
 ## 5. What happens to current work (G10)
 
 ### G10. Current work
 
 - **Timing likelihood (T1 to T7):** no change. The held-out runs
-  (`queue_step3.ps1`, sent 2026-12-02) go on. σ_r is an observer
-  parameter calibrated on one threshold with the rest held out, which G1
-  (A) allows.
-- **Rhythm prior (PR #119, M1 to M8):** on hold, left open. Its form
-  choices M2 to M4 become G7's candidates; M6's τ_m comes from G7, not
-  from listeners; M1's four checks become benchmark items 4, 5 and 9 plus
-  G7's held-out test. Its tool `tools/rhythm/rhythm_prior_candidates.py`
-  scores any fitted prior in closed form and is reused for the checks.
+  (`queue_step3.ps1`, sent 2026-12-02) go on. σ_r is a listener parameter
+  set on one threshold with the others left out, which G1 (A) allows.
+- **Rhythm prior (PR #119, M1 to M8):** on hold, left open. Its forms M2
+  to M4 become G7's candidates. M6's τ_m comes from G7, not from listener
+  data. M1's four checks become results 4, 5 and 9 and G7's held-out
+  test. Its tool scores any fitted prior in closed form.
 - **Starlings:** N03's miss stays recorded as it is. The next step is the
-  same model with timing priors from starling song (xeno-canto *Sturnus
-  vulgaris*, then A2O), not more task modelling. Expected outcome, stated
-  now: still a miss. PR #119 §4 found that no per-source rhythm prior with
-  bounded memory brings the 6-semitone threshold near 14 ms, because a
-  delay moves the B stream's long rests about 7 times less in log terms
-  than one stream's short rests. A corpus prior cannot change that scale
-  [inference from PR #119 §4]. If the corpora show sources in a scene
-  sharing a beat (likely in music, uncertain in a dawn chorus), that
-  becomes the structural reason G1 asks for to try a shared beat (M2
-  (D)).
-- **Other hand-set values** (likelihood SD, source rate, reset rule):
-  not touched by this pilot; each is a later candidate under G1.
+  same model with the timing prior fitted to starling song (xeno-canto,
+  then A2O), not more modelling of the birds' task.
+  **Expected outcome, written now: still a miss.** The reason, from PR
+  #119 §4: in the birds' task the B tone comes late by a few ms. Heard as
+  one stream, B's rest before it is 40 ms, so a 14 ms delay changes that
+  rest by about a third (log(54/40) = 0.30). Heard as two streams, B's
+  rest is 280 ms, and the same delay changes it by 5% (log(294/280) =
+  0.049), about 6 times less. Any timing prior that judges each source's
+  rests on their own therefore needs a delay several times longer once
+  the tones form two streams. The birds' threshold rises only 1.2-fold
+  from 0 to 6 st. A prior fitted to starling song changes the numbers but
+  not this ratio [inference]. If the corpora show that sources in a scene
+  share a beat (likely in music, unknown in a dawn chorus), that is the
+  structural reason G1 asks for to try timing judged across sources (PR
+  #119's M2 (D)).
+- **Other hand-set values** (likelihood SD, number of sources, reset
+  rule): not touched by this pilot. Each is a later candidate under G1.
 
 ## 6. Order of work (G11)
 
-1. Cho accepts or changes G1 to G11. Benchmark (§3) frozen at that
-   commit, with the "Now" column checked against the results pages.
-2. Corpus manifests with licences checked on each provider's page;
-   downloads to Cho's PC, not committed.
-3. The event detector (G5 B), its settings fixed, checked against
-   LibriSpeech alignments and URMP or MAESTRO notes.
-4. Fits and held-out form comparison (G7) per corpus, with bootstraps.
-   A results page, ID to be assigned.
-5. Closed-form checks of benchmark items 5 and 9 with each corpus's
-   prior, predictions written first.
-6. Code: the fitted prior as an option, off by default (as M7 (B)); then
-   reruns of items 2, 3 and 4 on the PC, predictions written first.
-7. Starling corpus, then G9's second stage.
+1. Cho accepts or changes G1 to G11. The nine results (§3) are frozen at
+   that commit, with the "Today" column checked against their pages.
+2. Lists of recordings, with each licence read on the provider's page.
+   Downloads go to Cho's PC and are not committed.
+3. The event detector (G5 (B)), its settings fixed, checked against
+   LibriSpeech's word and phone timings and URMP's or MAESTRO's note
+   times.
+4. Fits and held-out comparison of forms (G7), per corpus, with
+   bootstraps. A results page, its ID to be assigned.
+5. Closed-form checks of results 5 and 9 with each corpus's prior,
+   expected outcomes written first.
+6. Code: the fitted prior as an option, off by default (as PR #119's M7
+   (B)); then reruns of results 2, 3 and 4 on the PC, expected outcomes
+   written first.
+7. The starling corpus, then G9's second stage.
 
 ## 7. Literature read for this note
 
 - Cusimano, Hewitt & McDermott (2024): the sections listed at the top, in
   full.
-- Młynarski & McDermott (2019), *PNAS* 116(50):25355, grouping cues
-  derived from co-occurrence of features in natural sounds; humans weight
-  cues by how informative they are in natural sound [abstract].
+- Młynarski & McDermott (2019), *PNAS* 116(50):25355 [abstract]. They
+  learned local spectro-temporal features from natural sounds, measured
+  which features occur together, and derived grouping cues from that:
+  some known (harmonicity, common onset) and some new. Listeners relied on
+  each cue in proportion to how informative it is in natural sound.
 - McDermott & Simoncelli (2011), *Neuron* 71(5):926: implemented in
   sonore (`sonore.texture`); not reread for this note.
 - McWalter & McDermott (2018), *Current Biology* 28(9):1405 [abstract].
@@ -358,15 +554,15 @@ were found.
   30(18):3544 [abstract].
 - Bendixen et al. (2010), JASA 128(6):3658 [abstract, via PR #119].
 
-sonore already has tools for several statistics in this line (texture
-statistics, modulation spectra after Singh & Theunissen 2003, room
-statistics after Traer & McDermott 2016, random spectrograms after
-McDermott, Wrobleski & Oxenham 2011), but nothing on event timing.
+sonore already measures several statistics of this kind: texture
+statistics, modulation spectra (after Singh & Theunissen, 2003), room
+statistics (after Traer & McDermott, 2016), and random spectrograms (after
+McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
 
 ## 8. Questions for Cho
 
 1. G1 to G11 as recommended, or changes?
-2. The benchmark's pass criteria (§3): are they the right bar, item by
-   item? They are fixed once accepted.
-3. Non-commercial corpora (MAESTRO, much of xeno-canto): publish derived
-   statistics from them, or keep to CC0 and CC BY only?
+2. The pass rules in §3: is each the right bar? They are fixed once
+   accepted.
+3. Non-commercial corpora (MAESTRO, much of xeno-canto): publish numbers
+   derived from them, or keep to CC0 and CC BY only?
