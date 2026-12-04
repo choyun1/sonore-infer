@@ -1,6 +1,7 @@
 # Sounds and spectrograms on the results pages — design
 
-Status: **proposed** (2026-12-04), not yet accepted. Decisions are numbered
+Status: **accepted by Cho on 2026-12-04** (V1 to V9 as recommended; see
+the last section). Decisions are numbered
 V1 to V9 (V9 added the same day at Cho's request). A pilot built as recommended is on the
 [A05 page](../../results/A05-full-model.md#listen); nothing else is built.
 AI-assisted (Claude); code as of `8c3f772`.
@@ -21,7 +22,7 @@ next to it. **[estimate]**: my estimate, with its basis.
 
 ## Decisions at a glance
 
-| Decision | Recommendation |
+| Decision | Accepted |
 |---|---|
 | V1. What each page gives | (A) For a few stimuli of the experiment: the stimulus; per hypothesis, the best-fit scene and each of its sources alone; per hypothesis, two posterior draws. Once per page: prior draws of each hypothesis |
 | V2. Which spectrogram | (A) The model's own cochleagram (the representation its likelihood compares), on one dB scale per page |
@@ -264,4 +265,5 @@ its reply before the run, with the same gate.
 
 ## Accepted
 
-Nothing yet.
+Cho accepted V1 to V9 as recommended on 2026-12-04, after hearing the
+A05 pilot, and merged PR #122.
