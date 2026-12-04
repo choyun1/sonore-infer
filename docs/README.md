@@ -3,12 +3,40 @@
 Every design document follows the same pattern: the problem, numbered
 decisions with options and a recommendation, and a closing section recording
 what Cho accepted and when. Code and docstrings cite decisions by their
-number (for example "design C3 (B)").
+number (for example "design C3 (B)"). Every document, design or
+results, follows the [writing rule](#writing-rule-every-claim-says-what-it-means) below.
 
 [overview.md](overview.md) says what the project is for and how it is
 built, and [methods.md](methods.md) defines the models and the inference
 engine mathematically. Both are also the first pages of the project
 website (see [`website/`](../website/README.md)).
+
+## Writing rule: every claim says what it means
+
+Applies to every document in the repository: design documents, results
+pages, overview, methods, READMEs (Cho, 2026-12-04). Each claim:
+
+1. **Defines its quantities.** Say what a number is and its units: log odds
+   of what over what, a threshold in % of f0, a p-value of which
+   comparison. Define a term the first time it is used on the page
+   (lesion, closed form, held out, prior on what).
+2. **Names the comparison and the test.** What was compared with what,
+   on which conditions, by which measure or statistical test, and where
+   it comes from (a script, a results page, a section or figure of a
+   paper).
+3. **Says what the result means for this project.** What it changes,
+   supports or rules out here, and its limits.
+4. **Is plain.** No sentences written to sound like maxims (for example
+   "a gain on one result does not pay for a loss on another"); say the
+   concrete thing instead ("a change that fixes one result and breaks
+   another is not kept").
+
+Example. Not: "Uniform instead of fitted GP priors did not change the
+aggregate match to listeners (p = 0.30)." But: what was made uniform (the
+prior on each source's GP variance and lengthscale), what the match is
+(the paper's dissimilarity, averaged over 12 experiments), what the
+p-value tests (a bootstrap of the difference between the two models),
+and what follows for us.
 
 ## Design documents, by direction
 
@@ -36,6 +64,7 @@ has its own design documents, tools and results.
 | | [design/relative-pitch-group-iii.md](design/relative-pitch-group-iii.md): Group III's errors at small steps as noise on the heard interval, after experiment P09 | P24-P26 | 2026-11-02 |
 | | [design/relative-pitch-seeds.md](design/relative-pitch-seeds.md): Shepard pairs on other seeds, run as experiment P12 | P27 | 2026-11-01 |
 | **Other species** | [design/other-species.md](design/other-species.md): the same engine with another species as the observer, starting with European starlings hearing ABA sequences | N1-N8 | 2026-12-01 |
+| **Testing the model** (across directions) | [design/model-testing.md](design/model-testing.md): what "the model" is (the default configuration, with a register of parts marked BASS or added), what may justify changing it, and nine reference tests every change is checked on | G1-G3, G12 | 2026-12-04 |
 
 ## Names used across the code
 
@@ -48,7 +77,7 @@ has its own design documents, tools and results.
 - **Decision numbers** carry the letter of their document: D (design-v1),
   B (milestone-b), R (source-reverb), C (milestone-c), O (online),
   S (online-speed), E (order-effects), L (live-input), P (relative-pitch),
-  N (other-species), T (timing-likelihood).
+  N (other-species), T (timing-likelihood), G (model-testing; G4 to G11 in a design to follow).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, O01–O03,
   P01–P12, R01, R02; pages in [`results/`](../results/README.md)) and share
   letters with decision numbers, which have none (B1),
