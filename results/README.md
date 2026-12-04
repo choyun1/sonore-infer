@@ -12,6 +12,10 @@ command that made them, and what is still open.
 
 Conventions on every page:
 
+- **Every claim says what it means**, as the
+  [writing rule](../docs/README.md#writing-rule-every-claim-says-what-it-means)
+  sets out: it defines its quantities, names what was compared with what
+  and by which test, and says what the result means for this project.
 - **Paper values are read by eye** from the paper's figures, unless a page
   says otherwise. No figures are copied here; see the paper for them.
 - **Thresholds** are in % of f0 and use Eqn 2 of the paper, read as
