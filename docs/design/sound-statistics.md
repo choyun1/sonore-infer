@@ -180,14 +180,14 @@ A.10]:
 
 - a **typical rest**, on a log scale (μ): whether the source's events come
   quickly or slowly;
-- a **regularity** (λ, the inverse of the spread of log rests): whether
+- a **regularity** (τ, the precision of log rests: one over their variance): whether
   every rest is about the same, as in a metronome, or they vary, as in
   speech.
 
 Each of a source's rests is then drawn independently: its log is normal,
-with mean μ and standard deviation 1/√λ [paper Eqn A.9]. For example, with
-μ = log(0.2 s) and 1/√λ = 0.1, most rests fall between about 0.16 and
-0.24 s (within two standard deviations, e^±0.2); with 1/√λ = 0.5, between
+with mean μ and standard deviation 1/√τ [paper Eqn A.9]. For example, with
+μ = log(0.2 s) and 1/√τ = 0.1, most rests fall between about 0.16 and
+0.24 s (within two standard deviations, e^±0.2); with 1/√τ = 0.5, between
 about 0.07 and 0.54 s.
 The prior over the two numbers is a normal-gamma with four settings:
 
@@ -199,6 +199,42 @@ The prior over the two numbers is a normal-gamma with four settings:
   regular short rests (such as 40 ms, far from 0.37 s) is judged less
   likely than its regularity alone would say. PR #119 (M3) calls this
   "the mean coupled to the precision".
+
+In equations (the same as [methods.md §1.2](../methods.md), and
+`priors.NormalGammaMarginal`), for one source with log rests
+$x_j = \log r_j$, $j = 1, \dots, k$:
+
+$$
+\tau \sim \mathrm{Gamma}(\alpha_0, \text{rate } \beta_0), \qquad
+\mu \mid \tau \sim \mathcal{N}\!\left(\mu_0,\ \frac{1}{\lambda_0 \tau}\right), \qquad
+x_j \mid \mu, \tau \sim \mathcal{N}\!\left(\mu,\ \frac{1}{\tau}\right) \text{ independently.}
+$$
+
+Here $\mathcal{N}(m, v)$ is a normal with mean $m$ and variance $v$. The
+variance of $\mu$ is $1/(\lambda_0 \tau)$: it shrinks as $\tau$ grows,
+which is the coupling just described. $\lambda_0$ acts as a number of
+pseudo-rests: the prior counts as much as $\lambda_0 = 0.5$ observed
+rests at $\mu_0$. Under the prior the mean of $\tau$ is
+$\alpha_0 / \beta_0 = 2.5$, a typical standard deviation of log rests of
+about $1/\sqrt{2.5} = 0.63$.
+
+After $k$ rests with mean $\bar x$ and sum of squared deviations
+$S = \sum_j (x_j - \bar x)^2$, the posterior over $(\mu, \tau)$ is again
+normal-gamma, with
+
+$$
+\lambda_k = \lambda_0 + k, \qquad
+\mu_k = \frac{\lambda_0 \mu_0 + k \bar x}{\lambda_k}, \qquad
+\alpha_k = \alpha_0 + \frac{k}{2}, \qquad
+\beta_k = \beta_0 + \frac{S}{2} + \frac{\lambda_0 k (\bar x - \mu_0)^2}{2 \lambda_k}.
+$$
+
+$\mu_k$ is the estimate of the typical log rest: a weighted average of
+$\mu_0$ (weight $\lambda_0$) and the observed mean (weight $k$). The
+estimate of the regularity is $\alpha_k / \beta_k$. These formulas
+contain only $k$, $\bar x$ and $S$, so the order of the rests does not
+change them (the first point below), and every rest counts with weight
+1 however old it is (the second point).
 
 Three things follow from this prior, all relevant to the misses
 [measured: PR #119 §1 and §2]:
@@ -214,7 +250,8 @@ Three things follow from this prior, all relevant to the misses
   - *Heard as two streams*, the A tones alone have every rest 120 ms, and
     the B tones alone every rest 280 ms. Each stream is perfectly regular.
     By the second point, each new identical rest raises the model's
-    estimate of that stream's regularity (λ), so it predicts the next rest
+    estimate of that stream's regularity (τ: $\alpha_k/\beta_k$ grows because
+    $S$ stays 0 while $k$ grows), so it predicts the next rest
     ever more sharply, and the probability it gives each new rest keeps
     rising.
   - *Heard as one stream*, the rests are 40, 40, 120 ms, repeating. By the
@@ -294,24 +331,61 @@ detector):
 1. Before any rest is heard, the prior gives a probability density for
    r1. With the paper's settings it is centered on 0.37 s and broad.
 2. After r1 is heard, the model updates its estimate of this source's
-   typical rest μ and regularity λ, and gives a density for r2. After r1
+   typical rest μ and regularity τ, and gives a density for r2. After r1
    and r2, a density for r3; and so on. Each is a Student-t on the log
-   rest, in closed form [paper Eqns A.9 to A.10; `priors.NormalGammaMarginal`].
+   rest, in closed form [paper Eqns A.9 to A.10; `priors.NormalGammaMarginal`]:
+
+   $$
+   x_{k+1} \mid x_{1:k} \sim t_{2\alpha_k}\!\left(\mu_k,\ \frac{\beta_k (\lambda_k + 1)}{\alpha_k \lambda_k}\right),
+   $$
+
+   a Student-t with $2\alpha_k$ degrees of freedom, location $\mu_k$ and
+   squared scale $\beta_k (\lambda_k + 1)/(\alpha_k \lambda_k)$, with
+   $\lambda_k, \mu_k, \alpha_k, \beta_k$ from §2.1 after the first $k$
+   rests ($k = 0$ gives the prior's own settings). Its log density at $x$ is
+
+   $$
+   \log\Gamma\!\left(\alpha_k + \tfrac12\right) - \log\Gamma(\alpha_k)
+   - \tfrac12 \log(2\pi\alpha_k s_k^2)
+   - \left(\alpha_k + \tfrac12\right) \log\!\left(1 + \frac{(x - \mu_k)^2}{2\alpha_k s_k^2}\right),
+   \qquad s_k^2 = \frac{\beta_k (\lambda_k + 1)}{\alpha_k \lambda_k}.
+   $$
 3. The score of the source is the sum of the logs of these densities at
    the rests actually observed: log p(r1) + log p(r2 | r1) + ... +
-   log p(rn | r1, ..., rn−1). (This sum equals the log of the marginal
-   likelihood: the probability of all n rests, averaged over every
-   possible μ and λ, weighted by the prior.)
+   log p(rn | r1, ..., rn−1). In symbols, with $x_j = \log r_j$,
+
+   $$
+   L(\text{source}) = \sum_{j=1}^{n} \log p(x_j \mid x_{1:j-1})
+   = \log p(x_{1:n}),
+   $$
+
+   the log of the marginal likelihood: the probability density of all n
+   log rests, averaged over every possible μ and τ, weighted by the prior.
+   It has the closed form of methods.md §1.2:
+
+   $$
+   \log p(x_{1:n}) = \log\Gamma(\alpha_n) - \log\Gamma(\alpha_0) + \alpha_0 \log\beta_0
+   - \alpha_n \log\beta_n + \tfrac12 \log\frac{\lambda_0}{\lambda_n} - \tfrac{n}{2}\log 2\pi.
+   $$
 4. The score of a corpus is the sum over its sources, divided by the
-   total number of rests: the average log density per rest, in nats.
+   total number of rests: the average log density per rest, in nats,
+
+   $$
+   \bar L(\text{corpus}; \theta) = \frac{\sum_{s} L(s)}{\sum_{s} n_s},
+   \qquad \theta = (\mu_0, \lambda_0, \alpha_0, \beta_0),
+   $$
+
+   where the sums run over the corpus's sources $s$, source $s$ has $n_s$
+   rests, and $L(s)$ is computed with settings $\theta$.
 
 A prior whose predictions are close to the rests that actually come next
 scores higher. A difference of 0.1 nats per rest means one prior gives
 the observed rests, on average, e^0.1 = 1.1 times the density the other
 gives.
 
-The settings fitted are μ0, λ0, α0 and β0 (§2.1), and τ_m where a form
-has one.
+The settings fitted are θ = (μ0, λ0, α0, β0) (§2.1), and τ_m where a
+form has one: the fit chooses the values that maximize $\bar L$ on the
+fitting half.
 
 - **(A) Fit on one half, test on the other.** Split each corpus into two
   halves by recording (and by talker or bird, so that no talker is in
@@ -330,7 +404,12 @@ has one.
       (M3);
     - all past rests counting forever (now) against old rests fading
       with time constant τ_m (M4): a rest τ_m seconds old counts e^−1 =
-      0.37 as much as the latest one.
+      0.37 as much as the latest one. In the §2.1 updates, each past rest
+      $j$ gets weight $w_j = e^{-(t - t_j)/\tau_m}$, where $t_j$ is when
+      it ended and $t$ is now; $k$ becomes $\sum_j w_j$, $\bar x$ the
+      weighted mean and $S$ the weighted sum of squared deviations. The
+      score in step 3 is still the sum of the log predictive densities,
+      but it no longer equals a single closed-form marginal likelihood.
 - **(B) Averages only:** take the mean and spread of log rests in each
   corpus and set the prior from them, with no test of which form fits.
 
