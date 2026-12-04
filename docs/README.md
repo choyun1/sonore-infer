@@ -36,8 +36,7 @@ aggregate match to listeners (p = 0.30)." But: what was made uniform (the
 prior on each source's GP variance and lengthscale), what the match is
 (the paper's dissimilarity, averaged over 12 experiments), what the
 p-value tests (a bootstrap of the difference between the two models),
-and what follows for us. [sound-statistics.md §1.2](design/sound-statistics.md#12-what-the-papers-lesions-showed)
-is written this way.
+and what follows for us.
 
 ## Design documents, by direction
 
@@ -65,7 +64,7 @@ has its own design documents, tools and results.
 | | [design/relative-pitch-group-iii.md](design/relative-pitch-group-iii.md): Group III's errors at small steps as noise on the heard interval, after experiment P09 | P24-P26 | 2026-11-02 |
 | | [design/relative-pitch-seeds.md](design/relative-pitch-seeds.md): Shepard pairs on other seeds, run as experiment P12 | P27 | 2026-11-01 |
 | **Other species** | [design/other-species.md](design/other-species.md): the same engine with another species as the observer, starting with European starlings hearing ABA sequences | N1-N8 | 2026-12-01 |
-| **Priors from sound** (across directions) | [design/sound-statistics.md](design/sound-statistics.md): the rule for when the model may change, a fixed benchmark set, and the event-timing prior measured from speech, music, environmental and bird corpora | G1-G12 | G1-G3 2026-12-04; G4-G12 proposed |
+| **Testing the model** (across directions) | [design/model-testing.md](design/model-testing.md): what "the model" is (the default configuration, with a register of parts marked BASS or added), what may justify changing it, and nine reference tests every change is checked on | G1-G3, G12 | 2026-12-04 |
 
 ## Names used across the code
 
@@ -78,7 +77,7 @@ has its own design documents, tools and results.
 - **Decision numbers** carry the letter of their document: D (design-v1),
   B (milestone-b), R (source-reverb), C (milestone-c), O (online),
   S (online-speed), E (order-effects), L (live-input), P (relative-pitch),
-  N (other-species), T (timing-likelihood), G (sound-statistics).
+  N (other-species), T (timing-likelihood), G (model-testing; G4 to G11 in a design to follow).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, O01–O03,
   P01–P12, R01, R02; pages in [`results/`](../results/README.md)) and share
   letters with decision numbers, which have none (B1),
