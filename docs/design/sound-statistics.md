@@ -56,7 +56,7 @@ from recordings of natural sounds.
 | Decision | Recommendation |
 |---|---|
 | G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason (§2); never because one result missed; expected results written down before each test |
-| G2. The fixed set of results | (A) Nine existing results, each with its listener data and a pass rule written now, including the four that miss today |
+| G2. The fixed set of results | (A) Nine existing results that are rerun after every change to the model (the other results stay as recorded), each with its listener data and a pass rule written now, including the four that miss today |
 | G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept |
 | G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses |
 | G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it |
@@ -270,6 +270,11 @@ rule fixed in advance at a factor of 2, it is a miss.
 | 7 | Two simultaneous notes ([B04](../../results/B04-two-notes-seeds.md)) | No graded listener data; common sense | Two notes for the fifth and the tritones starting together; one for the octave | Pass (a sanity check, not a listener comparison) |
 | 8 | One Shepard tone alone ([P01](../../results/P01-shepard-one-tone.md)) | Shepard (1964) §I: heard as one tone | One harmonic source preferred over separate whistles | **Miss**: whistles win at 7 of 10 tones |
 | 9 | Starlings' time-shift task ([N03](../../results/N03-starling-task.md)) | Itatani & Klump (2014), Fig. 1B: delay thresholds about 11, 14, 16 ms at 0, 6, 12 st | 6 st threshold within 2x of 14 ms, with the criterion set at 0 st (N10) | **46 ms: miss** |
+
+  Results not in the nine are kept as they are. Each page stays in
+  `results/`, with the commit of the model it was run with. They are
+  simply not rerun automatically after every change to the model; one is
+  rerun when someone wants to know how a change affects it.
 
   Left out: R01 and R02 (source and room). They use a different model and
   are compared with the true reverberation time, not with listeners.
