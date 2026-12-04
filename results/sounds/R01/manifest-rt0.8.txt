@@ -1,0 +1,7 @@
+rt0.8-stimulus	stimulus, RT60 0.8 s, sonore's default source, run 20	0.0
+# rt0.8: RT60 5/50/95% 0.793 0.805 0.818 s, 36 RT60 points, 693 s; picture scale -10 to 55 dB (stimulus peak 49.5 dB)
+# rt0.8: best point RT60 0.808 s (mass 0.13), band correlation 6.9 ERB, time correlation 102 ms, sd 11.4 dB (truth 8.78, 154, 14.1)
+rt0.8-fit	best fit in a room of RT60 0.808 s	0.0
+rt0.8-fit-source	best fit: the source alone (dry)	0.0
+rt0.8-posterior-0	posterior draw 0: RT60 point 0.795 s, levels from its Laplace Gaussian	0.0
+rt0.8-posterior-1	posterior draw 1: RT60 point 0.800 s, levels from its Laplace Gaussian	0.0

@@ -1,0 +1,6 @@
+1-9-stimulus	stimulus, tone 1 then tone 9 (8 steps clockwise)	0.0
+# 1-9 harmonic up 77.8->135.5: fit steps 2306, elbo -9636.6, variational -9633.9, structure -2.73, shift 1.441 ERB, 1357 s
+1-9-harmonic-up-fit	best fit, harmonic up 77.8->135.5	0.0
+# 1-9 harmonic up 77.8->135.5: posterior draws picked from 256 variational importance draws, effective sample size 1.4, 2 distinct
+1-9-harmonic-up-posterior-0	posterior draw 0, harmonic up 77.8->135.5	0.0
+1-9-harmonic-up-posterior-1	posterior draw 1, harmonic up 77.8->135.5	0.0

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import torch
 from sound_files import write_contact_sheet, write_spectrogram, write_wav
 
@@ -40,11 +41,17 @@ def posterior_draws(evidence, n_draws: int, generator: torch.Generator) -> tuple
     proportional to weight (sampling-importance-resampling); the weights'
     effective sample size, 1 / sum of squared normalized weights; and how many
     distinct draws were picked. ``evidence`` is an ``Evidence`` (Laplace
-    proposal) or a ``VariationalEvidence`` (variational proposal)."""
-    weights = torch.softmax(evidence.log_weights, 0)
-    picked = torch.multinomial(weights, n_draws, replacement=True, generator=generator).tolist()
+    proposal) or a ``VariationalEvidence`` (variational proposal). Draws whose log weight is not finite
+    (the model gives them zero probability) are never picked; when no draw has
+    a finite weight, no draws are returned and the effective sample size is 0."""
+    finite = torch.isfinite(evidence.log_weights).nonzero().flatten()
+    if len(finite) == 0:
+        return [], 0.0, 0
+    weights = torch.softmax(evidence.log_weights[finite], 0)
+    picked = torch.multinomial(weights, n_draws, replacement=True, generator=generator)
     ess = float(1.0 / (weights**2).sum())
-    return [evidence.draws[i] for i in picked], ess, len(set(picked))
+    chosen = finite[picked].tolist()
+    return [evidence.draws[i] for i in chosen], ess, len(set(chosen))
 
 
 class Listening:
@@ -58,6 +65,7 @@ class Listening:
         low_db: float,
         high_db: float,
         sound_end: float | None = None,
+        full_scale: float | None = None,
     ):
         """``sound_end`` [s], if given, ends every stimulus-window WAV file there (the
         pictures keep the whole window), to keep long stimuli within the size
@@ -65,6 +73,7 @@ class Listening:
         self.out, self.cochleagram, self.fs = out, cochleagram, fs
         self.low_db, self.high_db = low_db, high_db
         self.sound_end = sound_end
+        self.full_scale = full_scale
         self.lines: list[str] = []
 
     def picture(self, waveform: torch.Tensor, title: str = "") -> str:
@@ -72,18 +81,18 @@ class Listening:
         times = self.cochleagram.window_times(waveform.shape[-1])
         return write_spectrogram(None, level, self.cochleagram.cfs, times, self.low_db, self.high_db, title)
 
-    def write(self, name: str, what: str, waveform: torch.Tensor, cut: bool = True) -> float:
+    def write(self, name: str, what: str, waveform: torch.Tensor | np.ndarray, cut: bool = True) -> float:
         """Write ``name``.wav and ``name``.svg; return the dB the WAV file was turned down.
 
         The WAV file ends at ``sound_end`` if one was given and ``cut`` is true.
         """
-        waveform = waveform.detach()
+        waveform = torch.as_tensor(waveform).detach()
         self.out.mkdir(parents=True, exist_ok=True)
         (self.out / f"{name}.svg").write_text(self.picture(waveform), encoding="utf-8")
         samples = waveform.numpy()
         if cut and self.sound_end is not None:
             samples = samples[: round(self.sound_end * self.fs)]
-        turned_down = write_wav(self.out / f"{name}.wav", samples, self.fs)
+        turned_down = write_wav(self.out / f"{name}.wav", samples, self.fs, self.full_scale)
         self.lines.append(f"{name}\t{what}\t{turned_down:.1f}")
         print(f"{name}: {what}" + (f" (turned down {turned_down:.1f} dB)" if turned_down else ""), flush=True)
         return turned_down

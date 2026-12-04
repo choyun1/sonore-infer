@@ -1,0 +1,5 @@
+# 1-9 whistles×6 down: fit steps 2092, elbo -9693.1, variational -9684.8, structure -18.88, shift -0.541 ERB, 769 s
+1-9-whistles-down-fit	best fit, whistles×6 down	0.0
+# 1-9 whistles×6 down: posterior draws picked from 256 variational importance draws, effective sample size 1.0, 1 distinct
+1-9-whistles-down-posterior-0	posterior draw 0, whistles×6 down	0.0
+1-9-whistles-down-posterior-1	posterior draw 1, whistles×6 down	0.0

@@ -55,9 +55,15 @@ VIRIDIS = np.array(
 )
 
 
-def write_wav(path: Path, waveform: np.ndarray, fs: int) -> float:
-    """Write ``waveform`` (model units) to ``path``; return the dB it was turned down (0 if none)."""
-    full_scale = REFERENCE_RMS * 10 ** (FULL_SCALE_DB / 20) * math.sqrt(2)
+def write_wav(path: Path, waveform: np.ndarray, fs: int, full_scale: float | None = None) -> float:
+    """Write ``waveform`` (model units) to ``path``; return the dB it was turned down (0 if none).
+
+    ``full_scale`` is the waveform value written as digital full scale; by
+    default that of :data:`FULL_SCALE_DB`, for the scene model's units. A
+    model in other units (the source-and-room model, in sonore's) gives its own.
+    """
+    if full_scale is None:
+        full_scale = REFERENCE_RMS * 10 ** (FULL_SCALE_DB / 20) * math.sqrt(2)
     samples = np.asarray(waveform, dtype=float) / full_scale
     peak = float(np.max(np.abs(samples))) if samples.size else 0.0
     turned_down_db = 0.0
