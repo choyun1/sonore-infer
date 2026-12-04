@@ -286,22 +286,41 @@ from NC recordings may be published here (§6).
 
 ### G7. How to fit the timing prior, and test its form
 
-The fit and the test both use the same quantity: **how probable the prior
-makes the rests actually observed.** For one source, multiply together
-the probability the prior gives each rest, averaged over the source's
-unknown typical rest and regularity. This is the marginal likelihood. Its
-log, divided by the number of rests, is the average log probability per
-rest. Higher means the prior predicts real rests better.
+The fit and the test both use one score: **how well the prior predicts
+each rest of a recorded source from the rests before it.** Step by step,
+for one source in a recording, with rests r1, r2, ..., rn (from G5's
+detector):
+
+1. Before any rest is heard, the prior gives a probability density for
+   r1. With the paper's settings it is centered on 0.37 s and broad.
+2. After r1 is heard, the model updates its estimate of this source's
+   typical rest μ and regularity λ, and gives a density for r2. After r1
+   and r2, a density for r3; and so on. Each is a Student-t on the log
+   rest, in closed form [paper Eqns A.9 to A.10; `priors.NormalGammaMarginal`].
+3. The score of the source is the sum of the logs of these densities at
+   the rests actually observed: log p(r1) + log p(r2 | r1) + ... +
+   log p(rn | r1, ..., rn−1). (This sum equals the log of the marginal
+   likelihood: the probability of all n rests, averaged over every
+   possible μ and λ, weighted by the prior.)
+4. The score of a corpus is the sum over its sources, divided by the
+   total number of rests: the average log density per rest, in nats.
+
+A prior whose predictions are close to the rests that actually come next
+scores higher. A difference of 0.1 nats per rest means one prior gives
+the observed rests, on average, e^0.1 = 1.1 times the density the other
+gives.
+
+The settings fitted are μ0, λ0, α0 and β0 (§2.1), and τ_m where a form
+has one.
 
 - **(A) Fit on one half, test on the other.** Split each corpus into two
   halves by recording (and by talker or bird, so that no talker is in
   both).
-  - *Fit:* on the first half, choose each candidate form's settings (μ0,
-    the spreads, α0, β0, and τ_m where the form has one) to make the
-    observed rests most probable. This is how the paper fitted its GP
-    priors [paper App. A].
-  - *Test:* on the second half, compute the average log probability per
-    rest under each fitted form. The form with the higher value predicts
+  - *Fit:* on the first half, choose each candidate form's settings to
+    give the highest score (above). The paper fitted its GP priors the
+    same way, by maximizing the marginal likelihood of its clips [paper
+    App. A].
+  - *Test:* on the second half, compute each fitted form's score. The form with the higher value predicts
     unseen natural rests better. A bootstrap over recordings gives the
     uncertainty of each setting and of each difference between forms.
   - *Candidate forms*, from PR #119:
