@@ -29,7 +29,7 @@ from recordings of natural sounds.
   statistics).
 - **[abstract]**: I read only the abstract or a summary of it.
 - **[measured]**: from a script or results page in this repository.
-- **[licence page]**: the licence as stated on the provider's own page or
+- **[license page]**: the license as stated on the provider's own page or
   registry entry, seen on 2026-12-03 through a web search summary; to be
   read on the page itself before any download.
 - **[from memory]**: not checked for this note.
@@ -60,10 +60,10 @@ from recordings of natural sounds.
 | G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept |
 | G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses |
 | G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it |
-| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licences recorded, no audio committed |
+| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed |
 | G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half |
 | G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus |
-| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behaviour, and recordings from microphones the listener wears |
+| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears |
 | G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is |
 | G11. Order of work | Accept this note, freeze the nine results, gather corpora, fit, check in closed form, then rerun |
 
@@ -115,7 +115,7 @@ results are from the listeners' [paper Eqn 3, App. D]:
 1. Correlate model and listener results across the experiment's
    conditions, giving r. For threshold experiments this is a Spearman
    (rank) correlation of thresholds. For experiments that report an
-   average judgement it is a Pearson correlation. For the few judged by
+   average judgment it is a Pearson correlation. For the few judged by
    eye it is a Pearson correlation between cochleagrams.
 2. Compute the same correlation for a dummy model that just returns the
    stimulus, as if it heard one source identical to the sound. Call it
@@ -234,7 +234,7 @@ listener results come out right, which is what this note is meant to
 stop. Where no
 recordings exist, a prior stays at the paper's value and the gap is
 reported. Existing hand-set values stay until recordings replace them, and
-are labelled as hand-set on the Methods page. None is refitted to past
+are labeled as hand-set on the Methods page. None is refitted to past
 results.
 
 **What it means for us:** a result that misses is reported as a miss.
@@ -248,7 +248,7 @@ result is then rerun.
 
 A **pass rule** is a yes-or-no test, written before any run, that says
 whether the model reproduced the reference listeners on that
-result. For example, ABA streaming passes if the log odds favour one
+result. For example, ABA streaming passes if the log odds favor one
 stream at 1 st and two streams from 6 st up, as van Noorden's listeners
 heard. Writing it first means that "close enough" cannot be decided after
 seeing the numbers.
@@ -311,7 +311,7 @@ A.10]:
 Each rest is drawn around the source's typical value with that spread.
 The prior over the two numbers is a normal-gamma with four settings:
 
-- μ0 = −1: across sources, the typical rest is centred on e^−1 = 0.37 s.
+- μ0 = −1: across sources, the typical rest is centered on e^−1 = 0.37 s.
 - α0 = 2.5, β0 = 1: how regular sources are expected to be, and how
   variable that is across sources.
 - λ0 = 0.5: how widely typical rests spread around 0.37 s. In this prior
@@ -328,7 +328,7 @@ Three things follow from this prior, all relevant to the misses
   long it repeats.
 - All past rests count forever. A long, perfectly regular sequence makes
   the model ever more certain about that source.
-- The two together push ABA towards two streams with time even at 0 st,
+- The two together push ABA toward two streams with time even at 0 st,
   where the A and B tones are identical (result 5): two metronomes become
   very certain; one galloping source never does.
 
@@ -372,19 +372,19 @@ do not.
 
 ### G6. Which recordings
 
-One open corpus of single sources per kind. Licences from the providers'
+One open corpus of single sources per kind. Licenses from the providers'
 pages where marked; the rest to check before any download.
 
-| Kind | Candidate | Licence | Why |
+| Kind | Candidate | License | Why |
 |---|---|---|---|
 | Speech | LibriSpeech, a subset (one talker per file) | CC BY 4.0 [from memory: OpenSLR]. Word and phone timings made with the Montreal Forced Aligner exist (Zenodo 2619474; one mirror states CC BY 4.0) | Read speech, with timings to check the detector. Conversation would differ; noted, not in the pilot |
-| Music | URMP: each instrument recorded separately, with note times. The paper used it | **Not found.** The site asks for a registration form and a citation [licence page] | One instrument per file is one source. If its terms do not allow publishing numbers derived from it, MAESTRO instead (piano, with aligned note times, CC BY-NC-SA 4.0 [from memory]) |
+| Music | URMP: each instrument recorded separately, with note times. The paper used it | **Not found.** The site asks for a registration form and a citation [license page] | One instrument per file is one source. If its terms do not allow publishing numbers derived from it, MAESTRO instead (piano, with aligned note times, CC BY-NC-SA 4.0 [from memory]) |
 | Everyday sounds | FSD50K clips with one label each: footsteps, knocking, dripping, hammering | Per clip CC0, CC BY or CC BY-NC [from memory] | Everyday sources with a rhythm |
 | Birdsong | xeno-canto, one species at a time, focal recordings (2184 *Sturnus* recordings listed [xeno-canto genus page]) | Per recording, mostly CC BY-NC-SA [from memory] | Also the starling corpus (G10) |
 
-Rules, as for BASS's code (licence check, 2026-10-16): no audio is
+Rules, as for BASS's code (license check, 2026-10-16): no audio is
 committed. The repository holds a list of recordings (IDs, URLs, the
-licence of each), the scripts, and the numbers derived from them. Prefer
+license of each), the scripts, and the numbers derived from them. Prefer
 CC0 and CC BY. For non-commercial (NC) corpora, only derived numbers are
 published, and the list says so. Whether numbers derived from NC
 recordings may sit in an MIT-licensed repository is for Cho to decide
@@ -474,18 +474,18 @@ reported, so the reader can see whether the weighting matters.
 
 Cho first raised long recordings at one place over weeks to a year, then
 pointed out the catch (2026-12-03): no animal sits at one point round the
-clock. What it hears is the place's sound filtered by its behaviour: where
+clock. What it hears is the place's sound filtered by its behavior: where
 it goes, when it is active, how close it gets to each source, and its own
 calls and its group's. Each kind of recording available misses part of
 this, in a different way:
 
-| Kind | Example | Access and licence | What it gets wrong |
+| Kind | Example | Access and license | What it gets wrong |
 |---|---|---|---|
-| Fixed site | Australian Acoustic Observatory (A2O): continuous recordings at fixed sites across Australia, in two-hour files | CC BY 4.0 [licence page] | No behaviour: every hour and every distance weighted alike. The habitat, not the listener |
-| | MBARI Pacific Ocean Sound (AWS Open Data): continuous hydrophone, Monterey Bay | CC BY 4.0 [licence page] | The same; a marine habitat |
+| Fixed site | Australian Acoustic Observatory (A2O): continuous recordings at fixed sites across Australia, in two-hour files | CC BY 4.0 [license page] | No behavior: every hour and every distance weighted alike. The habitat, not the listener |
+| | MBARI Pacific Ocean Sound (AWS Open Data): continuous hydrophone, Monterey Bay | CC BY 4.0 [license page] | The same; a marine habitat |
 | Worn by a human | HomeBank: daylong recordings worn by children, mostly on LENA recorders | Raw audio for members of its consortium only; a redacted set is public [HomeBank site; VanDam et al., 2016, abstract] | Mostly children at home; restricted |
-| | Ego4D: head-worn video, part with audio | Ego4D licence agreement, by application [secondary pages; agreement not read] | Chosen activities; not daylong |
-| Worn by a bird | Microphone backpacks of 0.75 g on small songbirds (Gill et al., 2016, *Methods Ecol. Evol.*, zebra finches) and on free-living jackdaws (Stowell, Benetos & Gill, arXiv 1612.05489) [abstract] | Some data on Dryad; licences not checked | Dominated by the wearer's own calls and body sounds; few species; none on starlings found |
+| | Ego4D: head-worn video, part with audio | Ego4D license agreement, by application [secondary pages; agreement not read] | Chosen activities; not daylong |
+| Worn by a bird | Microphone backpacks of 0.75 g on small songbirds (Gill et al., 2016, *Methods Ecol. Evol.*, zebra finches) and on free-living jackdaws (Stowell, Benetos & Gill, arXiv 1612.05489) [abstract] | Some data on Dryad; licenses not checked | Dominated by the wearer's own calls and body sounds; few species; none on starlings found |
 | Curated clips | G6's corpora | G6 | Chosen by people for being clean single sources |
 
 All the fixed-site and worn recordings are mixtures: nothing says which
@@ -497,11 +497,11 @@ sound came from which source.
   the two steps repeat until the prior stops changing. (This is called
   empirical Bayes; it is how a listener who only ever hears mixtures could
   learn.) Run it on (i) a fixed site, (ii) the same site reweighted by
-  the animal's behaviour, with weights for activity hours and for distance
-  to sources taken in advance from published behaviour of the species,
+  the animal's behavior, with weights for activity hours and for distance
+  to sources taken in advance from published behavior of the species,
   and (iii) worn recordings where they exist. As in G8, a prediction
   counts only if it comes out the same on all three. Where it does not,
-  the animal's behaviour changes the prediction, and the result is
+  the animal's behavior changes the prediction, and the result is
   reported as depending on it.
 
 **Recommendation: (B).** A fixed site records the sounds present at one
@@ -524,7 +524,7 @@ and I found no recordings from starling-worn microphones.
   test. Its tool scores any fitted prior in closed form.
 - **Starlings:** N03's miss stays recorded as it is. The next step is the
   same model with the timing prior fitted to starling song (xeno-canto,
-  then A2O), not more modelling of the birds' task.
+  then A2O), not more modeling of the birds' task.
   **Expected outcome, written now: still a miss.** The reason, from PR
   #119 §4: in the birds' task the B tone comes late by a few ms. Heard as
   one stream, B's rest before it is 40 ms, so a 14 ms delay changes that
@@ -545,7 +545,7 @@ and I found no recordings from starling-worn microphones.
 
 1. Cho accepts or changes G1 to G11. The nine results (§3) are frozen at
    that commit, with the "Today" column checked against their pages.
-2. Lists of recordings, with each licence read on the provider's page.
+2. Lists of recordings, with each license read on the provider's page.
    Downloads go to Cho's PC and are not committed.
 3. The event detector (G5 (B)), its settings fixed, checked against
    LibriSpeech's word and phone timings and URMP's or MAESTRO's note
