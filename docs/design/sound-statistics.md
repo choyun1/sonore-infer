@@ -262,10 +262,8 @@ Rules, as for BASS's code (license check, 2026-10-16): no audio is
 committed. The repository holds a list of recordings (IDs, URLs, the
 license of each), the scripts, and the numbers derived from them. Prefer
 CC0 and CC BY. For non-commercial (NC) corpora, only derived numbers are
-published, and the list says so. Whether numbers derived from NC
-recordings may sit in an MIT-licensed repository is for Cho to decide
-[inference: they describe the recordings and are not copies of them; not
-legal advice].
+published, and the list says so. Cho decided on 2026-12-04 that numbers derived
+from NC recordings may be published here (§6).
 
 ### G7. How to fit the timing prior, and test its form
 
@@ -458,8 +456,12 @@ statistics, modulation spectra (after Singh & Theunissen, 2003), room
 statistics (after Traer & McDermott, 2016), and random spectrograms (after
 McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
 
-## 6. Questions for Cho
+## 6. Cho's answers
+
+- 2026-12-04: numbers derived from non-commercial corpora (MAESTRO, much
+  of xeno-canto) may be published in the repository; no audio is
+  committed.
+
+## 7. Questions for Cho
 
 1. G4 to G11 as recommended, or changes?
-2. Non-commercial corpora (MAESTRO, much of xeno-canto): publish numbers
-   derived from them, or keep to CC0 and CC BY only?
