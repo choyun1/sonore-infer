@@ -136,6 +136,14 @@ parameters.
   same draw, and the page says so.
 - (C) No posterior draws; best fits only.
 
+*Implementation note (2026-12-04, after acceptance).* The pilot drew its
+own 128 proposals. The scripts now pick from the evidence estimate's own
+importance draws, which `log_evidence` and `variational_evidence` return
+with their log weights, so the picked draws are exactly ones the page's
+estimate used, and a page with variational evidence picks from the
+variational proposal. A05 rerun this way: effective sample sizes 1.1 to
+10.6 of 128 [measured, `results/sounds/A05/manifest.txt`].
+
 ## V5. Which stimuli
 
 - **(A) Two or three per page** (recommended), chosen by the page's own

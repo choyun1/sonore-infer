@@ -76,13 +76,14 @@ single frequency-modulated sinusoid). Three kinds of sound are shown for each:
   each source is also rendered alone. The best fits' log posterior odds below
   match A05's committed values to within 0.1.
 - **Posterior draws**: scenes drawn from the approximate posterior that
-  A05's importance-sampling evidence uses. 128 parameter sets are drawn from
-  the Laplace Gaussian at the mode, each is weighted by how well it explains
-  the stimulus relative to how often the Gaussian proposes it, and two are
-  picked with probability proportional to weight. The effective sample size
-  of the weights (how many equally weighted draws they are worth) was 1.6 to
-  6.4 of 128, so the two picks are often the same draw (at 0%, harmonic plus
-  whistle, both picks are one draw).
+  A05's importance-sampling evidence uses. The evidence estimate draws 128
+  parameter sets from the Laplace Gaussian at the mode and weights each by
+  p(stimulus, parameters) divided by the Gaussian's density there; two of
+  those 128 are picked with probability proportional to weight. The
+  effective sample size of the weights (1 / Σ w², how many equally weighted
+  draws they are worth) was 1.1 to 10.6 of 128, so the two picks are often
+  the same draw: at 0%, both picks are one draw for each hypothesis, and at
+  8% for harmonic plus whistle (counts in the manifest).
 - **Prior draws** (one set for all three stimuli, at the end): scenes drawn
   from the prior of each hypothesis, not conditioned on any stimulus.
 

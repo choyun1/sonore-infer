@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import torch
 
@@ -53,7 +53,10 @@ class Evidence:
     """What :func:`log_evidence` returns: the Laplace and importance-sampling
     estimates of ``log p(sound | H)``, the effective sample size of the
     ``n_samples`` importance draws, ``log p(sound, theta*)`` at the mode, and how
-    many Hessian eigenvalues were raised to ``min_eigenvalue``."""
+    many Hessian eigenvalues were raised to ``min_eigenvalue``. ``draws`` and
+    ``log_weights`` are the importance draws themselves (as parameter dicts) and
+    their log weights, so that posterior draws can be picked from them by weight
+    (design listening-samples V4)."""
 
     laplace: float
     importance: float
@@ -61,6 +64,8 @@ class Evidence:
     n_samples: int
     log_joint_at_mode: float
     floored_eigenvalues: int
+    draws: list[dict[str, torch.Tensor]] = field(default_factory=list, repr=False)
+    log_weights: torch.Tensor | None = field(default=None, repr=False)
 
 
 def log_evidence(
@@ -119,21 +124,26 @@ def log_evidence(
     importance = (torch.logsumexp(log_weights, 0) - math.log(n_samples)).item()
     normalized = torch.softmax(log_weights, 0)
     effective = (1 / (normalized**2).sum()).item()
-    return Evidence(laplace, importance, effective, n_samples, peak, floored)
+    return Evidence(
+        laplace, importance, effective, n_samples, peak, floored, [unflatten(d) for d in draws], log_weights
+    )
 
 
 @dataclass
 class VariationalEvidence:
     """What :func:`variational_evidence` returns: the ELBO (mean of the last
     tenth of the steps), the importance-sampling estimate of ``log p(sound | H)``
-    and its effective sample size over ``n_samples`` draws, and the ELBO at
-    every step."""
+    and its effective sample size over ``n_samples`` draws, the ELBO at
+    every step, and, as in :class:`Evidence`, the importance draws and their
+    log weights."""
 
     elbo: float
     importance: float
     effective_sample_size: float
     n_samples: int
     elbo_history: list[float]
+    draws: list[dict[str, torch.Tensor]] = field(default_factory=list, repr=False)
+    log_weights: torch.Tensor | None = field(default=None, repr=False)
 
 
 def variational_evidence(
@@ -220,4 +230,7 @@ def variational_evidence(
     importance = (torch.logsumexp(log_weights, 0) - math.log(n_samples)).item()
     effective = (1 / (torch.softmax(log_weights, 0) ** 2).sum()).item()
     tail = history[-max(1, len(history) // 10) :]
-    return VariationalEvidence(sum(tail) / len(tail), importance, effective, n_samples, history)
+    draws = [unflatten(vector + whitening @ z) for z in latent]
+    return VariationalEvidence(
+        sum(tail) / len(tail), importance, effective, n_samples, history, draws, log_weights
+    )

@@ -70,6 +70,10 @@ not import the package.
 |---|---|
 | `results_plots.py` | Draws the SVG plots in `results/plots/` from the committed outputs in `results/data/` |
 | `samples/mistuned_harmonic_samples.py` | Sounds (WAV) and cochleagram pictures for A05's Listen section, in `results/sounds/A05/`: stimuli, best fits, posterior and prior draws (design listening-samples, proposed) |
+| `samples/two_notes_samples.py` | The same for B04 (octave 0 and 240 ms, just fifth 0 ms), one process per stimulus, in `results/sounds/B04/` |
+| `samples/aba_samples.py` | The same for C02 (ABA sequences), one process per stimulus and hypothesis, in `results/sounds/C02/` |
+| `samples/listen_tables.py` | Prints a Listen section's Markdown tables from the manifests in `results/sounds/<ID>/` |
+| `samples/listening.py` | What the sample scripts share: prior draws by seed, posterior draws picked by importance weight, and the writer of sounds, pictures, sheets and manifests |
 | `samples/prior_census.py` | Counts how much of each prior draw of the mistuned harmonic's hypotheses the model can see, and how many would clip |
 | `samples/preview_stimulus.py` | One stimulus from any stimulus function as a WAV file and a cochleagram picture, for a design document's Stimuli section before a run (design listening-samples V9) |
 | `samples/sound_files.py` | The WAV, cochleagram-picture and contact-sheet writers the two scripts above use |
