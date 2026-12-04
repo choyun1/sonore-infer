@@ -1,6 +1,7 @@
 # Priors from natural sound statistics — design
 
-Status: **proposed, not accepted.** Written 2026-12-03 at Cho's request,
+Status: **G1 to G3 accepted by Cho on 2026-12-04, as recommended; G4 to
+G12 proposed.** Written 2026-12-03 at Cho's request,
 after the project chat of that day. Revised 2026-12-04, also at Cho's
 request: the first version used terms it did not define. Each claim now
 says what was measured, what it was compared with, which test was used, and
@@ -53,20 +54,20 @@ from recordings of natural sounds.
 
 ## Decisions at a glance
 
-| Decision | Recommendation |
-|---|---|
-| G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason (§2); never because one result missed; expected results written down before each test |
-| G2. The reference tests | (A) Nine existing results, used as reference tests: rerun after every change to the model (the other results stay as recorded), each with its listener data and a pass rule written now, including the four that miss today |
-| G3. How a change is judged | (A) Pass or miss on each of the nine reference tests, with the numbers. A change that turns any pass into a miss is not kept |
-| G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses |
-| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it |
-| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed |
-| G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half |
-| G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus |
-| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears |
-| G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is |
-| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun |
-| G12. What "the model" is | (A) The default configuration. One table lists every component, marked BASS or added by us, with its kind, its reason and when that reason was written, and its status; added parts stay marked as added after they become default |
+| Decision | Recommendation | Status |
+|---|---|---|
+| G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason (§2); never because one result missed; expected results written down before each test | Accepted 2026-12-04 |
+| G2. The reference tests | (A) Nine existing results, used as reference tests: rerun after every change to the model (the other results stay as recorded), each with its listener data and a pass rule written now, including the four that miss today | Accepted 2026-12-04 |
+| G3. How a change is judged | (A) Pass or miss on each of the nine reference tests, with the numbers. A change that turns any pass into a miss is not kept | Accepted 2026-12-04 |
+| G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses | Proposed |
+| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it | Proposed |
+| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed | Proposed |
+| G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half | Proposed |
+| G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus | Proposed |
+| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Proposed |
+| G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | Proposed |
+| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Proposed |
+| G12. What "the model" is | (A) The default configuration. One table lists every component, marked BASS or added by us, with its kind, its reason and when that reason was written, and its status; added parts stay marked as added after they become default | Proposed |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -669,9 +670,13 @@ statistics, modulation spectra (after Singh & Theunissen, 2003), room
 statistics (after Traer & McDermott, 2016), and random spectrograms (after
 McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
 
-## 9. Questions for Cho
+## 9. Cho's answers
 
-1. G1 to G12 as recommended, or changes?
+- 2026-12-04: G1, G2 and G3 accepted as recommended (option (A) each).
+
+## 10. Questions for Cho
+
+1. G4 to G12 as recommended, or changes?
 2. G12's register: is each "before" or "after" a miss right?
 3. The pass rules in §3: is each the right bar? They are fixed once
    accepted.

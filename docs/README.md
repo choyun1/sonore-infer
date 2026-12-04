@@ -65,7 +65,7 @@ has its own design documents, tools and results.
 | | [design/relative-pitch-group-iii.md](design/relative-pitch-group-iii.md): Group III's errors at small steps as noise on the heard interval, after experiment P09 | P24-P26 | 2026-11-02 |
 | | [design/relative-pitch-seeds.md](design/relative-pitch-seeds.md): Shepard pairs on other seeds, run as experiment P12 | P27 | 2026-11-01 |
 | **Other species** | [design/other-species.md](design/other-species.md): the same engine with another species as the observer, starting with European starlings hearing ABA sequences | N1-N8 | 2026-12-01 |
-| **Priors from sound** (across directions) | [design/sound-statistics.md](design/sound-statistics.md): the rule for when the model may change, a fixed benchmark set, and the event-timing prior measured from speech, music, environmental and bird corpora | G1-G12 | proposed |
+| **Priors from sound** (across directions) | [design/sound-statistics.md](design/sound-statistics.md): the rule for when the model may change, a fixed benchmark set, and the event-timing prior measured from speech, music, environmental and bird corpora | G1-G12 | G1-G3 2026-12-04; G4-G12 proposed |
 
 ## Names used across the code
 
