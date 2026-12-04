@@ -89,6 +89,115 @@ gives 6.0 and 5.4. Every seed prefers two streams, by 8 to 10.5, so the
 
 *Log odds of two streams over one, variational importance estimate, seed 0, from [`data/C02/`](data/C02/). Top: the map with its color scale stopping at ±20, as in the paper's Fig. 8D, for comparison by eye. Bottom: the same values on their full scale.*
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 90 dB (20 dB above the 70 dB tones), the same on every
+picture, and shows the whole 3.1 s. Every sound is a 16-bit WAV file at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences; the 70 dB tones peak 30 dB below full scale.
+To keep the page near the size budget (V6), each WAV file of a stimulus,
+fit or posterior draw ends 0.1 s after the stimulus's last tone; none of
+those sounds has any sound after that point (checked on the files before
+cutting), so only silence is left out. On the project website each link
+has a player.
+
+Three stimuli, chosen from the map above: 1 semitone at 100 ms (the model
+favors one stream), 3 semitones at 83 ms (the closest call on the map, two
+streams by a small margin), and 6 semitones at 100 ms (two streams by a
+large margin). The hypotheses are C02's: **one stream** (one whistle
+source, a frequency-modulated sinusoid, with all 12 tones as its events)
+and **two streams** (one whistle with the 8 A tones, w0, and one with the
+4 B tones, w1). Each is fitted exactly as on the map (one stream until the
+log joint rises by less than 0.5 over 1000 Adam steps, two streams 300
+steps; GP kernels inferred; variational evidence with 2000 steps, seed 0),
+and the best fit is rendered, with each stream alone for two streams.
+**Posterior draws** are two of the variational evidence's 256 importance
+draws, picked with probability proportional to their weights; the weights'
+effective sample size (1 / Σ w², how many equally weighted draws they are
+worth) was 1.8 to 8.3, so at 6 semitones both two-stream picks are one draw.
+
+The refits reproduce the map: log odds of two streams over one
+(variational importance estimate plus structure prior) −19.4 at 1 st
+100 ms (map −18.7), 8.6 at 3 st 83 ms (map 7.8), and 96.7 at 6 st 100 ms
+(map 97.2); the one-stream fits stopped after 1215, 1919 and 5732 steps
+(map 1215, 1924 and 5718). All numbers are in the manifests in
+[`sounds/C02/`](sounds/C02/).
+
+### 1 semitone, 100 ms
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 1 st, 100 ms | ![1st-100ms-stimulus](sounds/C02/1st-100ms-stimulus.svg) | [1st-100ms-stimulus.wav](sounds/C02/1st-100ms-stimulus.wav) |
+| Best fit, one stream | ![1st-100ms-one-fit](sounds/C02/1st-100ms-one-fit.svg) | [1st-100ms-one-fit.wav](sounds/C02/1st-100ms-one-fit.wav) |
+| Posterior draw 1, one stream | ![1st-100ms-one-posterior-0](sounds/C02/1st-100ms-one-posterior-0.svg) | [1st-100ms-one-posterior-0.wav](sounds/C02/1st-100ms-one-posterior-0.wav) |
+| Posterior draw 2, one stream | ![1st-100ms-one-posterior-1](sounds/C02/1st-100ms-one-posterior-1.svg) | [1st-100ms-one-posterior-1.wav](sounds/C02/1st-100ms-one-posterior-1.wav) |
+| Best fit, two streams | ![1st-100ms-two-fit](sounds/C02/1st-100ms-two-fit.svg) | [1st-100ms-two-fit.wav](sounds/C02/1st-100ms-two-fit.wav) |
+| Best fit, two streams: the A stream (w0) alone | ![1st-100ms-two-fit-w0](sounds/C02/1st-100ms-two-fit-w0.svg) | [1st-100ms-two-fit-w0.wav](sounds/C02/1st-100ms-two-fit-w0.wav) |
+| Best fit, two streams: the B stream (w1) alone | ![1st-100ms-two-fit-w1](sounds/C02/1st-100ms-two-fit-w1.svg) | [1st-100ms-two-fit-w1.wav](sounds/C02/1st-100ms-two-fit-w1.wav) |
+| Posterior draw 1, two streams | ![1st-100ms-two-posterior-0](sounds/C02/1st-100ms-two-posterior-0.svg) | [1st-100ms-two-posterior-0.wav](sounds/C02/1st-100ms-two-posterior-0.wav) |
+| Posterior draw 2, two streams | ![1st-100ms-two-posterior-1](sounds/C02/1st-100ms-two-posterior-1.svg) | [1st-100ms-two-posterior-1.wav](sounds/C02/1st-100ms-two-posterior-1.wav) |
+
+### 3 semitones, 83 ms
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 3 st, 83 ms | ![3st-83ms-stimulus](sounds/C02/3st-83ms-stimulus.svg) | [3st-83ms-stimulus.wav](sounds/C02/3st-83ms-stimulus.wav) |
+| Best fit, one stream | ![3st-83ms-one-fit](sounds/C02/3st-83ms-one-fit.svg) | [3st-83ms-one-fit.wav](sounds/C02/3st-83ms-one-fit.wav) |
+| Posterior draw 1, one stream | ![3st-83ms-one-posterior-0](sounds/C02/3st-83ms-one-posterior-0.svg) | [3st-83ms-one-posterior-0.wav](sounds/C02/3st-83ms-one-posterior-0.wav) |
+| Posterior draw 2, one stream | ![3st-83ms-one-posterior-1](sounds/C02/3st-83ms-one-posterior-1.svg) | [3st-83ms-one-posterior-1.wav](sounds/C02/3st-83ms-one-posterior-1.wav) |
+| Best fit, two streams | ![3st-83ms-two-fit](sounds/C02/3st-83ms-two-fit.svg) | [3st-83ms-two-fit.wav](sounds/C02/3st-83ms-two-fit.wav) |
+| Best fit, two streams: the A stream (w0) alone | ![3st-83ms-two-fit-w0](sounds/C02/3st-83ms-two-fit-w0.svg) | [3st-83ms-two-fit-w0.wav](sounds/C02/3st-83ms-two-fit-w0.wav) |
+| Best fit, two streams: the B stream (w1) alone | ![3st-83ms-two-fit-w1](sounds/C02/3st-83ms-two-fit-w1.svg) | [3st-83ms-two-fit-w1.wav](sounds/C02/3st-83ms-two-fit-w1.wav) |
+| Posterior draw 1, two streams | ![3st-83ms-two-posterior-0](sounds/C02/3st-83ms-two-posterior-0.svg) | [3st-83ms-two-posterior-0.wav](sounds/C02/3st-83ms-two-posterior-0.wav) |
+| Posterior draw 2, two streams | ![3st-83ms-two-posterior-1](sounds/C02/3st-83ms-two-posterior-1.svg) | [3st-83ms-two-posterior-1.wav](sounds/C02/3st-83ms-two-posterior-1.wav) |
+
+### 6 semitones, 100 ms
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 6 st, 100 ms | ![6st-100ms-stimulus](sounds/C02/6st-100ms-stimulus.svg) | [6st-100ms-stimulus.wav](sounds/C02/6st-100ms-stimulus.wav) |
+| Best fit, one stream | ![6st-100ms-one-fit](sounds/C02/6st-100ms-one-fit.svg) | [6st-100ms-one-fit.wav](sounds/C02/6st-100ms-one-fit.wav) |
+| Posterior draw 1, one stream | ![6st-100ms-one-posterior-0](sounds/C02/6st-100ms-one-posterior-0.svg) | [6st-100ms-one-posterior-0.wav](sounds/C02/6st-100ms-one-posterior-0.wav) |
+| Posterior draw 2, one stream | ![6st-100ms-one-posterior-1](sounds/C02/6st-100ms-one-posterior-1.svg) | [6st-100ms-one-posterior-1.wav](sounds/C02/6st-100ms-one-posterior-1.wav) |
+| Best fit, two streams | ![6st-100ms-two-fit](sounds/C02/6st-100ms-two-fit.svg) | [6st-100ms-two-fit.wav](sounds/C02/6st-100ms-two-fit.wav) |
+| Best fit, two streams: the A stream (w0) alone | ![6st-100ms-two-fit-w0](sounds/C02/6st-100ms-two-fit-w0.svg) | [6st-100ms-two-fit-w0.wav](sounds/C02/6st-100ms-two-fit-w0.wav) |
+| Best fit, two streams: the B stream (w1) alone | ![6st-100ms-two-fit-w1](sounds/C02/6st-100ms-two-fit-w1.svg) | [6st-100ms-two-fit-w1.wav](sounds/C02/6st-100ms-two-fit-w1.wav) |
+| Posterior draw 1, two streams | ![6st-100ms-two-posterior-0](sounds/C02/6st-100ms-two-posterior-0.svg) | [6st-100ms-two-posterior-0.wav](sounds/C02/6st-100ms-two-posterior-0.wav) |
+| Posterior draw 2, two streams | ![6st-100ms-two-posterior-1](sounds/C02/6st-100ms-two-posterior-1.svg) | [6st-100ms-two-posterior-1.wav](sounds/C02/6st-100ms-two-posterior-1.wav) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis, with the sources of
+the 3 semitone, 83 ms stimulus (one whistle with 12 events; two whistles
+with 8 and 4 events) and GP kernels drawn too, in the 3.1 s window, seeds 0
+to 11, not chosen; all could be rendered and none had to be turned down.
+These files are not cut.
+
+One stream:
+
+![prior draws, one stream](sounds/C02/prior-one-sheet.svg)
+
+Two streams:
+
+![prior draws, two streams](sounds/C02/prior-two-sheet.svg)
+
+| Prior draw | One stream | Two streams |
+| --- | --- | --- |
+| Seed 0 | [prior-one-0.wav](sounds/C02/prior-one-0.wav) | [prior-two-0.wav](sounds/C02/prior-two-0.wav) |
+| Seed 1 | [prior-one-1.wav](sounds/C02/prior-one-1.wav) | [prior-two-1.wav](sounds/C02/prior-two-1.wav) |
+| Seed 2 | [prior-one-2.wav](sounds/C02/prior-one-2.wav) | [prior-two-2.wav](sounds/C02/prior-two-2.wav) |
+
+Made by `tools/samples/aba_samples.py` (`--priors`, then one process per
+stimulus and hypothesis; 25 to 37 min each on one thread of the cloud
+machine, six at a time on four cores) and `tools/samples/listen_tables.py
+C02` for the tables. 2.9 MB in all, over the 1 MB budget of V6.
+
 ## What it says
 
 - The sign follows the expected pattern at 1, 6, 9 and 12 semitones: one

@@ -1,0 +1,926 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5088.0 492.0" width="6106" height="590">
+<svg x="0.0" y="0.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 0</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAABACAIAAAAbJxyrAAACPUlEQVR42u3ZS0sVYQDH4UoIy02LolVZXo4WimVRhlYmzhyCggI1NSO7aNnFaxmoZRfFzDNDFLaIFtGiaNumKNpERUEFghD0aRoJ6iOcIR54FjPM7oUf/xdmWfPyFiCFljkCECcgThAnIE4QJyBOQJwgTkCcIE5AnIA4QZyAOEGcgDhBnIA4AXGCOAFxgjgBcQLiBHEC4gRxAuIEcQLiBMQJ4gTECeIExAmIE8QJiBPECYgTxOkUQJyAOEGcgDjh/7SiVZyQRsGq4/9eV7aLE1ITZ2Hn0ngWtDUXtDYXdgZFXeKE/AvXnw+LB4I1p4OiE8HqrmBd799brjghr3GWDmerxsLi/mDt2WQ2w/KRcMNlcUIK4tzYnyxntvJauGkwWNuTrR4Laq+LE1IQ56bB5l2TyXgmWWYrRpsabokTUqHxwFT90bmmvbeTJpPnfQdnwm0T4oT8q2vP7e7I1R+519g0VX9kbk/rEnFC/m3vjXaciXaeWupz58nctr6o5lIkTsi/6sG4ciKuHojrjuVqLkaZ29GWsVickH9bR+PND3IVk3HV0FKlJY/myqctJ6RA5XiceTFVEkdJmWUzUeblndKcOCENcV6P61+Plj2dKX1yN/N8qvHtyOb74oQUqLgRH/3Q1/Dmau2r8aZ3w22fepNbrjghFXF2f+3u+nImfD/Q8bnnwrfOkofihBTI3Iqu/Gi5uXCo5eO5oe9tkwuHS+b954QUKJ+OZhezz37tTsbz3mI4/3N/6ePZP59+A6G5QkrXOvDLAAAAAElFTkSuQmCC"/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="1272.0" y="0.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 1</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAABACAIAAAAbJxyrAAAAoUlEQVR42u3TAQkAAAgEsbebEeyfxRoigyU4uHQNcFAkAHMC5gRzAuYEcwLmBMwJ5gTMCeYEzAmYE8wJmBPMCZgTzAmYEzAnmBMwJ5gTMCdgTjAnYE4wJ2BOMCdgTsCcYE7AnGBOwJyAOcGcgDnBnIA5wZwqgDkBc4I5AXOCOQFzAuYEcwLmBHMC5gTMCeYEzAnmBMwJ5gTMCZgTzAmYE75bEGoHs/Qyc2wAAAAASUVORK5CYII="/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="2544.0" y="0.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 2</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAABACAIAAAAbJxyrAAACmUlEQVR42u3aWU8TURiAYUTB5YZoTDAuuLO0BUpZbSkUmDlDFI1iBYqQIMgOAkKVlra01CDQmfnNfqf2oj9gLjC+yZPJnHM+uGjyZtqmNcaVOIBLqIaXACBOAMQJECcA4gSIEwBxAiBOgDgBECdAnACIEwBxAsQJgDgB4gRAnABxAiBOAMQJECcA4gSIEwBxAiBOgDgBECdAnACIEyBOAMQJgDgB4gRAnABxAiBOAMQJECcA4gSIEwBxAsTJqwAQJwDiBIgTAHEC/4Ybs8QJXDrq3roZyqqHW+rFvtWcVM/21P0N1biqr093rUDaak+rR9vqwaZq2laPd/RN45p6/t16eSADqumb/g93lmSfOAEvWf5Uf8KOvL8IT5bkJhwvRSfOom/OohPn4Y+l/lm7b96W5dD478hkSQy+uxiyTiMfSgPT9uBbPRN9fRaLFWWAOAEvmT25wJ7rT7q+H25byvX9dP37FXonrclA+45eCv+Bvper77AyI6edm45sEifgqb6cNNl84mjFspMqf5eFsurlSdVkwWk5duVKnICnT87urDz9WrNua0Y/JOXakqvQOym37bC8PNZLLVs+kvmjyl/p07weIE7A08+cgXTXihP6qvXO291LTteqE1zTuhedvjlbPnYG152OLTe05OjTFadzwwktOz0LttzLjpzKe9qObeIEvP229sludOJcnp9Gb05CNUPZsVf50XBhNFJQwYzlO7Taj0aGi8Pq1OzKqM6jsYF8bOSXzOjJcF5m5FR/Y2SdEifg6dvahi9Wc9Kon6ns1H4y6mbMm5+N64nKztUps2FBxox6vWPemtOn9Qm5MWrjRt20eXtRu7tMnIDXrk3xIwSAn+8BIE4AxAkQJwDiBIgTAHEC/6U/JhJdnDFNIlwAAAAASUVORK5CYII="/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="3816.0" y="0.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 3</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAABACAIAAAAbJxyrAAAAoUlEQVR42u3TAQkAAAgEsbebEeyfxRoigyU4uHQNcFAkAHMC5gRzAuYEcwLmBMwJ5gTMCeYEzAmYE8wJmBPMCZgTzAmYEzAnmBMwJ5gTMCdgTjAnYE4wJ2BOMCdgTsCcYE7AnGBOwJyAOcGcgDnBnIA5wZwqgDkBc4I5AXOCOQFzAuYEcwLmBHMC5gTMCeYEzAnmBMwJ5gTMCZgTzAmYE75bEGoHs/Qyc2wAAAAASUVORK5CYII="/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="0.0" y="164.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 4</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="1272.0" y="164.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 5</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAABACAIAAAAbJxyrAAAAoUlEQVR42u3TAQkAAAgEsbebEeyfxRoigyU4uHQNcFAkAHMC5gRzAuYEcwLmBMwJ5gTMCeYEzAmYE8wJmBPMCZgTzAmYEzAnmBMwJ5gTMCdgTjAnYE4wJ2BOMCdgTsCcYE7AnGBOwJyAOcGcgDnBnIA5wZwqgDkBc4I5AXOCOQFzAuYEcwLmBHMC5gTMCeYEzAnmBMwJ5gTMCZgTzAmYE75bEGoHs/Qyc2wAAAAASUVORK5CYII="/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="2544.0" y="164.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 6</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAABACAIAAAAbJxyrAAAAoUlEQVR42u3TAQkAAAgEsbebEeyfxRoigyU4uHQNcFAkAHMC5gRzAuYEcwLmBMwJ5gTMCeYEzAmYE8wJmBPMCZgTzAmYEzAnmBMwJ5gTMCdgTjAnYE4wJ2BOMCdgTsCcYE7AnGBOwJyAOcGcgDnBnIA5wZwqgDkBc4I5AXOCOQFzAuYEcwLmBHMC5gTMCeYEzAnmBMwJ5gTMCZgTzAmYE75bEGoHs/Qyc2wAAAAASUVORK5CYII="/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="3816.0" y="164.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 7</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="0.0" y="328.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 8</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAABACAIAAAAbJxyrAAAAx0lEQVR42u3TywmAMBBAwfiBeNGqkg78YA7afxcipAgxA3MIewq7vJC6FZowlbzcqd/yfKVY3kk8v/zh4GY0ajzqY9hrq+IExAniBMQJ4gTECYgTxAmIE8QJiBPEaQsgTkCcIE5AnCBOQJyAOEGcgDhBnIA4AXGCOAFxgjgBcYI4AXEC4gRxAuIEcQLiBMQJ4gTECeIExAniBMQJiBPECYgTxAmIExAniBMQJ4gTECeI0xZAnIA4QZyAOEGcgDgBcYI4AXHCbz0U5ggfMUC50AAAAABJRU5ErkJggg=="/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="1272.0" y="328.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 9</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="2544.0" y="328.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 10</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+<svg x="3816.0" y="328.0" width="1272.0" height="164.0" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<text x="34" y="9">seed 11</text>
+<image x="34" y="14" width="1232" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATQAAABACAIAAAAbJxyrAAADxklEQVR42u3aiVIaQRSFYRPcFXAhMsY1iSZ5EHp8ARfABVAUcE+0fP6cOz2osaiyUEkc/au+oggYW2f63L7d0lf4sA7gFerjEgCEEwDhBAgnAMIJEE4AhBMA4QQIJwDCCRBOAIQTAOEECCcAwgkQTgCEEyCcAAgnAMIJEE4AhBMgnAAIJwDCCRBOAIQTIJwACCdAOAEQTgCEEyCcAAgnQDgBEE4AhBMgnAAIJ0A4ARBOgHByFQDCCYBwAoQTAOEECCcAwgmAcAKEEwDhBAgnAML5mMGSG9nmzoFwvjpuohYuX4Tzp26m4cb3ejhQes/lDsOgGX4+js22TNC0oXOHburAZSpWKfo3mUkgnOsuWw2//Q5XrsKvv8Kl8zDfLAyXezJQrm5D+LH0+IDe+nJpZWLhLJw7celKcieB6oub3Fels0e6EsL5nLZWgVQewsXzOB7KxkTt5afs5H64dGE0kBLo6bkqgn99+dJ+gIi+OJGxTFfcpyP7RXyx0+PCKakgnM8zsGWVXm2nUrpky9fLx2OopFXamtuRHVtPhstueNuN7rixXZvTekvrjJrbmSP1uklcOd103SrLytXaj5tbagoSNQ2Kdi8manYvtMvQ7fD0XK/oddGd8luPwaLuaaF/q5DatG6rNw2X0fcXTVFNGA09WLJxux8u+ae1ysxMI+4tpw7+z8/wCvecHzceSebUgZK59v06XL22iC6e+Rqn1iAxxUXx0633xwGq0TJ/GvP/9PRu0FSDYF+cb6iYWrOg5ivf6G44Bd6nXeVABVqZ16OKtRYJPc+0i3VUryMNO7AIWhpIw7ls7f2FMz4l2venNT09IkrWztxaidRG53KmNVP9ufpYPeqiZarWJozt2kl4tpaY31E9iz+lC1pRDNrykaAVH+D95d7B3myrq+Huvkm+GQfPot6Ixorcfv9O7CK/279zWgFTdZyuk8y4ZdWEULF/UK1SmzaftLYolkFUy1JJPWqOW9lMxY3vxouY6k68ASnbK5oSkt6L9yCe/outgWp6u9sH3VsSj9rLr4UzEr+iyx4tnnV74lvr9ojWVL/nDyHY7dGFSPLB6YtdCnWtfolQmdeSePt6phrOR+1f0OzhpusfHQ0Wu6gs6vN9qz+wZdvOp80uH3ilXU2s72bV5WaigwkZ3Ym2l2X7wQaKd6Oof3lSBXxrnxBSMrttV95mOH2fHx0sq6jbgqmKrpmkVlAbSy2q2SpX6bmnDHocKnXeO/Dxvc57g9VrZo81e7nD+E+yyxeK4trPGzv1mTuxlGZIZgL8AR/DP8Ecy5uOAAAAAElFTkSuQmCC"/>
+<line x1="31" x2="34" y1="131.4" y2="131.4"/>
+<text x="29" y="133.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="115.0" y2="115.0"/>
+<text x="29" y="117.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="86.0" y2="86.0"/>
+<text x="29" y="88.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="52.7" y2="52.7"/>
+<text x="29" y="55.2" text-anchor="end">3k</text>
+<text x="4" y="78.0" transform="rotate(-90 4 78.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="142" y2="145"/>
+<text x="34.0" y="152" text-anchor="middle">0.0</text>
+<line x1="73.8" x2="73.8" y1="142" y2="145"/>
+<text x="73.8" y="152" text-anchor="middle">0.1</text>
+<line x1="113.7" x2="113.7" y1="142" y2="145"/>
+<text x="113.7" y="152" text-anchor="middle">0.2</text>
+<line x1="153.5" x2="153.5" y1="142" y2="145"/>
+<text x="153.5" y="152" text-anchor="middle">0.3</text>
+<line x1="193.4" x2="193.4" y1="142" y2="145"/>
+<text x="193.4" y="152" text-anchor="middle">0.4</text>
+<line x1="233.2" x2="233.2" y1="142" y2="145"/>
+<text x="233.2" y="152" text-anchor="middle">0.5</text>
+<line x1="273.0" x2="273.0" y1="142" y2="145"/>
+<text x="273.0" y="152" text-anchor="middle">0.6</text>
+<line x1="312.9" x2="312.9" y1="142" y2="145"/>
+<text x="312.9" y="152" text-anchor="middle">0.7</text>
+<line x1="352.7" x2="352.7" y1="142" y2="145"/>
+<text x="352.7" y="152" text-anchor="middle">0.8</text>
+<line x1="392.5" x2="392.5" y1="142" y2="145"/>
+<text x="392.5" y="152" text-anchor="middle">0.9</text>
+<line x1="432.4" x2="432.4" y1="142" y2="145"/>
+<text x="432.4" y="152" text-anchor="middle">1.0</text>
+<line x1="472.2" x2="472.2" y1="142" y2="145"/>
+<text x="472.2" y="152" text-anchor="middle">1.1</text>
+<line x1="512.1" x2="512.1" y1="142" y2="145"/>
+<text x="512.1" y="152" text-anchor="middle">1.2</text>
+<line x1="551.9" x2="551.9" y1="142" y2="145"/>
+<text x="551.9" y="152" text-anchor="middle">1.3</text>
+<line x1="591.7" x2="591.7" y1="142" y2="145"/>
+<text x="591.7" y="152" text-anchor="middle">1.4</text>
+<line x1="631.6" x2="631.6" y1="142" y2="145"/>
+<text x="631.6" y="152" text-anchor="middle">1.5</text>
+<line x1="671.4" x2="671.4" y1="142" y2="145"/>
+<text x="671.4" y="152" text-anchor="middle">1.6</text>
+<line x1="711.3" x2="711.3" y1="142" y2="145"/>
+<text x="711.3" y="152" text-anchor="middle">1.7</text>
+<line x1="751.1" x2="751.1" y1="142" y2="145"/>
+<text x="751.1" y="152" text-anchor="middle">1.8</text>
+<line x1="790.9" x2="790.9" y1="142" y2="145"/>
+<text x="790.9" y="152" text-anchor="middle">1.9</text>
+<line x1="830.8" x2="830.8" y1="142" y2="145"/>
+<text x="830.8" y="152" text-anchor="middle">2.0</text>
+<line x1="870.6" x2="870.6" y1="142" y2="145"/>
+<text x="870.6" y="152" text-anchor="middle">2.1</text>
+<line x1="910.5" x2="910.5" y1="142" y2="145"/>
+<text x="910.5" y="152" text-anchor="middle">2.2</text>
+<line x1="950.3" x2="950.3" y1="142" y2="145"/>
+<text x="950.3" y="152" text-anchor="middle">2.3</text>
+<line x1="990.1" x2="990.1" y1="142" y2="145"/>
+<text x="990.1" y="152" text-anchor="middle">2.4</text>
+<line x1="1030.0" x2="1030.0" y1="142" y2="145"/>
+<text x="1030.0" y="152" text-anchor="middle">2.5</text>
+<line x1="1069.8" x2="1069.8" y1="142" y2="145"/>
+<text x="1069.8" y="152" text-anchor="middle">2.6</text>
+<line x1="1109.6" x2="1109.6" y1="142" y2="145"/>
+<text x="1109.6" y="152" text-anchor="middle">2.7</text>
+<line x1="1149.5" x2="1149.5" y1="142" y2="145"/>
+<text x="1149.5" y="152" text-anchor="middle">2.8</text>
+<line x1="1189.3" x2="1189.3" y1="142" y2="145"/>
+<text x="1189.3" y="152" text-anchor="middle">2.9</text>
+<line x1="1229.2" x2="1229.2" y1="142" y2="145"/>
+<text x="1229.2" y="152" text-anchor="middle">3.0</text>
+<text x="1266" y="161" text-anchor="end">s</text>
+</svg>
+</svg>

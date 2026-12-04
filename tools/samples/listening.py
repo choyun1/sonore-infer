@@ -50,9 +50,21 @@ def posterior_draws(evidence, n_draws: int, generator: torch.Generator) -> tuple
 class Listening:
     """Writes sounds and pictures for one results page into ``out``."""
 
-    def __init__(self, out: Path, cochleagram: Cochleagram, fs: int, low_db: float, high_db: float):
+    def __init__(
+        self,
+        out: Path,
+        cochleagram: Cochleagram,
+        fs: int,
+        low_db: float,
+        high_db: float,
+        sound_end: float | None = None,
+    ):
+        """``sound_end`` [s], if given, ends every stimulus-window WAV file there (the
+        pictures keep the whole window), to keep long stimuli within the size
+        budget of design listening-samples V6; prior draws are not cut."""
         self.out, self.cochleagram, self.fs = out, cochleagram, fs
         self.low_db, self.high_db = low_db, high_db
+        self.sound_end = sound_end
         self.lines: list[str] = []
 
     def picture(self, waveform: torch.Tensor, title: str = "") -> str:
@@ -60,12 +72,18 @@ class Listening:
         times = self.cochleagram.window_times(waveform.shape[-1])
         return write_spectrogram(None, level, self.cochleagram.cfs, times, self.low_db, self.high_db, title)
 
-    def write(self, name: str, what: str, waveform: torch.Tensor) -> float:
-        """Write ``name``.wav and ``name``.svg; return the dB the WAV file was turned down."""
+    def write(self, name: str, what: str, waveform: torch.Tensor, cut: bool = True) -> float:
+        """Write ``name``.wav and ``name``.svg; return the dB the WAV file was turned down.
+
+        The WAV file ends at ``sound_end`` if one was given and ``cut`` is true.
+        """
         waveform = waveform.detach()
         self.out.mkdir(parents=True, exist_ok=True)
         (self.out / f"{name}.svg").write_text(self.picture(waveform), encoding="utf-8")
-        turned_down = write_wav(self.out / f"{name}.wav", waveform.numpy(), self.fs)
+        samples = waveform.numpy()
+        if cut and self.sound_end is not None:
+            samples = samples[: round(self.sound_end * self.fs)]
+        turned_down = write_wav(self.out / f"{name}.wav", samples, self.fs)
         self.lines.append(f"{name}\t{what}\t{turned_down:.1f}")
         print(f"{name}: {what}" + (f" (turned down {turned_down:.1f} dB)" if turned_down else ""), flush=True)
         return turned_down
@@ -88,7 +106,7 @@ class Listening:
                 failed.append(seed)
                 continue
             if seed < n_sounds:
-                self.write(f"prior-{label}-{seed}", f"prior draw, {label}, seed {seed}", waveform)
+                self.write(f"prior-{label}-{seed}", f"prior draw, {label}, seed {seed}", waveform, cut=False)
             panels.append(self.picture(waveform, f"seed {seed}"))
         write_contact_sheet(self.out / f"prior-{label}-sheet.svg", panels)
         self.note(f"prior-{label}-sheet: seeds 0 to {n_seeds - 1}, not rendered: {failed}")
