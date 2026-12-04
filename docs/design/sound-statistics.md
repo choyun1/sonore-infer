@@ -4,7 +4,7 @@ Status: **proposed, not accepted.** Written 2026-12-03 at Cho's request,
 after the project chat of that day. Revised 2026-12-04, also at Cho's
 request: the first version used terms it did not define. Each claim now
 says what was measured, what it was compared with, which test was used, and
-what the result means for this project. Decisions are numbered G1 to G11
+what the result means for this project. Decisions are numbered G1 to G12
 (G for grounding). AI-assisted (Claude); code as of `9d2dcc5`. This is a
 design only. Nothing here is built or run.
 
@@ -66,6 +66,7 @@ from recordings of natural sounds.
 | G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears |
 | G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is |
 | G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun |
+| G12. What "the model" is | (A) The default configuration. One table lists every component, marked BASS or added by us, with its kind, its reason and when that reason was written, and its status; added parts stay marked as added after they become default |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -554,9 +555,82 @@ and I found no recordings from starling-worn microphones.
 - **Other hand-set values** (likelihood SD, number of sources, reset
   rule): not touched by this pilot. Each is a later candidate under G1.
 
-## 6. Order of work (G11)
+## 6. What "the model" is (G12)
 
-1. Cho accepts or changes G1 to G11. The nine reference tests (§3) are frozen at
+There is one code base. Changes to it have gone two ways
+([methods.md](../methods.md)): some were made the default, so every later
+run has them (BASS's FFT cochleagram from A02, the 30 Hz f0 floor since
+2026-11-06); others are options, off by default, switched on only for the
+experiments that used them (sparse spectra, the threshold of hearing, the
+correlogram term). Each results page says which options it used. So
+"the model" has not been one fixed thing across the results pages.
+
+### G12. What "the model" is
+
+- **(A) The default configuration, with a register of its parts.** "The
+  model" is the default configuration at a named commit. The reference
+  tests (G2) are run on it, with no options on. A test that passes only
+  with an option on (O03, with the reset rule) is reported as a miss for
+  the model and a pass for that option. An option becomes part of the
+  default only by G1's route, after which all nine reference tests are
+  rerun with it.
+
+  One table (below; moved to `methods.md` once accepted) lists every
+  part of the model and every option, with:
+  - **Origin:** *BASS* (in the paper or BASS's code) or *added* (ours).
+    An added part stays marked *added* after it becomes default, so the
+    model can always be read as BASS plus a listed set of additions (Cho,
+    2026-12-04).
+  - **Kind:** *sound* (a claim about how sounds are made, which
+    recordings could check), *listener* (a claim about the ear or the
+    decision, from physiology or psychophysics), *search* (how the answer
+    is found or approximated; it should not change what the model
+    believes), or *implementation* (a difference in how BASS's model is
+    coded).
+  - **Reason and when written:** the stated reason, and whether it was
+    written before or after a result it was meant to fix had missed.
+  - **Status:** default, option, or proposed.
+- **(B) Each experiment's own configuration**, as now.
+
+**Recommendation: (A).** Under (B), each result is from a different
+model, and no single model is being tested.
+
+**Draft register.** From `methods.md` and the design documents. "Before"
+or "after" a miss is my reading of each design document's history; Cho
+should check it.
+
+| Part | Origin | Kind | Reason, and when written | Status |
+|---|---|---|---|---|
+| Sources, events, GP trajectories, harmonic and whistle types, timing prior, Poisson number of sources, likelihood SD 10 dB | BASS | sound and listener | The paper's model | Default |
+| FFT cochleagram and its uncalibrated channel gain | BASS (code) | implementation | Each moved our thresholds toward the paper's (A02, A04); not a claim about the ear (methods.md §1.7) | Default |
+| Number of sources scored per the paper, not BASS's code | BASS (paper) | implementation | Follow the paper where it and the code differ | Default |
+| Noise sources not implemented | BASS, missing | implementation | Not needed for the stimuli so far (design C5) | Default |
+| Smooth onset and offset gates instead of sigmoid ramps | added | implementation | So timing can be fitted by gradient | Default |
+| GP kernel σ and ℓ fixed at Table A.2's medians | added (a simplification of BASS) | implementation | Cost; BASS infers them | Default |
+| GP kernel σ and ℓ inferred (`infer_kernel`) | BASS | sound | The paper's own model (C01, C02) | Option |
+| Number of harmonics K set per experiment | added | implementation | Cost | Default |
+| f0 floor 30 Hz instead of 87.5 Hz | added | listener (near the lower limit of pitch) | After P01's miss (one Shepard tone); P13 found no change elsewhere | Default since 2026-11-06 |
+| Evidence by Laplace and by a variational fit from the posterior mode | added | search | The paper's variational fits are from its proposals; A07 found the same thresholds | Default |
+| Search over structures from a hand-built detector | added | search | No trained proposal network (design C9, C10) | Default where search is used |
+| Several f0 starts | added | search | After C03's fifth came out as a note and a whistle | Option |
+| Online inference, window by window | added | listener (sound heard as it arrives) | Before any miss (design O1 to O10, 2026-10-13) | Default for online runs |
+| Summarizing the past (S4) | added | search | Speed; checked to move odds by 0.07 or less | Default for online runs |
+| Leaky decision, τ_D 2.5 s (O10) | added | listener (memory fades) | Before any miss (2026-10-14) | Reported beside the full sum |
+| Reset after 0.5 s of silence (E12), applied in O03's analysis | added | sound (a source has usually ended after 0.5 s of quiet) | After O03's miss | Analysis rule, not in the model code |
+| Sparse harmonic spectra | added | sound (harmonics can be missing) | After P01's miss | Option, off (decision P13) |
+| Threshold of hearing | added | listener | After P09's miss | Option, off (decision P13) |
+| Spectral dominance | added | listener | After P09's miss | Option, off (decision P13) |
+| Correlogram term in the likelihood | added | listener (the ear keeps periodicity) | Planned 2026-10-18 for a physiological reason; also aimed at misses (100 Hz harmonic 1, P06) | Option |
+| Rhythm prior: periodic, independent mean, fading memory (PR #119) | added | sound | After O03's and N03's misses | Proposed, on hold (G10) |
+
+Rows marked "after a miss" are candidates under G1 even where they are
+already the default (the 30 Hz floor): their reason was written after
+the result they changed, so they have not yet been tested by the route
+G1 asks for.
+
+## 7. Order of work (G11)
+
+1. Cho accepts or changes G1 to G12. The nine reference tests (§3) are frozen at
    that commit, with the "Today" column checked against their pages.
 2. Lists of recordings, with each license read on the provider's page.
    Downloads go to Cho's PC and are not committed.
@@ -572,7 +646,7 @@ and I found no recordings from starling-worn microphones.
    written first.
 7. The starling corpus, then G9's second stage.
 
-## 7. Literature read for this note
+## 8. Literature read for this note
 
 - Cusimano, Hewitt & McDermott (2024): the sections listed at the top, in
   full.
@@ -595,10 +669,11 @@ statistics, modulation spectra (after Singh & Theunissen, 2003), room
 statistics (after Traer & McDermott, 2016), and random spectrograms (after
 McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
 
-## 8. Questions for Cho
+## 9. Questions for Cho
 
-1. G1 to G11 as recommended, or changes?
-2. The pass rules in §3: is each the right bar? They are fixed once
+1. G1 to G12 as recommended, or changes?
+2. G12's register: is each "before" or "after" a miss right?
+3. The pass rules in §3: is each the right bar? They are fixed once
    accepted.
-3. Non-commercial corpora (MAESTRO, much of xeno-canto): publish numbers
+4. Non-commercial corpora (MAESTRO, much of xeno-canto): publish numbers
    derived from them, or keep to CC0 and CC BY only?
