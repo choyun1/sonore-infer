@@ -14,8 +14,7 @@ website (see [`website/`](../website/README.md)).
 ## Writing rule: every claim says what it means
 
 Applies to every document in the repository: design documents, results
-pages, overview, methods, READMEs (Cho, 2026-12-04). A sentence can be
-grammatical and still not tell the reader anything. So each claim:
+pages, overview, methods, READMEs (Cho, 2026-12-04). Each claim:
 
 1. **Defines its quantities.** Say what a number is and its units: log odds
    of what over what, a threshold in % of f0, a p-value of which
@@ -27,6 +26,10 @@ grammatical and still not tell the reader anything. So each claim:
    paper).
 3. **Says what the result means for this project.** What it changes,
    supports or rules out here, and its limits.
+4. **Is plain.** No sentences written to sound like maxims (for example
+   "a gain on one result does not pay for a loss on another"); say the
+   concrete thing instead ("a change that fixes one result and breaks
+   another is not kept").
 
 Example. Not: "Uniform instead of fitted GP priors did not change the
 aggregate match to listeners (p = 0.30)." But: what was made uniform (the

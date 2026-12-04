@@ -11,8 +11,9 @@ design only. Nothing here is built or run.
 **Why this note.** Until now the model's priors (its built-in beliefs about
 what sound sources are like) have been set by hand, and changed after a
 result missed: first a timing likelihood, then a new rhythm prior (PR #119,
-decisions M1 to M8, not accepted). Changing the model after each miss
-until it fits is model engineering. It does not test the model. This note
+decisions M1 to M8, not accepted). When the model is changed after each miss until it fits, the fit says
+nothing about whether the model is right, because the change was chosen
+to produce it. This note
 proposes a rule for when the model may change, a fixed set of results
 every change is judged on, and a pilot that sets one prior, event timing,
 from recordings of natural sounds.
@@ -191,8 +192,9 @@ recordings, did not matter on these 12 experiments.
 Some rows are beliefs about sound sources (timing prior, number of
 sources, f0 floor). Others describe the listener's own noise or decision
 rule (likelihood SD, σ_r, P09's decision noise, N03's criterion from
-decision N10). No recording can supply the second kind, because they are
-properties of the listener, not of sound. G1 gives them their own route.
+decision N10). Recordings of sound cannot be used to set the second kind,
+because they describe the listener, not the sources. G1 sets them a
+different way.
 
 ## 2. The rule (G1)
 
@@ -227,14 +229,18 @@ edit are allowed.
 - **(B) As (A), but priors may also be fitted to listener data** when no
   recordings are available.
 
-**Recommendation: (A).** (B) is how the project drifted. Where no
+**Recommendation: (A).** Under (B), priors would again be adjusted until
+listener results come out right, which is what this note is meant to
+stop. Where no
 recordings exist, a prior stays at the paper's value and the gap is
 reported. Existing hand-set values stay until recordings replace them, and
 are labelled as hand-set on the Methods page. None is refitted to past
 results.
 
-**What it means for us:** a miss stays a miss until something measured
-from sound, or a structural reason stated in advance, changes it.
+**What it means for us:** a result that misses is reported as a miss.
+The model is changed only when a value measured from sound, or a
+structural reason written before the test, calls for the change; the
+result is then rerun.
 
 ## 3. The fixed set of results (G2, G3)
 
@@ -274,13 +280,14 @@ rule and the model's expected outcome written before it is run.
 ### G3. How a change is judged
 
 - **(A) The table above, rerun:** pass or miss on each of the nine, with
-  the numbers. A change is kept only if no pass becomes a miss. A gain on
-  one result does not pay for a loss on another.
+  the numbers. A change is kept only if no pass becomes a miss. If a
+  change turns one miss into a pass but one pass into a miss, it is not
+  kept.
 - **(B) One average score**: the paper's dissimilarity (§1.2) averaged
   over the nine.
 
 **Recommendation: (A).** An average needs weights, which is another free
-choice, and it hides which result moved. The paper's average can be shown
+choice, and a single number does not show which results changed. The paper's average can be shown
 beside the table.
 
 Rerun cost is not known yet. The first full rerun records the PC hours for
@@ -446,9 +453,9 @@ from what one hears.
 ### G8. The sampling problem
 
 No one has the full set of sounds a listener hears in a lifetime, and the
-listener's brain also learned from a limited, biased sample. So the
-question is not which corpus is "true", but whether the conclusions depend
-on the corpus.
+listener's brain also learned from a limited, biased sample. So no corpus
+can be shown to be the correct one. What can be checked is whether the
+model's predictions change when the corpus changes.
 
 - **(A) Fit each corpus separately**, and also a pool with equal weight
   per corpus. Run the closed-form checks (results 5 and 9) with each
@@ -459,8 +466,9 @@ on the corpus.
   musicians, speakers of tonal languages, other species.
 - **(B) One pooled corpus** treated as "natural sound".
 
-**Recommendation: (A).** The pool's weights are themselves a choice. (A)
-shows them instead of hiding them.
+**Recommendation: (A).** A pool has to weight its corpora somehow, and
+that weighting is another free choice. With (A), each corpus's result is
+reported, so the reader can see whether the weighting matters.
 
 ### G9. Whose sound exposure
 
@@ -468,8 +476,8 @@ Cho first raised long recordings at one place over weeks to a year, then
 pointed out the catch (2026-12-03): no animal sits at one point round the
 clock. What it hears is the place's sound filtered by its behaviour: where
 it goes, when it is active, how close it gets to each source, and its own
-calls and its group's. So there are three kinds of sample, each wrong in a
-different way:
+calls and its group's. Each kind of recording available misses part of
+this, in a different way:
 
 | Kind | Example | Access and licence | What it gets wrong |
 |---|---|---|---|
@@ -493,10 +501,12 @@ sound came from which source.
   to sources taken in advance from published behaviour of the species,
   and (iii) worn recordings where they exist. As in G8, a prediction
   counts only if it comes out the same on all three. Where it does not,
-  behaviour is part of the answer.
+  the animal's behaviour changes the prediction, and the result is
+  reported as depending on it.
 
-**Recommendation: (B).** A fixed site bounds what the habitat offers; it
-is not the listener's sample. Starlings are introduced and widespread in
+**Recommendation: (B).** A fixed site records the sounds present at one
+place; an animal hears only the part of them its movements and activity
+expose it to. Starlings are introduced and widespread in
 south-east Australia [from memory], so A2O sites there are candidates for
 a starling's habitat. Which sites record starlings is still to be checked,
 and I found no recordings from starling-worn microphones.
