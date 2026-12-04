@@ -38,6 +38,15 @@ Conventions on every page:
   Reproduce commands need `--paper-floor` where a tool has it.
 - **Plots** in [`plots/`](plots/) are drawn from those outputs by
   `tools/results_plots.py`; rerun it after changing any output.
+- **Listen.** A page has a Listen section
+  ([listening-samples](../docs/design/listening-samples.md), V1 to V8): for
+  two or three of its stimuli, the stimulus, each hypothesis's best fit
+  (and each source alone), two posterior draws per hypothesis, and 12 prior
+  draws per hypothesis, each as a WAV file with its cochleagram. Files are
+  in [`sounds/`](sounds/), one folder per experiment, made by a script in
+  `tools/samples/`, at one fixed gain, so loudness differences are the
+  model's level differences. Pages are being given this section family by
+  family; [A05](A05-full-model.md#listen) was first.
 
 **Experiment IDs and decision numbers.** Experiment IDs have two digits
 (B01, P10), so file names list in order. The design documents number their

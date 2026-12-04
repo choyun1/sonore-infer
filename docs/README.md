@@ -5,6 +5,12 @@ decisions with options and a recommendation, and a closing section recording
 what Cho accepted and when. Code and docstrings cite decisions by their
 number (for example "design C3 (B)"). Every document, design or
 results, follows the [writing rule](#writing-rule-every-claim-says-what-it-means) below.
+A design document that introduces an experiment also has a **Stimuli**
+section: each stimulus it will use (or, for a sweep, both ends and one in
+the middle) as a WAV file and a cochleagram, made with
+`tools/samples/preview_stimulus.py`, and the experiment is not run until Cho
+has listened to them and said they are right
+([listening-samples V9](design/listening-samples.md#v9-listening-before-a-run)).
 
 [overview.md](overview.md) says what the project is for and how it is
 built, and [methods.md](methods.md) defines the models and the inference
@@ -65,7 +71,7 @@ has its own design documents, tools and results.
 | | [design/relative-pitch-seeds.md](design/relative-pitch-seeds.md): Shepard pairs on other seeds, run as experiment P12 | P27 | 2026-11-01 |
 | **Other species** | [design/other-species.md](design/other-species.md): the same engine with another species as the observer, starting with European starlings hearing ABA sequences | N1-N8 | 2026-12-01 |
 | **Testing the model** (across directions) | [design/model-testing.md](design/model-testing.md): what "the model" is (the default configuration, with a register of parts marked BASS or added), what may justify changing it, and nine reference tests every change is checked on | G1-G3, G12 | 2026-12-04 |
-| **Listening** (across directions) | [design/listening-samples.md](design/listening-samples.md): sounds and cochleagrams on every results page (stimulus, best fits, posterior and prior draws), and every experiment's stimuli listened to by Cho before it runs | V1-V9 | not yet (proposed 2026-12-04) |
+| **Listening** (across directions) | [design/listening-samples.md](design/listening-samples.md): sounds and cochleagrams on every results page (stimulus, best fits, posterior and prior draws), and every experiment's stimuli listened to by Cho before it runs | V1-V9 | 2026-12-04 |
 
 ## Names used across the code
 
