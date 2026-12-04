@@ -65,6 +65,7 @@ has its own design documents, tools and results.
 | | [design/relative-pitch-seeds.md](design/relative-pitch-seeds.md): Shepard pairs on other seeds, run as experiment P12 | P27 | 2026-11-01 |
 | **Other species** | [design/other-species.md](design/other-species.md): the same engine with another species as the observer, starting with European starlings hearing ABA sequences | N1-N8 | 2026-12-01 |
 | **Testing the model** (across directions) | [design/model-testing.md](design/model-testing.md): what "the model" is (the default configuration, with a register of parts marked BASS or added), what may justify changing it, and nine reference tests every change is checked on | G1-G3, G12 | 2026-12-04 |
+| | [design/sound-statistics.md](design/sound-statistics.md): the event-timing prior measured from speech, music, everyday and bird recordings, held-out tests of its form, and what it means for current work | G4-G11 | proposed |
 
 ## Names used across the code
 
@@ -77,7 +78,7 @@ has its own design documents, tools and results.
 - **Decision numbers** carry the letter of their document: D (design-v1),
   B (milestone-b), R (source-reverb), C (milestone-c), O (online),
   S (online-speed), E (order-effects), L (live-input), P (relative-pitch),
-  N (other-species), T (timing-likelihood), G (model-testing; G4 to G11 in a design to follow).
+  N (other-species), T (timing-likelihood), G (model-testing, G1-G3 and G12; sound-statistics, G4-G11).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, O01–O03,
   P01–P12, R01, R02; pages in [`results/`](../results/README.md)) and share
   letters with decision numbers, which have none (B1),
