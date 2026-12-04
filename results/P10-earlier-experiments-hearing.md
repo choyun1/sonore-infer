@@ -50,6 +50,16 @@ bit-identical in 0.10.0, measured in PR #89). Cloud CPU, 4 jobs at a
 time, one thread each: 26 to 40 min per mistuning level and per ABA
 hypothesis, 5 to 16 min per two-note hypothesis.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Mistuned harmonic and two notes: sparse harmonic spectra (§1.4) and the 30 Hz floor, chosen as options before it became the default.
+- ABA: each GP's $\sigma$ and $\ell$ inferred (`infer_kernel`), and the f0 floor at 87.5 Hz (BASS's 3 Cams), not 30 Hz (no effect: whistles at 1000 Hz or above).
+- All runs: the threshold floor and dominance (§1.6).
+
+Everything else as the default.
+
 ## Results
 
 ### Mistuned harmonic

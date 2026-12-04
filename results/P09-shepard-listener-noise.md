@@ -39,6 +39,18 @@ three at 5) with all their hypotheses at the likelihood SD that Group I's β
 implies, 10/√β = 25.4 dB: 38 fits, one seed, cloud CPU, 510 to 1435 s
 each; 3 importance estimates failed and their ELBOs stand in.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Sparse harmonic spectra (§1.4).
+- The 30 Hz floor, chosen as an option before it became the default.
+- The check of decision P18: likelihood SD $\sigma_y$ = 25.4 dB, not 10 dB.
+- The sections from "With a hearing threshold and spectral dominance" on: the threshold floor and dominance (§1.6).
+- A listener-noise readout on top of the model: P(up) = λ/2 + (1 − λ) · logistic(β · L), with β and λ fitted per group; this is a readout, not a change to the model.
+
+Everything else as the default.
+
 ## Results
 
 ![Fitted fractions judged up against Shepard's Groups I and III](plots/P09-shepard-listener-noise.svg)

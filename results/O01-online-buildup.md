@@ -43,6 +43,14 @@ frequencies and timings. One seed.
   terms summed with weight e^(−age/τ), from the logged terms, no new
   inference.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz (no effect here: every tone is at 500 Hz or above).
+
+Everything else as the default.
+
 ## Results
 
 Log odds of two streams over one at the end of each triplet (`data/O01/`):

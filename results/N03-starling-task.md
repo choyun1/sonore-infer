@@ -51,6 +51,15 @@ fitted durations, and the same at the stimulus's own onsets. Twelve runs
 on Cho's PC, one thread each, six at a time (`tools/run_seeds.py --only
 n03`); each took 0.6 to 3.3 h (`data/N03/summary.txt`).
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The cochleagram is the human one (ERB-spaced channels), though the listener is a starling.
+- The task variable is read from the timing prior of §1.2 (the drop in the B source's rhythm prior); this is a readout, not a change to the model.
+
+Everything else as the default.
+
 ## Results
 
 From `data/N03/summary.txt` (`n03_summary.py`); drops in nats:

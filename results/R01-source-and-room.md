@@ -45,6 +45,10 @@ per parameter. Experiment (b) is [R02](R02-atypical-rooms.md).
 The survey files are not redistributed; the prior fit runs where they are
 downloaded, so its raw output is not here.
 
+## Model
+
+The source-and-room model of [methods.md §4](../docs/methods.md#4-the-source-and-room-model), which lists every quantity, its distribution and a dependency diagram. It shares nothing with the default model of §1 to §3 except the ERB scale. No options.
+
 ## Likelihood slice
 
 ![R01-likelihood-slice](plots/R01-likelihood-slice.svg)

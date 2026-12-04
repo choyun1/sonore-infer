@@ -63,6 +63,15 @@ a time; 360 fits took 398 to 1463 s each, about 17 hours in all, in
 `--only`). Pair 1 to 10 was cut off once and rerun in full; its three
 repeated fits matched to the printed digits.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Sparse harmonic spectra (§1.4).
+- The 30 Hz floor, chosen as an option before it became the default.
+
+Everything else as the default.
+
 ## Results
 
 ![P(up) for each pair, and against Shepard's Fig. 3](plots/P03-shepard-pairs.svg)

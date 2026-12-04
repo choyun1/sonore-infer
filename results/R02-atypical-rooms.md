@@ -38,6 +38,10 @@ room noise are shared across rooms within a seed, so each room hears the
 same source. For comparison, each room's RT60 is also measured from its
 impulse response by Schroeder T20 × 3 (median over bands).
 
+## Model
+
+The source-and-room model of [methods.md §4](../docs/methods.md#4-the-source-and-room-model), which lists every quantity, its distribution and a dependency diagram. It shares nothing with the default model of §1 to §3 except the ERB scale. No options.
+
 ## Results
 
 Posterior median RT60 over the true RT60, median over 5 seeds

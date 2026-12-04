@@ -43,6 +43,15 @@ where P03's answers were close or varied with the starting tone:
 90 fits, one seed, cloud CPU, 4 at a time, 404 to 1635 s each; no
 importance estimate failed and no fit's shift changed sign.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Sparse harmonic spectra (§1.4).
+- The 30 Hz floor, chosen as an option before it became the default.
+
+Everything else as the default.
+
 ## Results
 
 ![P(up) by steps, one reading or three](plots/P08-by-steps.svg)

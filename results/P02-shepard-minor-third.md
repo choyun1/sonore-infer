@@ -35,6 +35,14 @@ Log posteriors are shifted by 4329.7, as on P01. Importance sampling failed
 (−inf) for every 17-whistle fit, so the whistles are compared by the ELBO,
 a lower bound.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+
+Everything else as the default.
+
 ## Results
 
 | Tone | Best harmonic reading (start) | Its log posterior | Next reading, a minor third up, relative | 17 whistles, relative (ELBO) |

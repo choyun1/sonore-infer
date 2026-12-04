@@ -60,6 +60,14 @@ Fixed in `online.py` (commit ad75100) before these runs; with it, online
 and batch agree on a short Cusack stimulus (one restart −83,423 online
 against −83,419 batch).
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- In the section "With the reset rule", the analysis applies decision E12 (a source ends after 0.5 s of silence); this is an analysis rule, not in the model code.
+
+Everything else as the default. (The f0 floor, 87.5 or 30 Hz depending on the run's date, has no effect here: every tone is at 400 Hz or above.)
+
 ## Results
 
 Raw outputs are in `data/O03/` (B&M as `bm_s<silence>.txt` and

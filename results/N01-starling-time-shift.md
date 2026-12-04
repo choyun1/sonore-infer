@@ -47,6 +47,15 @@ fits on Cho's PC, five at a time; each took 1272 to 2230 s
 The 0-semitone stimulus is a run of identical tones; the birds heard it as
 the baseline condition.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Each GP's $\sigma$ and $\ell$ inferred (`infer_kernel`), with Table A.2's priors.
+- The cochleagram is the human one (ERB-spaced channels), though the listener is a starling.
+
+Everything else as the default.
+
 ## Results
 
 Log odds of two streams over one, variational importance estimate

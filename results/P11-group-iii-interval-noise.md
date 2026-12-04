@@ -44,6 +44,15 @@ dominance options, three readings of the first tone, harmonic hypotheses,
 seed 0. The fits are on grids (s from 0 to 4 steps in 0.05), with leave
 one step out and Shepard's adjacent pairs as in P09.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The model's log odds L are P09's last section: sparse harmonic spectra, the 30 Hz floor, the threshold floor and dominance.
+- A readout on top of the model: interval noise of SD s steps, then P09's listener-noise readout; this is a readout, not a change to the model.
+
+Everything else as the default.
+
 ## Results
 
 All from `data/P11/fit.txt`, made by

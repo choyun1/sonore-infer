@@ -43,6 +43,15 @@ two-stream fits ran 300 steps, which is enough for them: on all 30 stimuli
 they gain 0.2 from 300 to 1000 steps (see "Fit steps" below). All runs on
 Cho's PC.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz (no effect here: every tone is at 1000 Hz or above).
+- Each GP's $\sigma$ and $\ell$ inferred (`infer_kernel`), with Table A.2's priors.
+
+Everything else as the default.
+
 ## Results
 
 Log odds of two streams over one, variational importance estimate
