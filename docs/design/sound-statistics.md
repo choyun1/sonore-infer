@@ -184,7 +184,11 @@ A.10]:
   every rest is about the same, as in a metronome, or they vary, as in
   speech.
 
-Each rest is drawn around the source's typical value with that spread.
+Each of a source's rests is then drawn independently: its log is normal,
+with mean μ and standard deviation 1/√λ [paper Eqn A.9]. For example, with
+μ = log(0.2 s) and 1/√λ = 0.1, most rests fall between about 0.16 and
+0.24 s (within two standard deviations, e^±0.2); with 1/√λ = 0.5, between
+about 0.07 and 0.54 s.
 The prior over the two numbers is a normal-gamma with four settings:
 
 - μ0 = −1: across sources, the typical rest is centered on e^−1 = 0.37 s.
