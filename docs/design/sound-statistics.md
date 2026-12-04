@@ -14,8 +14,8 @@ result missed: first a timing likelihood, then a new rhythm prior (PR #119,
 decisions M1 to M8, not accepted). When the model is changed after each miss until it fits, the fit says
 nothing about whether the model is right, because the change was chosen
 to produce it. This note
-proposes a rule for when the model may change, a fixed set of results
-every change is judged on, and a pilot that sets one prior, event timing,
+proposes a rule for when the model may change, a set of reference tests (nine
+existing results) every change is judged on, and a pilot that sets one prior, event timing,
 from recordings of natural sounds.
 
 **How sources are marked.**
@@ -56,8 +56,8 @@ from recordings of natural sounds.
 | Decision | Recommendation |
 |---|---|
 | G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason (§2); never because one result missed; expected results written down before each test |
-| G2. The fixed set of results | (A) Nine existing results that are rerun after every change to the model (the other results stay as recorded), each with its listener data and a pass rule written now, including the four that miss today |
-| G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept |
+| G2. The reference tests | (A) Nine existing results, used as reference tests: rerun after every change to the model (the other results stay as recorded), each with its listener data and a pass rule written now, including the four that miss today |
+| G3. How a change is judged | (A) Pass or miss on each of the nine reference tests, with the numbers. A change that turns any pass into a miss is not kept |
 | G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses |
 | G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it |
 | G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed |
@@ -65,7 +65,7 @@ from recordings of natural sounds.
 | G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus |
 | G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears |
 | G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is |
-| G11. Order of work | Accept this note, freeze the nine results, gather corpora, fit, check in closed form, then rerun |
+| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -225,7 +225,7 @@ edit are allowed.
 
   For all three: never changed because one result missed. Before each
   test, the model is frozen at a commit, and the PR states what it is
-  expected to give on each of the nine results of G2, before any run.
+  expected to give on each of the nine reference tests of G2, before any run.
 - **(B) As (A), but priors may also be fitted to listener data** when no
   recordings are available.
 
@@ -242,9 +242,14 @@ The model is changed only when a value measured from sound, or a
 structural reason written before the test, calls for the change; the
 result is then rerun.
 
-## 3. The fixed set of results (G2, G3)
+## 3. The reference tests (G2, G3)
 
-### G2. The fixed set of results
+### G2. The reference tests
+
+The **reference tests** are a small set of existing results, each with
+listener data and a pass rule, that are rerun after every change to the
+model, as a regression test suite is run after every change to a
+program. They show at once whether a change fixed or broke something.
 
 A **pass rule** is a yes-or-no test, written before any run, that says
 whether the model reproduced the reference listeners on that
@@ -271,7 +276,7 @@ rule fixed in advance at a factor of 2, it is a miss.
 | 8 | One Shepard tone alone ([P01](../../results/P01-shepard-one-tone.md)) | Shepard (1964) §I: heard as one tone | One harmonic source preferred over separate whistles | **Miss**: whistles win at 7 of 10 tones |
 | 9 | Starlings' time-shift task ([N03](../../results/N03-starling-task.md)) | Itatani & Klump (2014), Fig. 1B: delay thresholds about 11, 14, 16 ms at 0, 6, 12 st | 6 st threshold within 2x of 14 ms, with the criterion set at 0 st (N10) | **46 ms: miss** |
 
-  Results not in the nine are kept as they are. Each page stays in
+  Results that are not reference tests are kept as they are. Each page stays in
   `results/`, with the commit of the model it was run with. They are
   simply not rerun automatically after every change to the model; one is
   rerun when someone wants to know how a change affects it.
@@ -287,7 +292,7 @@ rule and the model's expected outcome written before it is run.
 
 ### G3. How a change is judged
 
-- **(A) The table above, rerun:** pass or miss on each of the nine, with
+- **(A) The table above, rerun:** pass or miss on each of the nine reference tests, with
   the numbers. A change is kept only if no pass becomes a miss. If a
   change turns one miss into a pass but one pass into a miss, it is not
   kept.
@@ -551,7 +556,7 @@ and I found no recordings from starling-worn microphones.
 
 ## 6. Order of work (G11)
 
-1. Cho accepts or changes G1 to G11. The nine results (§3) are frozen at
+1. Cho accepts or changes G1 to G11. The nine reference tests (§3) are frozen at
    that commit, with the "Today" column checked against their pages.
 2. Lists of recordings, with each license read on the provider's page.
    Downloads go to Cho's PC and are not committed.
