@@ -42,3 +42,6 @@
   .rst-content pre code { background: #262a28; color: #d6d9d6; }
   .rst-content div[class^=highlight], .rst-content pre.literal-block { border-color: #333836; }
 }
+
+/* players added by listen.js before links to WAV files */
+audio.listen { display: block; height: 2em; max-width: 16em; margin: 0.2em 0; }
