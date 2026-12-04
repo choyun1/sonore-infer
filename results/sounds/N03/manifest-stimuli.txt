@@ -1,0 +1,4 @@
+0st-0ms-stimulus	stimulus, 0 st, target B 0 ms late	0.0
+0st-36ms-stimulus	stimulus, 0 st, target B 36 ms late	0.0
+6st-0ms-stimulus	stimulus, 6 st, target B 0 ms late	0.0
+6st-36ms-stimulus	stimulus, 6 st, target B 36 ms late	0.0
