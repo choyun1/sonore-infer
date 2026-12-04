@@ -54,7 +54,7 @@ from recordings of natural sounds.
 
 | Decision | Recommendation |
 |---|---|
-| G1. When the model may change | (A) Three kinds of change, each with one allowed route (§2). Never changed because one result missed. Expected results written down before each test |
+| G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason (§2); never because one result missed; expected results written down before each test |
 | G2. The fixed set of results | (A) Nine existing results, each with its listener or animal data and a pass rule written now, including the four that miss today |
 | G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept |
 | G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses |
@@ -196,7 +196,13 @@ properties of the listener, not of sound. G1 gives them their own route.
 
 ## 2. The rule (G1)
 
-### G1. When the model may change
+### G1. What may justify a change to the model
+
+A change to the model means any edit to its structure (what kinds of
+things it believes exist), its priors (the numbers in its beliefs about
+sources, such as the rhythm prior's settings), or its listener settings
+(internal noise, decision criterion). G1 says which reasons for such an
+edit are allowed.
 
 - **(A) Three kinds of change, each with one allowed route:**
   1. *Structure*, what the model believes exists (sources, events,
@@ -233,6 +239,13 @@ from sound, or a structural reason stated in advance, changes it.
 ## 3. The fixed set of results (G2, G3)
 
 ### G2. The fixed set of results
+
+A **pass rule** is a yes-or-no test, written before any run, that says
+whether the model reproduced the reference listeners (or birds) on that
+result. For example, ABA streaming passes if the log odds favour one
+stream at 1 st and two streams from 6 st up, as van Noorden's listeners
+heard. Writing it first means that "close enough" cannot be decided after
+seeing the numbers.
 
 - **(A) Nine results already in the repository**, spread over unrelated
   effects, each with its reference data and a pass rule written now:
