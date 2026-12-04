@@ -3,12 +3,38 @@
 Every design document follows the same pattern: the problem, numbered
 decisions with options and a recommendation, and a closing section recording
 what Cho accepted and when. Code and docstrings cite decisions by their
-number (for example "design C3 (B)").
+number (for example "design C3 (B)"). Every document, design or
+results, follows the [writing rule](#writing-rule-every-claim-says-what-it-means) below.
 
 [overview.md](overview.md) says what the project is for and how it is
 built, and [methods.md](methods.md) defines the models and the inference
 engine mathematically. Both are also the first pages of the project
 website (see [`website/`](../website/README.md)).
+
+## Writing rule: every claim says what it means
+
+Applies to every document in the repository: design documents, results
+pages, overview, methods, READMEs (Cho, 2026-12-04). A sentence can be
+grammatical and still not tell the reader anything. So each claim:
+
+1. **Defines its quantities.** Say what a number is and its units: log odds
+   of what over what, a threshold in % of f0, a p-value of which
+   comparison. Define a term the first time it is used on the page
+   (lesion, closed form, held out, prior on what).
+2. **Names the comparison and the test.** What was compared with what,
+   on which conditions, by which measure or statistical test, and where
+   it comes from (a script, a results page, a section or figure of a
+   paper).
+3. **Says what the result means for this project.** What it changes,
+   supports or rules out here, and its limits.
+
+Example. Not: "Uniform instead of fitted GP priors did not change the
+aggregate match to listeners (p = 0.30)." But: what was made uniform (the
+prior on each source's GP variance and lengthscale), what the match is
+(the paper's dissimilarity, averaged over 12 experiments), what the
+p-value tests (a bootstrap of the difference between the two models),
+and what follows for us. [sound-statistics.md §1.2](design/sound-statistics.md#12-what-the-papers-lesions-showed)
+is written this way.
 
 ## Design documents, by direction
 
