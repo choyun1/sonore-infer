@@ -212,11 +212,11 @@ and odds, so every page needs its shown stimuli refitted. For A05 that took
 - (B) All pages in one PR. One review, but large, and a change of mind on
   V1 to V7 after seeing it would redo everything.
 
-Once accepted, the convention goes into
-[results/README.md](../../results/README.md) ("Conventions on every page")
-and this document into the table in [docs/README.md](../README.md), and V9
-into the design-document pattern described at the top of docs/README.md. Both
-files are being edited by PR #120, so that waits for #120 to merge.
+This document is listed in the table in [docs/README.md](../README.md).
+Once V1 to V9 are accepted, the convention goes into
+[results/README.md](../../results/README.md) ("Conventions on every page"),
+and V9 into the design-document pattern described at the top of
+docs/README.md.
 
 ## V9. Listening before a run
 
