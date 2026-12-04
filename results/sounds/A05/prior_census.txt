@@ -1,0 +1,4 @@
+seeds 0 to 299; visible = some channel above 21 dB in at least 5 windows
+hypothesis  not_rendered  rendered  visible  median_windows_above  of  would_clip
+one source  14  286  215  14  48  112
+harmonic plus whistle  14  286  264  25  48  137
