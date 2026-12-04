@@ -56,7 +56,7 @@ from recordings of natural sounds.
 | Decision | Recommendation |
 |---|---|
 | G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason (§2); never because one result missed; expected results written down before each test |
-| G2. The fixed set of results | (A) Nine existing results, each with its listener or animal data and a pass rule written now, including the four that miss today |
+| G2. The fixed set of results | (A) Nine existing results, each with its listener data and a pass rule written now, including the four that miss today |
 | G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept |
 | G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses |
 | G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it |
@@ -247,7 +247,7 @@ result is then rerun.
 ### G2. The fixed set of results
 
 A **pass rule** is a yes-or-no test, written before any run, that says
-whether the model reproduced the reference listeners (or birds) on that
+whether the model reproduced the reference listeners on that
 result. For example, ABA streaming passes if the log odds favour one
 stream at 1 st and two streams from 6 st up, as van Noorden's listeners
 heard. Writing it first means that "close enough" cannot be decided after
