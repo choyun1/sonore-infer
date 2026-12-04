@@ -1,7 +1,7 @@
 # Sounds and spectrograms on the results pages — design
 
 Status: **proposed** (2026-12-04), not yet accepted. Decisions are numbered
-V1 to V8. A pilot built as recommended is on the
+V1 to V9 (V9 added the same day at Cho's request). A pilot built as recommended is on the
 [A05 page](../../results/A05-full-model.md#listen); nothing else is built.
 AI-assisted (Claude); code as of `8c3f772`.
 
@@ -31,6 +31,7 @@ next to it. **[estimate]**: my estimate, with its basis.
 | V6. Sound files and level | (A) 16-bit mono WAV at the model's sampling rate, one fixed gain for every file; a file that would clip is turned down and the page says by how much |
 | V7. How the page shows them | (A) A "Listen" section of Markdown tables (sound, picture, link to the WAV file); the website adds a player to each link |
 | V8. Rollout | (A) After A05 is reviewed, one page per model family next, then the rest family by family; fitted parameters saved by the experiment scripts from now on |
+| V9. Listening before a run | (A) Every new experiment's design document carries its stimuli as sounds and cochleagrams, and the experiment is not run until Cho has listened to them and said so |
 
 ---
 
@@ -213,8 +214,53 @@ and odds, so every page needs its shown stimuli refitted. For A05 that took
 
 Once accepted, the convention goes into
 [results/README.md](../../results/README.md) ("Conventions on every page")
-and this document into the table in [docs/README.md](../README.md). Both
+and this document into the table in [docs/README.md](../README.md), and V9
+into the design-document pattern described at the top of docs/README.md. Both
 files are being edited by PR #120, so that waits for #120 to merge.
+
+## V9. Listening before a run
+
+Cho (2026-12-04): before any experiment is run, generate its stimuli so
+that Cho can listen to them. The sections above put sounds on a page after
+the run; this decision checks the stimulus before any compute is spent on
+it. A wrong stimulus (a component at the wrong frequency, a level that
+clips, a sequence with the wrong timing) is then caught by ear before the
+model is fitted to it, instead of after hours of runs on Cho's PC.
+
+- **(A) A required "Stimuli" section in every new experiment's design
+  document, and a gate on the run** (recommended). The section has one row
+  per stimulus condition that the experiment will use, or, where there are
+  many, the conditions at the ends of each swept parameter and one in the
+  middle: the call that makes it, its cochleagram, and its WAV file. The
+  files are made with `tools/samples/preview_stimulus.py`, which takes any
+  stimulus function that returns a sonore `Sound` and its arguments, and
+  writes the WAV file and the picture with the same gain and dB scale as
+  the Listen sections (V2, V6). They go in `docs/design/sounds/<document
+  name>/`, so the website shows them with a player beside the design
+  document. The experiment's thread does not start the runs until Cho has
+  written that the stimuli sound right (or what is wrong with them); the
+  design document's "Accepted" section records the date.
+- (B) The same section, without the gate. Cheaper in waiting time, but a
+  stimulus nobody has listened to can still be run.
+- (C) Stimuli only on the results page after the run (V1 alone).
+
+An example of the section, for the buildup ABA sequence that O01 uses (4 triplets, B
+6 semitones above A; 2.0 s with its padding, 80 KB):
+
+| Stimulus | Cochleagram | Listen |
+| --- | --- | --- |
+| `buildup_stimulus(triplets=4, semitones=6)` | ![aba-6st-4triplets](sounds/listening-samples/aba-6st-4triplets.svg) | [aba-6st-4triplets.wav](sounds/listening-samples/aba-6st-4triplets.wav) |
+
+made by
+
+```
+python tools/samples/preview_stimulus.py sonore_infer.stimuli.buildup:buildup_stimulus \
+    triplets=4 semitones=6 --name aba-6st-4triplets --out docs/design/sounds/listening-samples
+```
+
+For experiments that are designed in a thread without a design document
+(a rerun with a new option, a new seed), the thread posts the same files in
+its reply before the run, with the same gate.
 
 ## Accepted
 

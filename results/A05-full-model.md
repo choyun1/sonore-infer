@@ -55,7 +55,7 @@ The scene module of PR #15 reproduces all 225 rows identically as printed
 
 *Pilot of the listening sections proposed in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)
-(decisions V1 to V8, not yet accepted).* Each sound below is paired with its
+(decisions V1 to V9, not yet accepted).* Each sound below is paired with its
 cochleagram: the model's own time-frequency picture of it (64 channels from
 20 to 9423 Hz, 25 ms windows every 10 ms, BASS's FFT version as in this
 experiment), which is what the likelihood compares with the stimulus's. Colors
