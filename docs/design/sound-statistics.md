@@ -250,8 +250,11 @@ A **pass rule** is a yes-or-no test, written before any run, that says
 whether the model reproduced the reference listeners on that
 result. For example, ABA streaming passes if the log odds favor one
 stream at 1 st and two streams from 6 st up, as van Noorden's listeners
-heard. Writing it first means that "close enough" cannot be decided after
-seeing the numbers.
+heard. The rule is written before the run so that the threshold for
+agreement cannot be chosen after the model's result is known. For example,
+if the model's starling threshold came out at 30 ms against the birds' 14
+ms, it would be tempting to then call a factor of 2.5 acceptable; with the
+rule fixed in advance at a factor of 2, it is a miss.
 
 - **(A) Nine results already in the repository**, spread over unrelated
   effects, each with its reference data and a pass rule written now:
