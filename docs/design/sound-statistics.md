@@ -208,9 +208,24 @@ Three things follow from this prior, all relevant to the misses
   long it repeats.
 - All past rests count forever. A long, perfectly regular sequence makes
   the model ever more certain about that source.
-- The two together push ABA toward two streams with time even at 0 st,
-  where the A and B tones are identical (result 5): two metronomes become
-  very certain; one galloping source never does.
+- The two together push ABA toward two streams as the sequence goes on,
+  even at 0 st, where the A and B tones are identical (result 5). In an
+  ABA- sequence with 80 ms slots and 40 ms tones (Itatani & Klump's):
+  - *Heard as two streams*, the A tones alone have every rest 120 ms, and
+    the B tones alone every rest 280 ms. Each stream is perfectly regular.
+    By the second point, each new identical rest raises the model's
+    estimate of that stream's regularity (λ), so it predicts the next rest
+    ever more sharply, and the probability it gives each new rest keeps
+    rising.
+  - *Heard as one stream*, the rests are 40, 40, 120 ms, repeating. By the
+    first point, the model sees only a set of rests whose logs differ by
+    log 3 = 1.1, so its estimate of the spread settles at a fixed value and
+    the probability it gives each new rest stops rising.
+
+  So with every triplet the two-stream explanation gains a little more
+  over the one-stream explanation, from timing alone: +5.6 log odds after
+  4 triplets, +61 after 23, +228 after 60 [measured: PR #119 §2,
+  `rhythm_prior_candidates.py aba`].
 
 ### G4. Which prior first
 
