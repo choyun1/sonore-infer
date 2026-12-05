@@ -73,6 +73,103 @@ at the fifth, all but one resting on fits with no true peak.
 
 *Log odds of two sources over the best one-source fit (Laplace estimate), from [`data/B01/summary.txt`](data/B01/summary.txt). Above zero favors two notes.*
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7), made as on [B04](B04-two-notes-seeds.md#listen): BASS's
+FFT cochleagram (64 channels from 20 to 9423 Hz, 25 ms windows every 10 ms),
+colored from dark purple at the 20 dB floor to yellow at 80 dB; 16-bit FLAC
+files at 20 kHz at one fixed gain, so loudness differences are the model's
+level differences. On the project website each link has a player.
+
+Three stimuli: the octave with both notes together and with the upper note
+80 ms late (this page's longest asynchrony), and the just fifth with both
+together. The hypotheses are this page's, keeping for **one note** only the
+start that wins here (200 Hz for the octave, 100 Hz for the fifth); **two
+notes** is two harmonic sources, and **note plus whistles** (fifth only) a
+200 Hz harmonic source plus one whistle at each upper component that is not
+a harmonic of 200 Hz. Each is fitted as on this page (3000 Adam steps, seed
+0), with `--steps 3000 --variational-steps 0`. **Posterior draws** are two
+of the importance-sampling evidence's 128 draws from the Laplace Gaussian at
+the mode, picked with probability proportional to their weights; the
+weights' effective sample size (1 / Σ w²) was 1.0 to 6.9, so in every case
+both picks are the same draw. For note plus whistles every weight but one is
+negligible (its importance estimate is −19962434, as the page's own run
+failed there too), so its posterior draws should be read as one draw near
+the mode.
+
+Laplace log odds against one note, refit against `data/B01/`: octave 0 ms,
+two notes −4.4 against −4.9; octave 80 ms, −5.1 against −5.7; fifth 0 ms,
+two notes 71.1 against 70.2, and note plus whistles 36.3 against 20.4. The
+first three differ by the structure prior alone (it now counts the
+labelings of sources, n!, added on 2026-10-11 after this page ran: 0.69 more
+for two notes) plus 0.2 or less from the fits. Note plus whistles gains 3.18
+from the same change (four whistles) and 12.4 from a better fit (Laplace
+−10017.2 against −10029.6): its 542 parameters do not reach the same mode
+on this run. All numbers are in the manifests in [`sounds/B01/`](sounds/B01/).
+
+### Octave, both notes together (0 ms)
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave, upper note 0 ms late | ![octave-0-stimulus](sounds/B01/octave-0-stimulus.svg) | [octave-0-stimulus.flac](sounds/B01/octave-0-stimulus.flac) |
+| Best fit, one note (started at 200 Hz) | ![octave-0-one200-fit](sounds/B01/octave-0-one200-fit.svg) | [octave-0-one200-fit.flac](sounds/B01/octave-0-one200-fit.flac) |
+| Posterior draw 1, one note | ![octave-0-one200-posterior-0](sounds/B01/octave-0-one200-posterior-0.svg) | [octave-0-one200-posterior-0.flac](sounds/B01/octave-0-one200-posterior-0.flac) |
+| Posterior draw 2, one note | ![octave-0-one200-posterior-1](sounds/B01/octave-0-one200-posterior-1.svg) | [octave-0-one200-posterior-1.flac](sounds/B01/octave-0-one200-posterior-1.flac) |
+| Best fit, two notes | ![octave-0-two-fit](sounds/B01/octave-0-two-fit.svg) | [octave-0-two-fit.flac](sounds/B01/octave-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-0-two-fit-h0](sounds/B01/octave-0-two-fit-h0.svg) | [octave-0-two-fit-h0.flac](sounds/B01/octave-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-0-two-fit-h1](sounds/B01/octave-0-two-fit-h1.svg) | [octave-0-two-fit-h1.flac](sounds/B01/octave-0-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-0-two-posterior-0](sounds/B01/octave-0-two-posterior-0.svg) | [octave-0-two-posterior-0.flac](sounds/B01/octave-0-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![octave-0-two-posterior-1](sounds/B01/octave-0-two-posterior-1.svg) | [octave-0-two-posterior-1.flac](sounds/B01/octave-0-two-posterior-1.flac) |
+
+### Octave, upper note 80 ms late
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave, upper note 80 ms late | ![octave-80-stimulus](sounds/B01/octave-80-stimulus.svg) | [octave-80-stimulus.flac](sounds/B01/octave-80-stimulus.flac) |
+| Best fit, one note (started at 200 Hz) | ![octave-80-one200-fit](sounds/B01/octave-80-one200-fit.svg) | [octave-80-one200-fit.flac](sounds/B01/octave-80-one200-fit.flac) |
+| Posterior draw 1, one note | ![octave-80-one200-posterior-0](sounds/B01/octave-80-one200-posterior-0.svg) | [octave-80-one200-posterior-0.flac](sounds/B01/octave-80-one200-posterior-0.flac) |
+| Posterior draw 2, one note | ![octave-80-one200-posterior-1](sounds/B01/octave-80-one200-posterior-1.svg) | [octave-80-one200-posterior-1.flac](sounds/B01/octave-80-one200-posterior-1.flac) |
+| Best fit, two notes | ![octave-80-two-fit](sounds/B01/octave-80-two-fit.svg) | [octave-80-two-fit.flac](sounds/B01/octave-80-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-80-two-fit-h0](sounds/B01/octave-80-two-fit-h0.svg) | [octave-80-two-fit-h0.flac](sounds/B01/octave-80-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-80-two-fit-h1](sounds/B01/octave-80-two-fit-h1.svg) | [octave-80-two-fit-h1.flac](sounds/B01/octave-80-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-80-two-posterior-0](sounds/B01/octave-80-two-posterior-0.svg) | [octave-80-two-posterior-0.flac](sounds/B01/octave-80-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![octave-80-two-posterior-1](sounds/B01/octave-80-two-posterior-1.svg) | [octave-80-two-posterior-1.flac](sounds/B01/octave-80-two-posterior-1.flac) |
+
+### Just fifth, both notes together (0 ms)
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, just fifth, upper note 0 ms late | ![fifth-0-stimulus](sounds/B01/fifth-0-stimulus.svg) | [fifth-0-stimulus.flac](sounds/B01/fifth-0-stimulus.flac) |
+| Best fit, one note (started at 100 Hz) | ![fifth-0-one100-fit](sounds/B01/fifth-0-one100-fit.svg) | [fifth-0-one100-fit.flac](sounds/B01/fifth-0-one100-fit.flac) |
+| Posterior draw 1, one note | ![fifth-0-one100-posterior-0](sounds/B01/fifth-0-one100-posterior-0.svg) | [fifth-0-one100-posterior-0.flac](sounds/B01/fifth-0-one100-posterior-0.flac) |
+| Posterior draw 2, one note | ![fifth-0-one100-posterior-1](sounds/B01/fifth-0-one100-posterior-1.svg) | [fifth-0-one100-posterior-1.flac](sounds/B01/fifth-0-one100-posterior-1.flac) |
+| Best fit, two notes | ![fifth-0-two-fit](sounds/B01/fifth-0-two-fit.svg) | [fifth-0-two-fit.flac](sounds/B01/fifth-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![fifth-0-two-fit-h0](sounds/B01/fifth-0-two-fit-h0.svg) | [fifth-0-two-fit-h0.flac](sounds/B01/fifth-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![fifth-0-two-fit-h1](sounds/B01/fifth-0-two-fit-h1.svg) | [fifth-0-two-fit-h1.flac](sounds/B01/fifth-0-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![fifth-0-two-posterior-0](sounds/B01/fifth-0-two-posterior-0.svg) | [fifth-0-two-posterior-0.flac](sounds/B01/fifth-0-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![fifth-0-two-posterior-1](sounds/B01/fifth-0-two-posterior-1.svg) | [fifth-0-two-posterior-1.flac](sounds/B01/fifth-0-two-posterior-1.flac) |
+| Best fit, note plus whistles | ![fifth-0-whistles-fit](sounds/B01/fifth-0-whistles-fit.svg) | [fifth-0-whistles-fit.flac](sounds/B01/fifth-0-whistles-fit.flac) |
+| Best fit, note plus whistles: the note (h0) alone | ![fifth-0-whistles-fit-h0](sounds/B01/fifth-0-whistles-fit-h0.svg) | [fifth-0-whistles-fit-h0.flac](sounds/B01/fifth-0-whistles-fit-h0.flac) |
+| Best fit, note plus whistles: whistle w0 alone | ![fifth-0-whistles-fit-w0](sounds/B01/fifth-0-whistles-fit-w0.svg) | [fifth-0-whistles-fit-w0.flac](sounds/B01/fifth-0-whistles-fit-w0.flac) |
+| Best fit, note plus whistles: whistle w1 alone | ![fifth-0-whistles-fit-w1](sounds/B01/fifth-0-whistles-fit-w1.svg) | [fifth-0-whistles-fit-w1.flac](sounds/B01/fifth-0-whistles-fit-w1.flac) |
+| Best fit, note plus whistles: whistle w2 alone | ![fifth-0-whistles-fit-w2](sounds/B01/fifth-0-whistles-fit-w2.svg) | [fifth-0-whistles-fit-w2.flac](sounds/B01/fifth-0-whistles-fit-w2.flac) |
+| Best fit, note plus whistles: whistle w3 alone | ![fifth-0-whistles-fit-w3](sounds/B01/fifth-0-whistles-fit-w3.svg) | [fifth-0-whistles-fit-w3.flac](sounds/B01/fifth-0-whistles-fit-w3.flac) |
+| Posterior draw 1, note plus whistles | ![fifth-0-whistles-posterior-0](sounds/B01/fifth-0-whistles-posterior-0.svg) | [fifth-0-whistles-posterior-0.flac](sounds/B01/fifth-0-whistles-posterior-0.flac) |
+| Posterior draw 2, note plus whistles | ![fifth-0-whistles-posterior-1](sounds/B01/fifth-0-whistles-posterior-1.svg) | [fifth-0-whistles-posterior-1.flac](sounds/B01/fifth-0-whistles-posterior-1.flac) |
+
+### Prior draws
+
+The priors are the same as B04's (the likelihood and the fitting do not
+change them), so the prior sheets and sounds are in
+[B04's Listen section](B04-two-notes-seeds.md#prior-draws).
+
+Made by `tools/samples/two_notes_samples.py --steps 3000 --variational-steps 0
+--out results/sounds/B01` (one process per stimulus, `--stimulus octave-0`,
+`octave-80`, `fifth-0`; 2 to 5 min per hypothesis) and
+`tools/samples/listen_tables.py B01`.
+
 ## What it says
 
 Tritones and the fifth come out as two sources at every asynchrony,

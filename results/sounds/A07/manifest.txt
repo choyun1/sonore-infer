@@ -1,0 +1,47 @@
+prior-one-0	prior draw, one, seed 0	0.0
+prior-one-1	prior draw, one, seed 1	0.0
+prior-one-2	prior draw, one, seed 2	45.7
+# prior-one-sheet: seeds 0 to 11, not rendered: [9]
+prior-two-0	prior draw, two, seed 0	0.0
+prior-two-1	prior draw, two, seed 1	0.0
+prior-two-2	prior draw, two, seed 2	45.7
+# prior-two-sheet: seeds 0 to 11, not rendered: [9]
+100-h1-0pct-stimulus	stimulus, 0% mistuning	0.0
+# 100-h1-0pct: log odds two vs one source (Laplace) -17.3
+# 100-h1-0pct: log odds two vs one source (variational importance) -17.3
+100-h1-0pct-one-fit	best fit, one	0.0
+# 100-h1-0pct one: posterior draws picked from 256 importance draws, effective sample size 7.3, 1 distinct
+100-h1-0pct-one-posterior-0	posterior draw 0, one	0.0
+100-h1-0pct-one-posterior-1	posterior draw 1, one	0.0
+100-h1-0pct-two-fit	best fit, two	0.0
+100-h1-0pct-two-fit-h0	best fit, two: h0 alone	0.0
+100-h1-0pct-two-fit-w0	best fit, two: w0 alone	0.0
+# 100-h1-0pct two: posterior draws picked from 256 importance draws, effective sample size 1.4, 1 distinct
+100-h1-0pct-two-posterior-0	posterior draw 0, two	0.0
+100-h1-0pct-two-posterior-1	posterior draw 1, two	0.0
+100-h1-20pct-stimulus	stimulus, 20% mistuning	0.0
+# 100-h1-20pct: log odds two vs one source (Laplace) -9.5
+# 100-h1-20pct: log odds two vs one source (variational importance) -8.8
+100-h1-20pct-one-fit	best fit, one	0.0
+# 100-h1-20pct one: posterior draws picked from 256 importance draws, effective sample size 6.5, 2 distinct
+100-h1-20pct-one-posterior-0	posterior draw 0, one	0.0
+100-h1-20pct-one-posterior-1	posterior draw 1, one	0.0
+100-h1-20pct-two-fit	best fit, two	0.0
+100-h1-20pct-two-fit-h0	best fit, two: h0 alone	0.0
+100-h1-20pct-two-fit-w0	best fit, two: w0 alone	0.0
+# 100-h1-20pct two: posterior draws picked from 256 importance draws, effective sample size 1.4, 1 distinct
+100-h1-20pct-two-posterior-0	posterior draw 0, two	0.0
+100-h1-20pct-two-posterior-1	posterior draw 1, two	0.0
+100-h1-30pct-stimulus	stimulus, 30% mistuning	0.0
+# 100-h1-30pct: log odds two vs one source (Laplace) 6.5
+# 100-h1-30pct: log odds two vs one source (variational importance) 9.1
+100-h1-30pct-one-fit	best fit, one	0.0
+# 100-h1-30pct one: posterior draws picked from 256 importance draws, effective sample size 9.1, 2 distinct
+100-h1-30pct-one-posterior-0	posterior draw 0, one	0.0
+100-h1-30pct-one-posterior-1	posterior draw 1, one	0.0
+100-h1-30pct-two-fit	best fit, two	0.0
+100-h1-30pct-two-fit-h0	best fit, two: h0 alone	0.0
+100-h1-30pct-two-fit-w0	best fit, two: w0 alone	0.0
+# 100-h1-30pct two: posterior draws picked from 256 importance draws, effective sample size 3.2, 2 distinct
+100-h1-30pct-two-posterior-0	posterior draw 0, two	0.0
+100-h1-30pct-two-posterior-1	posterior draw 1, two	0.0
