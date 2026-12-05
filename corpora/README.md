@@ -20,7 +20,23 @@ talker, performer or uploader in both (G7 (A)).
 | Music | URMP (Li et al., 2018): each instrument of 44 chamber pieces recorded separately, with note annotations | To choose once the terms are known | **No license stated** on the project page (labsites.rochester.edu/air/projects/URMP.html); the 12.5 GB package is behind a Google Form | By piece | Note annotations and MIDI scores, format not stated on the page | **Blocked**: needs Cho to fill in the form and read the terms that come with it |
 | Music, fallback | MAESTRO v3.0.0 (Hawthorne et al., 2019) | All 1276 performances (198.7 h), as listed in the official index `maestro-v3.0.0.json` (SHA-256 `f587488423d7c0abd0858ac6f1a2a0ea0482e85519eee774a90eb3feb6bd1e04`) | CC BY-NC-SA 4.0 ("made available by Google LLC under a Creative Commons Attribution Non-Commercial Share-Alike 4.0 (CC BY-NC-SA 4.0) license", magenta.tensorflow.org/datasets/maestro) | MAESTRO's own `train` fit, `test` test; its splits keep each composition in one split [from memory] | MIDI aligned to the audio within about 3 ms | Ready, but see below |
 | Everyday sounds | FSD50K (Fonseca et al., 2022), Zenodo 4060432 | 429 clips, listed in [`fsd50k_single_source.csv`](fsd50k_single_source.csv): footsteps 145, knocking 143, hammering 99, dripping 42 | Per clip, set by the Freesound uploader: listed clips are CC0 or CC BY only. The dataset as a whole is CC BY | By uploader (column `half`): 225 fit, 204 test | None (FSD50K labels whole clips, not events) | Ready |
-| Birdsong | xeno-canto, *Sturnus vulgaris*, focal recordings | To choose through xeno-canto's API | Per recording, set by the recordist (expected mostly CC BY-NC-SA; not yet read: the site's terms page refuses automated readers) | By recordist | Some recordings have annotations; not checked | **Blocked**: API v3 needs a personal API key (checked 2026-12-05: the API answers "Missing or invalid 'key' parameter"; v2 is retired) |
+| Birdsong | xeno-canto, *Sturnus vulgaris*, queried 2026-12-05 through API v3 | 893 of 2497 recordings, listed in [`xeno_canto_sturnus_vulgaris.csv`](xeno_canto_sturnus_vulgaris.csv): quality A or B, no other species named, no playback. 280 recordists, 32.7 h, of which 400 recordings (25.7 h) have "song" in their type | Per recording, set by the recordist, from the API's `lic` field: CC BY-NC-SA 746, CC BY-NC-ND 128, CC0 11, CC BY-SA 5, CC BY 2, CC BY-NC 1 | By recordist (column `half`): 514 fit, 379 test | None of the 893 has an annotation set | Ready |
+
+## How the xeno-canto list was made
+
+[`tools/corpora/list_xeno_canto.py`](../tools/corpora/list_xeno_canto.py)
+queries xeno-canto's API v3 (`sp:"sturnus vulgaris"`) and keeps
+recordings rated A or B, with no other species in their "also" field,
+and not marked as using playback (counts left out: 1106 rated C to E or
+unrated, 497 with another species, 1 with playback). The API needs a
+personal key, read from the environment variable `XC_API_KEY`; it is
+never stored in the repository. xeno-canto keeps adding recordings, so a
+later run lists more; the CSV records the list as of 2026-12-05.
+
+"Focal" here means only that no other species is named; a recording can
+still hold several starlings, often a flock. The event detector (step 3)
+needs one bird at a time, so the song recordings of single birds will
+have to be picked out, by the recordists' remarks or by listening.
 
 ## How the FSD50K list was made
 
@@ -53,10 +69,11 @@ often this happens.
   the form filled in and its terms read before use. Recommended: request
   URMP, and use MAESTRO only if URMP's terms do not allow publishing
   derived numbers.
-- **Birdsong: a xeno-canto API key.** A key is tied to a xeno-canto
-  account (xeno-canto.org/account). With one, a script can list the
-  starling recordings and their licenses. The key would be kept on Cho's
-  PC as an environment variable, never in the repository.
+- **Birdsong: the 128 no-derivatives (ND) recordings.** ND licenses
+  forbid sharing adapted versions of a recording. Publishing a rest
+  statistic computed from one is not sharing the recording or an adapted
+  version of it, so I read them as usable, like the other NC recordings.
+  This is my reading, not legal advice; dropping them leaves 765.
 
 ## References
 
