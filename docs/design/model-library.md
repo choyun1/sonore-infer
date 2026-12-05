@@ -1,7 +1,8 @@
 # sonore-infer as a model-building library, with experiments as recipes — design
 
-Status: **proposed**, 2026-12-05; K10 added the same day from Cho's
-question on methods.md. Written at Cho's request: "is there
+Status: **proposed**, 2026-12-05, except K10, **accepted by Cho on
+2026-12-05 as option (A)** (one model with switches; see §4). K10 was
+added the same day from Cho's question on methods.md. Written at Cho's request: "is there
 anything stopping this repo from becoming a model building library the
 same way sonore is a sound or stimuli building library, with each expt
 basically being a recipe? if we do that, we should be including code to
@@ -60,9 +61,9 @@ Intel MKL) that I have not checked on our code.
 
 | Decision | Recommendation |
 |---|---|
-| K10. A base model with parts swapped in, or one model with switches (decided first; Cho, 2026-12-05) | (B) A base model built from named parts, one per role (structure prior, timing prior, each kind of source, observation, observer); an experiment's model is the base with some parts replaced or added. methods.md describes the base once, then each alternative part in its own short section with its own diagram |
+| K10. A base model with parts swapped in, or one model with switches | **Accepted 2026-12-05: (A)**, one model with switches, gathered into one `Model` value (K2) and grouped by what they act on; methods.md rewritten, text only, as the base model first and then one section per option. (B), parts with interfaces, was recommended first and set aside for its cost to exploration |
 | K1. What a recipe is in code | (A) A frozen dataclass in the package (`sonore_infer.recipes`), one per experiment ID, built from the library's parts, with every option written out by name |
-| K2. How the model is configured | (A) One `Model` value, passed down to every function that needs it, including the prior's numbers; `Model.default()` is G12's default. Under K10 (B) the `Model` is an assembly of parts; under K10 (A) a flat list of switches |
+| K2. How the model is configured | (A) One `Model` value, passed down to every function that needs it, including the prior's numbers; `Model.default()` is G12's default. Its switches are grouped by what they act on (`model.ear`, `model.noise`, `model.harmonic`), and a test checks that every field has a row in methods.md's Options table |
 | K3. Which experiments become recipes | (A) The nine reference tests of G2 first, then any page when it is next rerun; older pages stay as records of the commit they were run at |
 | K4. What "reproduce exactly" means | (A) Bit-identical on the same machine and environment; across machines, within a tolerance measured for each quantity, after first measuring whether PyTorch's and MKL's determinism settings remove the difference |
 | K5. What every raw output records | (A) A header with the recipe's full configuration, the git commit (and whether the tree had uncommitted changes), the environment, the machine and the thread count; no output is transcribed by hand |
@@ -269,7 +270,18 @@ of named parts, so a change made after a miss is visible as one part
 replaced, and G1's rule about which changes are allowed can be checked
 from the recipe alone.
 
-**What changes in K1 to K9 under (B).** K2: `Model` is an assembly of
+**Cho's answer (2026-12-05): (A).** The loss of flexibility in point 1
+above, and the interactions between parts that interfaces would have to
+settle in advance, weigh more than a shorter methods.md, which (A) also
+gives by rewriting the text alone. Adding an option under (A) is a new
+field in `Model` whose default keeps today's behaviour, so every
+existing recipe runs unchanged, plus the code that reads it where it
+acts, as now. Exploration needs no change to `Model`: a notebook can
+subclass it with an extra field or call the current functions directly.
+A field goes into the package when its result goes on a results page.
+The rest of this section records what (B) would have changed.
+
+**What would have changed in K1 to K9 under (B).** K2: `Model` is an assembly of
 parts, one slot per role, instead of a flat list of fields; `Priors`
 splits into the parameters of the timing part and of each source part.
 K1: a recipe's `model` is such an assembly, and the page's Model section
@@ -343,8 +355,14 @@ the output header (K5).
   philosophy rules out ("no global side effects") and which makes a
   run's model hard to record.
 
-Under K10 (B), the fields of `Model` are the roles of K10's table and
-each holds a part; the prior's numbers are parameters of the parts.
+Under K10 (A), accepted: the switches are grouped by what they act on,
+as plain groups of settings (for example `model.ear` holds the
+cochleagram kind, BASS's gain and the threshold floor; `model.noise`
+holds $\sigma_y$, dominance and the correlogram term; `model.harmonic`
+holds the f0 floor, inferred kernels and sparse spectra), so the value
+does not become one flat list of twenty fields. A new field's default
+keeps today's behaviour, so existing recipes are unchanged. A test
+checks that every field has a row in methods.md's Options table.
 
 **Recommendation: (A).** This is the largest piece of work in this
 design: every function that reads a prior constant gains an argument. It
@@ -497,15 +515,18 @@ fixed set of jobs, before and after, on the same machine.
    machine are bit-identical, how far the two machines differ, and the
    cost in speed.
 2. Lock file (K6) and output header (K5) for the existing scripts.
-3. `Model` (K2), with outputs bit-identical to before. Under K10 (B),
-   one role at a time, starting with the ear, and the matching sections
-   of methods.md rewritten as base plus alternative parts.
-4. `Recipe`, `run` and `verify` (K1, K7, K8) with one reference test
+3. `Model` (K2), with outputs bit-identical to before.
+4. methods.md rewritten as the base model first, then one section per
+   option (K10 (A)). Text only, so it can also be done before step 3.
+5. `Recipe`, `run` and `verify` (K1, K7, K8) with one reference test
    (B04, the shortest).
-5. The other eight reference tests, and their "Today" column on the
+6. The other eight reference tests, and their "Today" column on the
    default model (model-testing §4, step 1).
-6. Move the project-files analysis scripts in (K9).
+7. Move the project-files analysis scripts in (K9).
 
 ## 4. Cho's answers
 
-(none yet)
+- 2026-12-05: K10 accepted as option (A), one model with switches,
+  after discussing the downsides of (B) (loss of flexibility for ideas
+  that cross roles, and interactions between parts). K1 to K9 still
+  open.
