@@ -99,6 +99,53 @@ minus one):
 
 \* floored Hessian eigenvalue.
 
+### In-tune control (0%)
+
+Run afterwards (2026-12-04, 18 jobs, same settings) to check that the
+model does not prefer two sources when nothing is mistuned. Laplace log
+odds of two sources over one; a negative value means one source is
+preferred, as it should be at 0%. The 1% value is repeated for comparison.
+
+| f0 (Hz) | Harmonic | Rectified, 0% | Rectified, 1% | Linear, 0% | Linear, 1% | Baseline, 0% |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 | 1 | −8.3 | −45.1* | +4.1* | −30.0 | −15.8 |
+| 100 | 2 | −7.6 | −26.4 | −7.6 | −23.3 | −20.8 |
+| 100 | 3 | −10.0 | −22.6 | −3.0* | −21.2 | −20.9 |
+| 200 | 1 | −12.9 | −40.4* | −10.9 | not run | −17.7 |
+| 200 | 2 | +2.5* | −19.8 | −4.7 | −20.2 | −12.1 |
+| 200 | 3 | −8.3 | −22.7 | −6.4 | −22.6 | −20.5 |
+| 400 | 1 | −18.5 | +4.5* | −9.3 | −5.7 | −7.0 |
+| 400 | 2 | +9.7* | −25.2 | −6.1 | −24.1 | −11.5 |
+| 400 | 3 | +10.1* | −45.7 | −4.1 | −38.9 | +5.8 |
+
+\* floored Hessian eigenvalue.
+
+- 14 of the 18 in-tune rows prefer one source. The 4 that prefer two
+  sources (+2.5 to +10.1) all have a floored Hessian in the two-source fit,
+  and their importance-sampling estimate is −inf or off by 10⁴ or more, so
+  their Laplace value is not reliable. The baseline has one such row too
+  (400/3, +5.8). These rows are not used for the thresholds above, which
+  use 1–10% only; adding them would lower 200/2, 400/1, 400/2 and 400/3 by
+  0.5 each, from rows we do not trust.
+- At 400 Hz harmonic 1 with the rectified term, the only condition where
+  two sources are preferred at 1%, the in-tune row is −18.5. So the +4.5 at
+  1% is a rise caused by the mistuning, not a bias that is there at 0%;
+  but the 1% row itself has a floored Hessian.
+- **The log odds are not monotonic in mistuning.** In 15 of the 17
+  condition and term pairs with both rows, the 1% row prefers one source
+  more strongly than the 0% row, by 13 to 56 (the two exceptions are 400 Hz
+  harmonic 1 with either term). The log evidence of two sources
+  (logZ2) drops more from 0 to 1% than that of one source (logZ1): at
+  100 Hz harmonic 1, rectified, logZ1 falls by 19 and logZ2 by 56.
+  Two explanations are possible and neither is checked. (a) At 0% the
+  whistle can sit exactly on the in-tune harmonic, so the two sources
+  trade amplitude freely; that flat direction widens the Laplace Gaussian
+  and raises logZ2. At 1% the correlogram tells the two apart and the
+  width is lost. (b) At small mistunings the two-source fit does not find
+  the whistle at the mistuned frequency, so logZ2 is too low. If (b), the
+  thresholds above are too high. A two-source fit started with the whistle
+  at the mistuned frequency would tell them apart.
+
 ## Plots
 
 ![T01-thresholds](plots/T01-thresholds.svg)
@@ -138,7 +185,8 @@ python tools/bass/mistuning_thresholds.py --keep-floored results/data/T01/heldou
 
 Raw outputs: [`data/T01/baseline/`](data/T01/baseline) (step 2),
 [`data/T01/sweep/`](data/T01/sweep) (step 3) and
-[`data/T01/heldout/`](data/T01/heldout) (step 4), transcribed from the PC's
+[`data/T01/heldout/`](data/T01/heldout) (step 4) and
+[`data/T01/in-tune/`](data/T01/in-tune) (the 0% control), transcribed from the PC's
 outputs, one file per condition and term with the mistunings merged.
 
 ## Open
@@ -151,5 +199,8 @@ outputs, one file per condition and term with the mistunings merged.
   the rectified term (22 of 40 rows) than the linear (7 of 40). Variational
   evidence was not run (too slow here).
 - One seed, a coarse grid, and listener values read off a figure.
+- Whether the dip from 0 to 1% (In-tune control above) comes from the
+  Laplace width at 0% or from two-source fits that miss the whistle at
+  small mistunings.
 - Not yet run: P06's minor-third complex and P05's single Shepard tone as
   a no-harm check (§5 step 4; T6 needs a sine start phase in the renderer).
