@@ -1,0 +1,7 @@
+rt0.4-linear-matched-start-stimulus	stimulus, linear matched start room, RT60 0.4 s (T20 x 3 0.15 s)	0.0
+# rt0.4-linear-matched-start: RT60 5/50/95% 0.197 0.209 0.222 s, 36 RT60 points, 640 s; picture scale -10 to 55 dB (stimulus peak 57.6 dB)
+# rt0.4-linear-matched-start: best point RT60 0.206 s (mass 0.15), band correlation 7.0 ERB, time correlation 196 ms, sd 12.8 dB (truth 8.78, 154, 14.1)
+rt0.4-linear-matched-start-fit	best fit in a room of RT60 0.206 s	0.0
+rt0.4-linear-matched-start-fit-source	best fit: the source alone (dry)	0.0
+rt0.4-linear-matched-start-posterior-0	posterior draw 0: RT60 point 0.198 s, levels from its Laplace Gaussian	0.0
+rt0.4-linear-matched-start-posterior-1	posterior draw 1: RT60 point 0.203 s, levels from its Laplace Gaussian	0.0

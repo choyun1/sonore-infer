@@ -1,0 +1,17 @@
+two-just_fifth-0.0-stimulus	stimulus, two:just_fifth:0.0	0.0
+# two-just_fifth-0.0: hypotheses fitted 12, 1829 s
+# two-just_fifth-0.0 finalist 1: h[197x1] + w[304x1]; Laplace -10016.8, variational -10012.4; w305Hz[48-449] + h201Hz[49-449]
+two-just_fifth-0.0-final-1-fit	finalist 1, best fit: h[197x1] + w[304x1]	0.0
+two-just_fifth-0.0-final-1-fit-source0	finalist 1, best fit: source 0 (whistle) alone	0.0
+two-just_fifth-0.0-final-1-fit-source1	finalist 1, best fit: source 1 (harmonic) alone	0.0
+# two-just_fifth-0.0 finalist 1: posterior draws picked from 256 variational importance draws, effective sample size 4.6, 2 distinct
+two-just_fifth-0.0-final-1-posterior-0	finalist 1, posterior draw 0	0.0
+two-just_fifth-0.0-final-1-posterior-1	finalist 1, posterior draw 1	0.0
+# two-just_fifth-0.0 finalist 2: h[197x1] + h[304x1]; Laplace -10023.2, variational -10017.0; h301Hz[51-449] + h197Hz[49-450]
+two-just_fifth-0.0-final-2-fit	finalist 2, best fit: h[197x1] + h[304x1]	0.0
+# two-just_fifth-0.0 finalist 3: w[206x1] + h[304x1] + h[397x1]; Laplace -10080.8, variational -10065.5; h299Hz[50-448] + w201Hz[48-449] + h391Hz[50-449]
+two-just_fifth-0.0-final-3-fit	finalist 3, best fit: w[206x1] + h[304x1] + h[397x1]	0.0
+# two-just_fifth-0.0 finalist 4: h[206x1] + h[304x1] + w[397x1]; Laplace -10081.3, variational -10066.1; h299Hz[50-448] + h201Hz[48-449] + w391Hz[50-449]
+two-just_fifth-0.0-final-4-fit	finalist 4, best fit: h[206x1] + h[304x1] + w[397x1]	0.0
+# two-just_fifth-0.0 finalist 5: w[206x1] + h[304x1] + w[397x1]; Laplace -10078.5, variational -10066.8; h299Hz[50-448] + w199Hz[48-449] + w391Hz[50-449]
+two-just_fifth-0.0-final-5-fit	finalist 5, best fit: w[206x1] + h[304x1] + w[397x1]	0.0
