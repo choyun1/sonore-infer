@@ -17,7 +17,7 @@ talker, performer or uploader in both (G7 (A)).
 | Kind | Corpus and version | Which recordings | License (read 2026-12-05) | Fit / test | Timing labels, to check the detector (G5) | Status |
 |---|---|---|---|---|---|---|
 | Speech | LibriSpeech (Panayotov et al., 2015), OpenSLR 12 | `dev-clean` and `test-clean`: about 5.4 h and 40 talkers each [from memory], one talker per file | CC BY 4.0 ("**License:** CC BY 4.0", openslr.org/12) | `dev-clean` fit, `test-clean` test. LibriSpeech keeps the talkers of these two splits apart [from memory] | Word and phone alignments from the Montreal Forced Aligner, Zenodo 2619474 (Lugosch et al., 2019), CC BY 4.0, 623 MB | Ready |
-| Music | URMP (Li et al., 2018): each instrument of 44 chamber pieces recorded separately, with note annotations | To choose once the terms are known | **No license stated** on the project page (labsites.rochester.edu/air/projects/URMP.html); the 12.5 GB package is behind a Google Form | By piece | Note annotations and MIDI scores, format not stated on the page | **Blocked**: needs Cho to fill in the form and read the terms that come with it |
+| Music | URMP (Li et al., 2018): each instrument of 44 chamber pieces recorded separately, 48 kHz | All 149 single-instrument tracks (`AuSep_*.wav`), listed in [`urmp_tracks.csv`](urmp_tracks.csv), transcribed from the dataset README's Table 1 (April 2018). 4.6 track-hours, 13 instruments | **No license stated.** The README asks for a citation and, optionally, a registration form; it sets no other condition | By composition (27 distinct, so the same music is never in both halves; column `half`): 65 tracks (1.9 h) fit, 84 (2.7 h) test | Note onsets, pitches and durations per track (`Notes_*.txt`), and frame-level f0 every 10 ms | Ready, pending Cho's OK to publish derived numbers with the citation |
 | Music, fallback | MAESTRO v3.0.0 (Hawthorne et al., 2019) | All 1276 performances (198.7 h), as listed in the official index `maestro-v3.0.0.json` (SHA-256 `f587488423d7c0abd0858ac6f1a2a0ea0482e85519eee774a90eb3feb6bd1e04`) | CC BY-NC-SA 4.0 ("made available by Google LLC under a Creative Commons Attribution Non-Commercial Share-Alike 4.0 (CC BY-NC-SA 4.0) license", magenta.tensorflow.org/datasets/maestro) | MAESTRO's own `train` fit, `test` test; its splits keep each composition in one split [from memory] | MIDI aligned to the audio within about 3 ms | Ready, but see below |
 | Everyday sounds | FSD50K (Fonseca et al., 2022), Zenodo 4060432 | 429 clips, listed in [`fsd50k_single_source.csv`](fsd50k_single_source.csv): footsteps 145, knocking 143, hammering 99, dripping 42 | Per clip, set by the Freesound uploader: listed clips are CC0 or CC BY only. The dataset as a whole is CC BY | By uploader (column `half`): 225 fit, 204 test | None (FSD50K labels whole clips, not events) | Ready |
 | Birdsong | xeno-canto, *Sturnus vulgaris*, queried 2026-12-05 through API v3 | 893 of 2497 recordings, listed in [`xeno_canto_sturnus_vulgaris.csv`](xeno_canto_sturnus_vulgaris.csv): quality A or B, no other species named, no playback. 280 recordists, 32.7 h, of which 400 recordings (25.7 h) have "song" in their type | Per recording, set by the recordist, from the API's `lic` field: CC BY-NC-SA 746, CC BY-NC-ND 128, CC0 11, CC BY-SA 5, CC BY 2, CC BY-NC 1 | By recordist (column `half`): 514 fit, 379 test | None of the 893 has an annotation set | Ready |
@@ -62,13 +62,14 @@ often this happens.
 
 ## Two choices for Cho
 
-- **Music: URMP or MAESTRO.** URMP is closer to what the pilot needs: one
-  instrument per file is one source, and the paper fitted its priors to
-  it. A piano is polyphonic, so in MAESTRO many notes overlap, and the
-  rests between one "source's" events are not well defined. URMP needs
-  the form filled in and its terms read before use. Recommended: request
-  URMP, and use MAESTRO only if URMP's terms do not allow publishing
-  derived numbers.
+- **Music: publishing numbers derived from URMP.** URMP states no
+  license (README, April 2018); it asks only for a citation. Recommended:
+  use URMP as the music corpus and publish derived numbers with the
+  citation. MAESTRO stays the fallback: a piano is polyphonic, so many of
+  its notes overlap, and the rests between one source's events are not
+  well defined. The file names in `urmp_tracks.csv` follow the README's
+  naming rule and example; they are to be checked against the files on
+  Cho's PC.
 - **Birdsong: the 128 no-derivatives (ND) recordings.** ND licenses
   forbid sharing adapted versions of a recording. Publishing a rest
   statistic computed from one is not sharing the recording or an adapted
