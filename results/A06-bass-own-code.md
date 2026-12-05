@@ -53,6 +53,19 @@ Ours by BASS's rule on all 9 conditions, 7 levels:
 
 *Log odds of two sources over one at the paper's 7 levels, from [`data/A06/thresholds.txt`](data/A06/thresholds.txt). Above zero favors two sources.*
 
+## Listen
+
+This page has no sounds of its own. Its fits were made by BASS's own code,
+which has no license, so neither it nor sounds rendered by it are kept in
+this repository (see the license note in [results/README.md](README.md)).
+The same stimuli and hypotheses through our model are on two pages:
+100 Hz with harmonic 1 mistuned by 0, 20 and 30% of f0 (stimulus, best
+fits, each source alone, posterior and prior draws) in
+[A07's Listen section](A07-variational-evidence.md#listen), and 200 Hz
+harmonic 1 at 0, 8 and 20% in [A05's](A05-full-model.md#listen). Our
+model's harmonic plus whistle hypothesis matches BASS's hw; BASS's hwq adds
+a noise source that our model does not have.
+
 ## What it says
 
 At 200 Hz harmonic 2, BASS's run and ours agree by both rules, and BASS's

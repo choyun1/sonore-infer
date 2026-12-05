@@ -1,0 +1,15 @@
+octave-240-stimulus	stimulus, octave 240 ms	0.0
+# octave-240 one@200: laplace -7924.4, importance -7919.3, variational -7915.1, structure -2.05, 498 s
+octave-240-one200-fit	best fit, one@200	0.0
+# octave-240 one@200: posterior draws picked from 256 variational importance draws, effective sample size 2.4, 2 distinct
+octave-240-one200-posterior-0	posterior draw 0, one@200	0.0
+octave-240-one200-posterior-1	posterior draw 1, one@200	0.0
+# octave-240 two: laplace -7885.1, importance -7905.6, variational -7921.2, structure -4.54, 308 s
+octave-240-two-fit	best fit, two	0.0
+octave-240-two-fit-h0	best fit, two: h0 alone	0.0
+octave-240-two-fit-h1	best fit, two: h1 alone	0.0
+# octave-240 two: posterior draws picked from 256 variational importance draws, effective sample size 2.6, 1 distinct
+octave-240-two-posterior-0	posterior draw 0, two	0.0
+octave-240-two-posterior-1	posterior draw 1, two	0.0
+# octave-240: log odds two vs one@200 (Laplace) 36.8
+# octave-240: log odds two vs one@200 (variational) -8.6

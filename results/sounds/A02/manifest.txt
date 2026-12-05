@@ -1,0 +1,44 @@
+prior-one-0	prior draw, one, seed 0	6.2
+prior-one-1	prior draw, one, seed 1	0.0
+prior-one-2	prior draw, one, seed 2	0.0
+# prior-one-sheet: seeds 0 to 11, not rendered: []
+prior-two-0	prior draw, two, seed 0	14.6
+prior-two-1	prior draw, two, seed 1	0.0
+prior-two-2	prior draw, two, seed 2	0.0
+# prior-two-sheet: seeds 0 to 11, not rendered: []
+200-h1-0pct-stimulus	stimulus, 0% mistuning	0.0
+# 200-h1-0pct: log odds two vs one source, Laplace -8.4, importance -8.8
+200-h1-0pct-one-fit	best fit, one	0.0
+# 200-h1-0pct one: posterior draws picked from 128 importance draws, effective sample size 115.2, 2 distinct
+200-h1-0pct-one-posterior-0	posterior draw 0, one	0.0
+200-h1-0pct-one-posterior-1	posterior draw 1, one	0.0
+200-h1-0pct-two-fit	best fit, two	0.0
+200-h1-0pct-two-fit-h0	best fit, two: h0 alone	0.0
+200-h1-0pct-two-fit-w0	best fit, two: w0 alone	0.0
+# 200-h1-0pct two: posterior draws picked from 128 importance draws, effective sample size 6.5, 1 distinct
+200-h1-0pct-two-posterior-0	posterior draw 0, two	0.0
+200-h1-0pct-two-posterior-1	posterior draw 1, two	0.0
+200-h1-8pct-stimulus	stimulus, 8% mistuning	0.0
+# 200-h1-8pct: log odds two vs one source, Laplace 18.5, importance 19.4
+200-h1-8pct-one-fit	best fit, one	0.0
+# 200-h1-8pct one: posterior draws picked from 128 importance draws, effective sample size 118.9, 2 distinct
+200-h1-8pct-one-posterior-0	posterior draw 0, one	0.0
+200-h1-8pct-one-posterior-1	posterior draw 1, one	0.0
+200-h1-8pct-two-fit	best fit, two	0.0
+200-h1-8pct-two-fit-h0	best fit, two: h0 alone	0.0
+200-h1-8pct-two-fit-w0	best fit, two: w0 alone	0.0
+# 200-h1-8pct two: posterior draws picked from 128 importance draws, effective sample size 36.3, 2 distinct
+200-h1-8pct-two-posterior-0	posterior draw 0, two	0.0
+200-h1-8pct-two-posterior-1	posterior draw 1, two	0.0
+200-h1-20pct-stimulus	stimulus, 20% mistuning	0.0
+# 200-h1-20pct: log odds two vs one source, Laplace 157.2, importance 158.1
+200-h1-20pct-one-fit	best fit, one	0.0
+# 200-h1-20pct one: posterior draws picked from 128 importance draws, effective sample size 118.9, 2 distinct
+200-h1-20pct-one-posterior-0	posterior draw 0, one	0.0
+200-h1-20pct-one-posterior-1	posterior draw 1, one	0.0
+200-h1-20pct-two-fit	best fit, two	0.0
+200-h1-20pct-two-fit-h0	best fit, two: h0 alone	0.0
+200-h1-20pct-two-fit-w0	best fit, two: w0 alone	0.0
+# 200-h1-20pct two: posterior draws picked from 128 importance draws, effective sample size 17.7, 2 distinct
+200-h1-20pct-two-posterior-0	posterior draw 0, two	0.0
+200-h1-20pct-two-posterior-1	posterior draw 1, two	0.0
