@@ -201,6 +201,92 @@ Checks, from the same outputs:
   batch at 6 triplets with 3000 steps 652 and 797 s.
   Most of the online time is the Hessian of each window.
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 75 dB (20 dB above the 55 dB tones), the same on every
+picture, and shows the whole 3.05 s. Every sound is a 16-bit FLAC file
+(lossless compression: the same samples as a WAV file, about a tenth of
+the size) at 20 kHz at one fixed gain for all files, so loudness
+differences are the model's level differences; the 55 dB tones peak 45 dB
+below full scale. On the project website each link has a player.
+
+The stimuli are the 6-triplet sequences at 4 and 8 semitones. Both
+hypotheses (**one stream**: one whistle source, a frequency-modulated
+sinusoid, with all 18 tones as its events; **two streams**: one whistle
+with the 12 A tones, w0, and one with the 6 B tones, w1) are run online
+with **O02's current defaults**, not this page's 50 ms windows: 100 ms
+windows, lag 1 s, each window fitted until it gains less than 1 over 50
+Adam steps (at most 2000), the evidence every 0.5 s and at each triplet's
+end, the past summarized (S4). The scene at the last window is rendered,
+and each stream alone for two streams. The reruns give log odds of two
+streams over one at 6 triplets of 16.6 (4 st) and 130.3 (8 st), against
+16.62 and 130.33 in `data/O02/st4_w100_p50_lag1_e0.5_s4.txt` and
+`st8_...`; each log posterior differs from the committed one by 0.06 to
+0.11, from the machine. Each run took 3 to 6 min on one thread of the
+cloud machine.
+
+There are **no posterior draws** here (decision V4 cannot apply): the
+online run's evidence is a Laplace estimate made window by window for the
+log odds only, and it keeps no importance draws to pick from.
+
+### 4 semitones
+
+Log odds of two streams over one at 6 triplets: 16.6; the model favors two
+streams.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 4 semitones, 6 triplets | ![4st-stimulus](sounds/O01/4st-stimulus.svg) | [4st-stimulus.flac](sounds/O01/4st-stimulus.flac) |
+| One stream | ![4st-one-fit](sounds/O01/4st-one-fit.svg) | [4st-one-fit.flac](sounds/O01/4st-one-fit.flac) |
+| Two streams | ![4st-two-fit](sounds/O01/4st-two-fit.svg) | [4st-two-fit.flac](sounds/O01/4st-two-fit.flac) |
+| Two streams: the A stream (w0) alone | ![4st-two-fit-w0](sounds/O01/4st-two-fit-w0.svg) | [4st-two-fit-w0.flac](sounds/O01/4st-two-fit-w0.flac) |
+| Two streams: the B stream (w1) alone | ![4st-two-fit-w1](sounds/O01/4st-two-fit-w1.svg) | [4st-two-fit-w1.flac](sounds/O01/4st-two-fit-w1.flac) |
+
+### 8 semitones
+
+Log odds of two streams over one at 6 triplets: 130.3; the model favors
+two streams, by more than at 4 semitones.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 8 semitones, 6 triplets | ![8st-stimulus](sounds/O01/8st-stimulus.svg) | [8st-stimulus.flac](sounds/O01/8st-stimulus.flac) |
+| One stream | ![8st-one-fit](sounds/O01/8st-one-fit.svg) | [8st-one-fit.flac](sounds/O01/8st-one-fit.flac) |
+| Two streams | ![8st-two-fit](sounds/O01/8st-two-fit.svg) | [8st-two-fit.flac](sounds/O01/8st-two-fit.flac) |
+| Two streams: the A stream (w0) alone | ![8st-two-fit-w0](sounds/O01/8st-two-fit-w0.svg) | [8st-two-fit-w0.flac](sounds/O01/8st-two-fit-w0.flac) |
+| Two streams: the B stream (w1) alone | ![8st-two-fit-w1](sounds/O01/8st-two-fit-w1.svg) | [8st-two-fit-w1.flac](sounds/O01/8st-two-fit-w1.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis, with the sources of
+the 8 semitone sequence (one whistle with 18 events; two whistles with 12
+and 6 events), seeds 0 to 11, not chosen; all could be rendered. Of the
+three written as sounds, two-stream seed 1 was turned down by 16.5 dB to
+avoid clipping.
+
+One stream:
+
+![prior draws, one stream](sounds/O01/prior-one-sheet.svg)
+
+Two streams:
+
+![prior draws, two streams](sounds/O01/prior-two-sheet.svg)
+
+| Prior draw | One stream | Two streams |
+| --- | --- | --- |
+| Seed 0 | [prior-one-0.flac](sounds/O01/prior-one-0.flac) | [prior-two-0.flac](sounds/O01/prior-two-0.flac) |
+| Seed 1 | [prior-one-1.flac](sounds/O01/prior-one-1.flac) | [prior-two-1.flac](sounds/O01/prior-two-1.flac) (turned down 16.5 dB) |
+| Seed 2 | [prior-one-2.flac](sounds/O01/prior-one-2.flac) | [prior-two-2.flac](sounds/O01/prior-two-2.flac) |
+
+Made by `tools/samples/online_samples.py` (`--stimuli`, `--priors`, then
+`--semitones 4` and `8` with `--hypothesis one` and `two`) and
+`tools/samples/listen_tables.py O01` for the tables. 0.5 MB in all.
+
 ## What it says
 
 - With fits run to (near) convergence, the batch odds rise with the number
