@@ -73,7 +73,7 @@ has its own design documents, tools and results.
 | **Testing the model** (across directions) | [design/model-testing.md](design/model-testing.md): what "the model" is (the default configuration, with a register of parts marked BASS or added), what may justify changing it, and nine reference tests every change is checked on | G1-G3, G12 | 2026-12-04 |
 | | [design/sound-statistics.md](design/sound-statistics.md): the event-timing prior measured from speech, music, everyday and bird recordings, held-out tests of its form, and what it means for current work; a second candidate, the number of sources and their lifetimes | G4-G11, G13 | 2026-12-05 |
 | **Listening** (across directions) | [design/listening-samples.md](design/listening-samples.md): sounds and cochleagrams on every results page (stimulus, best fits, posterior and prior draws), and every experiment's stimuli listened to by Cho before it runs | V1-V9 | 2026-12-04 |
-| **Experiments as recipes** (across directions) | [design/model-library.md](design/model-library.md): the package as a model-building library, each experiment a recipe (a value holding its stimuli, model, inference and analysis), and what reproducing a result exactly takes | K1-K10 | K10 2026-12-05; K1-K9 proposed |
+| **Experiments as recipes** (across directions) | [design/model-library.md](design/model-library.md): the package as a model-building library, each experiment a recipe (a value holding its stimuli, model, inference and analysis), and what reproducing a result exactly takes | K1-K10 | 2026-12-05 |
 
 ## Names used across the code
 

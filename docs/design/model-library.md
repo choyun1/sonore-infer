@@ -1,8 +1,8 @@
 # sonore-infer as a model-building library, with experiments as recipes — design
 
-Status: **proposed**, 2026-12-05, except K10, **accepted by Cho on
-2026-12-05 as option (A)** (one model with switches; see §4). K10 was
-added the same day from Cho's question on methods.md. Written at Cho's request: "is there
+Status: **accepted by Cho on 2026-12-05**: K1 to K9 as recommended
+(option (A) each), and K10 as option (A), one model with switches (see
+§4). K10 was added the same day from Cho's question on methods.md. Written at Cho's request: "is there
 anything stopping this repo from becoming a model building library the
 same way sonore is a sound or stimuli building library, with each expt
 basically being a recipe? if we do that, we should be including code to
@@ -504,7 +504,7 @@ result cannot be checked (K7).
 
 **Recommendation: (A).**
 
-## 3. Order of work, if accepted
+## 3. Order of work
 
 Each step is its own pull request; each is checked by K4 level (1) on a
 fixed set of jobs, before and after, on the same machine.
@@ -530,3 +530,4 @@ fixed set of jobs, before and after, on the same machine.
   after discussing the downsides of (B) (loss of flexibility for ideas
   that cross roles, and interactions between parts). K1 to K9 still
   open.
+- 2026-12-05: K1 to K9 accepted as recommended (option (A) each).
