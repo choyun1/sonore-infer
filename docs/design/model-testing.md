@@ -111,7 +111,7 @@ should check it.
 | Threshold of hearing | added | listener | After P09's miss | Option, off (decision P13) |
 | Spectral dominance | added | listener | After P09's miss | Option, off (decision P13) |
 | Correlogram term in the likelihood | added | listener (the ear keeps periodicity) | Planned 2026-10-18 for a physiological reason; also aimed at misses (100 Hz harmonic 1, P06) | Option |
-| Rhythm prior: periodic, independent mean, fading memory (PR #119) | added | sound | After O03's and N03's misses | Proposed, on hold |
+| Rhythm prior: periodic, independent mean, fading memory (PR #119) | added | sound | After O03's and N03's misses | Proposed, on hold (PR closed unmerged 2026-12-05; forms are candidates in sound-statistics G7) |
 
 Rows marked "after a miss" are candidates under G1 even where they are
 already the default (the 30 Hz floor): their reason was written after
@@ -253,7 +253,7 @@ beside the table.
 Rerun cost is not known yet. The first full rerun records the PC hours for
 each result. Results 5 and 9 can also be computed in closed form (directly from
 the timing prior at the stimulus's tone times, without fitting), in
-seconds [measured: PR #119 §2 and §4].
+seconds [measured: PR #119 §2 and §4; `tools/rhythm/rhythm_prior_candidates.py`].
 
 ## 4. Next steps
 
