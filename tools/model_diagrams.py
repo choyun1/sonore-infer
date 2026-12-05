@@ -93,6 +93,9 @@ class Diagram:
     # a count's dashed arrow: (node, index of the plate it sets, point on that plate's edge)
     counts: list[tuple[str, int, tuple[float, float]]] = field(default_factory=list)
     key: tuple[float, float] | None = None  # top left corner of the key to the symbols
+    edge_labels: dict[tuple[str, str], str] = field(default_factory=dict)  # names written beside arrows
+    # a dashed line across the diagram: (height, right end, label above it, label below it)
+    divider: tuple[float, float, str, str] | None = None
 
 
 # ---------------------------------------------------------------- labels
@@ -361,6 +364,21 @@ def render(diagram: Diagram) -> str:
         f'<rect class="background" width="{diagram.width}" height="{diagram.height}" rx="8"/>',
     ]
     parts += [plate_svg(plate) for plate in diagram.plates]
+    if diagram.divider:
+        height, right, above, below = diagram.divider
+        parts.append(f'<line class="count" x1="16" y1="{height}" x2="{right}" y2="{height}"/>')
+        parts.append(
+            f'<text class="name" x="20" y="{height - 7}" style="font-size: 12px">{escape(above)}</text>'
+        )
+        parts.append(
+            f'<text class="name" x="20" y="{height + 17}" style="font-size: 12px">{escape(below)}</text>'
+        )
+    for (start, end), text in diagram.edge_labels.items():
+        a, b = nodes[start], nodes[end]
+        parts.append(
+            f'<text class="name" x="{(a.x + b.x) / 2 + 10:.1f}" y="{(a.y + b.y) / 2 + 4:.1f}" '
+            f'style="font-size: 12px">{escape(text)}</text>'
+        )
     for start, end in diagram.edges:
         a, b = nodes[start], nodes[end]
         parts.append(arrow(a.x, a.y, b.x, b.y, a.size + 2, b.size + 2))
@@ -388,10 +406,9 @@ def overview_model() -> Diagram:
         n("A", "A_i", 470, 180, name="level", name_side="right"),
         n("s", "*s_i", 410, 270, name="spectrum", name_side="right"),
         n("xi", "x_i", 280, 300, "computed", "source sound", name_side="right"),
-        n("x", "x", 280, 410, "computed", "mixture", name_side="right"),
-        n("c", "ŷ_{cm}", 280, 510, "computed", "predicted", name_side="right"),
-        n("y", "y_{cm}", 160, 540, "observed", "observed"),
-        n("sy", "σ_y", 40, 540, "fixed", "noise SD", name_side="above"),
+        n("x", "x", 280, 400, "computed", "mixture", name_side="right"),
+        n("y", "y_{cm}", 280, 530, "observed", "heard", name_side="right"),
+        n("sy", "σ_y", 120, 530, "fixed", "noise SD", name_side="above"),
     ]
     edges = [
         ("kappa", "xi"),
@@ -401,16 +418,26 @@ def overview_model() -> Diagram:
         ("phi", "s"),
         ("s", "xi"),
         ("xi", "x"),
-        ("x", "c"),
-        ("c", "y"),
+        ("x", "y"),
         ("sy", "y"),
     ]
     plates = [
         Plate("i = 1, …, n", 50, 120, 520, 235),  # each source
-        Plate("cells (c, m)", 100, 465, 320, 125),  # channel c, time window m
+        Plate("cells (c, m)", 190, 485, 230, 100),  # channel c, time window m
     ]
     counts = [("n", 0, (290, 120))]
-    return Diagram("The default model in outline", 1000, 610, nodes, edges, plates, counts, key=(640, 120))
+    return Diagram(
+        "The default model in outline",
+        1000,
+        610,
+        nodes,
+        edges,
+        plates,
+        counts,
+        key=(640, 120),
+        edge_labels={("x", "y"): "ear: C(x) + noise"},
+        divider=(452, 600, "the world: sound sources", "the listener: auditory representation"),
+    )
 
 
 def default_model() -> Diagram:
@@ -424,7 +451,7 @@ def default_model() -> Diagram:
         n("gpa", "σ_A, ℓ_A, β_A, ε_A", 880, 70, "fixed", "level GP", name_side="above"),
         n("gps", "Σ", 960, 560, "fixed", "spectrum GP", name_side="right"),
         n("K", "K", 960, 620, "fixed", "harmonics", name_side="right"),
-        n("sy", "σ_y", 150, 890, "fixed", "likelihood SD", name_side="above"),
+        n("sy", "σ_y", 290, 885, "fixed", "noise SD", name_side="above"),
         # one per sound
         n("n", "n", 200, 100, name="sources", name_side="right"),
         # per source
@@ -448,8 +475,7 @@ def default_model() -> Diagram:
         n("xi", "x_i", 450, 630, "computed", "source sound", name_side="right"),
         # per sound again
         n("x", "x", 450, 760, "computed", "mixture", name_side="right"),
-        n("c", "ŷ_{cm}", 450, 860, "computed", "predicted", name_side="right"),
-        n("y", "y_{cm}", 300, 890, "observed", "observed"),
+        n("y", "y_{cm}", 450, 885, "observed", "heard", name_side="right"),
     ]
     edges = [
         ("T", "n"),
@@ -480,14 +506,13 @@ def default_model() -> Diagram:
         ("A", "xi"),
         ("s", "xi"),
         ("xi", "x"),
-        ("x", "c"),
-        ("c", "y"),
+        ("x", "y"),
         ("sy", "y"),
     ]
     plates = [
         Plate("i = 1, …, n", 70, 150, 860, 530),  # each source
         Plate("j = 1, …, m_i", 180, 255, 290, 310),  # each event of source i
-        Plate("cells (c, m)", 220, 815, 340, 125),  # channel c, time step m
+        Plate("cells (c, m)", 370, 840, 230, 100),  # channel c, time window m
     ]
     counts = [("n", 0, (200, 150)), ("m", 1, (180, 270))]
     return Diagram(
@@ -499,6 +524,8 @@ def default_model() -> Diagram:
         plates,
         counts,
         key=(690, 785),
+        edge_labels={("x", "y"): "ear: C(x) + noise"},
+        divider=(812, 660, "the world: sound sources", "the listener: auditory representation"),
     )
 
 

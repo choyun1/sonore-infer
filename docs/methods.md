@@ -73,36 +73,46 @@ means a deterministic function of the quantities it depends on.
 | $\mathbf s_i$, harmonic spectrum [dB], harmonic sources only | latent | $\mathcal{N}(\mathbf 0, \Sigma)$, $\Sigma$ a GP over the harmonics' ERB numbers | $\phi_i$ (through $\tilde f_0$) | BASS | 1.4 |
 | $x_i(t)$, waveform of source $i$ | computed | sum over its events of gated cosines, one per component | $\kappa_i, \gamma_{i\cdot}, \phi_i, A_i, \mathbf s_i$ | BASS | 1.5 |
 | $x(t)$, the mixture | computed | $\sum_i x_i(t)$ | $x_1, \dots, x_n$ | BASS | 1.5 |
-| $\hat{\mathbf y}$, predicted cochleagram: the cochleagram of $x$, $\hat y_{cm}$ in channel $c$ and time window $m$ | computed | FFT cochleagram with BASS's channel gain | $x$ | BASS (code) | 1.7 |
+| $\hat{\mathbf y} = \mathcal C(x)$, the ear's transform of the mixture before noise (a cochleagram), $\hat y_{cm}$ in channel $c$ and time window $m$; not drawn as its own node | computed | FFT cochleagram with BASS's channel gain | $x$ | BASS (code) | 1.7 |
 | $\mathbf y$, the observed cochleagram: the cochleagram of the sound heard | observed | $\mathcal{N}(\hat y_{cm}, \sigma_y^2)$, independent over cells, $\sigma_y = 10$ dB | $\hat{\mathbf y}$ | BASS | 1.6 |
 
 ### Diagram of the model
 
-The model in outline: each source emits a sound $x_i$, the sounds add up
-to the mixture $x$, and the listener hears the mixture through a
-cochleagram.
+The model in outline. The arrows describe how the model assumes the
+observation comes about, in two stages: in **the world**, each source
+emits a sound $x_i$ and the sounds add up to the mixture $x$; then **the
+listener's ear** turns the mixture into an auditory representation
+$\mathbf y$, which is all the listener receives. Inference runs this story
+backwards: given $\mathbf y$, which sources, kinds, timings, frequencies and
+levels make it probable?
 
 [![Plate diagram of the default model in outline](figures/model-overview.svg)](figures/model-overview.svg)
 
 - **Each source** $i$ (there are $n$ of them, inferred) has a kind
-  $\kappa_i$ (harmonic or whistle), a timing $\gamma_i$ (when its events
-  start and stop), a frequency trajectory $\phi_i(t)$ (f0 of a harmonic
-  source, frequency of a whistle, in ERB number), a level trajectory
-  $A_i(t)$ in dB, and, for a harmonic source, a spectrum $\mathbf s_i$
-  (the level of each harmonic relative to $A_i$). Its sound $x_i(t)$ is
-  computed from these (§1.5).
+  $\kappa_i$ (harmonic: an f0 and its harmonics; whistle: one pure tone),
+  a timing $\gamma_i$ (when its events start and stop), a frequency
+  trajectory $\phi_i(t)$ (f0 of a harmonic source, frequency of a whistle,
+  in ERB number), a level trajectory $A_i(t)$ in dB, and, for a harmonic
+  source, a spectrum $\mathbf s_i$ (the level of each harmonic relative to
+  $A_i$). Its sound $x_i(t)$ is computed from these (§1.5).
 - **The mixture** is $x(t) = \sum_i x_i(t)$.
-- **The cochleagram** is an auditory spectrogram: the level in dB in each
-  of 64 frequency channels $c$ (filters like the cochlea's, 20 Hz to
-  9.4 kHz) in each time window $m$ (25 ms long, one every 10 ms). A
-  **cell** $(c, m)$ is one channel in one window, one pixel of the
-  cochleagram. $\hat y_{cm}$ is the cochleagram of the mixture the model
-  proposes (predicted); $y_{cm}$ is the cochleagram of the sound actually
-  heard (observed, shaded). The model treats each observed cell as the
-  predicted cell plus independent Gaussian noise with SD
-  $\sigma_y = 10$ dB: $y_{cm} \sim \mathcal N(\hat y_{cm}, \sigma_y^2)$
-  (§1.6). This noise is the model's only randomness after the scene is
-  chosen.
+- **The ear** is a fixed transform $\mathcal C$ followed by noise:
+  $y_{cm} = \mathcal C(x)_{cm} + \text{noise}$, the noise independent and
+  Gaussian with SD $\sigma_y = 10$ dB in every cell (§1.6). The noise
+  stands for everything the transform does not capture. This noise is the
+  model's only randomness once the scene is chosen. The ear's
+  representation $\mathbf y$ is a time-frequency array: the level in dB in
+  each frequency channel $c$ in each time window $m$; a **cell** $(c, m)$
+  is one channel in one window, one pixel of it. The transform is the
+  listener's; in the default model it is a cochleagram tuned to human
+  hearing (64 channels with human auditory-filter bandwidths, 20 Hz to
+  9.4 kHz, 25 ms windows every 10 ms; §1.7). Another listener, such as a
+  starling, would use a different transform with the same place in the
+  diagram.
+- To score a candidate scene, inference computes $\mathcal C(x)$ for the
+  scene's mixture (written $\hat{\mathbf y}$ in §1.6) and measures how far
+  the heard $\mathbf y$ is from it with the Gaussian noise above (the
+  likelihood).
 
 The same model in full, with every quantity of the table above. Each
 circle of the outline is here split into the quantities it is made of:
@@ -110,6 +120,7 @@ timing into durations $d_{ij}$, rests $r_{ij}$, onsets $a_{ij}$ and gates
 $\gamma_{ij}$ of each event $j$; frequency into a mean $\bar\phi_i$ and a
 deviation $\boldsymbol\delta_i$; level likewise into $\bar A_i$ and
 $\boldsymbol\eta_i$; and the fixed settings each prior uses are shown.
+The ear is drawn as in the outline.
 
 [![Plate diagram of the default model](figures/model-default.svg)](figures/model-default.svg)
 
@@ -122,7 +133,7 @@ above and in §1).
 
 - **Nodes.** A plain circle is a latent quantity, one the model infers
   from the sound. The shaded circle, $y_{cm}$, is the one observed
-  quantity. A double circle is computed: a fixed function of the
+  quantity: the ear's representation of the sound heard. A double circle is computed: a fixed function of the
   quantities with arrows into it, with no randomness of its own. A small
   black dot is a setting fixed by hand before inference (for example
   $\sigma_y = 10$ dB), or the given duration $T$. (In the outline, the
@@ -395,12 +406,12 @@ level in dB re $r_0$.
 
 The observation is a cochleagram $\mathbf{y}$: an auditory spectrogram,
 the level in dB of the sound's energy in each of $C = 64$ frequency
-channels (filters like the cochlea's, center frequencies 20 Hz to 9.4 kHz,
+channels (filters with human auditory-filter bandwidths, center frequencies 20 Hz to 9.4 kHz,
 §1.7) in each of $M$ time windows (25 ms long, one every 10 ms). Index $c$
 is the channel and $m$ the time window; a **cell** $(c, m)$ is one
 channel in one window, one pixel of the cochleagram. Given
 $(H, \boldsymbol\theta)$, the renderer's sound goes through the same
-cochleagram, giving the predicted cochleagram $\hat{\mathbf y}(\boldsymbol\theta) = \mathcal{C}(x)$, and every
+cochleagram, giving the scene's noise-free cochleagram $\hat{\mathbf y}(\boldsymbol\theta) = \mathcal{C}(x)$, and every
 cell is an independent Gaussian around it [§2.2] (`cochleagram.gaussian_log_likelihood`):
 
 $$
@@ -469,7 +480,7 @@ G_c(f) = \frac{|\Gamma_c(f)|}{|\Gamma_c(f_c)|}, \qquad
 $$
 
 The cell's value is the pooled magnitude in dB, floored at 20 dB. The
-formulas are written for the predicted cochleagram $\hat{\mathbf y}$ of the
+formulas are written for the noise-free cochleagram $\hat{\mathbf y}$ of the
 rendered sound $x$; the observed $\mathbf y$ is the same computation on the
 sound heard.
 
