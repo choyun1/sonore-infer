@@ -1,0 +1,894 @@
+xc_id,url,recordist,half,country,type,quality,length,sample_rate,license,license_url,annotated
+1136655,https://xeno-canto.org/1136655,David Darrell-Lambert,fit,United Kingdom,"begging call, call",A,0:18,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1087374,https://xeno-canto.org/1087374,Yoann Blanchon,fit,France,"imitation, song",A,1:37,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1079535,https://xeno-canto.org/1079535,Jorge Leitão,fit,Netherlands,"imitation, song",A,1:29,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+996283,https://xeno-canto.org/996283,Johannes Worona,test,Germany,begging call,A,0:53,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+996281,https://xeno-canto.org/996281,Johannes Worona,test,Germany,begging call,A,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+995266,https://xeno-canto.org/995266,Johannes Worona,test,Germany,call,A,0:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+995264,https://xeno-canto.org/995264,Johannes Worona,test,Germany,call,A,0:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+990167,https://xeno-canto.org/990167,Lennart Jeppsson,fit,Sweden,"imitation, song",A,3:57,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+980213,https://xeno-canto.org/980213,Beatrix Saadi-Varchmin,fit,Germany,"imitation, song",A,2:27,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+980046,https://xeno-canto.org/980046,Beatrix Saadi-Varchmin,fit,Germany,"call, imitation, song, aggression calls",A,12:26,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+946413,https://xeno-canto.org/946413,Joost van Bruggen,fit,Netherlands,"alarm call, call, flight call, song",A,7:03,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+934628,https://xeno-canto.org/934628,Sonothèque ADVL,test,France,call,A,0:18,48000,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+913145,https://xeno-canto.org/913145,Romuald Mikusek,fit,Poland,song,A,0:22,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+913139,https://xeno-canto.org/913139,Romuald Mikusek,fit,Poland,song,A,0:11,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+904982,https://xeno-canto.org/904982,Martin Billard,test,France,"begging call, call",A,0:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+904980,https://xeno-canto.org/904980,Martin Billard,test,France,"begging call, call",A,1:32,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+904979,https://xeno-canto.org/904979,Martin Billard,test,France,"begging call, call",A,0:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+897192,https://xeno-canto.org/897192,Pia,test,Sweden,song,A,0:21,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+860213,https://xeno-canto.org/860213,Peter Boesman,fit,Australia,call,A,0:25,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+859421,https://xeno-canto.org/859421,Manuel Grosselet,fit,France,song,A,1:41,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+842637,https://xeno-canto.org/842637,Francesco Sottile,test,Italy,call,A,1:50,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+841372,https://xeno-canto.org/841372,Ulf Elman,test,Sweden,song,A,5:00,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+836746,https://xeno-canto.org/836746,Lee Alder,fit,United Kingdom,"song, traffic noise, aircraft noise, wing beats",A,2:35,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+836745,https://xeno-canto.org/836745,Lee Alder,fit,United Kingdom,"song, traffic noise, human voices",A,5:20,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+835255,https://xeno-canto.org/835255,Simon Oberhofer,test,Liechtenstein,"call, song",A,0:24,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+822550,https://xeno-canto.org/822550,Esperanza Poveda,fit,Sweden,begging call,A,0:35,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+820073,https://xeno-canto.org/820073,Paul Kelly,test,Ireland,song,A,1:35,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+808473,https://xeno-canto.org/808473,Johannes Worona,test,Germany,call,A,0:43,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+804847,https://xeno-canto.org/804847,Uku Paal,fit,Estonia,song,A,1:08,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+804404,https://xeno-canto.org/804404,Dominique Guillerme,fit,France,interaction calls,A,0:17,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+804300,https://xeno-canto.org/804300,Paul Kelly,test,Ireland,call,A,1:09,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+777027,https://xeno-canto.org/777027,auzet bruno,test,France,"imitation, song",A,4:36,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+772175,https://xeno-canto.org/772175,François Guibert,fit,France,call,A,1:14,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+770894,https://xeno-canto.org/770894,Michel Veldt,fit,Netherlands,song,A,1:57,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+746941,https://xeno-canto.org/746941,Mehmet Ali Demiral,fit,Turkey,,A,0:17,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+746939,https://xeno-canto.org/746939,Mehmet Ali Demiral,fit,Turkey,,A,1:44,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+746938,https://xeno-canto.org/746938,Mehmet Ali Demiral,fit,Turkey,,A,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+740260,https://xeno-canto.org/740260,Uku Paal,fit,Estonia,"call, flight call",A,0:50,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+735526,https://xeno-canto.org/735526,Irish Wildlife Sounds,test,Ireland,call,A,0:53,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+734952,https://xeno-canto.org/734952,Irish Wildlife Sounds,test,Ireland,alarm call,A,0:56,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+733302,https://xeno-canto.org/733302,Marc Anderson,test,Australia,song,A,2:57,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+732020,https://xeno-canto.org/732020,Marc Anderson,test,Sweden,call,A,0:14,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+723689,https://xeno-canto.org/723689,Domagoj Tomičić,fit,Croatia,alarm call,A,0:38,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+717654,https://xeno-canto.org/717654,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",A,4:47,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+712597,https://xeno-canto.org/712597,Joost van Bruggen,fit,Netherlands,"imitation, song, mimicry/imitation",A,8:59,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+706318,https://xeno-canto.org/706318,Beatrix Saadi-Varchmin,fit,Germany,"call, whistle",A,0:13,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+698602,https://xeno-canto.org/698602,Agris Celmins,test,Latvia,song,A,0:51,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+674526,https://xeno-canto.org/674526,Peter Stronach,fit,United Kingdom,call,A,0:49,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+669728,https://xeno-canto.org/669728,Oscar Campbell,test,Ireland,song,A,0:31,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+664752,https://xeno-canto.org/664752,Susanne Kuijpers,test,Netherlands,"call, song",A,0:36,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+663356,https://xeno-canto.org/663356,Uku Paal,fit,Estonia,"call, subsong",A,1:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+662449,https://xeno-canto.org/662449,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",A,1:53,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+659802,https://xeno-canto.org/659802,Olivier SWIFT,test,France,song,A,0:54,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+652355,https://xeno-canto.org/652355,Karol Łanocha,test,Poland,"alarm call, call",A,0:41,24000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+652277,https://xeno-canto.org/652277,Andrew Harrop,fit,United Kingdom,"begging call, hatchling or nestling",A,0:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+651287,https://xeno-canto.org/651287,Bernard Collet,test,Belgium,call,A,1:00,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647794,https://xeno-canto.org/647794,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",A,1:41,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647767,https://xeno-canto.org/647767,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",A,2:19,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647766,https://xeno-canto.org/647766,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",A,1:55,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647758,https://xeno-canto.org/647758,Irish Wildlife Sounds,test,Ireland,song,A,4:27,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+645627,https://xeno-canto.org/645627,Uku Paal,fit,Estonia,song,A,6:54,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+637805,https://xeno-canto.org/637805,Irish Wildlife Sounds,test,Ireland,song,A,4:27,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+637629,https://xeno-canto.org/637629,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",A,2:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+636461,https://xeno-canto.org/636461,Thomas Ryder Payne,fit,Canada,"call, song",A,0:59,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+634421,https://xeno-canto.org/634421,Peter Boesman,fit,Belgium,song,A,2:40,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+634419,https://xeno-canto.org/634419,Peter Boesman,fit,Belgium,song,A,1:26,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+628940,https://xeno-canto.org/628940,Peter Stronach,fit,United Kingdom,"imitation, song, mimicry/imitation",A,0:03,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+624802,https://xeno-canto.org/624802,Robert Heine,fit,Germany,"imitation, song, mimicry/imitation",A,2:27,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+614156,https://xeno-canto.org/614156,Peter Ward and Ken Hall,fit,Canada,"call, imitation, mimicry/imitation",A,1:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+609706,https://xeno-canto.org/609706,Matt Wistrand,test,United States,"call, song",A,2:23,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+608783,https://xeno-canto.org/608783,Jarek Matusiak,test,Germany,"call, subsong",A,2:33,32000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+608398,https://xeno-canto.org/608398,Jack Berteau,test,France,"call, song",A,1:47,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+605953,https://xeno-canto.org/605953,Alain Malengreau,fit,Belgium,call,A,0:18,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+604977,https://xeno-canto.org/604977,Simon Elliott,fit,United Kingdom,"imitation, song, mimicry/imitation",A,5:00,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+604969,https://xeno-canto.org/604969,Simon Elliott,fit,United Kingdom,"call, feeding",A,6:34,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+604962,https://xeno-canto.org/604962,Simon Elliott,fit,United Kingdom,begging call,A,0:51,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+603661,https://xeno-canto.org/603661,Andrew Harrop,fit,United Kingdom,call,A,0:37,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+597336,https://xeno-canto.org/597336,Edward Mayer,fit,United Kingdom,"call, calls made when settling in to roost in a palm tree covered in ivy, juven",A,7:06,48000,CC BY-NC 4.0,https://creativecommons.org/licenses/by-nc/4.0/,no
+595485,https://xeno-canto.org/595485,Simon Elliott,fit,United Kingdom,"begging call, call, hatchling or nestling",A,1:23,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+595484,https://xeno-canto.org/595484,Simon Elliott,fit,United Kingdom,"begging call, hatchling or nestling",A,2:00,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+592770,https://xeno-canto.org/592770,Jack Berteau,test,France,"call, song",A,3:46,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+584328,https://xeno-canto.org/584328,Stanislas Wroza,fit,France,"alarm call, call, song, subsong, various calls",A,3:10,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+567407,https://xeno-canto.org/567407,Ramit Singal,fit,Australia,call,A,0:20,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+565763,https://xeno-canto.org/565763,Rob van Bemmelen,test,Netherlands,"song, subsong",A,1:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+549755,https://xeno-canto.org/549755,Jarek Matusiak,test,Poland,"alarm call, flight call",A,0:04,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538407,https://xeno-canto.org/538407,Clara Rondeau,fit,France,"call, song",A,1:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+535693,https://xeno-canto.org/535693,Stanislas Wroza,fit,France,"alarm call, call, song",A,4:52,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+512130,https://xeno-canto.org/512130,Sean Ronayne,test,Spain,subsong,A,0:39,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+511794,https://xeno-canto.org/511794,Patrik Åberg,fit,Sweden,"alarm call, begging call, hatchling or nestling",A,1:13,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+500625,https://xeno-canto.org/500625,Vincent Pourchaire,fit,France,"call, song",A,7:44,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+492104,https://xeno-canto.org/492104,Lars Edenius,fit,Sweden,call,A,0:19,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+478879,https://xeno-canto.org/478879,Romuald Mikusek,fit,Poland,song,A,1:32,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+465675,https://xeno-canto.org/465675,Bodo Sonnenburg,fit,Germany,"call, song",A,1:02,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+463564,https://xeno-canto.org/463564,Stanislas Wroza,fit,Poland,"imitation, song, imitations",A,4:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+462209,https://xeno-canto.org/462209,Ireneusz Oleksik,test,Poland,call,A,1:33,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+449755,https://xeno-canto.org/449755,Patrik Åberg,fit,Sweden,"alarm call, begging call",A,0:59,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+449754,https://xeno-canto.org/449754,Patrik Åberg,fit,Sweden,begging call,A,0:47,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+449753,https://xeno-canto.org/449753,Patrik Åberg,fit,Sweden,"alarm call, begging call",A,0:46,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+449752,https://xeno-canto.org/449752,Patrik Åberg,fit,Sweden,song,A,1:39,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+448655,https://xeno-canto.org/448655,Patrik Åberg,fit,Sweden,song,A,1:04,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+448146,https://xeno-canto.org/448146,Bram Vogels,test,Belgium,call,A,1:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+429458,https://xeno-canto.org/429458,Lars Edenius,fit,Sweden,call,A,0:29,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+425906,https://xeno-canto.org/425906,Terje Kolaas,test,Norway,song,A,0:18,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+425905,https://xeno-canto.org/425905,Terje Kolaas,test,Norway,song,A,0:38,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+425904,https://xeno-canto.org/425904,Terje Kolaas,test,Norway,song,A,0:38,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+425903,https://xeno-canto.org/425903,Terje Kolaas,test,Norway,song,A,0:59,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+399700,https://xeno-canto.org/399700,Timo Schnabel,test,France,starting of,A,0:03,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+395979,https://xeno-canto.org/395979,Dimitri,test,Italy,call,A,2:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+395977,https://xeno-canto.org/395977,Dimitri,test,Italy,call,A,0:46,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+390879,https://xeno-canto.org/390879,Stein Ø. Nilsen,test,Norway,song,A,1:13,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+383673,https://xeno-canto.org/383673,Terje Kolaas,test,Norway,song,A,0:56,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+383672,https://xeno-canto.org/383672,Terje Kolaas,test,Norway,song,A,0:52,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+378941,https://xeno-canto.org/378941,Oscar Campbell,test,Kazakhstan,"alarm call, call",A,1:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+345842,https://xeno-canto.org/345842,David Bissett,fit,United Kingdom,call,A,5:40,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+337807,https://xeno-canto.org/337807,Manuel Grosselet,fit,France,song,A,0:36,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+327882,https://xeno-canto.org/327882,Patrik Åberg,fit,Poland,song,A,3:42,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+327881,https://xeno-canto.org/327881,Patrik Åberg,fit,Poland,song,A,0:42,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+327880,https://xeno-canto.org/327880,Patrik Åberg,fit,Poland,song,A,0:22,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+322540,https://xeno-canto.org/322540,Jens Kirkeby,fit,Denmark,"song, flock song",A,2:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+319858,https://xeno-canto.org/319858,Jerome Fischer,test,Switzerland,call,A,0:32,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+319857,https://xeno-canto.org/319857,Jerome Fischer,test,Switzerland,call,A,0:29,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+317061,https://xeno-canto.org/317061,Joost van Bruggen,fit,Netherlands,call,A,0:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+290451,https://xeno-canto.org/290451,Mikael Litsgård,test,Sweden,song,A,0:50,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+288207,https://xeno-canto.org/288207,Cedric Mroczko,test,France,call,A,6:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+288206,https://xeno-canto.org/288206,Cedric Mroczko,test,France,"call, wing flaps",A,0:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+281737,https://xeno-canto.org/281737,Peter Boesman,fit,Belgium,call,A,0:58,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+281736,https://xeno-canto.org/281736,Peter Boesman,fit,Belgium,call,A,1:15,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+281735,https://xeno-canto.org/281735,Peter Boesman,fit,Belgium,song,A,0:15,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+281732,https://xeno-canto.org/281732,Peter Boesman,fit,Belgium,song,A,0:56,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+276957,https://xeno-canto.org/276957,Beatrix Saadi-Varchmin,fit,Germany,"call, song, group song out of breeding time",A,0:24,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+246008,https://xeno-canto.org/246008,Jarek Matusiak,test,Poland,"alarm call, flight call",A,0:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+237261,https://xeno-canto.org/237261,Mikael Litsgård,test,Sweden,"call, song",A,2:34,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+211962,https://xeno-canto.org/211962,Mikael Litsgård,test,Sweden,song,A,1:19,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+211207,https://xeno-canto.org/211207,Veljo Runnel,test,Estonia,song,A,2:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+210817,https://xeno-canto.org/210817,Miklos Heincz,test,Hungary,"call, song",A,2:22,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+210608,https://xeno-canto.org/210608,Stein Ø. Nilsen,test,Norway,call,A,1:24,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+162221,https://xeno-canto.org/162221,Fernand Deroussen,fit,France,song,A,0:32,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+153791,https://xeno-canto.org/153791,Jarek Matusiak,test,Poland,song,A,3:22,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+130063,https://xeno-canto.org/130063,Jarek Matusiak,test,Poland,song,A,3:46,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+129217,https://xeno-canto.org/129217,Jarek Matusiak,test,Poland,"imitation, song",A,1:02,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+121689,https://xeno-canto.org/121689,Jarek Matusiak,test,Poland,song,A,2:08,48000,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+110356,https://xeno-canto.org/110356,Patrik Åberg,fit,Sweden,song,A,2:08,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+103551,https://xeno-canto.org/103551,Volker Arnold,fit,Germany,call,A,0:44,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+102761,https://xeno-canto.org/102761,Jarek Matusiak,test,Poland,sound of wings,A,1:26,48000,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+102759,https://xeno-canto.org/102759,Jarek Matusiak,test,Poland,sound of wings,A,0:57,48000,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+101547,https://xeno-canto.org/101547,Jarek Matusiak,test,Poland,on tawny owl,A,0:33,48000,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+101111,https://xeno-canto.org/101111,Mathias Ritschard,fit,Poland,begging call,A,0:30,48000,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+100962,https://xeno-canto.org/100962,Mathias Ritschard,fit,Poland,song,A,3:09,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+74972,https://xeno-canto.org/74972,Volker Arnold,fit,Germany,song,A,0:42,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+67275,https://xeno-canto.org/67275,Patrik Åberg,fit,Sweden,alarm call,A,0:34,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+36049,https://xeno-canto.org/36049,Tomas Belka,fit,Romania,"call, call of flock",A,0:57,48000,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+27156,https://xeno-canto.org/27156,Patrik Åberg,fit,Sweden,alarmcall and nestlings,A,0:49,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+27155,https://xeno-canto.org/27155,Patrik Åberg,fit,Sweden,call,A,1:30,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+27154,https://xeno-canto.org/27154,Patrik Åberg,fit,Sweden,song,A,1:05,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+1199277,https://xeno-canto.org/1199277,Stanislas Wroza,fit,France,flight call,B,0:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1199275,https://xeno-canto.org/1199275,Stanislas Wroza,fit,France,flight call,B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1198902,https://xeno-canto.org/1198902,Colm Philpott,fit,Ireland,song,B,3:29,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1198876,https://xeno-canto.org/1198876,Colm Philpott,fit,Ireland,,B,8:17,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1196239,https://xeno-canto.org/1196239,Colm Philpott,fit,Ireland,uncertain,B,3:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1195608,https://xeno-canto.org/1195608,Colm Philpott,fit,Ireland,uncertain,B,6:55,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1195318,https://xeno-canto.org/1195318,Colm Philpott,fit,Ireland,uncertain,B,0:33,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1195317,https://xeno-canto.org/1195317,Colm Philpott,fit,Ireland,uncertain,B,4:55,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1193105,https://xeno-canto.org/1193105,African Bioacoustics Community,fit,South Africa,"call, song",B,2:56,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1192637,https://xeno-canto.org/1192637,Colm Philpott,fit,Ireland,"imitation, song",B,4:34,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1191161,https://xeno-canto.org/1191161,Colm Philpott,fit,Ireland,uncertain,B,3:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1191146,https://xeno-canto.org/1191146,Colm Philpott,fit,Ireland,imitation,B,3:31,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1190043,https://xeno-canto.org/1190043,Philippe Grange,test,France,"imitation, song",B,0:38,48000,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+1185474,https://xeno-canto.org/1185474,Colm Philpott,fit,Ireland,uncertain,B,1:35,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1184861,https://xeno-canto.org/1184861,Andrew Harrop,fit,United Kingdom,call,B,0:17,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1182078,https://xeno-canto.org/1182078,Thierry THOMAS,test,France,"call, 2 types of calls",B,0:33,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1179111,https://xeno-canto.org/1179111,Sam Hambly,fit,United Kingdom,call,B,0:53,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1175287,https://xeno-canto.org/1175287,Dimitri,test,Italy,call,B,1:33,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1170999,https://xeno-canto.org/1170999,András Schmidt,fit,Hungary,Group song,B,0:49,22050,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1166886,https://xeno-canto.org/1166886,Dimitri,test,Italy,"call, song",B,1:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1166420,https://xeno-canto.org/1166420,African Bioacoustics Community,fit,South Africa,call,B,0:20,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1164128,https://xeno-canto.org/1164128,David Darrell-Lambert,fit,United Kingdom,call,B,0:55,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1155979,https://xeno-canto.org/1155979,David Darrell-Lambert,fit,United Kingdom,call,B,0:03,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1152609,https://xeno-canto.org/1152609,Sunny Tseng,test,Lithuania,song,B,0:03,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1151501,https://xeno-canto.org/1151501,Philippe_Grange,test,France,"call, song",B,0:21,48000,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+1148016,https://xeno-canto.org/1148016,Christian Kerihuel,test,France,call,B,1:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1143274,https://xeno-canto.org/1143274,András Schmidt,fit,Hungary,song,B,0:03,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1142618,https://xeno-canto.org/1142618,Filippo Ceccolini,test,Italy,call,B,0:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1142517,https://xeno-canto.org/1142517,Grzegorz Lorek,test,Poland,song,B,0:55,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1141479,https://xeno-canto.org/1141479,Colm Philpott,fit,Ireland,uncertain,B,0:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1139274,https://xeno-canto.org/1139274,Rory Nefdt,fit,United States,"call, song",B,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1139273,https://xeno-canto.org/1139273,Rory Nefdt,fit,United States,"call, song",B,0:29,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1138758,https://xeno-canto.org/1138758,Andrew Harrop,fit,United Kingdom,"begging call, call",B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1137377,https://xeno-canto.org/1137377,Colm Philpott,fit,Ireland,uncertain,B,0:53,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1137088,https://xeno-canto.org/1137088,Colm Philpott,fit,Ireland,begging call,B,1:28,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1136728,https://xeno-canto.org/1136728,Andrew Harrop,fit,United Kingdom,"alarm call, call",B,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1136654,https://xeno-canto.org/1136654,David Darrell-Lambert,fit,United Kingdom,"begging call, call",B,0:42,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1136406,https://xeno-canto.org/1136406,Colm Philpott,fit,Ireland,uncertain,B,1:26,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1136399,https://xeno-canto.org/1136399,Colm Philpott,fit,Ireland,uncertain,B,0:51,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1136393,https://xeno-canto.org/1136393,Colm Philpott,fit,Ireland,uncertain,B,0:48,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1136249,https://xeno-canto.org/1136249,Sonothèque ADVL,test,France,begging call,B,0:09,48000,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+1136133,https://xeno-canto.org/1136133,Jens Schöller,fit,Germany,"begging call, call",B,0:59,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1135958,https://xeno-canto.org/1135958,David Darrell-Lambert,fit,United Kingdom,begging call,B,0:26,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1135478,https://xeno-canto.org/1135478,Colm Philpott,fit,Ireland,uncertain,B,1:39,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1135245,https://xeno-canto.org/1135245,Colm Philpott,fit,Ireland,uncertain,B,1:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1135244,https://xeno-canto.org/1135244,Colm Philpott,fit,Ireland,uncertain,B,0:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1134249,https://xeno-canto.org/1134249,Andrew Harrop,fit,United Kingdom,"alarm call, call",B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1134091,https://xeno-canto.org/1134091,Colm Philpott,fit,Ireland,uncertain,B,2:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1134088,https://xeno-canto.org/1134088,Colm Philpott,fit,Ireland,uncertain,B,6:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1134086,https://xeno-canto.org/1134086,Colm Philpott,fit,Ireland,uncertain,B,6:49,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1133868,https://xeno-canto.org/1133868,Philippe_Grange,test,France,call,B,0:12,44100,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+1133669,https://xeno-canto.org/1133669,Colm Philpott,fit,Ireland,uncertain,B,0:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1120065,https://xeno-canto.org/1120065,Walter Wallner,fit,Austria,flight call,B,0:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1107331,https://xeno-canto.org/1107331,Denis Dujardin,test,France,call,B,0:14,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1106069,https://xeno-canto.org/1106069,Frank Holzapfel,fit,Germany,flight call,B,0:08,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+1105724,https://xeno-canto.org/1105724,Denis Dujardin,test,France,song,B,0:21,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1100870,https://xeno-canto.org/1100870,Magnus Wadstein,fit,Sweden,"imitation, song",B,0:25,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1100867,https://xeno-canto.org/1100867,Magnus Wadstein,fit,Sweden,"imitation, song",B,0:19,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1100864,https://xeno-canto.org/1100864,Magnus Wadstein,fit,Sweden,"imitation, song",B,0:46,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1100860,https://xeno-canto.org/1100860,Magnus Wadstein,fit,Sweden,"imitation, song",B,0:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1097092,https://xeno-canto.org/1097092,Michaël Bridoux,fit,Belgium,song,B,0:18,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1094962,https://xeno-canto.org/1094962,Denis Dujardin,test,France,song,B,0:39,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1094379,https://xeno-canto.org/1094379,David Darrell-Lambert,fit,United Kingdom,flight call,B,0:21,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1093412,https://xeno-canto.org/1093412,Morgan Demus,fit,France,song,B,0:26,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1092202,https://xeno-canto.org/1092202,Miika Silfverberg,fit,Finland,,B,0:59,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1090572,https://xeno-canto.org/1090572,Miika Silfverberg,fit,Finland,song,B,0:39,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1090128,https://xeno-canto.org/1090128,Cedric Mroczko,test,France,alarm call,B,0:07,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1088521,https://xeno-canto.org/1088521,Stephan Börnecke,fit,Germany,song,B,1:13,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1087026,https://xeno-canto.org/1087026,African Bioacoustics Community,fit,South Africa,"Song phrases, mimicry",B,1:23,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1083316,https://xeno-canto.org/1083316,David Darrell-Lambert,fit,United Kingdom,call,B,0:33,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1083222,https://xeno-canto.org/1083222,Beatrix Saadi-Varchmin,fit,Germany,song,B,0:28,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1082109,https://xeno-canto.org/1082109,Andrew McCafferty,fit,United Kingdom,song,B,2:53,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1080376,https://xeno-canto.org/1080376,Colm Philpott,fit,Ireland,uncertain,B,4:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1079717,https://xeno-canto.org/1079717,African Bioacoustics Community,fit,South Africa,call,B,0:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1079565,https://xeno-canto.org/1079565,Marc Anderson,test,Sweden,call,B,0:19,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+1079564,https://xeno-canto.org/1079564,Marc Anderson,test,Sweden,call,B,0:42,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+1075382,https://xeno-canto.org/1075382,Olivier SWIFT,test,France,song,B,0:54,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1073553,https://xeno-canto.org/1073553,Colm Philpott,fit,Ireland,uncertain,B,7:57,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1073132,https://xeno-canto.org/1073132,Colm Philpott,fit,Ireland,imitation,B,1:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1071978,https://xeno-canto.org/1071978,András Schmidt,fit,Hungary,begging call,B,0:19,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1071178,https://xeno-canto.org/1071178,Cureau Hervé,test,France,"call, song",B,0:29,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1070949,https://xeno-canto.org/1070949,Johannes Worona,test,Germany,"call, song",B,14:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1070862,https://xeno-canto.org/1070862,Colm Philpott,fit,Ireland,imitation,B,0:51,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1070623,https://xeno-canto.org/1070623,Colm Philpott,fit,Ireland,uncertain,B,3:01,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1069992,https://xeno-canto.org/1069992,Lionel FREDERIC,test,France,song,B,0:52,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1069183,https://xeno-canto.org/1069183,Colm Philpott,fit,Ireland,,B,1:31,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1068690,https://xeno-canto.org/1068690,Colm Philpott,fit,Ireland,uncertain,B,4:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1068120,https://xeno-canto.org/1068120,Colm Philpott,fit,Ireland,uncertain,B,0:27,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1067388,https://xeno-canto.org/1067388,Colm Philpott,fit,Ireland,uncertain,B,4:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1066013,https://xeno-canto.org/1066013,Colm Philpott,fit,Ireland,uncertain,B,1:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1065987,https://xeno-canto.org/1065987,Colm Philpott,fit,Ireland,uncertain,B,1:45,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1064553,https://xeno-canto.org/1064553,Colm Philpott,fit,Ireland,uncertain,B,8:27,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1064552,https://xeno-canto.org/1064552,Colm Philpott,fit,Ireland,uncertain,B,7:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1064345,https://xeno-canto.org/1064345,Colm Philpott,fit,Ireland,uncertain,B,9:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1064328,https://xeno-canto.org/1064328,Colm Philpott,fit,Ireland,uncertain,B,3:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1063627,https://xeno-canto.org/1063627,Andrzej Gusztyn,fit,Bulgaria,alarm call,B,0:23,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1063626,https://xeno-canto.org/1063626,Andrzej Gusztyn,fit,Bulgaria,alarm call,B,0:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1061802,https://xeno-canto.org/1061802,Filippo Ceccolini,test,Italy,call,B,0:31,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1056535,https://xeno-canto.org/1056535,African Bioacoustics Community,fit,South Africa,,B,1:11,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1052318,https://xeno-canto.org/1052318,Beatrix Saadi-Varchmin,fit,Germany,"call, song",B,2:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1051875,https://xeno-canto.org/1051875,Lars Lachmann,fit,Germany,call,B,0:08,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1051744,https://xeno-canto.org/1051744,Beatrix Saadi-Varchmin,fit,Germany,call,B,1:33,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1051708,https://xeno-canto.org/1051708,Beatrix Saadi-Varchmin,fit,Germany,call,B,3:49,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1049650,https://xeno-canto.org/1049650,Jordi Calvet,test,Spain,"call, song",B,1:07,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+1048365,https://xeno-canto.org/1048365,bert de bruin,test,Norway,"call, large group foraging birds",B,0:18,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1044181,https://xeno-canto.org/1044181,Paul Driver,fit,United States,song,B,1:52,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1043938,https://xeno-canto.org/1043938,African Bioacoustics Community,fit,South Africa,,B,0:19,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1041152,https://xeno-canto.org/1041152,Lionel FREDERIC,test,France,"imitation, song",B,7:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1039911,https://xeno-canto.org/1039911,Colm Philpott,fit,Ireland,uncertain,B,2:56,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1039798,https://xeno-canto.org/1039798,Lucas-Chen,fit,Russian Federation,"call, song",B,0:29,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1034387,https://xeno-canto.org/1034387,Philippe_Grange,test,France,song,B,0:24,48000,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+1030038,https://xeno-canto.org/1030038,Colm Philpott,fit,Ireland,uncertain,B,0:55,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1025890,https://xeno-canto.org/1025890,Esperanza Poveda,fit,Sweden,call,B,0:49,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1021933,https://xeno-canto.org/1021933,Stanislas Wroza,fit,Canada,song,B,0:27,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1021932,https://xeno-canto.org/1021932,Stanislas Wroza,fit,Canada,song,B,0:33,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1011142,https://xeno-canto.org/1011142,Paul Kelly,test,Ireland,call,B,0:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1008270,https://xeno-canto.org/1008270,Johannes Worona,test,Germany,call,B,0:22,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1007212,https://xeno-canto.org/1007212,Esperanza Poveda,fit,Sweden,call,B,0:31,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1007211,https://xeno-canto.org/1007211,Esperanza Poveda,fit,Sweden,song,B,0:37,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1007210,https://xeno-canto.org/1007210,Esperanza Poveda,fit,Sweden,"call, song",B,0:34,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1007209,https://xeno-canto.org/1007209,Esperanza Poveda,fit,Sweden,song,B,0:33,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1006812,https://xeno-canto.org/1006812,Lionel FREDERIC,test,France,begging call,B,0:46,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1004471,https://xeno-canto.org/1004471,Rory Nefdt,fit,United States,call,B,0:38,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1003566,https://xeno-canto.org/1003566,Thierry THOMAS,test,France,"alarm call, strong alarm",B,0:41,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1003000,https://xeno-canto.org/1003000,Gunnar Dolk,fit,Sweden,"begging call, call",B,3:40,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+1001878,https://xeno-canto.org/1001878,Taras Vykhovanets,test,Ukraine,"begging call, call",B,0:38,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+1000026,https://xeno-canto.org/1000026,Christian Kahle,fit,Germany,,B,0:20,96000,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+999058,https://xeno-canto.org/999058,bert de bruin,test,Norway,"alarm call, call",B,0:46,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+998728,https://xeno-canto.org/998728,Fabrice Mortreux,test,France,nocturnal flight call,B,0:14,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+998188,https://xeno-canto.org/998188,Bernabe Lopez-Lanus,test,Argentina,call,B,0:25,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+998053,https://xeno-canto.org/998053,Johannes Worona,test,Germany,call,B,0:01,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+997691,https://xeno-canto.org/997691,Colm Philpott,fit,Ireland,uncertain,B,2:35,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+997581,https://xeno-canto.org/997581,Johannes Worona,test,Germany,begging call,B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+997146,https://xeno-canto.org/997146,Colm Philpott,fit,Ireland,uncertain,B,1:49,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+996380,https://xeno-canto.org/996380,Colm Philpott,fit,Ireland,flight call,B,0:01,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+996222,https://xeno-canto.org/996222,Taras Vykhovanets,test,Ukraine,"call, call out of a tree hollow",B,0:23,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+996125,https://xeno-canto.org/996125,Colm Philpott,fit,Ireland,flight call,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+995709,https://xeno-canto.org/995709,Colm Philpott,fit,Ireland,uncertain,B,0:57,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+992161,https://xeno-canto.org/992161,Dimitri,test,Italy,song,B,0:49,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+992008,https://xeno-canto.org/992008,Dimitri,test,Italy,song,B,0:49,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+989831,https://xeno-canto.org/989831,Andrew Harrop,fit,United Kingdom,"imitation, song",B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+988983,https://xeno-canto.org/988983,Johannes Worona,test,Germany,call,B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+982666,https://xeno-canto.org/982666,Bodhuin Maxime,test,France,nocturnal flight call,B,0:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+980097,https://xeno-canto.org/980097,Beatrix Saadi-Varchmin,fit,Germany,song,B,0:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+980096,https://xeno-canto.org/980096,Beatrix Saadi-Varchmin,fit,Germany,song,B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+979430,https://xeno-canto.org/979430,Paul Coiffard,test,France,nocturnal flight call,B,0:09,32000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+978624,https://xeno-canto.org/978624,Lennart Jeppsson,fit,Sweden,"imitation, song",B,3:11,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+977394,https://xeno-canto.org/977394,FREDERIC Lionel,test,France,song,B,1:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+976883,https://xeno-canto.org/976883,Bodhuin Maxime,test,France,nocturnal flight call,B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+976265,https://xeno-canto.org/976265,Scott McConnell,test,United States,song,B,0:13,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+976148,https://xeno-canto.org/976148,Stanislas Wroza,fit,France,"flight call, wing noise, big roost taking up suddenly",B,0:15,96000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+973583,https://xeno-canto.org/973583,Esteban Vilboux,test,France,song,B,0:22,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+973516,https://xeno-canto.org/973516,FREDERIC Lionel,test,France,song,B,0:41,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+973111,https://xeno-canto.org/973111,Andrew Harrop,fit,United Kingdom,song,B,0:19,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+972517,https://xeno-canto.org/972517,FREDERIC Lionel,test,France,"imitation, song",B,2:35,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+962051,https://xeno-canto.org/962051,FREDERIC Lionel,test,France,"imitation, song",B,1:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+960636,https://xeno-canto.org/960636,Johannes Worona,test,Germany,song,B,6:50,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+960634,https://xeno-canto.org/960634,Johannes Worona,test,Germany,song,B,2:43,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+960631,https://xeno-canto.org/960631,Johannes Worona,test,Germany,song,B,6:55,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+960630,https://xeno-canto.org/960630,Johannes Worona,test,Germany,song,B,7:17,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+960617,https://xeno-canto.org/960617,Johannes Worona,test,Germany,song,B,4:39,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+960615,https://xeno-canto.org/960615,Johannes Worona,test,Germany,song,B,7:47,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+960614,https://xeno-canto.org/960614,Johannes Worona,test,Germany,song,B,3:09,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+960194,https://xeno-canto.org/960194,Peter Donnelly,test,Ireland,"call, 2nd starling",B,0:41,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+959641,https://xeno-canto.org/959641,Magnus Wadstein,fit,Sweden,"imitation, song",B,3:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+959639,https://xeno-canto.org/959639,Magnus Wadstein,fit,Sweden,"imitation, song",B,0:47,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+959635,https://xeno-canto.org/959635,Magnus Wadstein,fit,Sweden,"imitation, song",B,1:29,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+959634,https://xeno-canto.org/959634,Magnus Wadstein,fit,Sweden,"imitation, song",B,4:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+959617,https://xeno-canto.org/959617,Magnus Wadstein,fit,Sweden,"imitation, song",B,4:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+959436,https://xeno-canto.org/959436,Magnus Wadstein,fit,Sweden,"imitation, song",B,4:56,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+957523,https://xeno-canto.org/957523,FREDERIC Lionel,test,France,"alarm call, call",B,0:13,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+956524,https://xeno-canto.org/956524,Bregt Desmet,test,Belgium,call,B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+954813,https://xeno-canto.org/954813,Philippe_Grange,test,France,nocturnal flight call,B,0:04,44100,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+952935,https://xeno-canto.org/952935,Paul Kelly,test,Ireland,"song, Traffic.",B,1:17,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+951965,https://xeno-canto.org/951965,Xavier Riera,fit,Spain,nocturnal flight call,B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+946757,https://xeno-canto.org/946757,Philippe_Grange,test,France,nocturnal flight call,B,0:01,44100,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+943130,https://xeno-canto.org/943130,Will Scott,test,United Kingdom,nocturnal flight call,B,0:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+943129,https://xeno-canto.org/943129,Will Scott,test,United Kingdom,nocturnal flight call,B,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+942619,https://xeno-canto.org/942619,Stanislas Wroza,fit,France,"flight call, rolled call",B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+938615,https://xeno-canto.org/938615,Paul Kelly,test,Ireland,call,B,0:09,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+937450,https://xeno-canto.org/937450,Mark Plummer,test,United Kingdom,"call, song",B,13:31:35,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+937352,https://xeno-canto.org/937352,Manuel Grosselet,fit,France,song,B,0:51,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+937348,https://xeno-canto.org/937348,Manuel Grosselet,fit,Canada,song,B,1:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+935520,https://xeno-canto.org/935520,Paul Kelly,test,Ireland,call,B,0:09,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+933167,https://xeno-canto.org/933167,Etienne Rogeau,test,France,nocturnal flight call,B,0:09,32000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+933105,https://xeno-canto.org/933105,Bram Piot,fit,Belgium,call,B,0:36,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+930231,https://xeno-canto.org/930231,Arjun Dutta,fit,Ireland,"call, imitation",B,1:10,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+930228,https://xeno-canto.org/930228,Arjun Dutta,fit,United Kingdom,call,B,0:18,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+919181,https://xeno-canto.org/919181,FREDERIC Lionel,test,France,"begging call, call",B,0:38,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+918539,https://xeno-canto.org/918539,Johannes Worona,test,Germany,call,B,0:36,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+918019,https://xeno-canto.org/918019,Sonothèque ADVL,test,France,flight call,B,0:03,44100,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+915490,https://xeno-canto.org/915490,Frank Holzapfel,fit,Germany,flight call,B,0:08,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+914353,https://xeno-canto.org/914353,Johannes Worona,test,Germany,call,B,0:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+913143,https://xeno-canto.org/913143,Romuald Mikusek,fit,Poland,song,B,0:26,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+911407,https://xeno-canto.org/911407,Gunnar Dolk,fit,Sweden,"begging call, call, song",B,2:39,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+908736,https://xeno-canto.org/908736,Peter Stronach,fit,United Kingdom,begging call,B,0:13,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+904977,https://xeno-canto.org/904977,Martin Billard,test,France,"begging call, call",B,0:22,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+904973,https://xeno-canto.org/904973,Martin Billard,test,France,call,B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+904576,https://xeno-canto.org/904576,Martin Billard,test,France,"alarm call, call",B,0:59,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+900579,https://xeno-canto.org/900579,Johannes Worona,test,Germany,"alarm call, flight call",B,0:49,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+900339,https://xeno-canto.org/900339,Ulf Elman,test,Sweden,song,B,1:44,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+897755,https://xeno-canto.org/897755,Paul Marvin,fit,United States,begging call,B,0:44,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+897657,https://xeno-canto.org/897657,FREDERIC Lionel,test,France,"alarm call, song",B,0:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+896347,https://xeno-canto.org/896347,Lien Rag,test,France,uncertain,B,0:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+895645,https://xeno-canto.org/895645,Cedric Mroczko,test,France,"alarm call, call",B,0:22,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+891882,https://xeno-canto.org/891882,FREDERIC Lionel,test,France,song,B,0:53,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+891541,https://xeno-canto.org/891541,Paul Kelly,test,Ireland,call,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+883298,https://xeno-canto.org/883298,Bobby Wilcox,test,United States,"imitation, song",B,0:36,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+878645,https://xeno-canto.org/878645,Nicolas Martinez,test,Switzerland,song,B,0:15,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+877591,https://xeno-canto.org/877591,Théo Hervé,test,France,nocturnal flight call,B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+876936,https://xeno-canto.org/876936,Augustin Robin,fit,France,"alarm call, call, flight call",B,0:11,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+875547,https://xeno-canto.org/875547,Branislav Oblučar,test,Croatia,"imitation, song",B,3:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+875410,https://xeno-canto.org/875410,Paul Kelly,test,Ireland,"imitation, subsong",B,0:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+871085,https://xeno-canto.org/871085,Stanislas Wroza,fit,France,"flight call, sneezing",B,0:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+870861,https://xeno-canto.org/870861,Dany Sloan,fit,United States,imitation,B,0:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+870721,https://xeno-canto.org/870721,Colin Reid,test,Ireland,song,B,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+863592,https://xeno-canto.org/863592,Aitor Zabala,test,Spain,flight call,B,0:41,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+862411,https://xeno-canto.org/862411,Paul Kelly,test,Ireland,song,B,0:55,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+860516,https://xeno-canto.org/860516,Manuel Grosselet,fit,France,"call, flight call",B,2:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+857645,https://xeno-canto.org/857645,Denis Provencher,fit,Canada,"call, song",B,0:28,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+857423,https://xeno-canto.org/857423,Filippo Ceccolini,test,Italy,call,B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+857069,https://xeno-canto.org/857069,Cedric Mroczko,test,Ukraine,song,B,0:50,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+856489,https://xeno-canto.org/856489,Michael Hurben,test,United States,,B,0:03,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+856197,https://xeno-canto.org/856197,Cedric Mroczko,test,Ukraine,song,B,0:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+855543,https://xeno-canto.org/855543,Stanislas Wroza,fit,France,"flight call, big flock in flight",B,0:06,96000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+855119,https://xeno-canto.org/855119,FREDERIC Lionel,test,France,imitation,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+844771,https://xeno-canto.org/844771,Mark Newsome,test,United Kingdom,nocturnal flight call,B,0:13,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+842894,https://xeno-canto.org/842894,Angelo Nitti,test,Italy,call,B,1:02,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+838865,https://xeno-canto.org/838865,Paul Kelly,test,Ireland,uncertain,B,0:17,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+837712,https://xeno-canto.org/837712,Andrew Harrop,fit,United Kingdom,song,B,0:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+833899,https://xeno-canto.org/833899,Catalina Rao,fit,United States,uncertain,B,0:04,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+831266,https://xeno-canto.org/831266,Paul Kelly,test,Ireland,"call, flight call",B,0:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+830085,https://xeno-canto.org/830085,Gianluca Congi,test,Italy,nocturnal flight call,B,0:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+830084,https://xeno-canto.org/830084,Gianluca Congi,test,Italy,nocturnal flight call,B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+828653,https://xeno-canto.org/828653,Seynaeve Adriaan,test,Belgium,"call, dawn song",B,0:09,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+824930,https://xeno-canto.org/824930,Tristan Guillebot de Nerville,test,France,"begging call, call, song",B,1:41,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+824575,https://xeno-canto.org/824575,Grzegorz Lorek,test,Romania,"call, flight call, wing beats",B,0:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+823206,https://xeno-canto.org/823206,Paul Kelly,test,Ireland,"alarm call, flight call, nocturnal flight call",B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+822639,https://xeno-canto.org/822639,Francisco Molinero,fit,Canada,,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+822548,https://xeno-canto.org/822548,Esperanza Poveda,fit,Sweden,begging call,B,2:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+822547,https://xeno-canto.org/822547,Esperanza Poveda,fit,Sweden,begging call,B,2:55,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+822145,https://xeno-canto.org/822145,James Lambert,test,United Kingdom,alarm call,B,0:59,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+816358,https://xeno-canto.org/816358,Ulf Larsson,fit,Sweden,,B,0:25,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+816197,https://xeno-canto.org/816197,Sonothèque ADVL,test,France,call,B,0:25,44100,CC0,https://creativecommons.org/publicdomain/zero/1.0/,no
+814656,https://xeno-canto.org/814656,Uku Paal,fit,Estonia,call,B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+809285,https://xeno-canto.org/809285,Drew Davison,fit,Australia,,B,1:31,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+809194,https://xeno-canto.org/809194,Romuald Mikusek,fit,Poland,"alarm call, begging call",B,0:38,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+808581,https://xeno-canto.org/808581,Frank Holzapfel,fit,Germany,flight call,B,0:08,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+807526,https://xeno-canto.org/807526,Johannes Worona,test,Germany,"alarm call, flight call",B,0:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+805463,https://xeno-canto.org/805463,Alex Lin-Moore,test,United States,song,B,1:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+804302,https://xeno-canto.org/804302,Paul Kelly,test,Ireland,call,B,0:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+802993,https://xeno-canto.org/802993,Daniele Baroni,fit,Finland,"begging call, call",B,4:15,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+799558,https://xeno-canto.org/799558,Dimitri,test,Italy,imitation,B,0:18,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+799557,https://xeno-canto.org/799557,Dimitri,test,Italy,imitation,B,0:21,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+798911,https://xeno-canto.org/798911,Romuald Mikusek,fit,Poland,song,B,0:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+797992,https://xeno-canto.org/797992,Carlos Pereira,fit,Portugal,"call, imitation, song",B,0:40,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+797991,https://xeno-canto.org/797991,Carlos Pereira,fit,Portugal,"call, imitation, song",B,1:00,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+797990,https://xeno-canto.org/797990,Carlos Pereira,fit,Portugal,call,B,0:25,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+797173,https://xeno-canto.org/797173,Grzegorz Lorek,test,Poland,song,B,0:51,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+796129,https://xeno-canto.org/796129,Romuald Mikusek,fit,Poland,song,B,1:42,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+794842,https://xeno-canto.org/794842,Wim Nap,fit,Netherlands,"call, flight call",B,0:43,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+791310,https://xeno-canto.org/791310,Sreekumar Chirukandoth,test,Italy,"song, subsong",B,0:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+791308,https://xeno-canto.org/791308,Sreekumar Chirukandoth,test,Italy,"song, subsong",B,0:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+788392,https://xeno-canto.org/788392,Zongzhuang Liu,test,Sweden,song,B,2:24,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+786493,https://xeno-canto.org/786493,Bernard BOUSQUET,test,France,call,B,0:19,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+785244,https://xeno-canto.org/785244,Stanislas Wroza,fit,France,"imitation, Mimicry of Golden Oriole",B,0:15,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+783922,https://xeno-canto.org/783922,Bernard Collet,test,Belgium,song,B,1:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+782695,https://xeno-canto.org/782695,Dominique Guillerme,fit,France,"imitation, song",B,1:28,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+782430,https://xeno-canto.org/782430,Frederik Sachser,fit,Austria,song,B,2:51,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+780836,https://xeno-canto.org/780836,Lee Alder,fit,United Kingdom,song,B,0:36,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+780540,https://xeno-canto.org/780540,Richard Brahmstaedt,fit,Sweden,song,B,0:23,24000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+779025,https://xeno-canto.org/779025,Paul Coiffard,test,France,"call, flight call, nocturnal flight call, wingbeat",B,0:09,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+776345,https://xeno-canto.org/776345,Andrew Harrop,fit,United Kingdom,"imitation, song",B,0:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+775809,https://xeno-canto.org/775809,Ding Li Yong,test,Iran,call,B,0:28,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+774073,https://xeno-canto.org/774073,Irish Wildlife Sounds,test,Ireland,alarm/agitation calls,B,0:16,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+772897,https://xeno-canto.org/772897,Beatrix Saadi-Varchmin,fit,Germany,"call, song, harvest group song",B,0:59,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+771081,https://xeno-canto.org/771081,Paul Kelly,test,Ireland,flight call,B,0:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+770896,https://xeno-canto.org/770896,Michel Veldt,fit,Netherlands,call,B,1:57,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+770895,https://xeno-canto.org/770895,Michel Veldt,fit,Netherlands,"call, song",B,1:24,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+770656,https://xeno-canto.org/770656,Chèvremont Fabian,test,Belgium,flight call,B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+770212,https://xeno-canto.org/770212,Michel Veldt,fit,Hungary,song,B,1:04,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+767122,https://xeno-canto.org/767122,Irish Wildlife Sounds,test,Ireland,"call, song",B,1:13,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+767119,https://xeno-canto.org/767119,Irish Wildlife Sounds,test,Ireland,Flock song,B,2:04,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+766683,https://xeno-canto.org/766683,Irish Wildlife Sounds,test,Ireland,"flight call, Missing flight fesathers",B,0:59,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+766476,https://xeno-canto.org/766476,Lee Alder,fit,United Kingdom,"imitation, song",B,0:40,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+766475,https://xeno-canto.org/766475,Lee Alder,fit,United Kingdom,"imitation, song",B,1:00,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+762047,https://xeno-canto.org/762047,Johannes Worona,test,Germany,song,B,2:22,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+762023,https://xeno-canto.org/762023,Johannes Worona,test,Germany,song,B,2:38,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+760978,https://xeno-canto.org/760978,Jacob Bosma,test,Netherlands,"aberrant, flight call, nocturnal flight call, wingbeats",B,1:50,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+760415,https://xeno-canto.org/760415,Joost van Bruggen,fit,Netherlands,wingbeats,B,0:08,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+759658,https://xeno-canto.org/759658,Christian Bøggild,test,Denmark,song,B,7:19,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+759478,https://xeno-canto.org/759478,Will Scott,test,United Kingdom,"flight call, nocturnal flight call",B,0:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+758512,https://xeno-canto.org/758512,W. Agster,fit,Germany,"call, flight call",B,0:11,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+758376,https://xeno-canto.org/758376,W. Agster,fit,Germany,call,B,0:17,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+758372,https://xeno-canto.org/758372,W. Agster,fit,Germany,call,B,0:05,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+758171,https://xeno-canto.org/758171,W. Agster,fit,Germany,call,B,0:05,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+758166,https://xeno-canto.org/758166,W. Agster,fit,Germany,call,B,0:05,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+754600,https://xeno-canto.org/754600,Johannes Worona,test,Germany,song,B,0:13,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+750895,https://xeno-canto.org/750895,Alijah Chalas,test,United States,,B,0:07,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+750608,https://xeno-canto.org/750608,GP,fit,United States,uncertain,B,0:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+749294,https://xeno-canto.org/749294,Bernard BOUSQUET,test,Ireland,"imitation, mimicry/imitation",B,0:34,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+749000,https://xeno-canto.org/749000,Feliu López i Gelats,fit,Spain,"alarm call, nocturnal flight call",B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+747619,https://xeno-canto.org/747619,Grzegorz Lorek,test,Poland,call,B,0:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+747407,https://xeno-canto.org/747407,Grzegorz Lorek,test,Poland,call,B,0:13,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+747406,https://xeno-canto.org/747406,Grzegorz Lorek,test,Poland,call,B,1:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+746249,https://xeno-canto.org/746249,Aleksandra Czylok,test,Germany,"alarm call, captured bird screaming",B,0:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+743783,https://xeno-canto.org/743783,Gil Lissens,fit,Belgium,call,B,0:14,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+743782,https://xeno-canto.org/743782,Gil Lissens,fit,Belgium,call,B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+742118,https://xeno-canto.org/742118,Grégoire Chauvot,fit,France,uncertain,B,1:46,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+740282,https://xeno-canto.org/740282,Uku Paal,fit,Estonia,"begging call, call",B,0:12,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+738260,https://xeno-canto.org/738260,Branislav Oblučar,test,Croatia,call,B,1:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+737115,https://xeno-canto.org/737115,Irish Wildlife Sounds,test,Ireland,flight call,B,0:06,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+735525,https://xeno-canto.org/735525,Irish Wildlife Sounds,test,Ireland,call,B,0:16,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+735376,https://xeno-canto.org/735376,Baltasar Pinheiro,fit,Portugal,alarm call,B,0:40,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+733776,https://xeno-canto.org/733776,Johannes Worona,test,Germany,song,B,0:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+732814,https://xeno-canto.org/732814,Santiago Caballero Carrera,test,Estonia,call,B,0:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+727371,https://xeno-canto.org/727371,Franek J,fit,Poland,uncertain,B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+724772,https://xeno-canto.org/724772,Camille Vacher,fit,France,"imitation, song, imitation of a tawny owl, mimicry/imitation",B,0:15,44100,CC BY 4.0,https://creativecommons.org/licenses/by/4.0/,no
+724771,https://xeno-canto.org/724771,Camille Vacher,fit,France,"imitation, imitation of a tawny owl, imitation of an eurasian coot",B,0:08,44100,CC BY 4.0,https://creativecommons.org/licenses/by/4.0/,no
+723564,https://xeno-canto.org/723564,Timothy Marquardt,test,United States,begging call,B,2:12,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+719868,https://xeno-canto.org/719868,Paul Coiffard,test,France,"flight call, nocturnal flight call",B,0:18,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+718115,https://xeno-canto.org/718115,Tristan Guillebot de Nerville,test,France,"call, song",B,0:56,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+717655,https://xeno-canto.org/717655,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,1:43,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+717652,https://xeno-canto.org/717652,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,0:43,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+716407,https://xeno-canto.org/716407,Baltasar Pinheiro,fit,Sweden,song,B,1:27,22050,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+712572,https://xeno-canto.org/712572,Joost van Bruggen,fit,Netherlands,wingbeats,B,0:19,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+708711,https://xeno-canto.org/708711,Stanislas Wroza,fit,France,"call, nocturnal flight call, squeaky call",B,0:10,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+704604,https://xeno-canto.org/704604,Karol Łanocha,test,Poland,song,B,0:19,24000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+702592,https://xeno-canto.org/702592,Beatrix Saadi-Varchmin,fit,Germany,"song, group song",B,6:45,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+701964,https://xeno-canto.org/701964,Dominique Guillerme,fit,France,"imitation, mimicry/imitation",B,0:20,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+701700,https://xeno-canto.org/701700,Beatrix Saadi-Varchmin,fit,Germany,"imitation, song, mimicry/imitation",B,1:00,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+700286,https://xeno-canto.org/700286,Pierre Foulquier,fit,France,nocturnal flight call,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+699113,https://xeno-canto.org/699113,Dominique Guillerme,fit,France,"begging call, hatchling or nestling",B,0:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+699099,https://xeno-canto.org/699099,Dominique Guillerme,fit,France,alarm call,B,0:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+698600,https://xeno-canto.org/698600,Agris Celmins,test,Latvia,song,B,0:38,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+697768,https://xeno-canto.org/697768,Olivier SWIFT,test,France,flight call,B,0:01,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+697243,https://xeno-canto.org/697243,Greg Irving,test,United States,song,B,2:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+696540,https://xeno-canto.org/696540,András Schmidt,fit,Hungary,subsong,B,1:36,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+695875,https://xeno-canto.org/695875,Gianluca Congi,test,Italy,"song, subsong",B,0:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+695873,https://xeno-canto.org/695873,Gianluca Congi,test,Italy,"song, subsong",B,0:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+690523,https://xeno-canto.org/690523,Bodo Sonnenburg,fit,Germany,"call, imitation, mimicry/imitation",B,0:13,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+689719,https://xeno-canto.org/689719,Stanislas Wroza,fit,France,flight call,B,0:08,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+689359,https://xeno-canto.org/689359,Paul Marvin,fit,United States,"imitation, song, mimicry/imitation",B,3:45,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+688876,https://xeno-canto.org/688876,Lee Alder,fit,United Kingdom,call,B,2:03,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+688110,https://xeno-canto.org/688110,Romuald Mikusek,fit,Poland,song,B,0:31,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+686799,https://xeno-canto.org/686799,Frédéric Cazaban,fit,France,nocturnal flight call,B,0:24,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+685967,https://xeno-canto.org/685967,W. Agster,fit,Germany,begging call,B,0:58,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+685386,https://xeno-canto.org/685386,W. Agster,fit,Germany,"imitation, song, mimicry/imitation",B,0:46,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+684085,https://xeno-canto.org/684085,Lars Edenius,fit,Sweden,call,B,0:44,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+684017,https://xeno-canto.org/684017,Stanislas Wroza,fit,France,"flight call, outburst",B,0:06,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+678542,https://xeno-canto.org/678542,Stanislas Wroza,fit,France,"flight call, descending whistle",B,0:25,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+678234,https://xeno-canto.org/678234,Susanne Kuijpers,test,Netherlands,song,B,0:39,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+677558,https://xeno-canto.org/677558,Stanislas Wroza,fit,France,"call, flight call, squeaky calls",B,0:11,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+674566,https://xeno-canto.org/674566,Ireneusz Oleksik,test,Poland,flight call,B,0:08,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+673955,https://xeno-canto.org/673955,Grzegorz Lorek,test,Poland,"call, flight call, wing beats",B,1:04,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+673443,https://xeno-canto.org/673443,John Sirrett,fit,United Kingdom,"alarm call, call",B,0:04,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+672411,https://xeno-canto.org/672411,Grzegorz Lorek,test,Poland,wing beats,B,0:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+672410,https://xeno-canto.org/672410,Grzegorz Lorek,test,Poland,"flight call, wing beats",B,1:19,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+671221,https://xeno-canto.org/671221,Lee Alder,fit,United Kingdom,call,B,0:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+669832,https://xeno-canto.org/669832,Ireneusz Oleksik,test,Poland,song,B,0:28,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+665103,https://xeno-canto.org/665103,Mehmet Ali Demiral,fit,Turkey,uncertain,B,0:19,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+664383,https://xeno-canto.org/664383,Lynette Rudman,test,South Africa,song,B,0:33,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+664186,https://xeno-canto.org/664186,Lynette Rudman,test,South Africa,song,B,1:01,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+662450,https://xeno-canto.org/662450,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,1:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+662447,https://xeno-canto.org/662447,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,1:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+657601,https://xeno-canto.org/657601,Lars Edenius,fit,Sweden,call,B,0:13,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+657422,https://xeno-canto.org/657422,Mark Pearson,fit,United Kingdom,"call, flight call, nocturnal flight call",B,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+656839,https://xeno-canto.org/656839,Bernard Collet,test,Belgium,call,B,0:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+656617,https://xeno-canto.org/656617,Uku Paal,fit,Estonia,flight call,B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+656243,https://xeno-canto.org/656243,Bernard Collet,test,Belgium,call,B,0:29,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+655412,https://xeno-canto.org/655412,Ruslan Mazuryk,fit,Ukraine,song,B,0:37,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+653956,https://xeno-canto.org/653956,Sven Kransel,test,Germany,call,B,0:56,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+653591,https://xeno-canto.org/653591,bert de bruin,test,Norway,alarm call,B,0:27,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+652850,https://xeno-canto.org/652850,Robbin van Dijk,test,Netherlands,"nocturnal flight call, wing beats",B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+651774,https://xeno-canto.org/651774,Tora BENZEYEN,fit,Turkey,begging call,B,0:32,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+649957,https://xeno-canto.org/649957,Karol Łanocha,test,Poland,call,B,0:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+649872,https://xeno-canto.org/649872,Karol Łanocha,test,Poland,call,B,0:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+649772,https://xeno-canto.org/649772,Shailesh Patel,test,United Kingdom,flight call,B,0:22,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+648970,https://xeno-canto.org/648970,Jerome Fischer,test,Switzerland,song,B,0:47,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647989,https://xeno-canto.org/647989,Susanne Kuijpers,test,Netherlands,call,B,0:03,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647796,https://xeno-canto.org/647796,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,1:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647795,https://xeno-canto.org/647795,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,0:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647792,https://xeno-canto.org/647792,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,0:57,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647791,https://xeno-canto.org/647791,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation, odd grunts",B,1:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647773,https://xeno-canto.org/647773,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,0:24,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647772,https://xeno-canto.org/647772,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,1:28,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647770,https://xeno-canto.org/647770,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,1:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647769,https://xeno-canto.org/647769,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,1:13,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+647757,https://xeno-canto.org/647757,Irish Wildlife Sounds,test,Ireland,sneeze,B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+646102,https://xeno-canto.org/646102,Paul Marvin,fit,United States,song,B,0:35,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+645029,https://xeno-canto.org/645029,Stein Ø. Nilsen,test,Norway,"call, song",B,0:44,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+644283,https://xeno-canto.org/644283,Marie-Lan Taÿ Pamart,test,France,"begging call, hatchling or nestling",B,2:11,44100,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,no
+644058,https://xeno-canto.org/644058,Marie-Lan Taÿ Pamart,test,France,"begging call, hatchling or nestling",B,1:36,44100,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,no
+643696,https://xeno-canto.org/643696,Karol Łanocha,test,Poland,song,B,0:04,24000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+642848,https://xeno-canto.org/642848,Susanne Kuijpers,test,Netherlands,song,B,0:19,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+639057,https://xeno-canto.org/639057,Alexandra Vasilevskaya,test,Russian Federation,"imitation, song, mimicry/imitation",B,1:48,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+638117,https://xeno-canto.org/638117,Magnus Wadstein,fit,Sweden,song,B,3:34,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+637623,https://xeno-canto.org/637623,Irish Wildlife Sounds,test,Ireland,"imitation, song, mimicry/imitation",B,1:23,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+636950,https://xeno-canto.org/636950,Florian Kubala,fit,France,call,B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+636255,https://xeno-canto.org/636255,Thomas Ryder Payne,fit,Canada,"call, imitation, song, mimicry/imitation",B,1:57,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+634420,https://xeno-canto.org/634420,Peter Boesman,fit,Belgium,song,B,1:18,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+633498,https://xeno-canto.org/633498,Karol Łanocha,test,Poland,song,B,0:17,24000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+633348,https://xeno-canto.org/633348,Ruslan Mazuryk,fit,Ukraine,call,B,0:11,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+633016,https://xeno-canto.org/633016,Hervé,test,France,nocturnal flight call,B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+628944,https://xeno-canto.org/628944,Peter Stronach,fit,United Kingdom,"imitation, song, mimicry/imitation",B,0:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+628943,https://xeno-canto.org/628943,Peter Stronach,fit,United Kingdom,"imitation, song, mimicry/imitation",B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+628528,https://xeno-canto.org/628528,Samuel Levy,fit,United Kingdom,nocturnal flight call,B,0:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+626184,https://xeno-canto.org/626184,Karol Łanocha,test,Poland,call,B,0:21,24000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+624990,https://xeno-canto.org/624990,Frédéric Cazaban,fit,France,"nocturnal flight call, wingbeats",B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+623911,https://xeno-canto.org/623911,Irish Wildlife Sounds,test,Ireland,"flight call, song",B,6:50,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+622931,https://xeno-canto.org/622931,Matt Osborne,fit,Canada,call,B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+622138,https://xeno-canto.org/622138,Harry Hussey,fit,Ireland,song,B,3:37,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+621414,https://xeno-canto.org/621414,Irish Wildlife Sounds,test,Ireland,call,B,1:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+621352,https://xeno-canto.org/621352,Irish Wildlife Sounds,test,Ireland,flight call,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+621351,https://xeno-canto.org/621351,Irish Wildlife Sounds,test,Ireland,flight call,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+620575,https://xeno-canto.org/620575,Romain SPELLER,test,France,uncertain,B,0:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+620016,https://xeno-canto.org/620016,Jordi Calvet,test,Spain,"call, song",B,1:27,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+618140,https://xeno-canto.org/618140,Irish Wildlife Sounds,test,Ireland,call,B,3:37,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+610195,https://xeno-canto.org/610195,Tanguy Loïs,test,France,call,B,0:10,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+608478,https://xeno-canto.org/608478,Marc Anderson,test,Australia,"call, imitation, song, mimicry/imitation",B,0:22,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+608396,https://xeno-canto.org/608396,Jack Berteau,test,France,"call, song",B,4:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+608395,https://xeno-canto.org/608395,Jack Berteau,test,France,"call, song",B,2:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+608369,https://xeno-canto.org/608369,Christoph,fit,Germany,flight call,B,0:19,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+607979,https://xeno-canto.org/607979,Sergi,fit,Spain,nocturnal flight call,B,0:03,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+607950,https://xeno-canto.org/607950,Jean Christophe Pratt ,fit,France,uncertain,B,0:12,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+607772,https://xeno-canto.org/607772,LEVEQUE Kévin,fit,France,call,B,0:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+607293,https://xeno-canto.org/607293,Jordi Calvet,test,Spain,call,B,0:45,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+606191,https://xeno-canto.org/606191,Sean Ronayne,test,Spain,"imitation, song, mimicry/imitation",B,0:31,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+605734,https://xeno-canto.org/605734,Alain Malengreau,fit,Belgium,song,B,0:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+604791,https://xeno-canto.org/604791,Lluís Brotons,fit,Spain,nocturnal flight call,B,0:05,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+603458,https://xeno-canto.org/603458,Paul Howden-Leach,fit,United Kingdom,flight call,B,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+596619,https://xeno-canto.org/596619,Lluís Brotons,fit,Spain,nocturnal flight call,B,0:06,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+595797,https://xeno-canto.org/595797,riou,test,France,"alarm call, nocturnal flight call",B,0:13,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+595569,https://xeno-canto.org/595569,Calum Mckellar,test,United Kingdom,flight call,B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+594174,https://xeno-canto.org/594174,Stanislas Wroza,fit,France,flight call,B,0:08,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+593359,https://xeno-canto.org/593359,Risto Milner,test,Canada,song,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+593358,https://xeno-canto.org/593358,Risto Milner,test,Canada,song,B,1:47,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+593357,https://xeno-canto.org/593357,Risto Milner,test,Canada,song,B,0:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+592164,https://xeno-canto.org/592164,Sophie B,test,United States,uncertain,B,0:02,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+590577,https://xeno-canto.org/590577,Grzegorz Lorek,test,Poland,call,B,0:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+589500,https://xeno-canto.org/589500,Adrianna Muszyńska,fit,Poland,"call, song",B,3:10,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+588499,https://xeno-canto.org/588499,Stanislas Wroza,fit,France,"call, flight call, intraction calls in flight",B,0:46,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+588174,https://xeno-canto.org/588174,Andrew Harrop,fit,United Kingdom,song,B,0:48,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+586218,https://xeno-canto.org/586218,Sidney M,fit,Spain,call,B,0:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+585756,https://xeno-canto.org/585756,Lars Edenius,fit,Sweden,alarm call,B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+584859,https://xeno-canto.org/584859,Thomas Magarian,fit,United States,song,B,0:19,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+584329,https://xeno-canto.org/584329,Stanislas Wroza,fit,France,"alarm call, call, song, subsong, various calls",B,0:43,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+578257,https://xeno-canto.org/578257,Arjun Dutta,fit,United Kingdom,"alarm call, nocturnal flight call",B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+574765,https://xeno-canto.org/574765,Alain Malengreau,fit,Belgium,"call, flight call",B,1:32,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+572659,https://xeno-canto.org/572659,Ramit Singal,fit,Australia,call,B,0:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+571967,https://xeno-canto.org/571967,Ireneusz Oleksik,test,Poland,"call, flight call",B,0:51,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+568923,https://xeno-canto.org/568923,Arjun Dutta,fit,United Kingdom,"begging call, call, flight call",B,0:30,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+567949,https://xeno-canto.org/567949,Pierre Foulquier,fit,France,flight call,B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+567188,https://xeno-canto.org/567188,MERCIER Christophe,fit,France,"call, hatchling or nestling",B,0:22,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+566594,https://xeno-canto.org/566594,B Whyte,fit,United Kingdom,call,B,0:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+563078,https://xeno-canto.org/563078,Hans Norelius,test,Sweden,alarm call,B,0:19,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+562961,https://xeno-canto.org/562961,Ireneusz Oleksik,test,Poland,flight call,B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+562959,https://xeno-canto.org/562959,Ireneusz Oleksik,test,Poland,flight call,B,0:06,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+562958,https://xeno-canto.org/562958,Ireneusz Oleksik,test,Poland,flight call,B,0:07,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+562957,https://xeno-canto.org/562957,Ireneusz Oleksik,test,Poland,"call, song",B,0:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+562956,https://xeno-canto.org/562956,Ireneusz Oleksik,test,Poland,flight call,B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+562955,https://xeno-canto.org/562955,Ireneusz Oleksik,test,Poland,flight call,B,0:05,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+562259,https://xeno-canto.org/562259,B Whyte,fit,United Kingdom,flight call,B,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+561180,https://xeno-canto.org/561180,Pierre Foulquier,fit,France,song,B,0:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+561175,https://xeno-canto.org/561175,Pierre Foulquier,fit,France,"call, song, imitating",B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+560001,https://xeno-canto.org/560001,Peter Boesman,fit,Belgium,call,B,0:44,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+559363,https://xeno-canto.org/559363,Andrew Harrop,fit,United Kingdom,"begging call, call",B,0:07,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+559062,https://xeno-canto.org/559062,riou,test,France,"begging call, hatchling or nestling",B,0:00,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+558060,https://xeno-canto.org/558060,Ireneusz Oleksik,test,Poland,"begging call, flight call, hatchling or nestling",B,0:10,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+554932,https://xeno-canto.org/554932,Albert Noorlander,fit,Netherlands,"begging call, hatchling or nestling",B,0:31,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+554929,https://xeno-canto.org/554929,Albert Noorlander,fit,Netherlands,call,B,1:44,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+554848,https://xeno-canto.org/554848,Paul Bate,fit,United Kingdom,flight call,B,0:08,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+550272,https://xeno-canto.org/550272,Stanislas Wroza,fit,France,"aberrant, wingbeats",B,0:23,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+549424,https://xeno-canto.org/549424,Paul Marvin,fit,United States,song,B,1:07,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+548389,https://xeno-canto.org/548389,Andrew Harrop,fit,United Kingdom,"imitation, song, mimicry/imitation",B,0:59,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+548108,https://xeno-canto.org/548108,Karol Kustusch,test,Poland,"imitation, song, mimicry/imitation",B,0:22,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+547259,https://xeno-canto.org/547259,Karol Kustusch,test,Poland,"imitation, song, mimicry/imitation",B,0:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+546936,https://xeno-canto.org/546936,Vincent Pourchaire,fit,France,song,B,0:32,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+546935,https://xeno-canto.org/546935,Vincent Pourchaire,fit,France,song,B,1:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+545422,https://xeno-canto.org/545422,James Lidster,fit,Netherlands,"imitation, song, mimicry/imitation",B,0:08,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+545404,https://xeno-canto.org/545404,James Lidster,fit,Netherlands,"imitation, song, mimicry/imitation",B,0:04,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+545403,https://xeno-canto.org/545403,James Lidster,fit,Netherlands,"imitation, song, mimicry/imitation",B,0:05,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+545402,https://xeno-canto.org/545402,James Lidster,fit,Netherlands,"imitation, song, mimicry/imitation",B,0:07,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+545400,https://xeno-canto.org/545400,James Lidster,fit,Netherlands,"imitation, song, mimicry/imitation",B,0:05,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+544706,https://xeno-canto.org/544706,Graham Wallis,fit,United Kingdom,song,B,0:23,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+544656,https://xeno-canto.org/544656,Jordi Calvet,test,Spain,song,B,0:32,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+542770,https://xeno-canto.org/542770,Krzysztof Deoniziak,test,Poland,song,B,0:44,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+541915,https://xeno-canto.org/541915,Stanislas Wroza,fit,France,"imitation, imitation of pelophylax frog, mimicry/imitation",B,0:15,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+541667,https://xeno-canto.org/541667,Franck Hollander,fit,Germany,flight call,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+539948,https://xeno-canto.org/539948,Frank Holzapfel,fit,Germany,"imitation, song, mimicry/imitation",B,2:47,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+539929,https://xeno-canto.org/539929,Corinna J.,test,Germany,call,B,0:28,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+539051,https://xeno-canto.org/539051,Alex Yakovlev,test,Russian Federation,song,B,3:29,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538807,https://xeno-canto.org/538807,Stanislas Wroza,fit,France,"call, song",B,11:43,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538805,https://xeno-canto.org/538805,Stanislas Wroza,fit,France,"alarm call, call, flight call, song, various calls",B,14:58,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538800,https://xeno-canto.org/538800,Stanislas Wroza,fit,France,"call, song",B,8:46,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538791,https://xeno-canto.org/538791,Stanislas Wroza,fit,France,"alarm call, call, song",B,15:00,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538785,https://xeno-canto.org/538785,Stanislas Wroza,fit,France,"alarm call, call, flight call, various calls",B,2:10,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538725,https://xeno-canto.org/538725,Stanislas Wroza,fit,France,"call, song, ""tristis"" call, sqeaky call",B,0:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538723,https://xeno-canto.org/538723,Stanislas Wroza,fit,France,"call, song, ""tristis"" call, sqeaky call",B,0:54,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538677,https://xeno-canto.org/538677,Stanislas Wroza,fit,France,"call, imitation, song, lesser spotted woodpecker imitation, mimicry/imitation",B,1:36,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538676,https://xeno-canto.org/538676,Stanislas Wroza,fit,France,"call, song",B,14:59,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538675,https://xeno-canto.org/538675,Stanislas Wroza,fit,France,"call, song",B,14:59,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538660,https://xeno-canto.org/538660,Stanislas Wroza,fit,France,"call, song",B,14:52,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538655,https://xeno-canto.org/538655,Stanislas Wroza,fit,France,"call, song",B,1:01,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538569,https://xeno-canto.org/538569,Ireneusz Oleksik,test,Poland,"call, song",B,0:41,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+538344,https://xeno-canto.org/538344,Jorge Leitão,fit,Netherlands,"imitation, song, mimicry/imitation",B,6:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+537805,https://xeno-canto.org/537805,Stanislas Wroza,fit,France,"call, flight call, ""coughing""",B,0:44,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+537230,https://xeno-canto.org/537230,Vincent Pourchaire,fit,France,song,B,1:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+537215,https://xeno-canto.org/537215,Vincent Pourchaire,fit,France,call,B,0:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+536617,https://xeno-canto.org/536617,Grzegorz Lorek,test,Iceland,"imitation, song, mimicry/imitation",B,0:44,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+536317,https://xeno-canto.org/536317,Stanislas Wroza,fit,France,"imitation, mimicry/imitation",B,0:35,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+536316,https://xeno-canto.org/536316,Stanislas Wroza,fit,France,flight call,B,0:49,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+536315,https://xeno-canto.org/536315,Stanislas Wroza,fit,France,flight call,B,0:20,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+535690,https://xeno-canto.org/535690,Stanislas Wroza,fit,France,"alarm call, call, song",B,0:59,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+533213,https://xeno-canto.org/533213,Johan Jordaans,fit,Netherlands,"call, nocturnal flight call",B,0:09,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+531517,https://xeno-canto.org/531517,Sunny Tseng,test,Canada,call,B,0:39,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+531499,https://xeno-canto.org/531499,Sunny Tseng,test,Canada,"call, flock calls",B,0:31,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+530561,https://xeno-canto.org/530561,Ireneusz Oleksik,test,Poland,"call, song",B,0:32,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+528576,https://xeno-canto.org/528576,James Lidster,fit,Netherlands,"begging call, call, hatchling or nestling",B,0:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+528575,https://xeno-canto.org/528575,James Lidster,fit,Netherlands,call,B,0:03,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+528510,https://xeno-canto.org/528510,James Lidster,fit,Netherlands,"imitation, song, mimicry/imitation",B,0:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+528147,https://xeno-canto.org/528147,James Lidster,fit,Netherlands,"imitation, song, mimicry/imitation",B,1:26,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+528146,https://xeno-canto.org/528146,James Lidster,fit,Netherlands,"begging call, call",B,1:18,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+528143,https://xeno-canto.org/528143,James Lidster,fit,Netherlands,song,B,2:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+527723,https://xeno-canto.org/527723,Benoît Van Hecke,fit,France,song,B,0:36,48000,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,no
+527444,https://xeno-canto.org/527444,Stanislas Wroza,fit,France,"call, flight call",B,15:18,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+527443,https://xeno-canto.org/527443,Stanislas Wroza,fit,France,"flight call, wing beats",B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+527442,https://xeno-canto.org/527442,Stanislas Wroza,fit,France,"flight call, wing beats",B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+527093,https://xeno-canto.org/527093,Stanislas Wroza,fit,France,flight call,B,0:14,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+527047,https://xeno-canto.org/527047,Stanislas Wroza,fit,France,flight call,B,0:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+526229,https://xeno-canto.org/526229,Stanislas Wroza,fit,France,"call, flight call, rolled call",B,0:09,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+526228,https://xeno-canto.org/526228,Stanislas Wroza,fit,France,"call, flight call, rolled call",B,0:03,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+524212,https://xeno-canto.org/524212,Stephan Risch,fit,Germany,song,B,0:32,32000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+522464,https://xeno-canto.org/522464,Francesco Sottile,test,Italy,song,B,2:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+521385,https://xeno-canto.org/521385,Frank Lambert,test,South Africa,song,B,1:33,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+511452,https://xeno-canto.org/511452,Phoenix Birder,fit,United States,call,B,1:26,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+509561,https://xeno-canto.org/509561,Andrew Harrop,fit,United Kingdom,call,B,0:17,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+509462,https://xeno-canto.org/509462,Fernand Deroussen,fit,France,song,B,0:50,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+505143,https://xeno-canto.org/505143,Andrew Harrop,fit,United Kingdom,call,B,0:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+502019,https://xeno-canto.org/502019,Andrew Harrop,fit,United Kingdom,song,B,0:19,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+501083,https://xeno-canto.org/501083,nick talbot,fit,United Kingdom,call,B,0:23,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+495022,https://xeno-canto.org/495022,Ireneusz Oleksik,test,Poland,call,B,0:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+492953,https://xeno-canto.org/492953,Albert Lastukhin,fit,Russian Federation,call,B,0:42,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+491820,https://xeno-canto.org/491820,Jorge Leitão,fit,Germany,"call, imitation, mimicry a picus viridis",B,0:32,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+491813,https://xeno-canto.org/491813,Jorge Leitão,fit,Germany,"call, imitation, mimicry a luscinia megarhynchos call",B,0:18,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+488877,https://xeno-canto.org/488877,Ireneusz Oleksik,test,Poland,call,B,1:42,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+488470,https://xeno-canto.org/488470,Baltasar Pinheiro,fit,Portugal,song,B,1:03,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+487243,https://xeno-canto.org/487243,guus van duin,test,Netherlands,begging call,B,0:41,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+483803,https://xeno-canto.org/483803,Marie-Lan Taÿ Pamart,test,France,"begging call, call",B,0:35,48000,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,no
+480205,https://xeno-canto.org/480205,Stanislas Wroza,fit,France,"flight call, big flock, wing beats",B,1:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+479457,https://xeno-canto.org/479457,Jorge Leitão,fit,Germany,"imitation, imitation of a picus viridis, a passer and other sounds",B,0:07,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+479171,https://xeno-canto.org/479171,Daniel Parker,fit,Ireland,song,B,10:26,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+478502,https://xeno-canto.org/478502,Andrew Harrop,fit,United Kingdom,call,B,0:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+475028,https://xeno-canto.org/475028,Andrew Harrop,fit,United Kingdom,"begging call, call",B,0:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+474427,https://xeno-canto.org/474427,Marie-Lan Taÿ Pamart,test,France,"song, wing flaps",B,0:28,44100,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,no
+473634,https://xeno-canto.org/473634,Guy Kirwan,fit,New Zealand,"begging call, call",B,0:43,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+473471,https://xeno-canto.org/473471,Randy Dzenkiw,test,Canada,call,B,0:44,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+469036,https://xeno-canto.org/469036,Andrew Harrop,fit,United Kingdom,song,B,1:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+468952,https://xeno-canto.org/468952,Frank Holzapfel,fit,Germany,song,B,0:48,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+468951,https://xeno-canto.org/468951,Frank Holzapfel,fit,Germany,song,B,0:46,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+465548,https://xeno-canto.org/465548,maudoc,fit,Italy,song,B,1:13,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+464946,https://xeno-canto.org/464946,Jorge Leitão,fit,Germany,call,B,1:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+464683,https://xeno-canto.org/464683,Frank Holzapfel,fit,Germany,song,B,4:44,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+463381,https://xeno-canto.org/463381,Brian Hendrix,fit,United States,call,B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+462139,https://xeno-canto.org/462139,Stanislas Wroza,fit,Poland,"call, imitation, song, imitation",B,0:54,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+461961,https://xeno-canto.org/461961,Frank Holzapfel,fit,Germany,"imitation, song",B,2:25,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+461960,https://xeno-canto.org/461960,Frank Holzapfel,fit,Germany,"imitation, song",B,4:15,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+459035,https://xeno-canto.org/459035,Ireneusz Oleksik,test,Poland,"imitation, song",B,1:47,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+459033,https://xeno-canto.org/459033,Andrew Harrop,fit,United Kingdom,"call, song",B,0:30,16000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+459032,https://xeno-canto.org/459032,Ireneusz Oleksik,test,Poland,"imitation, song",B,3:43,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+456733,https://xeno-canto.org/456733,brickegickel,test,Germany,call,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+455386,https://xeno-canto.org/455386,Jorge Leitão,fit,Portugal,"imitation, song",B,1:28,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+455102,https://xeno-canto.org/455102,Thomas ARMAND,fit,Iceland,song,B,0:15,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+454578,https://xeno-canto.org/454578,Andrew Harrop,fit,United Kingdom,song,B,0:50,16000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+454511,https://xeno-canto.org/454511,Gerda van Deelen,test,Netherlands,"imitation, song",B,0:24,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+453079,https://xeno-canto.org/453079,Paul Marvin,fit,United States,call,B,0:14,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+452776,https://xeno-canto.org/452776,Paul Marvin,fit,United States,song,B,3:19,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+452292,https://xeno-canto.org/452292,Andrew Harrop,fit,United Kingdom,song,B,1:00,16000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+448064,https://xeno-canto.org/448064,Bates Estabrooks,fit,United States,call,B,0:15,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+445795,https://xeno-canto.org/445795,Thomas ARMAND,fit,United States,song,B,0:23,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+445787,https://xeno-canto.org/445787,Thomas ARMAND,fit,United States,call,B,0:15,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+445614,https://xeno-canto.org/445614,Jorge Leitão,fit,Portugal,call,B,0:03,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+445613,https://xeno-canto.org/445613,Jorge Leitão,fit,Portugal,call,B,0:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+442793,https://xeno-canto.org/442793,W. Agster,fit,Germany,"call, song",B,0:59,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+442791,https://xeno-canto.org/442791,W. Agster,fit,Germany,"call, song",B,0:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+435162,https://xeno-canto.org/435162,Patrick Franke,fit,Germany,flight call,B,0:02,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+435161,https://xeno-canto.org/435161,Patrick Franke,fit,Germany,flight call,B,0:02,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+434713,https://xeno-canto.org/434713,Jorge Leitão,fit,France,"call, song",B,1:39,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+434201,https://xeno-canto.org/434201,Andres Angulo ,fit,Germany,song,B,1:41,16000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+423999,https://xeno-canto.org/423999,Lars Edenius,fit,Sweden,call,B,0:20,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+417964,https://xeno-canto.org/417964,Harry Hussey,fit,Ireland,"begging call, call",B,0:36,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+416433,https://xeno-canto.org/416433,Guy Kirwan,fit,Germany,call,B,1:38,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+411116,https://xeno-canto.org/411116,Romuald Mikusek,fit,Poland,call,B,0:35,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+408383,https://xeno-canto.org/408383,Thomas Lüthi,fit,Switzerland,song,B,0:47,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+408220,https://xeno-canto.org/408220,Olivier SWIFT,test,France,song,B,0:28,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+405099,https://xeno-canto.org/405099,Ad Postma,test,Netherlands,song,B,0:50,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+404967,https://xeno-canto.org/404967,Dominic Garcia-Hall,test,United States,song,B,0:47,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+404893,https://xeno-canto.org/404893,Peter Boesman,fit,Belgium,call,B,1:10,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+395004,https://xeno-canto.org/395004,Dan Minor,test,Canada,"call, song",B,3:15,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+394235,https://xeno-canto.org/394235,Marco Dragonetti,test,Romania,call,B,0:34,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+394234,https://xeno-canto.org/394234,Marco Dragonetti,test,Italy,"alarm call, flight call",B,0:10,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+394233,https://xeno-canto.org/394233,Marco Dragonetti,test,Italy,song,B,0:52,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+393749,https://xeno-canto.org/393749,Toon Jansen,test,Belgium,flight call,B,0:02,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+392725,https://xeno-canto.org/392725,Peter Boesman,fit,South Africa,call,B,0:47,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+387326,https://xeno-canto.org/387326,David Bissett,fit,United Kingdom,call,B,3:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+386277,https://xeno-canto.org/386277,Louis A. Hansen,fit,Denmark,begging call,B,0:08,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+386133,https://xeno-canto.org/386133,Louis A. Hansen,fit,Denmark,call,B,0:18,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+385932,https://xeno-canto.org/385932,Stanislas Wroza,fit,France,"call, conflict call",B,1:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+384242,https://xeno-canto.org/384242,Louis A. Hansen,fit,Denmark,call,B,0:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+383674,https://xeno-canto.org/383674,Terje Kolaas,test,Norway,song,B,0:36,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+383004,https://xeno-canto.org/383004,Louis A. Hansen,fit,Denmark,call,B,0:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+381755,https://xeno-canto.org/381755,Stanislas Wroza,fit,France,"call, whistle",B,0:03,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+378966,https://xeno-canto.org/378966,Krzysztof Deoniziak,test,Poland,call,B,1:01,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+378335,https://xeno-canto.org/378335,Louis A. Hansen,fit,Denmark,song,B,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+375619,https://xeno-canto.org/375619,Stanislas Wroza,fit,France,"call, flight call, huge flock, wing flapping",B,0:42,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+375116,https://xeno-canto.org/375116,Leonhard van Voorst,test,Germany,"alarm call, call, song",B,0:06,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+375032,https://xeno-canto.org/375032,Albert Lastukhin,fit,Russian Federation,song,B,8:37,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+374704,https://xeno-canto.org/374704,Antonio Xeira,fit,Germany,begging call,B,0:28,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+374194,https://xeno-canto.org/374194,GABRIEL LEITE,test,Sweden,call,B,0:18,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+372766,https://xeno-canto.org/372766,Valvertronix,fit,United Kingdom,call,B,0:18,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+372506,https://xeno-canto.org/372506,Stanislas Wroza,fit,France,"call, various calls",B,0:51,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+372505,https://xeno-canto.org/372505,Stanislas Wroza,fit,France,"call, various calls",B,1:05,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+371969,https://xeno-canto.org/371969,Piotr Szczypinski,test,Poland,"alarm call, begging call, hatchling or nestling",B,0:50,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+371967,https://xeno-canto.org/371967,Piotr Szczypinski,test,Poland,"begging call, hatchling or nestling",B,0:39,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+371929,https://xeno-canto.org/371929,Frank Holzapfel,fit,Germany,call,B,0:32,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+370735,https://xeno-canto.org/370735,Stanislas Wroza,fit,France,begging call,B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+370707,https://xeno-canto.org/370707,Lynette Rudman,test,South Africa,song,B,0:38,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+370477,https://xeno-canto.org/370477,Faansie Peacock,fit,South Africa,"call, song, unusual clicking call",B,1:00,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+368865,https://xeno-canto.org/368865,Vincent Pourchaire,fit,France,"call, flight call, corvus coronus, cuculus canorus, cyanistes caerulus, fulica a",B,1:01,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+365087,https://xeno-canto.org/365087,Stanislas Wroza,fit,France,"call, imitation, song",B,0:52,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+364768,https://xeno-canto.org/364768,Jerome Fischer,test,Switzerland,song,B,2:42,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+361999,https://xeno-canto.org/361999,Stanislas Wroza,fit,France,"call, song",B,1:22,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+361755,https://xeno-canto.org/361755,Thomas Magarian,fit,United States,song,B,1:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+361483,https://xeno-canto.org/361483,Thomas Magarian,fit,United States,song,B,0:45,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+361482,https://xeno-canto.org/361482,Thomas Magarian,fit,United States,song,B,0:32,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+355309,https://xeno-canto.org/355309,Stanislas Wroza,fit,France,flight call,B,0:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+352835,https://xeno-canto.org/352835,Lars Lachmann,fit,Ireland,song,B,1:27,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+349810,https://xeno-canto.org/349810,Tero Linjama,fit,Finland,song,B,0:38,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+349809,https://xeno-canto.org/349809,Tero Linjama,fit,Finland,song,B,0:44,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+349808,https://xeno-canto.org/349808,Tero Linjama,fit,Finland,call,B,0:04,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+348333,https://xeno-canto.org/348333,brickegickel,test,Switzerland,"call, song",B,0:16,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+345279,https://xeno-canto.org/345279,Paul Marvin,fit,United States,flight call,B,0:04,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+331502,https://xeno-canto.org/331502,Louis A. Hansen,fit,Denmark,song,B,0:06,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+330385,https://xeno-canto.org/330385,johannes buhl,test,Germany,call,B,1:19,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+322542,https://xeno-canto.org/322542,Jens Kirkeby,fit,Denmark,song,B,0:56,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+321944,https://xeno-canto.org/321944,Ken Burton,fit,United States,"call, song",B,2:26,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+321476,https://xeno-canto.org/321476,johannes buhl,test,Germany,song,B,0:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+316418,https://xeno-canto.org/316418,Adam Gruszczyński,test,Poland,begging call,B,0:43,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+315557,https://xeno-canto.org/315557,brickegickel,test,France,"alarm call, begging call, call",B,7:49,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+315191,https://xeno-canto.org/315191,Rachael Fay,fit,United Kingdom,song,B,0:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+314200,https://xeno-canto.org/314200,iSpiny,fit,United Kingdom,song,B,0:11,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+312822,https://xeno-canto.org/312822,Piotr Szczypinski,test,Poland,song,B,0:58,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+311946,https://xeno-canto.org/311946,Albert Lastukhin,fit,Russian Federation,"song, mimicking:  ?dicrurus spp...",B,0:10,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+308955,https://xeno-canto.org/308955,Ulf Elman,test,Sweden,"imitation, song, mimicry/imitation",B,10:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+306784,https://xeno-canto.org/306784,Ted Floyd,test,United States,song,B,1:44,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+306105,https://xeno-canto.org/306105,Ruslan Mazuryk,fit,Ukraine,song,B,3:00,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+306095,https://xeno-canto.org/306095,Ruslan Mazuryk,fit,Ukraine,song,B,1:40,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+306051,https://xeno-canto.org/306051,Ruslan Mazuryk,fit,Ukraine,song,B,1:01,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+304938,https://xeno-canto.org/304938,Stein Ø. Nilsen,test,United Kingdom,call,B,1:12,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+290448,https://xeno-canto.org/290448,Mikael Litsgård,test,Sweden,alarm call,B,0:29,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+281734,https://xeno-canto.org/281734,Peter Boesman,fit,Belgium,song,B,2:17,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+281733,https://xeno-canto.org/281733,Peter Boesman,fit,Belgium,song,B,0:29,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+263970,https://xeno-canto.org/263970,Terje Kolaas,test,Norway,alarm call,B,0:26,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+263969,https://xeno-canto.org/263969,Terje Kolaas,test,Norway,song,B,1:09,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+256822,https://xeno-canto.org/256822,Cedric Mroczko,test,Portugal,begging call,B,2:02,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+256525,https://xeno-canto.org/256525,Martin St-Michel,test,Canada,alarm call,B,0:20,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+254017,https://xeno-canto.org/254017,Ding Li Yong,test,Uzbekistan,alarm call,B,0:27,22050,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+240287,https://xeno-canto.org/240287,Samsonite,test,United States,call,B,0:10,22050,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+239266,https://xeno-canto.org/239266,Frank Holzapfel,fit,Germany,flight call,B,0:06,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+234593,https://xeno-canto.org/234593,Tora BENZEYEN,fit,Romania,song,B,0:30,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+213154,https://xeno-canto.org/213154,Anthony McGeehan ,test,United Kingdom,call,B,0:31,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+213059,https://xeno-canto.org/213059,Anthony McGeehan ,test,United Kingdom,call,B,3:01,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+211963,https://xeno-canto.org/211963,Mikael Litsgård,test,Sweden,call,B,0:24,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+211955,https://xeno-canto.org/211955,Mikael Litsgård,test,Sweden,song,B,0:35,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+210880,https://xeno-canto.org/210880,Paul Marvin,fit,United States,song,B,1:49,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+210879,https://xeno-canto.org/210879,Paul Marvin,fit,United States,call,B,2:00,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+208637,https://xeno-canto.org/208637,david m,fit,United Kingdom,call,B,1:16,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+208262,https://xeno-canto.org/208262,Louis A. Hansen,fit,Denmark,alarm call,B,0:31,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+200099,https://xeno-canto.org/200099,Cedric Mroczko,test,France,song,B,0:37,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+199642,https://xeno-canto.org/199642,Angelo Nitti,test,Italy,call,B,1:00,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+199315,https://xeno-canto.org/199315,Albert Lastukhin,fit,Russian Federation,song,B,1:04,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+194602,https://xeno-canto.org/194602,Albert Lastukhin,fit,Russian Federation,call,B,3:45,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+192285,https://xeno-canto.org/192285,Paul Marvin,fit,United States,call,B,0:16,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+187874,https://xeno-canto.org/187874,nick talbot,fit,Australia,call,B,0:25,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+187769,https://xeno-canto.org/187769,Albert Lastukhin,fit,Russian Federation,call,B,0:32,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+181142,https://xeno-canto.org/181142,Johan Roeland,test,Netherlands,alarm call,B,0:29,44100,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+178348,https://xeno-canto.org/178348,Buhl Johannes,fit,Germany,call,B,0:28,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+178347,https://xeno-canto.org/178347,Buhl Johannes,fit,Germany,call,B,0:53,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+177428,https://xeno-canto.org/177428,Sonnenburg,test,Germany,song,B,0:21,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+177144,https://xeno-canto.org/177144,Daniel Parker,fit,United States,call,B,0:26,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+175666,https://xeno-canto.org/175666,Albert Lastukhin,fit,Russian Federation,"call, imitation, song, imitation oriolus oriolus calls",B,1:14,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+175171,https://xeno-canto.org/175171,Albert Lastukhin,fit,Russian Federation,"call, song, a greeting of female",B,0:10,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+175168,https://xeno-canto.org/175168,Albert Lastukhin,fit,Russian Federation,"call, imitation, song, imitation passer sp calls",B,0:06,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+175167,https://xeno-canto.org/175167,Albert Lastukhin,fit,Russian Federation,"imitation, song, imitation motacilla alba",B,0:05,48000,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+172964,https://xeno-canto.org/172964,Krzysztof Deoniziak,test,Poland,"call, imitation, song",B,0:28,48000,CC BY-NC-ND 4.0,https://creativecommons.org/licenses/by-nc-nd/4.0/,no
+172587,https://xeno-canto.org/172587,Michele Peron,test,Germany,song,B,0:26,44100,CC BY-NC-SA 4.0,https://creativecommons.org/licenses/by-nc-sa/4.0/,no
+168867,https://xeno-canto.org/168867,Patrick Turgeon,fit,Canada,song,B,3:20,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+168664,https://xeno-canto.org/168664,Krzysztof Deoniziak,test,Poland,"call, song",B,0:04,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+165720,https://xeno-canto.org/165720,Pascal Christe,test,Switzerland,song,B,0:27,48000,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+163319,https://xeno-canto.org/163319,Tero Linjama,fit,Turkey,song,B,1:50,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+162076,https://xeno-canto.org/162076,david m,fit,United Kingdom,call,B,1:24,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+160398,https://xeno-canto.org/160398,Ian Cruickshank,fit,Canada,song,B,0:48,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+160024,https://xeno-canto.org/160024,Ian Cruickshank,fit,Canada,song,B,1:47,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+159854,https://xeno-canto.org/159854,Ian Cruickshank,fit,Canada,song,B,0:34,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+159853,https://xeno-canto.org/159853,Ian Cruickshank,fit,Canada,song,B,3:16,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+159060,https://xeno-canto.org/159060,Ian Cruickshank,fit,Canada,"call, adult and fledgling calls",B,1:03,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+157637,https://xeno-canto.org/157637,Ian Cruickshank,fit,Canada,song,B,6:37,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+147864,https://xeno-canto.org/147864,maudoc,fit,Austria,"call, large diurnal roost calls",B,0:32,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+145091,https://xeno-canto.org/145091,Thijs Fijen,fit,Kazakhstan,song,B,1:17,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+142698,https://xeno-canto.org/142698,Fernand DEROUSSEN,fit,France,song,B,1:08,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+138220,https://xeno-canto.org/138220,Bernard BOUSQUET,test,France,flight call,B,0:22,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+136665,https://xeno-canto.org/136665,Krzysztof Deoniziak,test,Poland,call,B,0:03,44100,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+134885,https://xeno-canto.org/134885,Buhl Johannes,fit,Germany,nestalarm,B,1:13,48000,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+134211,https://xeno-canto.org/134211,"Hemprich,M.",test,Germany,begging call,B,0:11,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+133844,https://xeno-canto.org/133844,Mike Nelson,test,United Kingdom,call,B,0:08,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+133389,https://xeno-canto.org/133389,Lars Lachmann,fit,Poland,song,B,0:22,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+130488,https://xeno-canto.org/130488,Nicole Bouglouan,fit,France,begging call,B,0:02,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+128710,https://xeno-canto.org/128710,Matthias Feuersenger,test,Germany,"flight call, song",B,0:16,48000,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+127302,https://xeno-canto.org/127302,Elias A. Ryberg,test,Norway,song,B,0:33,48000,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+127262,https://xeno-canto.org/127262,Krzysiek Deoniziak,fit,Poland,song,B,0:06,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+118346,https://xeno-canto.org/118346,Marco Dragonetti,test,Italy,begging call,B,0:34,48000,CC BY-NC-ND 3.0,https://creativecommons.org/licenses/by-nc-nd/3.0/,no
+106473,https://xeno-canto.org/106473,Bernabe Lopez-Lanus,test,Argentina,call,B,0:21,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+101936,https://xeno-canto.org/101936,Richard Dunn,test,United Kingdom,song,B,0:24,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+101481,https://xeno-canto.org/101481,Bob Planque,fit,Netherlands,call,B,1:02,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+98641,https://xeno-canto.org/98641,Kevin Darras,fit,France,call,B,0:07,48000,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+96945,https://xeno-canto.org/96945,Claus Fischer,fit,Germany,call,B,0:47,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+78343,https://xeno-canto.org/78343,Mike Nelson,test,France,song,B,1:03,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+77093,https://xeno-canto.org/77093,Tomas Belka,fit,Czech Republic,song,B,1:59,48000,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+70242,https://xeno-canto.org/70242,Henk-Jan van der Kolk,test,Netherlands,song,B,0:32,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+67412,https://xeno-canto.org/67412,Louis A. Hansen,fit,Sweden,call,B,0:37,48000,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+66294,https://xeno-canto.org/66294,Richard Dunn,test,United Kingdom,song,B,0:35,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+65446,https://xeno-canto.org/65446,Sander Bot,test,Netherlands,call,B,0:29,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+53097,https://xeno-canto.org/53097,Carlos Ferrari,test,Argentina,song,B,0:48,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+48067,https://xeno-canto.org/48067,Bernabe Lopez-Lanus,test,Argentina,"call, song",B,0:48,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+44331,https://xeno-canto.org/44331,Todd Wilson,fit,United States,call,B,0:19,48000,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+40650,https://xeno-canto.org/40650,Stuart Fisher,test,United Kingdom,"song, subsong, song/subsong of a small group",B,1:13,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+35414,https://xeno-canto.org/35414,Herman van Oosten,fit,Netherlands,"call, calls of a foraging flock",B,0:10,44100,CC BY-NC-ND 2.5,https://creativecommons.org/licenses/by-nc-nd/2.5/,no
+27153,https://xeno-canto.org/27153,Patrik Åberg,fit,Sweden,call,B,0:36,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
+17173,https://xeno-canto.org/17173,Allen T. Chartier,test,United States,call,B,0:01,44100,CC BY-NC-SA 3.0,https://creativecommons.org/licenses/by-nc-sa/3.0/,no
