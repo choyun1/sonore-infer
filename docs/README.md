@@ -71,7 +71,7 @@ has its own design documents, tools and results.
 | | [design/relative-pitch-seeds.md](design/relative-pitch-seeds.md): Shepard pairs on other seeds, run as experiment P12 | P27 | 2026-11-01 |
 | **Other species** | [design/other-species.md](design/other-species.md): the same engine with another species as the observer, starting with European starlings hearing ABA sequences | N1-N8 | 2026-12-01 |
 | **Testing the model** (across directions) | [design/model-testing.md](design/model-testing.md): what "the model" is (the default configuration, with a register of parts marked BASS or added), what may justify changing it, and nine reference tests every change is checked on | G1-G3, G12 | 2026-12-04 |
-| | [design/sound-statistics.md](design/sound-statistics.md): the event-timing prior measured from speech, music, everyday and bird recordings, held-out tests of its form, and what it means for current work | G4-G11 | proposed |
+| | [design/sound-statistics.md](design/sound-statistics.md): the event-timing prior measured from speech, music, everyday and bird recordings, held-out tests of its form, and what it means for current work | G4-G11 | 2026-12-05 |
 | **Listening** (across directions) | [design/listening-samples.md](design/listening-samples.md): sounds and cochleagrams on every results page (stimulus, best fits, posterior and prior draws), and every experiment's stimuli listened to by Cho before it runs | V1-V9 | 2026-12-04 |
 
 ## Names used across the code
