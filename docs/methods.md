@@ -71,51 +71,88 @@ means a deterministic function of the quantities it depends on.
 | $A_i(t_g) = \bar A_i + \eta_{ig}$, level trajectory | computed | | $\bar A_i, \boldsymbol\eta_i$ | BASS | 1.3 |
 | $K$, number of harmonics | fixed per experiment | | none | added (BASS: all below Nyquist) | 1.4 |
 | $\mathbf s_i$, harmonic spectrum [dB], harmonic sources only | latent | $\mathcal{N}(\mathbf 0, \Sigma)$, $\Sigma$ a GP over the harmonics' ERB numbers | $\phi_i$ (through $\tilde f_0$) | BASS | 1.4 |
-| $x(t)$, waveform | computed | sum over sources and events of gated cosines | $\gamma, \phi, A, \mathbf s$ | BASS | 1.5 |
-| $\mathbf c$, cochleagram of $x$ | computed | FFT cochleagram with BASS's channel gain | $x$ | BASS (code) | 1.7 |
-| $\mathbf y$, the observed cochleagram | observed | $\mathcal{N}(c_{cm}, \sigma_y^2)$, independent over cells, $\sigma_y = 10$ dB | $\mathbf c$ | BASS | 1.6 |
+| $x_i(t)$, waveform of source $i$ | computed | sum over its events of gated cosines, one per component | $\kappa_i, \gamma_{i\cdot}, \phi_i, A_i, \mathbf s_i$ | BASS | 1.5 |
+| $x(t)$, the mixture | computed | $\sum_i x_i(t)$ | $x_1, \dots, x_n$ | BASS | 1.5 |
+| $\hat{\mathbf y}$, predicted cochleagram: the cochleagram of $x$, $\hat y_{cm}$ in channel $c$ and time window $m$ | computed | FFT cochleagram with BASS's channel gain | $x$ | BASS (code) | 1.7 |
+| $\mathbf y$, the observed cochleagram: the cochleagram of the sound heard | observed | $\mathcal{N}(\hat y_{cm}, \sigma_y^2)$, independent over cells, $\sigma_y = 10$ dB | $\hat{\mathbf y}$ | BASS | 1.6 |
 
 ### Diagram of the model
 
+The model in outline: each source emits a sound $x_i$, the sounds add up
+to the mixture $x$, and the listener hears the mixture through a
+cochleagram.
+
+[![Plate diagram of the default model in outline](figures/model-overview.svg)](figures/model-overview.svg)
+
+- **Each source** $i$ (there are $n$ of them, inferred) has a kind
+  $\kappa_i$ (harmonic or whistle), a timing $\gamma_i$ (when its events
+  start and stop), a frequency trajectory $\phi_i(t)$ (f0 of a harmonic
+  source, frequency of a whistle, in ERB number), a level trajectory
+  $A_i(t)$ in dB, and, for a harmonic source, a spectrum $\mathbf s_i$
+  (the level of each harmonic relative to $A_i$). Its sound $x_i(t)$ is
+  computed from these (§1.5).
+- **The mixture** is $x(t) = \sum_i x_i(t)$.
+- **The cochleagram** is an auditory spectrogram: the level in dB in each
+  of 64 frequency channels $c$ (filters like the cochlea's, 20 Hz to
+  9.4 kHz) in each time window $m$ (25 ms long, one every 10 ms). A
+  **cell** $(c, m)$ is one channel in one window, one pixel of the
+  cochleagram. $\hat y_{cm}$ is the cochleagram of the mixture the model
+  proposes (predicted); $y_{cm}$ is the cochleagram of the sound actually
+  heard (observed, shaded). The model treats each observed cell as the
+  predicted cell plus independent Gaussian noise with SD
+  $\sigma_y = 10$ dB: $y_{cm} \sim \mathcal N(\hat y_{cm}, \sigma_y^2)$
+  (§1.6). This noise is the model's only randomness after the scene is
+  chosen.
+
+The same model in full, with every quantity of the table above. Each
+circle of the outline is here split into the quantities it is made of:
+timing into durations $d_{ij}$, rests $r_{ij}$, onsets $a_{ij}$ and gates
+$\gamma_{ij}$ of each event $j$; frequency into a mean $\bar\phi_i$ and a
+deviation $\boldsymbol\delta_i$; level likewise into $\bar A_i$ and
+$\boldsymbol\eta_i$; and the fixed settings each prior uses are shown.
+
 [![Plate diagram of the default model](figures/model-default.svg)](figures/model-default.svg)
 
-(Click the diagram to open it full size.)
+(Click a diagram to open it full size.)
 
-The diagram is a graphical model in the usual notation (Bishop, 2006,
-ch. 8): it shows which quantities each quantity is drawn from or computed
-from, not the distributions themselves (those are in the table above and
-in §1).
+Both diagrams are graphical models in the usual notation (Bishop, 2006,
+ch. 8): they show which quantities each quantity is drawn from or
+computed from, not the distributions themselves (those are in the table
+above and in §1).
 
 - **Nodes.** A plain circle is a latent quantity, one the model infers
   from the sound. The shaded circle, $y_{cm}$, is the one observed
-  quantity: the cochleagram of the sound heard, in channel $c$ and time
-  step $m$. A double circle is computed: a fixed function of the
+  quantity. A double circle is computed: a fixed function of the
   quantities with arrows into it, with no randomness of its own. A small
   black dot is a setting fixed by hand before inference (for example
-  $\sigma_y = 10$ dB), or the given duration $T$.
+  $\sigma_y = 10$ dB), or the given duration $T$. (In the outline, the
+  circles $\gamma_i$, $\phi_i$ and $A_i$ are plain because each bundles
+  latents; in the full diagram they are split into latents and computed
+  parts.)
 - **Arrows.** An arrow from $u$ to $v$ means the distribution or formula
   of $v$ uses $u$. For example, the onset $a_{ij}$ of event $j$ is computed
   from the first onset $a_{i1}$ and the durations and rests before it, so
   it has arrows from $a_{i1}$, $d_{ij}$ and $r_{ij}$ (the arrows stand
   for the earlier events' $d$ and $r$ too).
 - **Boxes (plates).** The quantities inside a box exist once for each
-  value of the index in its corner: the outer box once for each source
-  $i = 1, \dots, n$, the inner box once for each event $j = 1, \dots, m_i$
+  value of the index in its corner: the source box once for each source
+  $i = 1, \dots, n$, the event box once for each event $j = 1, \dots, m_i$
   of source $i$, and the bottom box once for each cochleagram cell
   $(c, m)$. A dashed arrow from a count ($n$ or $m_i$) to a box means that
   the count sets how many times the box repeats.
-- **Simplifications.** The normal-gamma pairs $(\mu^d_i, \tau^d_i)$ and
-  $(\mu^r_i, \tau^r_i)$ are integrated out in closed form (§1.2), so the
-  search never sets them; they are drawn because the durations and rests
-  of one source depend on each other through them. The bounds of the
-  uniform priors on $\bar\phi_i$, $\bar A_i$ and $a_{i1}$ are not drawn;
-  they are in the table above. The spectrum $\mathbf s_i$ exists only for
-  a harmonic source ($\kappa_i$ = harmonic); a whistle has one component.
-  The arrow from $\kappa_i$ to $x$ stands for this choice. The kind also
-  picks which of the two level settings of §1.3 (harmonic level or
-  whistle level) $\sigma_A, \ell_A, \beta_A, \epsilon_A$ are; that arrow,
-  from $\kappa_i$ to $\boldsymbol\eta_i$, is left out to keep the
-  diagram readable.
+- **Simplifications in the full diagram.** The normal-gamma pairs
+  $(\mu^d_i, \tau^d_i)$ and $(\mu^r_i, \tau^r_i)$ are integrated out in
+  closed form (§1.2), so the search never sets them; they are drawn
+  because the durations and rests of one source depend on each other
+  through them. The bounds of the uniform priors on $\bar\phi_i$,
+  $\bar A_i$ and $a_{i1}$ are not drawn; they are in the table above. The
+  spectrum $\mathbf s_i$ exists only for a harmonic source ($\kappa_i$ =
+  harmonic); a whistle has one component. The arrow from $\kappa_i$ to
+  $x_i$ stands for this choice. The kind also picks which of the two
+  level settings of §1.3 (harmonic level or whistle level)
+  $\sigma_A, \ell_A, \beta_A, \epsilon_A$ are; that arrow, from
+  $\kappa_i$ to $\boldsymbol\eta_i$, is left out to keep the diagram
+  readable.
 
 The diagrams are drawn by `tools/model_diagrams.py` (an SVG file per
 model in `docs/figures/`); a variant of the model for one experiment is
@@ -133,10 +170,10 @@ their Model section.
 | `frequency_floor_hz=None` (`--paper-floor`) | floor of $\bar\phi$ back to BASS's 3 Cams (87.5 Hz) | 1.3 | every run before 2026-11-06 |
 | Sparse spectra | each harmonic gets an offset $o_k$: present or absent, with $\pi \sim \mathcal U(0,1)$ | 1.4 | P03, P05 to P12 |
 | Likelihood SD | $\sigma_y$ other than 10 dB | 1.6 | B03 (5 dB), P09 (25.4 dB check) |
-| Threshold floor | $\mathbf y$ and $\mathbf c$ floored at the threshold of hearing | 1.6 | P09 to P13 |
+| Threshold floor | $\mathbf y$ and $\hat{\mathbf y}$ floored at the threshold of hearing | 1.6 | P09 to P13 |
 | Dominance | $\sigma_y$ per channel, $10 / \sqrt{w(f_c)}$ dB | 1.6 | P09 to P12 |
 | Correlogram term | a second observation, the correlogram, with SD $\sigma_r$ | 1.6 | T01 |
-| Gammatone cochleagram | $\mathbf c$ from true gammatone filters | 1.7 | A01, T01 |
+| Gammatone cochleagram | $\hat{\mathbf y}$ from true gammatone filters | 1.7 | A01, T01 |
 | `bass_gain=False` | each FFT channel calibrated | 1.7 | A02, A03 |
 
 ### Changes to the default over time
@@ -334,32 +371,41 @@ f_k(t) = k\,E^{-1}(\phi(t)), \qquad L_k(t) = A(t) + s_k\ \ (+\,o_k \text{ if spa
 $$
 
 a whistle has one component, $f_1(t) = E^{-1}(\phi(t))$ and $L_1(t) = A(t)$.
-Each event $j$ of a source contributes
+Event $j$ of source $i$ contributes (dropping the index $i$ on the
+right-hand side)
 
 $$
-x_j(t) = \gamma_j(t) \sum_k \sqrt2\, r_0\, 10^{L_k(t)/20} \cos\left(2\pi \int_{a_j}^{t} f_k(u)\,du\right),
+x_{ij}(t) = \gamma_j(t) \sum_k \sqrt2\, r_0\, 10^{L_k(t)/20} \cos\left(2\pi \int_{a_j}^{t} f_k(u)\,du\right),
 $$
 
 with the phase integral computed by a cumulative sum over samples, so every
 component starts in cosine phase at the event's onset. The sound is
 
 $$
-x(t) = \sum_{\text{sources}} \sum_{j} x_j(t).
+x_i(t) = \sum_{j=1}^{m_i} x_{ij}(t), \qquad x(t) = \sum_{i=1}^{n} x_i(t):
 $$
+
+each source's waveform $x_i$ is the sum of its events, and the sound is the
+sum of the sources' waveforms.
 
 A component at steady level $L$ has RMS $r_0 10^{L/20}$, so $L$ is its
 level in dB re $r_0$.
 
 ### 1.6 Likelihood
 
-The observation is a cochleagram $\mathbf{y}$, an array of $C = 64$
-channels by $M$ time windows. Given $(H, \boldsymbol\theta)$, the
-renderer's sound goes through the same cochleagram, $\mathbf{c}(\boldsymbol\theta) = \mathcal{C}(x)$, and every
+The observation is a cochleagram $\mathbf{y}$: an auditory spectrogram,
+the level in dB of the sound's energy in each of $C = 64$ frequency
+channels (filters like the cochlea's, center frequencies 20 Hz to 9.4 kHz,
+§1.7) in each of $M$ time windows (25 ms long, one every 10 ms). Index $c$
+is the channel and $m$ the time window; a **cell** $(c, m)$ is one
+channel in one window, one pixel of the cochleagram. Given
+$(H, \boldsymbol\theta)$, the renderer's sound goes through the same
+cochleagram, giving the predicted cochleagram $\hat{\mathbf y}(\boldsymbol\theta) = \mathcal{C}(x)$, and every
 cell is an independent Gaussian around it [§2.2] (`cochleagram.gaussian_log_likelihood`):
 
 $$
 \log p(\mathbf{y} \mid \boldsymbol\theta, H) = \sum_{c=1}^{C} \sum_{m=1}^{M}
-\log \mathcal{N}\left(y_{cm};\ c_{cm}(\boldsymbol\theta),\ \sigma_y^2\right), \qquad \sigma_y = 10\ \text{dB}.
+\log \mathcal{N}\left(y_{cm};\ \hat y_{cm}(\boldsymbol\theta),\ \sigma_y^2\right), \qquad \sigma_y = 10\ \text{dB}.
 $$
 
 All the randomness in the observation is this noise: the renderer and the
@@ -370,7 +416,7 @@ differentiation. Experiment B03 uses $\sigma_y = 5$ dB.
 - **Options, off by default** (design relative-pitch-dominance, P19 and
   P20; tried on 8 Shepard pairs in [P09](../results/P09-shepard-listener-noise.md)).
   `Cochleagram.threshold_floor` floors channel $c$ of both $\mathbf{y}$ and
-  $\mathbf{c}(\boldsymbol\theta)$ at the larger of 20 dB and the threshold
+  $\hat{\mathbf y}(\boldsymbol\theta)$ at the larger of 20 dB and the threshold
   of hearing at $f_c$ (Terhardt et al., 1982, Eq. 8), converted to the
   channel's units, which reads dB re $r_0$ as dB SPL. A per-channel SD
   $\sigma_c = \sigma_y / \sqrt{w(f_c)}$, with
@@ -394,7 +440,7 @@ differentiation. Experiment B03 uses $\sigma_y = 5$ dB.
   at the power of a rectified sinusoid at 20 dB. Every 5th lag (0.25 ms)
   is kept, and each value is an independent Gaussian with SD $\sigma_r$,
   added to the cochleagram's term:
-  $\log p = \sum_{c,m} \log \mathcal N(y_{cm}; c_{cm}(\boldsymbol\theta), \sigma_y^2) +
+  $\log p = \sum_{c,m} \log \mathcal N(y_{cm}; \hat y_{cm}(\boldsymbol\theta), \sigma_y^2) +
   \sum_{c,m,\tau} \log \mathcal N(\rho^{\text{obs}}_{cm\tau}; \rho_{cm\tau}(\boldsymbol\theta), \sigma_r^2)$,
   with $\rho$ the chosen measure. Fits start from a fit on the cochleagram
   alone (T7).
@@ -422,10 +468,13 @@ G_c(f) = \frac{|\Gamma_c(f)|}{|\Gamma_c(f_c)|}, \qquad
 \Gamma_c(f) = \left(b_c + i(f - f_c)\right)^{-4} + \left(b_c + i(f + f_c)\right)^{-4}.
 $$
 
-The cell's value is the pooled magnitude in dB, floored at 20 dB:
+The cell's value is the pooled magnitude in dB, floored at 20 dB. The
+formulas are written for the predicted cochleagram $\hat{\mathbf y}$ of the
+rendered sound $x$; the observed $\mathbf y$ is the same computation on the
+sound heard.
 
 $$
-c_{cm} = \max\left(20 \log_{10} \frac{\frac{1}{N} \sum_q G_c(f_q)\, |X_m[q]|}{r_0},\ 20\right).
+\hat y_{cm} = \max\left(20 \log_{10} \frac{\frac{1}{N} \sum_q G_c(f_q)\, |X_m[q]|}{r_0},\ 20\right).
 $$
 
 The factor $1/N$ is BASS's: the channels are not calibrated, so a
@@ -440,7 +489,7 @@ analytic signal of channel $c$ (its Hilbert envelope), and with
 $\tilde w$ the Hann window normalized to sum to 1,
 
 $$
-c_{cm} = \max\left(10 \log_{10} \frac{\frac12 \sum_n \tilde w[n]\, e_c^2(mR + n)}{r_0^2},\ 20\right),
+\hat y_{cm} = \max\left(10 \log_{10} \frac{\frac12 \sum_n \tilde w[n]\, e_c^2(mR + n)}{r_0^2},\ 20\right),
 $$
 
 so a sinusoid at $f_c$ and level $L$ reads $L$.

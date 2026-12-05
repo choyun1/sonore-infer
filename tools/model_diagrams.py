@@ -377,6 +377,42 @@ def render(diagram: Diagram) -> str:
 # ---------------------------------------------------------------- the models
 
 
+def overview_model() -> Diagram:
+    """§1 to §3 of methods.md in outline: each circle bundles quantities of ``default_model``."""
+    n = Node
+    nodes = [
+        n("n", "n", 290, 60, name="sources", name_side="right"),
+        n("kappa", "κ_i", 100, 180, name="kind", name_side="right"),
+        n("g", "γ_i", 220, 180, name="timing", name_side="right"),
+        n("phi", "φ_i", 340, 180, name="frequency", name_side="right"),
+        n("A", "A_i", 470, 180, name="level", name_side="right"),
+        n("s", "*s_i", 410, 270, name="spectrum", name_side="right"),
+        n("xi", "x_i", 280, 300, "computed", "source sound", name_side="right"),
+        n("x", "x", 280, 410, "computed", "mixture", name_side="right"),
+        n("c", "ŷ_{cm}", 280, 510, "computed", "predicted", name_side="right"),
+        n("y", "y_{cm}", 160, 540, "observed", "observed"),
+        n("sy", "σ_y", 40, 540, "fixed", "noise SD", name_side="above"),
+    ]
+    edges = [
+        ("kappa", "xi"),
+        ("g", "xi"),
+        ("phi", "xi"),
+        ("A", "xi"),
+        ("phi", "s"),
+        ("s", "xi"),
+        ("xi", "x"),
+        ("x", "c"),
+        ("c", "y"),
+        ("sy", "y"),
+    ]
+    plates = [
+        Plate("i = 1, …, n", 50, 120, 520, 235),  # each source
+        Plate("cells (c, m)", 100, 465, 320, 125),  # channel c, time window m
+    ]
+    counts = [("n", 0, (290, 120))]
+    return Diagram("The default model in outline", 1000, 610, nodes, edges, plates, counts, key=(640, 120))
+
+
 def default_model() -> Diagram:
     """§1 to §3 of methods.md: harmonic sources and whistles heard through a cochleagram."""
     n = Node
@@ -386,9 +422,9 @@ def default_model() -> Diagram:
         n("ng", "μ_0, λ_0, α_0, β_0", 320, 70, "fixed", "normal-gamma settings", name_side="above"),
         n("gpf", "σ_φ, ℓ_φ, β_φ, ε_φ", 640, 70, "fixed", "frequency GP", name_side="above"),
         n("gpa", "σ_A, ℓ_A, β_A, ε_A", 880, 70, "fixed", "level GP", name_side="above"),
-        n("gps", "Σ", 960, 590, "fixed", "spectrum GP", name_side="right"),
-        n("K", "K", 960, 650, "fixed", "harmonics", name_side="right"),
-        n("sy", "σ_y", 150, 840, "fixed", "likelihood SD", name_side="above"),
+        n("gps", "Σ", 960, 560, "fixed", "spectrum GP", name_side="right"),
+        n("K", "K", 960, 620, "fixed", "harmonics", name_side="right"),
+        n("sy", "σ_y", 150, 890, "fixed", "likelihood SD", name_side="above"),
         # one per sound
         n("n", "n", 200, 100, name="sources", name_side="right"),
         # per source
@@ -402,17 +438,18 @@ def default_model() -> Diagram:
         n("eta", "*η_i", 760, 330, name="level deviation", name_side="right"),
         n("phi", "φ_i", 560, 450, "computed", "freq. trajectory", name_side="right"),
         n("A", "A_i", 720, 450, "computed", "level trajectory", name_side="right"),
-        n("s", "*s_i", 680, 575, name="spectrum"),
-        n("kappa", "κ_i", 120, 560, name="kind"),
+        n("s", "*s_i", 680, 560, name="spectrum"),
+        n("kappa", "κ_i", 120, 630, name="kind"),
         # per event
         n("d", "d_{ij}", 240, 315, name="duration", name_side="right"),
         n("r", "r_{ij}", 400, 315, name="rest", name_side="right"),
         n("a", "a_{ij}", 320, 410, "computed", "onset", name_side="right"),
         n("g", "γ_{ij}", 240, 510, "computed", "gate"),
+        n("xi", "x_i", 450, 630, "computed", "source sound", name_side="right"),
         # per sound again
-        n("x", "x", 450, 700, "computed", "waveform", name_side="right"),
-        n("c", "c_{cm}", 450, 800, "computed", "cochleagram", name_side="right"),
-        n("y", "y_{cm}", 300, 840, "observed", "observed"),
+        n("x", "x", 450, 760, "computed", "mixture", name_side="right"),
+        n("c", "ŷ_{cm}", 450, 860, "computed", "predicted", name_side="right"),
+        n("y", "y_{cm}", 300, 890, "observed", "observed"),
     ]
     edges = [
         ("T", "n"),
@@ -437,30 +474,31 @@ def default_model() -> Diagram:
         ("phi", "s"),
         ("gps", "s"),
         ("K", "s"),
-        ("kappa", "x"),
-        ("g", "x"),
-        ("phi", "x"),
-        ("A", "x"),
-        ("s", "x"),
+        ("kappa", "xi"),
+        ("g", "xi"),
+        ("phi", "xi"),
+        ("A", "xi"),
+        ("s", "xi"),
+        ("xi", "x"),
         ("x", "c"),
         ("c", "y"),
         ("sy", "y"),
     ]
     plates = [
-        Plate("i = 1, …, n", 70, 150, 860, 470),  # each source
+        Plate("i = 1, …, n", 70, 150, 860, 530),  # each source
         Plate("j = 1, …, m_i", 180, 255, 290, 310),  # each event of source i
-        Plate("cells (c, m)", 220, 755, 340, 125),  # channel c, time step m
+        Plate("cells (c, m)", 220, 815, 340, 125),  # channel c, time step m
     ]
     counts = [("n", 0, (200, 150)), ("m", 1, (180, 270))]
     return Diagram(
         "Default model: harmonic sources and whistles heard through a cochleagram",
         1060,
-        900,
+        960,
         nodes,
         edges,
         plates,
         counts,
-        key=(690, 725),
+        key=(690, 785),
     )
 
 
@@ -498,7 +536,11 @@ def source_room_model() -> Diagram:
     return Diagram("Source-and-room model", 860, 500, nodes, edges, plates)
 
 
-DIAGRAMS = {"model-default.svg": default_model, "model-source-room.svg": source_room_model}
+DIAGRAMS = {
+    "model-overview.svg": overview_model,
+    "model-default.svg": default_model,
+    "model-source-room.svg": source_room_model,
+}
 
 
 def main() -> None:
