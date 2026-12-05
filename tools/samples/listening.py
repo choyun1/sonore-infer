@@ -5,7 +5,7 @@
 - :func:`posterior_draws`: draws picked by importance weight from the
   draws an evidence estimate already made (V4), with the weights' effective
   sample size.
-- :class:`Listening`: writes each sound as a WAV file and a cochleagram
+- :class:`Listening`: writes each sound as a FLAC file and a cochleagram
   picture into one folder, keeps ``manifest.txt`` (file, what it is, dB
   turned down), and writes the sheet of prior draws.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sound_files import write_contact_sheet, write_spectrogram, write_wav
+from sound_files import write_contact_sheet, write_flac, write_spectrogram
 
 from sonore_infer.cochleagram import Cochleagram
 from sonore_infer.scene import Params, Scene, _Recorder
@@ -64,15 +64,12 @@ class Listening:
         fs: int,
         low_db: float,
         high_db: float,
-        sound_end: float | None = None,
         full_scale: float | None = None,
     ):
-        """``sound_end`` [s], if given, ends every stimulus-window WAV file there (the
-        pictures keep the whole window), to keep long stimuli within the size
-        budget of design listening-samples V6; prior draws are not cut."""
+        """``full_scale``: the waveform value written as digital full scale, for a
+        model whose units are not the scene model's (see ``write_flac``)."""
         self.out, self.cochleagram, self.fs = out, cochleagram, fs
         self.low_db, self.high_db = low_db, high_db
-        self.sound_end = sound_end
         self.full_scale = full_scale
         self.lines: list[str] = []
 
@@ -81,18 +78,13 @@ class Listening:
         times = self.cochleagram.window_times(waveform.shape[-1])
         return write_spectrogram(None, level, self.cochleagram.cfs, times, self.low_db, self.high_db, title)
 
-    def write(self, name: str, what: str, waveform: torch.Tensor | np.ndarray, cut: bool = True) -> float:
-        """Write ``name``.wav and ``name``.svg; return the dB the WAV file was turned down.
-
-        The WAV file ends at ``sound_end`` if one was given and ``cut`` is true.
-        """
+    def write(self, name: str, what: str, waveform: torch.Tensor | np.ndarray) -> float:
+        """Write ``name``.flac and ``name``.svg; return the dB the sound file was turned down."""
         waveform = torch.as_tensor(waveform).detach()
         self.out.mkdir(parents=True, exist_ok=True)
         (self.out / f"{name}.svg").write_text(self.picture(waveform), encoding="utf-8")
         samples = waveform.numpy()
-        if cut and self.sound_end is not None:
-            samples = samples[: round(self.sound_end * self.fs)]
-        turned_down = write_wav(self.out / f"{name}.wav", samples, self.fs, self.full_scale)
+        turned_down = write_flac(self.out / f"{name}.flac", samples, self.fs, self.full_scale)
         self.lines.append(f"{name}\t{what}\t{turned_down:.1f}")
         print(f"{name}: {what}" + (f" (turned down {turned_down:.1f} dB)" if turned_down else ""), flush=True)
         return turned_down
@@ -115,7 +107,7 @@ class Listening:
                 failed.append(seed)
                 continue
             if seed < n_sounds:
-                self.write(f"prior-{label}-{seed}", f"prior draw, {label}, seed {seed}", waveform, cut=False)
+                self.write(f"prior-{label}-{seed}", f"prior draw, {label}, seed {seed}", waveform)
             panels.append(self.picture(waveform, f"seed {seed}"))
         write_contact_sheet(self.out / f"prior-{label}-sheet.svg", panels)
         self.note(f"prior-{label}-sheet: seeds 0 to {n_seeds - 1}, not rendered: {failed}")

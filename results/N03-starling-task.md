@@ -120,7 +120,7 @@ picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
 9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
 compares, colored from dark purple at the 20 dB floor (invisible to the
 model) to yellow at 85 dB (20 dB above the 65 dB tones), the same on every
-picture, and shows the whole 7.41 s. Every sound is a 16-bit WAV file at
+picture, and shows the whole 7.41 s. Every sound is a 16-bit FLAC file (lossless compression: the same samples as a WAV file, about a tenth of the size) at
 20 kHz at one fixed gain for all files, so loudness differences are the
 model's level differences; the 65 dB tones peak 35 dB below full scale. On
 the project website each link has a player. The delay is in the last
@@ -134,10 +134,10 @@ B tone on time (sham) and 36 ms late.
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| 0 semitones, target B 0 ms late | ![0st-0ms-stimulus](sounds/N03/0st-0ms-stimulus.svg) | [0st-0ms-stimulus.wav](sounds/N03/0st-0ms-stimulus.wav) |
-| 0 semitones, target B 36 ms late | ![0st-36ms-stimulus](sounds/N03/0st-36ms-stimulus.svg) | [0st-36ms-stimulus.wav](sounds/N03/0st-36ms-stimulus.wav) |
-| 6 semitones, target B 0 ms late | ![6st-0ms-stimulus](sounds/N03/6st-0ms-stimulus.svg) | [6st-0ms-stimulus.wav](sounds/N03/6st-0ms-stimulus.wav) |
-| 6 semitones, target B 36 ms late | ![6st-36ms-stimulus](sounds/N03/6st-36ms-stimulus.svg) | [6st-36ms-stimulus.wav](sounds/N03/6st-36ms-stimulus.wav) |
+| 0 semitones, target B 0 ms late | ![0st-0ms-stimulus](sounds/N03/0st-0ms-stimulus.svg) | [0st-0ms-stimulus.flac](sounds/N03/0st-0ms-stimulus.flac) |
+| 0 semitones, target B 36 ms late | ![0st-36ms-stimulus](sounds/N03/0st-36ms-stimulus.svg) | [0st-36ms-stimulus.flac](sounds/N03/0st-36ms-stimulus.flac) |
+| 6 semitones, target B 0 ms late | ![6st-0ms-stimulus](sounds/N03/6st-0ms-stimulus.svg) | [6st-0ms-stimulus.flac](sounds/N03/6st-0ms-stimulus.flac) |
+| 6 semitones, target B 36 ms late | ![6st-36ms-stimulus](sounds/N03/6st-36ms-stimulus.svg) | [6st-36ms-stimulus.flac](sounds/N03/6st-36ms-stimulus.flac) |
 
 ### Online fits, 6 semitones, 36 ms
 
@@ -160,10 +160,10 @@ log odds only, and it keeps no importance draws to pick from.
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| One stream | ![6st-36ms-one-fit](sounds/N03/6st-36ms-one-fit.svg) | [6st-36ms-one-fit.wav](sounds/N03/6st-36ms-one-fit.wav) |
-| Two streams | ![6st-36ms-two-fit](sounds/N03/6st-36ms-two-fit.svg) | [6st-36ms-two-fit.wav](sounds/N03/6st-36ms-two-fit.wav) |
-| Two streams: the A stream (w0) alone | ![6st-36ms-two-fit-w0](sounds/N03/6st-36ms-two-fit-w0.svg) | [6st-36ms-two-fit-w0.wav](sounds/N03/6st-36ms-two-fit-w0.wav) |
-| Two streams: the B stream (w1) alone | ![6st-36ms-two-fit-w1](sounds/N03/6st-36ms-two-fit-w1.svg) | [6st-36ms-two-fit-w1.wav](sounds/N03/6st-36ms-two-fit-w1.wav) |
+| One stream | ![6st-36ms-one-fit](sounds/N03/6st-36ms-one-fit.svg) | [6st-36ms-one-fit.flac](sounds/N03/6st-36ms-one-fit.flac) |
+| Two streams | ![6st-36ms-two-fit](sounds/N03/6st-36ms-two-fit.svg) | [6st-36ms-two-fit.flac](sounds/N03/6st-36ms-two-fit.flac) |
+| Two streams: the A stream (w0) alone | ![6st-36ms-two-fit-w0](sounds/N03/6st-36ms-two-fit-w0.svg) | [6st-36ms-two-fit-w0.flac](sounds/N03/6st-36ms-two-fit-w0.flac) |
+| Two streams: the B stream (w1) alone | ![6st-36ms-two-fit-w1](sounds/N03/6st-36ms-two-fit-w1.svg) | [6st-36ms-two-fit-w1.flac](sounds/N03/6st-36ms-two-fit-w1.flac) |
 
 ### Prior draws
 
@@ -183,14 +183,13 @@ Two streams:
 
 | Prior draw | One stream | Two streams |
 | --- | --- | --- |
-| Seed 0 | [prior-one-0.wav](sounds/N03/prior-one-0.wav) | [prior-two-0.wav](sounds/N03/prior-two-0.wav) |
-| Seed 1 | [prior-one-1.wav](sounds/N03/prior-one-1.wav) | [prior-two-1.wav](sounds/N03/prior-two-1.wav) (turned down 18.9 dB) |
-| Seed 2 | [prior-one-2.wav](sounds/N03/prior-one-2.wav) (turned down 8.7 dB) | [prior-two-2.wav](sounds/N03/prior-two-2.wav) |
+| Seed 0 | [prior-one-0.flac](sounds/N03/prior-one-0.flac) | [prior-two-0.flac](sounds/N03/prior-two-0.flac) |
+| Seed 1 | [prior-one-1.flac](sounds/N03/prior-one-1.flac) | [prior-two-1.flac](sounds/N03/prior-two-1.flac) (turned down 18.9 dB) |
+| Seed 2 | [prior-one-2.flac](sounds/N03/prior-one-2.flac) (turned down 8.7 dB) | [prior-two-2.flac](sounds/N03/prior-two-2.flac) |
 
 Made by `tools/samples/time_shift_samples.py` (`--stimuli`, `--priors`,
 then `--hypothesis one` and `two`) and `tools/samples/listen_tables.py
-N03` for the tables. 4.6 MB in all, over the 1 MB budget of V6, because
-every sound is 7.41 s long.
+N03` for the tables. 0.9 MB in all.
 
 ## What it says
 

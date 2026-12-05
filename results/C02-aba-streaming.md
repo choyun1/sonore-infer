@@ -98,14 +98,10 @@ picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
 9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
 compares, colored from dark purple at the 20 dB floor (invisible to the
 model) to yellow at 90 dB (20 dB above the 70 dB tones), the same on every
-picture, and shows the whole 3.1 s. Every sound is a 16-bit WAV file at
+picture, and shows the whole 3.1 s. Every sound is a 16-bit FLAC file (lossless compression: the same samples as a WAV file, about a tenth of the size) at
 20 kHz at one fixed gain for all files, so loudness differences are the
 model's level differences; the 70 dB tones peak 30 dB below full scale.
-To keep the page near the size budget (V6), each WAV file of a stimulus,
-fit or posterior draw ends 0.1 s after the stimulus's last tone; none of
-those sounds has any sound after that point (checked on the files before
-cutting), so only silence is left out. On the project website each link
-has a player.
+On the project website each link has a player.
 
 Three stimuli, chosen from the map above: 1 semitone at 100 ms (the model
 favors one stream), 3 semitones at 83 ms (the closest call on the map, two
@@ -133,43 +129,43 @@ The refits reproduce the map: log odds of two streams over one
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus, 1 st, 100 ms | ![1st-100ms-stimulus](sounds/C02/1st-100ms-stimulus.svg) | [1st-100ms-stimulus.wav](sounds/C02/1st-100ms-stimulus.wav) |
-| Best fit, one stream | ![1st-100ms-one-fit](sounds/C02/1st-100ms-one-fit.svg) | [1st-100ms-one-fit.wav](sounds/C02/1st-100ms-one-fit.wav) |
-| Posterior draw 1, one stream | ![1st-100ms-one-posterior-0](sounds/C02/1st-100ms-one-posterior-0.svg) | [1st-100ms-one-posterior-0.wav](sounds/C02/1st-100ms-one-posterior-0.wav) |
-| Posterior draw 2, one stream | ![1st-100ms-one-posterior-1](sounds/C02/1st-100ms-one-posterior-1.svg) | [1st-100ms-one-posterior-1.wav](sounds/C02/1st-100ms-one-posterior-1.wav) |
-| Best fit, two streams | ![1st-100ms-two-fit](sounds/C02/1st-100ms-two-fit.svg) | [1st-100ms-two-fit.wav](sounds/C02/1st-100ms-two-fit.wav) |
-| Best fit, two streams: the A stream (w0) alone | ![1st-100ms-two-fit-w0](sounds/C02/1st-100ms-two-fit-w0.svg) | [1st-100ms-two-fit-w0.wav](sounds/C02/1st-100ms-two-fit-w0.wav) |
-| Best fit, two streams: the B stream (w1) alone | ![1st-100ms-two-fit-w1](sounds/C02/1st-100ms-two-fit-w1.svg) | [1st-100ms-two-fit-w1.wav](sounds/C02/1st-100ms-two-fit-w1.wav) |
-| Posterior draw 1, two streams | ![1st-100ms-two-posterior-0](sounds/C02/1st-100ms-two-posterior-0.svg) | [1st-100ms-two-posterior-0.wav](sounds/C02/1st-100ms-two-posterior-0.wav) |
-| Posterior draw 2, two streams | ![1st-100ms-two-posterior-1](sounds/C02/1st-100ms-two-posterior-1.svg) | [1st-100ms-two-posterior-1.wav](sounds/C02/1st-100ms-two-posterior-1.wav) |
+| Stimulus, 1 st, 100 ms | ![1st-100ms-stimulus](sounds/C02/1st-100ms-stimulus.svg) | [1st-100ms-stimulus.flac](sounds/C02/1st-100ms-stimulus.flac) |
+| Best fit, one stream | ![1st-100ms-one-fit](sounds/C02/1st-100ms-one-fit.svg) | [1st-100ms-one-fit.flac](sounds/C02/1st-100ms-one-fit.flac) |
+| Posterior draw 1, one stream | ![1st-100ms-one-posterior-0](sounds/C02/1st-100ms-one-posterior-0.svg) | [1st-100ms-one-posterior-0.flac](sounds/C02/1st-100ms-one-posterior-0.flac) |
+| Posterior draw 2, one stream | ![1st-100ms-one-posterior-1](sounds/C02/1st-100ms-one-posterior-1.svg) | [1st-100ms-one-posterior-1.flac](sounds/C02/1st-100ms-one-posterior-1.flac) |
+| Best fit, two streams | ![1st-100ms-two-fit](sounds/C02/1st-100ms-two-fit.svg) | [1st-100ms-two-fit.flac](sounds/C02/1st-100ms-two-fit.flac) |
+| Best fit, two streams: the A stream (w0) alone | ![1st-100ms-two-fit-w0](sounds/C02/1st-100ms-two-fit-w0.svg) | [1st-100ms-two-fit-w0.flac](sounds/C02/1st-100ms-two-fit-w0.flac) |
+| Best fit, two streams: the B stream (w1) alone | ![1st-100ms-two-fit-w1](sounds/C02/1st-100ms-two-fit-w1.svg) | [1st-100ms-two-fit-w1.flac](sounds/C02/1st-100ms-two-fit-w1.flac) |
+| Posterior draw 1, two streams | ![1st-100ms-two-posterior-0](sounds/C02/1st-100ms-two-posterior-0.svg) | [1st-100ms-two-posterior-0.flac](sounds/C02/1st-100ms-two-posterior-0.flac) |
+| Posterior draw 2, two streams | ![1st-100ms-two-posterior-1](sounds/C02/1st-100ms-two-posterior-1.svg) | [1st-100ms-two-posterior-1.flac](sounds/C02/1st-100ms-two-posterior-1.flac) |
 
 ### 3 semitones, 83 ms
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus, 3 st, 83 ms | ![3st-83ms-stimulus](sounds/C02/3st-83ms-stimulus.svg) | [3st-83ms-stimulus.wav](sounds/C02/3st-83ms-stimulus.wav) |
-| Best fit, one stream | ![3st-83ms-one-fit](sounds/C02/3st-83ms-one-fit.svg) | [3st-83ms-one-fit.wav](sounds/C02/3st-83ms-one-fit.wav) |
-| Posterior draw 1, one stream | ![3st-83ms-one-posterior-0](sounds/C02/3st-83ms-one-posterior-0.svg) | [3st-83ms-one-posterior-0.wav](sounds/C02/3st-83ms-one-posterior-0.wav) |
-| Posterior draw 2, one stream | ![3st-83ms-one-posterior-1](sounds/C02/3st-83ms-one-posterior-1.svg) | [3st-83ms-one-posterior-1.wav](sounds/C02/3st-83ms-one-posterior-1.wav) |
-| Best fit, two streams | ![3st-83ms-two-fit](sounds/C02/3st-83ms-two-fit.svg) | [3st-83ms-two-fit.wav](sounds/C02/3st-83ms-two-fit.wav) |
-| Best fit, two streams: the A stream (w0) alone | ![3st-83ms-two-fit-w0](sounds/C02/3st-83ms-two-fit-w0.svg) | [3st-83ms-two-fit-w0.wav](sounds/C02/3st-83ms-two-fit-w0.wav) |
-| Best fit, two streams: the B stream (w1) alone | ![3st-83ms-two-fit-w1](sounds/C02/3st-83ms-two-fit-w1.svg) | [3st-83ms-two-fit-w1.wav](sounds/C02/3st-83ms-two-fit-w1.wav) |
-| Posterior draw 1, two streams | ![3st-83ms-two-posterior-0](sounds/C02/3st-83ms-two-posterior-0.svg) | [3st-83ms-two-posterior-0.wav](sounds/C02/3st-83ms-two-posterior-0.wav) |
-| Posterior draw 2, two streams | ![3st-83ms-two-posterior-1](sounds/C02/3st-83ms-two-posterior-1.svg) | [3st-83ms-two-posterior-1.wav](sounds/C02/3st-83ms-two-posterior-1.wav) |
+| Stimulus, 3 st, 83 ms | ![3st-83ms-stimulus](sounds/C02/3st-83ms-stimulus.svg) | [3st-83ms-stimulus.flac](sounds/C02/3st-83ms-stimulus.flac) |
+| Best fit, one stream | ![3st-83ms-one-fit](sounds/C02/3st-83ms-one-fit.svg) | [3st-83ms-one-fit.flac](sounds/C02/3st-83ms-one-fit.flac) |
+| Posterior draw 1, one stream | ![3st-83ms-one-posterior-0](sounds/C02/3st-83ms-one-posterior-0.svg) | [3st-83ms-one-posterior-0.flac](sounds/C02/3st-83ms-one-posterior-0.flac) |
+| Posterior draw 2, one stream | ![3st-83ms-one-posterior-1](sounds/C02/3st-83ms-one-posterior-1.svg) | [3st-83ms-one-posterior-1.flac](sounds/C02/3st-83ms-one-posterior-1.flac) |
+| Best fit, two streams | ![3st-83ms-two-fit](sounds/C02/3st-83ms-two-fit.svg) | [3st-83ms-two-fit.flac](sounds/C02/3st-83ms-two-fit.flac) |
+| Best fit, two streams: the A stream (w0) alone | ![3st-83ms-two-fit-w0](sounds/C02/3st-83ms-two-fit-w0.svg) | [3st-83ms-two-fit-w0.flac](sounds/C02/3st-83ms-two-fit-w0.flac) |
+| Best fit, two streams: the B stream (w1) alone | ![3st-83ms-two-fit-w1](sounds/C02/3st-83ms-two-fit-w1.svg) | [3st-83ms-two-fit-w1.flac](sounds/C02/3st-83ms-two-fit-w1.flac) |
+| Posterior draw 1, two streams | ![3st-83ms-two-posterior-0](sounds/C02/3st-83ms-two-posterior-0.svg) | [3st-83ms-two-posterior-0.flac](sounds/C02/3st-83ms-two-posterior-0.flac) |
+| Posterior draw 2, two streams | ![3st-83ms-two-posterior-1](sounds/C02/3st-83ms-two-posterior-1.svg) | [3st-83ms-two-posterior-1.flac](sounds/C02/3st-83ms-two-posterior-1.flac) |
 
 ### 6 semitones, 100 ms
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus, 6 st, 100 ms | ![6st-100ms-stimulus](sounds/C02/6st-100ms-stimulus.svg) | [6st-100ms-stimulus.wav](sounds/C02/6st-100ms-stimulus.wav) |
-| Best fit, one stream | ![6st-100ms-one-fit](sounds/C02/6st-100ms-one-fit.svg) | [6st-100ms-one-fit.wav](sounds/C02/6st-100ms-one-fit.wav) |
-| Posterior draw 1, one stream | ![6st-100ms-one-posterior-0](sounds/C02/6st-100ms-one-posterior-0.svg) | [6st-100ms-one-posterior-0.wav](sounds/C02/6st-100ms-one-posterior-0.wav) |
-| Posterior draw 2, one stream | ![6st-100ms-one-posterior-1](sounds/C02/6st-100ms-one-posterior-1.svg) | [6st-100ms-one-posterior-1.wav](sounds/C02/6st-100ms-one-posterior-1.wav) |
-| Best fit, two streams | ![6st-100ms-two-fit](sounds/C02/6st-100ms-two-fit.svg) | [6st-100ms-two-fit.wav](sounds/C02/6st-100ms-two-fit.wav) |
-| Best fit, two streams: the A stream (w0) alone | ![6st-100ms-two-fit-w0](sounds/C02/6st-100ms-two-fit-w0.svg) | [6st-100ms-two-fit-w0.wav](sounds/C02/6st-100ms-two-fit-w0.wav) |
-| Best fit, two streams: the B stream (w1) alone | ![6st-100ms-two-fit-w1](sounds/C02/6st-100ms-two-fit-w1.svg) | [6st-100ms-two-fit-w1.wav](sounds/C02/6st-100ms-two-fit-w1.wav) |
-| Posterior draw 1, two streams | ![6st-100ms-two-posterior-0](sounds/C02/6st-100ms-two-posterior-0.svg) | [6st-100ms-two-posterior-0.wav](sounds/C02/6st-100ms-two-posterior-0.wav) |
-| Posterior draw 2, two streams | ![6st-100ms-two-posterior-1](sounds/C02/6st-100ms-two-posterior-1.svg) | [6st-100ms-two-posterior-1.wav](sounds/C02/6st-100ms-two-posterior-1.wav) |
+| Stimulus, 6 st, 100 ms | ![6st-100ms-stimulus](sounds/C02/6st-100ms-stimulus.svg) | [6st-100ms-stimulus.flac](sounds/C02/6st-100ms-stimulus.flac) |
+| Best fit, one stream | ![6st-100ms-one-fit](sounds/C02/6st-100ms-one-fit.svg) | [6st-100ms-one-fit.flac](sounds/C02/6st-100ms-one-fit.flac) |
+| Posterior draw 1, one stream | ![6st-100ms-one-posterior-0](sounds/C02/6st-100ms-one-posterior-0.svg) | [6st-100ms-one-posterior-0.flac](sounds/C02/6st-100ms-one-posterior-0.flac) |
+| Posterior draw 2, one stream | ![6st-100ms-one-posterior-1](sounds/C02/6st-100ms-one-posterior-1.svg) | [6st-100ms-one-posterior-1.flac](sounds/C02/6st-100ms-one-posterior-1.flac) |
+| Best fit, two streams | ![6st-100ms-two-fit](sounds/C02/6st-100ms-two-fit.svg) | [6st-100ms-two-fit.flac](sounds/C02/6st-100ms-two-fit.flac) |
+| Best fit, two streams: the A stream (w0) alone | ![6st-100ms-two-fit-w0](sounds/C02/6st-100ms-two-fit-w0.svg) | [6st-100ms-two-fit-w0.flac](sounds/C02/6st-100ms-two-fit-w0.flac) |
+| Best fit, two streams: the B stream (w1) alone | ![6st-100ms-two-fit-w1](sounds/C02/6st-100ms-two-fit-w1.svg) | [6st-100ms-two-fit-w1.flac](sounds/C02/6st-100ms-two-fit-w1.flac) |
+| Posterior draw 1, two streams | ![6st-100ms-two-posterior-0](sounds/C02/6st-100ms-two-posterior-0.svg) | [6st-100ms-two-posterior-0.flac](sounds/C02/6st-100ms-two-posterior-0.flac) |
+| Posterior draw 2, two streams | ![6st-100ms-two-posterior-1](sounds/C02/6st-100ms-two-posterior-1.svg) | [6st-100ms-two-posterior-1.flac](sounds/C02/6st-100ms-two-posterior-1.flac) |
 
 ### Prior draws
 
@@ -177,7 +173,6 @@ Twelve scenes drawn from the prior of each hypothesis, with the sources of
 the 3 semitone, 83 ms stimulus (one whistle with 12 events; two whistles
 with 8 and 4 events) and GP kernels drawn too, in the 3.1 s window, seeds 0
 to 11, not chosen; all could be rendered and none had to be turned down.
-These files are not cut.
 
 One stream:
 
@@ -189,14 +184,14 @@ Two streams:
 
 | Prior draw | One stream | Two streams |
 | --- | --- | --- |
-| Seed 0 | [prior-one-0.wav](sounds/C02/prior-one-0.wav) | [prior-two-0.wav](sounds/C02/prior-two-0.wav) |
-| Seed 1 | [prior-one-1.wav](sounds/C02/prior-one-1.wav) | [prior-two-1.wav](sounds/C02/prior-two-1.wav) |
-| Seed 2 | [prior-one-2.wav](sounds/C02/prior-one-2.wav) | [prior-two-2.wav](sounds/C02/prior-two-2.wav) |
+| Seed 0 | [prior-one-0.flac](sounds/C02/prior-one-0.flac) | [prior-two-0.flac](sounds/C02/prior-two-0.flac) |
+| Seed 1 | [prior-one-1.flac](sounds/C02/prior-one-1.flac) | [prior-two-1.flac](sounds/C02/prior-two-1.flac) |
+| Seed 2 | [prior-one-2.flac](sounds/C02/prior-one-2.flac) | [prior-two-2.flac](sounds/C02/prior-two-2.flac) |
 
 Made by `tools/samples/aba_samples.py` (`--priors`, then one process per
 stimulus and hypothesis; 25 to 37 min each on one thread of the cloud
 machine, six at a time on four cores) and `tools/samples/listen_tables.py
-C02` for the tables. 2.9 MB in all, over the 1 MB budget of V6.
+C02` for the tables. 0.7 MB in all.
 
 ## What it says
 

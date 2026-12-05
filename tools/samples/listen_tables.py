@@ -3,7 +3,7 @@
 Reads every ``manifest*.txt`` in ``results/sounds/<ID>/`` and prints, per
 stimulus (the part of each file name before its hypothesis), a table with one
 row per sound: what it is (from the manifest, with the dB it was turned down),
-its cochleagram, and a link to its WAV file. Prior draws are left out; the
+its cochleagram, and a link to its FLAC file. Prior draws are left out; the
 page shows their sheets. Headings and the text around the tables are written
 by hand.
 
@@ -38,7 +38,7 @@ def main():
                 what[0].upper() + what[1:] + (f" (turned down {turned_down:.1f} dB)" if turned_down else "")
             )
             path = f"sounds/{args.experiment}/{name}"
-            print(f"| {text} | ![{name}]({path}.svg) | [{name}.wav]({path}.wav) |")
+            print(f"| {text} | ![{name}]({path}.svg) | [{name}.flac]({path}.flac) |")
 
 
 if __name__ == "__main__":

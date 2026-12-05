@@ -69,7 +69,7 @@ picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
 9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
 compares, colored from dark purple at the 20 dB floor (invisible to the
 model) to yellow at 80 dB, the same on every picture. Every sound is a 16-bit
-WAV file at 20 kHz, at one fixed gain for all files, so loudness
+FLAC file (lossless) at 20 kHz, at one fixed gain for all files, so loudness
 differences are the model's level differences. On the project website each
 link has a player.
 
@@ -112,51 +112,51 @@ manifests in [`sounds/B04/`](sounds/B04/)).
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus, octave 0 ms | ![octave-0-stimulus](sounds/B04/octave-0-stimulus.svg) | [octave-0-stimulus.wav](sounds/B04/octave-0-stimulus.wav) |
-| Best fit, one note (start at 200 Hz) | ![octave-0-one200-fit](sounds/B04/octave-0-one200-fit.svg) | [octave-0-one200-fit.wav](sounds/B04/octave-0-one200-fit.wav) |
-| Posterior draw 1, one note (start at 200 Hz) | ![octave-0-one200-posterior-0](sounds/B04/octave-0-one200-posterior-0.svg) | [octave-0-one200-posterior-0.wav](sounds/B04/octave-0-one200-posterior-0.wav) |
-| Posterior draw 2, one note (start at 200 Hz) | ![octave-0-one200-posterior-1](sounds/B04/octave-0-one200-posterior-1.svg) | [octave-0-one200-posterior-1.wav](sounds/B04/octave-0-one200-posterior-1.wav) |
-| Best fit, two notes | ![octave-0-two-fit](sounds/B04/octave-0-two-fit.svg) | [octave-0-two-fit.wav](sounds/B04/octave-0-two-fit.wav) |
-| Best fit, two notes: the lower note (h0) alone | ![octave-0-two-fit-h0](sounds/B04/octave-0-two-fit-h0.svg) | [octave-0-two-fit-h0.wav](sounds/B04/octave-0-two-fit-h0.wav) |
-| Best fit, two notes: the upper note (h1) alone | ![octave-0-two-fit-h1](sounds/B04/octave-0-two-fit-h1.svg) | [octave-0-two-fit-h1.wav](sounds/B04/octave-0-two-fit-h1.wav) |
-| Posterior draw 1, two notes | ![octave-0-two-posterior-0](sounds/B04/octave-0-two-posterior-0.svg) | [octave-0-two-posterior-0.wav](sounds/B04/octave-0-two-posterior-0.wav) |
-| Posterior draw 2, two notes | ![octave-0-two-posterior-1](sounds/B04/octave-0-two-posterior-1.svg) | [octave-0-two-posterior-1.wav](sounds/B04/octave-0-two-posterior-1.wav) |
+| Stimulus, octave 0 ms | ![octave-0-stimulus](sounds/B04/octave-0-stimulus.svg) | [octave-0-stimulus.flac](sounds/B04/octave-0-stimulus.flac) |
+| Best fit, one note (start at 200 Hz) | ![octave-0-one200-fit](sounds/B04/octave-0-one200-fit.svg) | [octave-0-one200-fit.flac](sounds/B04/octave-0-one200-fit.flac) |
+| Posterior draw 1, one note (start at 200 Hz) | ![octave-0-one200-posterior-0](sounds/B04/octave-0-one200-posterior-0.svg) | [octave-0-one200-posterior-0.flac](sounds/B04/octave-0-one200-posterior-0.flac) |
+| Posterior draw 2, one note (start at 200 Hz) | ![octave-0-one200-posterior-1](sounds/B04/octave-0-one200-posterior-1.svg) | [octave-0-one200-posterior-1.flac](sounds/B04/octave-0-one200-posterior-1.flac) |
+| Best fit, two notes | ![octave-0-two-fit](sounds/B04/octave-0-two-fit.svg) | [octave-0-two-fit.flac](sounds/B04/octave-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-0-two-fit-h0](sounds/B04/octave-0-two-fit-h0.svg) | [octave-0-two-fit-h0.flac](sounds/B04/octave-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-0-two-fit-h1](sounds/B04/octave-0-two-fit-h1.svg) | [octave-0-two-fit-h1.flac](sounds/B04/octave-0-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-0-two-posterior-0](sounds/B04/octave-0-two-posterior-0.svg) | [octave-0-two-posterior-0.flac](sounds/B04/octave-0-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![octave-0-two-posterior-1](sounds/B04/octave-0-two-posterior-1.svg) | [octave-0-two-posterior-1.flac](sounds/B04/octave-0-two-posterior-1.flac) |
 
 ### Octave, upper note 240 ms late
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus, octave 240 ms | ![octave-240-stimulus](sounds/B04/octave-240-stimulus.svg) | [octave-240-stimulus.wav](sounds/B04/octave-240-stimulus.wav) |
-| Best fit, one note (start at 200 Hz) | ![octave-240-one200-fit](sounds/B04/octave-240-one200-fit.svg) | [octave-240-one200-fit.wav](sounds/B04/octave-240-one200-fit.wav) |
-| Posterior draw 1, one note (start at 200 Hz) | ![octave-240-one200-posterior-0](sounds/B04/octave-240-one200-posterior-0.svg) | [octave-240-one200-posterior-0.wav](sounds/B04/octave-240-one200-posterior-0.wav) |
-| Posterior draw 2, one note (start at 200 Hz) | ![octave-240-one200-posterior-1](sounds/B04/octave-240-one200-posterior-1.svg) | [octave-240-one200-posterior-1.wav](sounds/B04/octave-240-one200-posterior-1.wav) |
-| Best fit, two notes | ![octave-240-two-fit](sounds/B04/octave-240-two-fit.svg) | [octave-240-two-fit.wav](sounds/B04/octave-240-two-fit.wav) |
-| Best fit, two notes: the lower note (h0) alone | ![octave-240-two-fit-h0](sounds/B04/octave-240-two-fit-h0.svg) | [octave-240-two-fit-h0.wav](sounds/B04/octave-240-two-fit-h0.wav) |
-| Best fit, two notes: the upper note (h1) alone | ![octave-240-two-fit-h1](sounds/B04/octave-240-two-fit-h1.svg) | [octave-240-two-fit-h1.wav](sounds/B04/octave-240-two-fit-h1.wav) |
-| Posterior draw 1, two notes | ![octave-240-two-posterior-0](sounds/B04/octave-240-two-posterior-0.svg) | [octave-240-two-posterior-0.wav](sounds/B04/octave-240-two-posterior-0.wav) |
-| Posterior draw 2, two notes | ![octave-240-two-posterior-1](sounds/B04/octave-240-two-posterior-1.svg) | [octave-240-two-posterior-1.wav](sounds/B04/octave-240-two-posterior-1.wav) |
+| Stimulus, octave 240 ms | ![octave-240-stimulus](sounds/B04/octave-240-stimulus.svg) | [octave-240-stimulus.flac](sounds/B04/octave-240-stimulus.flac) |
+| Best fit, one note (start at 200 Hz) | ![octave-240-one200-fit](sounds/B04/octave-240-one200-fit.svg) | [octave-240-one200-fit.flac](sounds/B04/octave-240-one200-fit.flac) |
+| Posterior draw 1, one note (start at 200 Hz) | ![octave-240-one200-posterior-0](sounds/B04/octave-240-one200-posterior-0.svg) | [octave-240-one200-posterior-0.flac](sounds/B04/octave-240-one200-posterior-0.flac) |
+| Posterior draw 2, one note (start at 200 Hz) | ![octave-240-one200-posterior-1](sounds/B04/octave-240-one200-posterior-1.svg) | [octave-240-one200-posterior-1.flac](sounds/B04/octave-240-one200-posterior-1.flac) |
+| Best fit, two notes | ![octave-240-two-fit](sounds/B04/octave-240-two-fit.svg) | [octave-240-two-fit.flac](sounds/B04/octave-240-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-240-two-fit-h0](sounds/B04/octave-240-two-fit-h0.svg) | [octave-240-two-fit-h0.flac](sounds/B04/octave-240-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-240-two-fit-h1](sounds/B04/octave-240-two-fit-h1.svg) | [octave-240-two-fit-h1.flac](sounds/B04/octave-240-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-240-two-posterior-0](sounds/B04/octave-240-two-posterior-0.svg) | [octave-240-two-posterior-0.flac](sounds/B04/octave-240-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![octave-240-two-posterior-1](sounds/B04/octave-240-two-posterior-1.svg) | [octave-240-two-posterior-1.flac](sounds/B04/octave-240-two-posterior-1.flac) |
 
 ### Just fifth, both notes together (0 ms)
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus, just_fifth 0 ms | ![fifth-0-stimulus](sounds/B04/fifth-0-stimulus.svg) | [fifth-0-stimulus.wav](sounds/B04/fifth-0-stimulus.wav) |
-| Best fit, one note (start at 100 Hz) | ![fifth-0-one100-fit](sounds/B04/fifth-0-one100-fit.svg) | [fifth-0-one100-fit.wav](sounds/B04/fifth-0-one100-fit.wav) |
-| Posterior draw 1, one note (start at 100 Hz) | ![fifth-0-one100-posterior-0](sounds/B04/fifth-0-one100-posterior-0.svg) | [fifth-0-one100-posterior-0.wav](sounds/B04/fifth-0-one100-posterior-0.wav) |
-| Posterior draw 2, one note (start at 100 Hz) | ![fifth-0-one100-posterior-1](sounds/B04/fifth-0-one100-posterior-1.svg) | [fifth-0-one100-posterior-1.wav](sounds/B04/fifth-0-one100-posterior-1.wav) |
-| Best fit, two notes | ![fifth-0-two-fit](sounds/B04/fifth-0-two-fit.svg) | [fifth-0-two-fit.wav](sounds/B04/fifth-0-two-fit.wav) |
-| Best fit, two notes: the lower note (h0) alone | ![fifth-0-two-fit-h0](sounds/B04/fifth-0-two-fit-h0.svg) | [fifth-0-two-fit-h0.wav](sounds/B04/fifth-0-two-fit-h0.wav) |
-| Best fit, two notes: the upper note (h1) alone | ![fifth-0-two-fit-h1](sounds/B04/fifth-0-two-fit-h1.svg) | [fifth-0-two-fit-h1.wav](sounds/B04/fifth-0-two-fit-h1.wav) |
-| Posterior draw 1, two notes | ![fifth-0-two-posterior-0](sounds/B04/fifth-0-two-posterior-0.svg) | [fifth-0-two-posterior-0.wav](sounds/B04/fifth-0-two-posterior-0.wav) |
-| Posterior draw 2, two notes | ![fifth-0-two-posterior-1](sounds/B04/fifth-0-two-posterior-1.svg) | [fifth-0-two-posterior-1.wav](sounds/B04/fifth-0-two-posterior-1.wav) |
-| Best fit, note plus whistles | ![fifth-0-whistles-fit](sounds/B04/fifth-0-whistles-fit.svg) | [fifth-0-whistles-fit.wav](sounds/B04/fifth-0-whistles-fit.wav) |
-| Best fit, note plus whistles: the 200 Hz note (h0) alone | ![fifth-0-whistles-fit-h0](sounds/B04/fifth-0-whistles-fit-h0.svg) | [fifth-0-whistles-fit-h0.wav](sounds/B04/fifth-0-whistles-fit-h0.wav) |
-| Best fit, note plus whistles: whistle w0 alone | ![fifth-0-whistles-fit-w0](sounds/B04/fifth-0-whistles-fit-w0.svg) | [fifth-0-whistles-fit-w0.wav](sounds/B04/fifth-0-whistles-fit-w0.wav) |
-| Best fit, note plus whistles: whistle w1 alone | ![fifth-0-whistles-fit-w1](sounds/B04/fifth-0-whistles-fit-w1.svg) | [fifth-0-whistles-fit-w1.wav](sounds/B04/fifth-0-whistles-fit-w1.wav) |
-| Best fit, note plus whistles: whistle w2 alone | ![fifth-0-whistles-fit-w2](sounds/B04/fifth-0-whistles-fit-w2.svg) | [fifth-0-whistles-fit-w2.wav](sounds/B04/fifth-0-whistles-fit-w2.wav) |
-| Best fit, note plus whistles: whistle w3 alone | ![fifth-0-whistles-fit-w3](sounds/B04/fifth-0-whistles-fit-w3.svg) | [fifth-0-whistles-fit-w3.wav](sounds/B04/fifth-0-whistles-fit-w3.wav) |
-| Posterior draw 1, note plus whistles | ![fifth-0-whistles-posterior-0](sounds/B04/fifth-0-whistles-posterior-0.svg) | [fifth-0-whistles-posterior-0.wav](sounds/B04/fifth-0-whistles-posterior-0.wav) |
-| Posterior draw 2, note plus whistles | ![fifth-0-whistles-posterior-1](sounds/B04/fifth-0-whistles-posterior-1.svg) | [fifth-0-whistles-posterior-1.wav](sounds/B04/fifth-0-whistles-posterior-1.wav) |
+| Stimulus, just_fifth 0 ms | ![fifth-0-stimulus](sounds/B04/fifth-0-stimulus.svg) | [fifth-0-stimulus.flac](sounds/B04/fifth-0-stimulus.flac) |
+| Best fit, one note (start at 100 Hz) | ![fifth-0-one100-fit](sounds/B04/fifth-0-one100-fit.svg) | [fifth-0-one100-fit.flac](sounds/B04/fifth-0-one100-fit.flac) |
+| Posterior draw 1, one note (start at 100 Hz) | ![fifth-0-one100-posterior-0](sounds/B04/fifth-0-one100-posterior-0.svg) | [fifth-0-one100-posterior-0.flac](sounds/B04/fifth-0-one100-posterior-0.flac) |
+| Posterior draw 2, one note (start at 100 Hz) | ![fifth-0-one100-posterior-1](sounds/B04/fifth-0-one100-posterior-1.svg) | [fifth-0-one100-posterior-1.flac](sounds/B04/fifth-0-one100-posterior-1.flac) |
+| Best fit, two notes | ![fifth-0-two-fit](sounds/B04/fifth-0-two-fit.svg) | [fifth-0-two-fit.flac](sounds/B04/fifth-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![fifth-0-two-fit-h0](sounds/B04/fifth-0-two-fit-h0.svg) | [fifth-0-two-fit-h0.flac](sounds/B04/fifth-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![fifth-0-two-fit-h1](sounds/B04/fifth-0-two-fit-h1.svg) | [fifth-0-two-fit-h1.flac](sounds/B04/fifth-0-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![fifth-0-two-posterior-0](sounds/B04/fifth-0-two-posterior-0.svg) | [fifth-0-two-posterior-0.flac](sounds/B04/fifth-0-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![fifth-0-two-posterior-1](sounds/B04/fifth-0-two-posterior-1.svg) | [fifth-0-two-posterior-1.flac](sounds/B04/fifth-0-two-posterior-1.flac) |
+| Best fit, note plus whistles | ![fifth-0-whistles-fit](sounds/B04/fifth-0-whistles-fit.svg) | [fifth-0-whistles-fit.flac](sounds/B04/fifth-0-whistles-fit.flac) |
+| Best fit, note plus whistles: the 200 Hz note (h0) alone | ![fifth-0-whistles-fit-h0](sounds/B04/fifth-0-whistles-fit-h0.svg) | [fifth-0-whistles-fit-h0.flac](sounds/B04/fifth-0-whistles-fit-h0.flac) |
+| Best fit, note plus whistles: whistle w0 alone | ![fifth-0-whistles-fit-w0](sounds/B04/fifth-0-whistles-fit-w0.svg) | [fifth-0-whistles-fit-w0.flac](sounds/B04/fifth-0-whistles-fit-w0.flac) |
+| Best fit, note plus whistles: whistle w1 alone | ![fifth-0-whistles-fit-w1](sounds/B04/fifth-0-whistles-fit-w1.svg) | [fifth-0-whistles-fit-w1.flac](sounds/B04/fifth-0-whistles-fit-w1.flac) |
+| Best fit, note plus whistles: whistle w2 alone | ![fifth-0-whistles-fit-w2](sounds/B04/fifth-0-whistles-fit-w2.svg) | [fifth-0-whistles-fit-w2.flac](sounds/B04/fifth-0-whistles-fit-w2.flac) |
+| Best fit, note plus whistles: whistle w3 alone | ![fifth-0-whistles-fit-w3](sounds/B04/fifth-0-whistles-fit-w3.svg) | [fifth-0-whistles-fit-w3.flac](sounds/B04/fifth-0-whistles-fit-w3.flac) |
+| Posterior draw 1, note plus whistles | ![fifth-0-whistles-posterior-0](sounds/B04/fifth-0-whistles-posterior-0.svg) | [fifth-0-whistles-posterior-0.flac](sounds/B04/fifth-0-whistles-posterior-0.flac) |
+| Posterior draw 2, note plus whistles | ![fifth-0-whistles-posterior-1](sounds/B04/fifth-0-whistles-posterior-1.svg) | [fifth-0-whistles-posterior-1.flac](sounds/B04/fifth-0-whistles-posterior-1.flac) |
 
 ### Prior draws
 
@@ -183,14 +183,14 @@ Note plus four whistles:
 
 | Prior draw | One note | Two notes | Note plus whistles |
 | --- | --- | --- | --- |
-| Seed 0 | [prior-one-0.wav](sounds/B04/prior-one-0.wav) | [prior-two-0.wav](sounds/B04/prior-two-0.wav) | [prior-whistles-0.wav](sounds/B04/prior-whistles-0.wav) (turned down 12.5 dB) |
-| Seed 1 | [prior-one-1.wav](sounds/B04/prior-one-1.wav) | [prior-two-1.wav](sounds/B04/prior-two-1.wav) | [prior-whistles-1.wav](sounds/B04/prior-whistles-1.wav) |
-| Seed 2 (turned down 45.7 dB) | [prior-one-2.wav](sounds/B04/prior-one-2.wav) | [prior-two-2.wav](sounds/B04/prior-two-2.wav) | [prior-whistles-2.wav](sounds/B04/prior-whistles-2.wav) |
+| Seed 0 | [prior-one-0.flac](sounds/B04/prior-one-0.flac) | [prior-two-0.flac](sounds/B04/prior-two-0.flac) | [prior-whistles-0.flac](sounds/B04/prior-whistles-0.flac) (turned down 12.5 dB) |
+| Seed 1 | [prior-one-1.flac](sounds/B04/prior-one-1.flac) | [prior-two-1.flac](sounds/B04/prior-two-1.flac) | [prior-whistles-1.flac](sounds/B04/prior-whistles-1.flac) |
+| Seed 2 (turned down 45.7 dB) | [prior-one-2.flac](sounds/B04/prior-one-2.flac) | [prior-two-2.flac](sounds/B04/prior-two-2.flac) | [prior-whistles-2.flac](sounds/B04/prior-whistles-2.flac) |
 
 Made by `tools/samples/two_notes_samples.py` (`--priors`, then one process
 per stimulus, `--stimulus octave-0`, `octave-240`, `fifth-0`; 6 to 14 min
 per hypothesis on one thread of the cloud machine) and
-`tools/samples/listen_tables.py B04` for the tables. 1.3 MB in all.
+`tools/samples/listen_tables.py B04` for the tables. 0.7 MB in all.
 
 ## What it says
 

@@ -110,7 +110,7 @@ picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
 9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
 compares, colored from dark purple at the 20 dB floor (invisible to the
 model) to yellow at 80 dB (24 dB above the loudest component of a Shepard
-tone, 56 dB), the same on every picture. Every sound is a 16-bit WAV file
+tone, 56 dB), the same on every picture. Every sound is a 16-bit FLAC file (lossless)
 at 20 kHz at one fixed gain for all files, so loudness differences are the
 model's level differences. On the project website each link has a player.
 
@@ -147,53 +147,53 @@ P(up) 0.47. All numbers are in the manifests in
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus, tone 1 then tone 2 (1 step clockwise) | ![1-2-stimulus](sounds/P03/1-2-stimulus.svg) | [1-2-stimulus.wav](sounds/P03/1-2-stimulus.wav) |
-| Best fit, harmonic down f0 77.8 to 41.7 Hz | ![1-2-harmonic-down-fit](sounds/P03/1-2-harmonic-down-fit.svg) | [1-2-harmonic-down-fit.wav](sounds/P03/1-2-harmonic-down-fit.wav) |
-| Posterior draw 1, harmonic down f0 77.8 to 41.7 Hz | ![1-2-harmonic-down-posterior-0](sounds/P03/1-2-harmonic-down-posterior-0.svg) | [1-2-harmonic-down-posterior-0.wav](sounds/P03/1-2-harmonic-down-posterior-0.wav) |
-| Posterior draw 2, harmonic down f0 77.8 to 41.7 Hz | ![1-2-harmonic-down-posterior-1](sounds/P03/1-2-harmonic-down-posterior-1.svg) | [1-2-harmonic-down-posterior-1.wav](sounds/P03/1-2-harmonic-down-posterior-1.wav) |
-| Best fit, harmonic up f0 77.8 to 83.4 Hz | ![1-2-harmonic-up-fit](sounds/P03/1-2-harmonic-up-fit.svg) | [1-2-harmonic-up-fit.wav](sounds/P03/1-2-harmonic-up-fit.wav) |
-| Posterior draw 1, harmonic up f0 77.8 to 83.4 Hz | ![1-2-harmonic-up-posterior-0](sounds/P03/1-2-harmonic-up-posterior-0.svg) | [1-2-harmonic-up-posterior-0.wav](sounds/P03/1-2-harmonic-up-posterior-0.wav) |
-| Posterior draw 2, harmonic up f0 77.8 to 83.4 Hz | ![1-2-harmonic-up-posterior-1](sounds/P03/1-2-harmonic-up-posterior-1.svg) | [1-2-harmonic-up-posterior-1.wav](sounds/P03/1-2-harmonic-up-posterior-1.wav) |
-| Best fit, whistles down (5 whistles) | ![1-2-whistles-down-fit](sounds/P03/1-2-whistles-down-fit.svg) | [1-2-whistles-down-fit.wav](sounds/P03/1-2-whistles-down-fit.wav) |
-| Posterior draw 1, whistles down (5 whistles) | ![1-2-whistles-down-posterior-0](sounds/P03/1-2-whistles-down-posterior-0.svg) | [1-2-whistles-down-posterior-0.wav](sounds/P03/1-2-whistles-down-posterior-0.wav) |
-| Posterior draw 2, whistles down (5 whistles) | ![1-2-whistles-down-posterior-1](sounds/P03/1-2-whistles-down-posterior-1.svg) | [1-2-whistles-down-posterior-1.wav](sounds/P03/1-2-whistles-down-posterior-1.wav) |
-| Best fit, whistles up (6 whistles) | ![1-2-whistles-up-fit](sounds/P03/1-2-whistles-up-fit.svg) | [1-2-whistles-up-fit.wav](sounds/P03/1-2-whistles-up-fit.wav) |
-| Posterior draw 1, whistles up (6 whistles) | ![1-2-whistles-up-posterior-0](sounds/P03/1-2-whistles-up-posterior-0.svg) | [1-2-whistles-up-posterior-0.wav](sounds/P03/1-2-whistles-up-posterior-0.wav) |
-| Posterior draw 2, whistles up (6 whistles) | ![1-2-whistles-up-posterior-1](sounds/P03/1-2-whistles-up-posterior-1.svg) | [1-2-whistles-up-posterior-1.wav](sounds/P03/1-2-whistles-up-posterior-1.wav) |
+| Stimulus, tone 1 then tone 2 (1 step clockwise) | ![1-2-stimulus](sounds/P03/1-2-stimulus.svg) | [1-2-stimulus.flac](sounds/P03/1-2-stimulus.flac) |
+| Best fit, harmonic down f0 77.8 to 41.7 Hz | ![1-2-harmonic-down-fit](sounds/P03/1-2-harmonic-down-fit.svg) | [1-2-harmonic-down-fit.flac](sounds/P03/1-2-harmonic-down-fit.flac) |
+| Posterior draw 1, harmonic down f0 77.8 to 41.7 Hz | ![1-2-harmonic-down-posterior-0](sounds/P03/1-2-harmonic-down-posterior-0.svg) | [1-2-harmonic-down-posterior-0.flac](sounds/P03/1-2-harmonic-down-posterior-0.flac) |
+| Posterior draw 2, harmonic down f0 77.8 to 41.7 Hz | ![1-2-harmonic-down-posterior-1](sounds/P03/1-2-harmonic-down-posterior-1.svg) | [1-2-harmonic-down-posterior-1.flac](sounds/P03/1-2-harmonic-down-posterior-1.flac) |
+| Best fit, harmonic up f0 77.8 to 83.4 Hz | ![1-2-harmonic-up-fit](sounds/P03/1-2-harmonic-up-fit.svg) | [1-2-harmonic-up-fit.flac](sounds/P03/1-2-harmonic-up-fit.flac) |
+| Posterior draw 1, harmonic up f0 77.8 to 83.4 Hz | ![1-2-harmonic-up-posterior-0](sounds/P03/1-2-harmonic-up-posterior-0.svg) | [1-2-harmonic-up-posterior-0.flac](sounds/P03/1-2-harmonic-up-posterior-0.flac) |
+| Posterior draw 2, harmonic up f0 77.8 to 83.4 Hz | ![1-2-harmonic-up-posterior-1](sounds/P03/1-2-harmonic-up-posterior-1.svg) | [1-2-harmonic-up-posterior-1.flac](sounds/P03/1-2-harmonic-up-posterior-1.flac) |
+| Best fit, whistles down (5 whistles) | ![1-2-whistles-down-fit](sounds/P03/1-2-whistles-down-fit.svg) | [1-2-whistles-down-fit.flac](sounds/P03/1-2-whistles-down-fit.flac) |
+| Posterior draw 1, whistles down (5 whistles) | ![1-2-whistles-down-posterior-0](sounds/P03/1-2-whistles-down-posterior-0.svg) | [1-2-whistles-down-posterior-0.flac](sounds/P03/1-2-whistles-down-posterior-0.flac) |
+| Posterior draw 2, whistles down (5 whistles) | ![1-2-whistles-down-posterior-1](sounds/P03/1-2-whistles-down-posterior-1.svg) | [1-2-whistles-down-posterior-1.flac](sounds/P03/1-2-whistles-down-posterior-1.flac) |
+| Best fit, whistles up (6 whistles) | ![1-2-whistles-up-fit](sounds/P03/1-2-whistles-up-fit.svg) | [1-2-whistles-up-fit.flac](sounds/P03/1-2-whistles-up-fit.flac) |
+| Posterior draw 1, whistles up (6 whistles) | ![1-2-whistles-up-posterior-0](sounds/P03/1-2-whistles-up-posterior-0.svg) | [1-2-whistles-up-posterior-0.flac](sounds/P03/1-2-whistles-up-posterior-0.flac) |
+| Posterior draw 2, whistles up (6 whistles) | ![1-2-whistles-up-posterior-1](sounds/P03/1-2-whistles-up-posterior-1.svg) | [1-2-whistles-up-posterior-1.flac](sounds/P03/1-2-whistles-up-posterior-1.flac) |
 
 ### 4 steps: tone 1 then tone 5
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus, tone 1 then tone 5 (4 steps clockwise) | ![1-5-stimulus](sounds/P03/1-5-stimulus.svg) | [1-5-stimulus.wav](sounds/P03/1-5-stimulus.wav) |
-| Best fit, harmonic down f0 77.8 to 51.3 Hz | ![1-5-harmonic-down-fit](sounds/P03/1-5-harmonic-down-fit.svg) | [1-5-harmonic-down-fit.wav](sounds/P03/1-5-harmonic-down-fit.wav) |
-| Posterior draw 1, harmonic down f0 77.8 to 51.3 Hz | ![1-5-harmonic-down-posterior-0](sounds/P03/1-5-harmonic-down-posterior-0.svg) | [1-5-harmonic-down-posterior-0.wav](sounds/P03/1-5-harmonic-down-posterior-0.wav) |
-| Posterior draw 2, harmonic down f0 77.8 to 51.3 Hz | ![1-5-harmonic-down-posterior-1](sounds/P03/1-5-harmonic-down-posterior-1.svg) | [1-5-harmonic-down-posterior-1.wav](sounds/P03/1-5-harmonic-down-posterior-1.wav) |
-| Best fit, harmonic up f0 77.8 to 102.7 Hz | ![1-5-harmonic-up-fit](sounds/P03/1-5-harmonic-up-fit.svg) | [1-5-harmonic-up-fit.wav](sounds/P03/1-5-harmonic-up-fit.wav) |
-| Posterior draw 1, harmonic up f0 77.8 to 102.7 Hz | ![1-5-harmonic-up-posterior-0](sounds/P03/1-5-harmonic-up-posterior-0.svg) | [1-5-harmonic-up-posterior-0.wav](sounds/P03/1-5-harmonic-up-posterior-0.wav) |
-| Posterior draw 2, harmonic up f0 77.8 to 102.7 Hz | ![1-5-harmonic-up-posterior-1](sounds/P03/1-5-harmonic-up-posterior-1.svg) | [1-5-harmonic-up-posterior-1.wav](sounds/P03/1-5-harmonic-up-posterior-1.wav) |
-| Best fit, whistles down (5 whistles) | ![1-5-whistles-down-fit](sounds/P03/1-5-whistles-down-fit.svg) | [1-5-whistles-down-fit.wav](sounds/P03/1-5-whistles-down-fit.wav) |
-| Posterior draw 1, whistles down (5 whistles) | ![1-5-whistles-down-posterior-0](sounds/P03/1-5-whistles-down-posterior-0.svg) | [1-5-whistles-down-posterior-0.wav](sounds/P03/1-5-whistles-down-posterior-0.wav) |
-| Posterior draw 2, whistles down (5 whistles) | ![1-5-whistles-down-posterior-1](sounds/P03/1-5-whistles-down-posterior-1.svg) | [1-5-whistles-down-posterior-1.wav](sounds/P03/1-5-whistles-down-posterior-1.wav) |
-| Best fit, whistles up (6 whistles) | ![1-5-whistles-up-fit](sounds/P03/1-5-whistles-up-fit.svg) | [1-5-whistles-up-fit.wav](sounds/P03/1-5-whistles-up-fit.wav) |
-| Posterior draw 1, whistles up (6 whistles) | ![1-5-whistles-up-posterior-0](sounds/P03/1-5-whistles-up-posterior-0.svg) | [1-5-whistles-up-posterior-0.wav](sounds/P03/1-5-whistles-up-posterior-0.wav) |
-| Posterior draw 2, whistles up (6 whistles) | ![1-5-whistles-up-posterior-1](sounds/P03/1-5-whistles-up-posterior-1.svg) | [1-5-whistles-up-posterior-1.wav](sounds/P03/1-5-whistles-up-posterior-1.wav) |
+| Stimulus, tone 1 then tone 5 (4 steps clockwise) | ![1-5-stimulus](sounds/P03/1-5-stimulus.svg) | [1-5-stimulus.flac](sounds/P03/1-5-stimulus.flac) |
+| Best fit, harmonic down f0 77.8 to 51.3 Hz | ![1-5-harmonic-down-fit](sounds/P03/1-5-harmonic-down-fit.svg) | [1-5-harmonic-down-fit.flac](sounds/P03/1-5-harmonic-down-fit.flac) |
+| Posterior draw 1, harmonic down f0 77.8 to 51.3 Hz | ![1-5-harmonic-down-posterior-0](sounds/P03/1-5-harmonic-down-posterior-0.svg) | [1-5-harmonic-down-posterior-0.flac](sounds/P03/1-5-harmonic-down-posterior-0.flac) |
+| Posterior draw 2, harmonic down f0 77.8 to 51.3 Hz | ![1-5-harmonic-down-posterior-1](sounds/P03/1-5-harmonic-down-posterior-1.svg) | [1-5-harmonic-down-posterior-1.flac](sounds/P03/1-5-harmonic-down-posterior-1.flac) |
+| Best fit, harmonic up f0 77.8 to 102.7 Hz | ![1-5-harmonic-up-fit](sounds/P03/1-5-harmonic-up-fit.svg) | [1-5-harmonic-up-fit.flac](sounds/P03/1-5-harmonic-up-fit.flac) |
+| Posterior draw 1, harmonic up f0 77.8 to 102.7 Hz | ![1-5-harmonic-up-posterior-0](sounds/P03/1-5-harmonic-up-posterior-0.svg) | [1-5-harmonic-up-posterior-0.flac](sounds/P03/1-5-harmonic-up-posterior-0.flac) |
+| Posterior draw 2, harmonic up f0 77.8 to 102.7 Hz | ![1-5-harmonic-up-posterior-1](sounds/P03/1-5-harmonic-up-posterior-1.svg) | [1-5-harmonic-up-posterior-1.flac](sounds/P03/1-5-harmonic-up-posterior-1.flac) |
+| Best fit, whistles down (5 whistles) | ![1-5-whistles-down-fit](sounds/P03/1-5-whistles-down-fit.svg) | [1-5-whistles-down-fit.flac](sounds/P03/1-5-whistles-down-fit.flac) |
+| Posterior draw 1, whistles down (5 whistles) | ![1-5-whistles-down-posterior-0](sounds/P03/1-5-whistles-down-posterior-0.svg) | [1-5-whistles-down-posterior-0.flac](sounds/P03/1-5-whistles-down-posterior-0.flac) |
+| Posterior draw 2, whistles down (5 whistles) | ![1-5-whistles-down-posterior-1](sounds/P03/1-5-whistles-down-posterior-1.svg) | [1-5-whistles-down-posterior-1.flac](sounds/P03/1-5-whistles-down-posterior-1.flac) |
+| Best fit, whistles up (6 whistles) | ![1-5-whistles-up-fit](sounds/P03/1-5-whistles-up-fit.svg) | [1-5-whistles-up-fit.flac](sounds/P03/1-5-whistles-up-fit.flac) |
+| Posterior draw 1, whistles up (6 whistles) | ![1-5-whistles-up-posterior-0](sounds/P03/1-5-whistles-up-posterior-0.svg) | [1-5-whistles-up-posterior-0.flac](sounds/P03/1-5-whistles-up-posterior-0.flac) |
+| Posterior draw 2, whistles up (6 whistles) | ![1-5-whistles-up-posterior-1](sounds/P03/1-5-whistles-up-posterior-1.svg) | [1-5-whistles-up-posterior-1.flac](sounds/P03/1-5-whistles-up-posterior-1.flac) |
 
 ### 8 steps: tone 1 then tone 9
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus, tone 1 then tone 9 (8 steps clockwise) | ![1-9-stimulus](sounds/P03/1-9-stimulus.svg) | [1-9-stimulus.wav](sounds/P03/1-9-stimulus.wav) |
-| Best fit, harmonic down f0 77.8 to 67.7 Hz | ![1-9-harmonic-down-fit](sounds/P03/1-9-harmonic-down-fit.svg) | [1-9-harmonic-down-fit.wav](sounds/P03/1-9-harmonic-down-fit.wav) |
-| Posterior draw 1, harmonic down f0 77.8 to 67.7 Hz | ![1-9-harmonic-down-posterior-0](sounds/P03/1-9-harmonic-down-posterior-0.svg) | [1-9-harmonic-down-posterior-0.wav](sounds/P03/1-9-harmonic-down-posterior-0.wav) |
-| Posterior draw 2, harmonic down f0 77.8 to 67.7 Hz | ![1-9-harmonic-down-posterior-1](sounds/P03/1-9-harmonic-down-posterior-1.svg) | [1-9-harmonic-down-posterior-1.wav](sounds/P03/1-9-harmonic-down-posterior-1.wav) |
-| Best fit, harmonic up f0 77.8 to 135.5 Hz | ![1-9-harmonic-up-fit](sounds/P03/1-9-harmonic-up-fit.svg) | [1-9-harmonic-up-fit.wav](sounds/P03/1-9-harmonic-up-fit.wav) |
-| Posterior draw 1, harmonic up f0 77.8 to 135.5 Hz | ![1-9-harmonic-up-posterior-0](sounds/P03/1-9-harmonic-up-posterior-0.svg) | [1-9-harmonic-up-posterior-0.wav](sounds/P03/1-9-harmonic-up-posterior-0.wav) |
-| Posterior draw 2, harmonic up f0 77.8 to 135.5 Hz | ![1-9-harmonic-up-posterior-1](sounds/P03/1-9-harmonic-up-posterior-1.svg) | [1-9-harmonic-up-posterior-1.wav](sounds/P03/1-9-harmonic-up-posterior-1.wav) |
-| Best fit, whistles down (6 whistles) | ![1-9-whistles-down-fit](sounds/P03/1-9-whistles-down-fit.svg) | [1-9-whistles-down-fit.wav](sounds/P03/1-9-whistles-down-fit.wav) |
-| Posterior draw 1, whistles down (6 whistles) | ![1-9-whistles-down-posterior-0](sounds/P03/1-9-whistles-down-posterior-0.svg) | [1-9-whistles-down-posterior-0.wav](sounds/P03/1-9-whistles-down-posterior-0.wav) |
-| Posterior draw 2, whistles down (6 whistles) | ![1-9-whistles-down-posterior-1](sounds/P03/1-9-whistles-down-posterior-1.svg) | [1-9-whistles-down-posterior-1.wav](sounds/P03/1-9-whistles-down-posterior-1.wav) |
-| Best fit, whistles up (6 whistles) | ![1-9-whistles-up-fit](sounds/P03/1-9-whistles-up-fit.svg) | [1-9-whistles-up-fit.wav](sounds/P03/1-9-whistles-up-fit.wav) |
+| Stimulus, tone 1 then tone 9 (8 steps clockwise) | ![1-9-stimulus](sounds/P03/1-9-stimulus.svg) | [1-9-stimulus.flac](sounds/P03/1-9-stimulus.flac) |
+| Best fit, harmonic down f0 77.8 to 67.7 Hz | ![1-9-harmonic-down-fit](sounds/P03/1-9-harmonic-down-fit.svg) | [1-9-harmonic-down-fit.flac](sounds/P03/1-9-harmonic-down-fit.flac) |
+| Posterior draw 1, harmonic down f0 77.8 to 67.7 Hz | ![1-9-harmonic-down-posterior-0](sounds/P03/1-9-harmonic-down-posterior-0.svg) | [1-9-harmonic-down-posterior-0.flac](sounds/P03/1-9-harmonic-down-posterior-0.flac) |
+| Posterior draw 2, harmonic down f0 77.8 to 67.7 Hz | ![1-9-harmonic-down-posterior-1](sounds/P03/1-9-harmonic-down-posterior-1.svg) | [1-9-harmonic-down-posterior-1.flac](sounds/P03/1-9-harmonic-down-posterior-1.flac) |
+| Best fit, harmonic up f0 77.8 to 135.5 Hz | ![1-9-harmonic-up-fit](sounds/P03/1-9-harmonic-up-fit.svg) | [1-9-harmonic-up-fit.flac](sounds/P03/1-9-harmonic-up-fit.flac) |
+| Posterior draw 1, harmonic up f0 77.8 to 135.5 Hz | ![1-9-harmonic-up-posterior-0](sounds/P03/1-9-harmonic-up-posterior-0.svg) | [1-9-harmonic-up-posterior-0.flac](sounds/P03/1-9-harmonic-up-posterior-0.flac) |
+| Posterior draw 2, harmonic up f0 77.8 to 135.5 Hz | ![1-9-harmonic-up-posterior-1](sounds/P03/1-9-harmonic-up-posterior-1.svg) | [1-9-harmonic-up-posterior-1.flac](sounds/P03/1-9-harmonic-up-posterior-1.flac) |
+| Best fit, whistles down (6 whistles) | ![1-9-whistles-down-fit](sounds/P03/1-9-whistles-down-fit.svg) | [1-9-whistles-down-fit.flac](sounds/P03/1-9-whistles-down-fit.flac) |
+| Posterior draw 1, whistles down (6 whistles) | ![1-9-whistles-down-posterior-0](sounds/P03/1-9-whistles-down-posterior-0.svg) | [1-9-whistles-down-posterior-0.flac](sounds/P03/1-9-whistles-down-posterior-0.flac) |
+| Posterior draw 2, whistles down (6 whistles) | ![1-9-whistles-down-posterior-1](sounds/P03/1-9-whistles-down-posterior-1.svg) | [1-9-whistles-down-posterior-1.flac](sounds/P03/1-9-whistles-down-posterior-1.flac) |
+| Best fit, whistles up (6 whistles) | ![1-9-whistles-up-fit](sounds/P03/1-9-whistles-up-fit.svg) | [1-9-whistles-up-fit.flac](sounds/P03/1-9-whistles-up-fit.flac) |
 
 ### Prior draws
 
@@ -215,14 +215,14 @@ Whistles:
 
 | Prior draw | Harmonic | Whistles |
 | --- | --- | --- |
-| Seed 0 | [prior-harmonic-0.wav](sounds/P03/prior-harmonic-0.wav) | [prior-whistles-0.wav](sounds/P03/prior-whistles-0.wav) (turned down 22.0 dB) |
-| Seed 1 | [prior-harmonic-1.wav](sounds/P03/prior-harmonic-1.wav) | [prior-whistles-1.wav](sounds/P03/prior-whistles-1.wav) (turned down 16.0 dB) |
-| Seed 2 | [prior-harmonic-2.wav](sounds/P03/prior-harmonic-2.wav) (turned down 4.5 dB) | [prior-whistles-2.wav](sounds/P03/prior-whistles-2.wav) (turned down 8.1 dB) |
+| Seed 0 | [prior-harmonic-0.flac](sounds/P03/prior-harmonic-0.flac) | [prior-whistles-0.flac](sounds/P03/prior-whistles-0.flac) (turned down 22.0 dB) |
+| Seed 1 | [prior-harmonic-1.flac](sounds/P03/prior-harmonic-1.flac) | [prior-whistles-1.flac](sounds/P03/prior-whistles-1.flac) (turned down 16.0 dB) |
+| Seed 2 | [prior-harmonic-2.flac](sounds/P03/prior-harmonic-2.flac) (turned down 4.5 dB) | [prior-whistles-2.flac](sounds/P03/prior-whistles-2.flac) (turned down 8.1 dB) |
 
 Made by `tools/samples/shepard_pair_samples.py` (`--priors`, then one
 process per pair and hypothesis family; 13 to 38 min each on one thread of
 the cloud machine, several at a time on four cores) and
-`tools/samples/listen_tables.py P03` for the tables. 1.2 MB in all.
+`tools/samples/listen_tables.py P03` for the tables. 0.6 MB in all.
 
 ## What it says
 

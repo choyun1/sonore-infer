@@ -9,8 +9,6 @@ the one-stream fit with ``--steps 15000 --tolerance 0.5`` and the two-stream
 fit with 300 steps), writes into ``results/sounds/C02/``:
 
 - the stimulus (with ``--hypothesis one`` only);
-  (every WAV file of these ends 0.1 s after the last tone; the pictures show
-  the whole 3.1 s, and no fitted or drawn scene has sound after that point);
 - the best fit, and for two streams each stream alone;
 - ``--posterior-draws`` scenes picked by importance weight from the
   variational evidence's importance draws (V4);
@@ -59,9 +57,7 @@ def main():
     parser.add_argument("--out", type=Path, default=REPO / "results" / "sounds" / "C02")
     args = parser.parse_args()
     cochleagram = FFTCochleagram()
-    # WAV files end 0.1 s after the last tone (design listening-samples V6, size budget)
-    last_end = max(onset for onset, _ in ab.tone_onsets(args.interval, lead=ca.LEAD)) + ab.TONE_DURATION
-    listening = Listening(args.out, cochleagram, int(ab.FS), LOW_DB, HIGH_DB, sound_end=last_end + 0.1)
+    listening = Listening(args.out, cochleagram, int(ab.FS), LOW_DB, HIGH_DB)
     scenes = {name: scene for name, scene, _ in ca.hypotheses(args.semitones, args.interval, True)}
     if args.priors:
         listening.prior_sheet("one", scenes["one"])

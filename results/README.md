@@ -42,7 +42,7 @@ Conventions on every page:
   ([listening-samples](../docs/design/listening-samples.md), V1 to V8): for
   two or three of its stimuli, the stimulus, each hypothesis's best fit
   (and each source alone), two posterior draws per hypothesis, and 12 prior
-  draws per hypothesis, each as a WAV file with its cochleagram. Files are
+  draws per hypothesis, each as a FLAC file (lossless) with its cochleagram. Files are
   in [`sounds/`](sounds/), one folder per experiment, made by a script in
   `tools/samples/`, at one fixed gain, so loudness differences are the
   model's level differences. Pages are being given this section family by

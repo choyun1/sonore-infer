@@ -88,7 +88,7 @@ likelihood compares band energy (`BlockPower`: 39 bands from 20 to
 of sonore's level units, colored from dark purple at −10 dB to yellow at
 55 dB, the same on every picture. The three stimuli peak at 39 to 50 dB,
 so the scale reaches the model's floor (band energy more than 60 dB below
-the sound's peak counts as the floor). Every sound is a 16-bit WAV file at
+the sound's peak counts as the floor). Every sound is a 16-bit FLAC file (lossless) at
 20 kHz at one fixed gain for all files (an amplitude of 200 in sonore's
 units is full scale), so loudness differences are the model's level
 differences. On the project website each link has a player.
@@ -135,11 +135,11 @@ over all 90. All numbers are in the manifests in
 
 | Sound | Band energy | Listen |
 | --- | --- | --- |
-| Stimulus, RT60 0.2 s | ![rt0.2-stimulus](sounds/R01/rt0.2-stimulus.svg) | [rt0.2-stimulus.wav](sounds/R01/rt0.2-stimulus.wav) |
-| Best fit in a room of RT60 0.195 s | ![rt0.2-fit](sounds/R01/rt0.2-fit.svg) | [rt0.2-fit.wav](sounds/R01/rt0.2-fit.wav) |
-| Best fit: the source alone (dry) | ![rt0.2-fit-source](sounds/R01/rt0.2-fit-source.svg) | [rt0.2-fit-source.wav](sounds/R01/rt0.2-fit-source.wav) |
-| Posterior draw 1: RT60 point 0.187 s, levels from its Laplace Gaussian | ![rt0.2-posterior-0](sounds/R01/rt0.2-posterior-0.svg) | [rt0.2-posterior-0.wav](sounds/R01/rt0.2-posterior-0.wav) |
-| Posterior draw 2: RT60 point 0.191 s, levels from its Laplace Gaussian | ![rt0.2-posterior-1](sounds/R01/rt0.2-posterior-1.svg) | [rt0.2-posterior-1.wav](sounds/R01/rt0.2-posterior-1.wav) |
+| Stimulus, RT60 0.2 s | ![rt0.2-stimulus](sounds/R01/rt0.2-stimulus.svg) | [rt0.2-stimulus.flac](sounds/R01/rt0.2-stimulus.flac) |
+| Best fit in a room of RT60 0.195 s | ![rt0.2-fit](sounds/R01/rt0.2-fit.svg) | [rt0.2-fit.flac](sounds/R01/rt0.2-fit.flac) |
+| Best fit: the source alone (dry) | ![rt0.2-fit-source](sounds/R01/rt0.2-fit-source.svg) | [rt0.2-fit-source.flac](sounds/R01/rt0.2-fit-source.flac) |
+| Posterior draw 1: RT60 point 0.187 s, levels from its Laplace Gaussian | ![rt0.2-posterior-0](sounds/R01/rt0.2-posterior-0.svg) | [rt0.2-posterior-0.flac](sounds/R01/rt0.2-posterior-0.flac) |
+| Posterior draw 2: RT60 point 0.191 s, levels from its Laplace Gaussian | ![rt0.2-posterior-1](sounds/R01/rt0.2-posterior-1.svg) | [rt0.2-posterior-1.flac](sounds/R01/rt0.2-posterior-1.flac) |
 
 
 ### True RT60 0.4 s
@@ -147,11 +147,11 @@ over all 90. All numbers are in the manifests in
 
 | Sound | Band energy | Listen |
 | --- | --- | --- |
-| Stimulus, RT60 0.4 s | ![rt0.4-stimulus](sounds/R01/rt0.4-stimulus.svg) | [rt0.4-stimulus.wav](sounds/R01/rt0.4-stimulus.wav) |
-| Best fit in a room of RT60 0.391 s | ![rt0.4-fit](sounds/R01/rt0.4-fit.svg) | [rt0.4-fit.wav](sounds/R01/rt0.4-fit.wav) |
-| Best fit: the source alone (dry) | ![rt0.4-fit-source](sounds/R01/rt0.4-fit-source.svg) | [rt0.4-fit-source.wav](sounds/R01/rt0.4-fit-source.wav) |
-| Posterior draw 1: RT60 point 0.391 s, levels from its Laplace Gaussian | ![rt0.4-posterior-0](sounds/R01/rt0.4-posterior-0.svg) | [rt0.4-posterior-0.wav](sounds/R01/rt0.4-posterior-0.wav) |
-| Posterior draw 2: RT60 point 0.391 s, levels from its Laplace Gaussian | ![rt0.4-posterior-1](sounds/R01/rt0.4-posterior-1.svg) | [rt0.4-posterior-1.wav](sounds/R01/rt0.4-posterior-1.wav) |
+| Stimulus, RT60 0.4 s | ![rt0.4-stimulus](sounds/R01/rt0.4-stimulus.svg) | [rt0.4-stimulus.flac](sounds/R01/rt0.4-stimulus.flac) |
+| Best fit in a room of RT60 0.391 s | ![rt0.4-fit](sounds/R01/rt0.4-fit.svg) | [rt0.4-fit.flac](sounds/R01/rt0.4-fit.flac) |
+| Best fit: the source alone (dry) | ![rt0.4-fit-source](sounds/R01/rt0.4-fit-source.svg) | [rt0.4-fit-source.flac](sounds/R01/rt0.4-fit-source.flac) |
+| Posterior draw 1: RT60 point 0.391 s, levels from its Laplace Gaussian | ![rt0.4-posterior-0](sounds/R01/rt0.4-posterior-0.svg) | [rt0.4-posterior-0.flac](sounds/R01/rt0.4-posterior-0.flac) |
+| Posterior draw 2: RT60 point 0.391 s, levels from its Laplace Gaussian | ![rt0.4-posterior-1](sounds/R01/rt0.4-posterior-1.svg) | [rt0.4-posterior-1.flac](sounds/R01/rt0.4-posterior-1.flac) |
 
 
 ### True RT60 0.8 s
@@ -159,11 +159,11 @@ over all 90. All numbers are in the manifests in
 
 | Sound | Band energy | Listen |
 | --- | --- | --- |
-| Stimulus, RT60 0.8 s | ![rt0.8-stimulus](sounds/R01/rt0.8-stimulus.svg) | [rt0.8-stimulus.wav](sounds/R01/rt0.8-stimulus.wav) |
-| Best fit in a room of RT60 0.808 s | ![rt0.8-fit](sounds/R01/rt0.8-fit.svg) | [rt0.8-fit.wav](sounds/R01/rt0.8-fit.wav) |
-| Best fit: the source alone (dry) | ![rt0.8-fit-source](sounds/R01/rt0.8-fit-source.svg) | [rt0.8-fit-source.wav](sounds/R01/rt0.8-fit-source.wav) |
-| Posterior draw 1: RT60 point 0.795 s, levels from its Laplace Gaussian | ![rt0.8-posterior-0](sounds/R01/rt0.8-posterior-0.svg) | [rt0.8-posterior-0.wav](sounds/R01/rt0.8-posterior-0.wav) |
-| Posterior draw 2: RT60 point 0.800 s, levels from its Laplace Gaussian | ![rt0.8-posterior-1](sounds/R01/rt0.8-posterior-1.svg) | [rt0.8-posterior-1.wav](sounds/R01/rt0.8-posterior-1.wav) |
+| Stimulus, RT60 0.8 s | ![rt0.8-stimulus](sounds/R01/rt0.8-stimulus.svg) | [rt0.8-stimulus.flac](sounds/R01/rt0.8-stimulus.flac) |
+| Best fit in a room of RT60 0.808 s | ![rt0.8-fit](sounds/R01/rt0.8-fit.svg) | [rt0.8-fit.flac](sounds/R01/rt0.8-fit.flac) |
+| Best fit: the source alone (dry) | ![rt0.8-fit-source](sounds/R01/rt0.8-fit-source.svg) | [rt0.8-fit-source.flac](sounds/R01/rt0.8-fit-source.flac) |
+| Posterior draw 1: RT60 point 0.795 s, levels from its Laplace Gaussian | ![rt0.8-posterior-0](sounds/R01/rt0.8-posterior-0.svg) | [rt0.8-posterior-0.flac](sounds/R01/rt0.8-posterior-0.flac) |
+| Posterior draw 2: RT60 point 0.800 s, levels from its Laplace Gaussian | ![rt0.8-posterior-1](sounds/R01/rt0.8-posterior-1.svg) | [rt0.8-posterior-1.flac](sounds/R01/rt0.8-posterior-1.flac) |
 
 ### Prior draws
 
@@ -180,13 +180,13 @@ clipping; the other two sounds were not.
 
 | Prior draw | Listen |
 | --- | --- |
-| Seed 0: RT60 0.40 s, band correlation 3.1 ERB, time correlation 51 ms, sd 19.5 dB (turned down 8.5 dB) | [prior-0.wav](sounds/R01/prior-0.wav) |
-| Seed 1: RT60 0.47 s, band correlation 3.9 ERB, time correlation 433 ms, sd 6.2 dB | [prior-1.wav](sounds/R01/prior-1.wav) |
-| Seed 2: RT60 0.42 s, band correlation 18.1 ERB, time correlation 60 ms, sd 11.9 dB | [prior-2.wav](sounds/R01/prior-2.wav) |
+| Seed 0: RT60 0.40 s, band correlation 3.1 ERB, time correlation 51 ms, sd 19.5 dB (turned down 8.5 dB) | [prior-0.flac](sounds/R01/prior-0.flac) |
+| Seed 1: RT60 0.47 s, band correlation 3.9 ERB, time correlation 433 ms, sd 6.2 dB | [prior-1.flac](sounds/R01/prior-1.flac) |
+| Seed 2: RT60 0.42 s, band correlation 18.1 ERB, time correlation 60 ms, sd 11.9 dB | [prior-2.flac](sounds/R01/prior-2.flac) |
 
 Made by `tools/samples/source_room_samples.py` (`--priors`, then `--rt60`
 0.2, 0.4 and 0.8; 11 to 12 min each on one thread of the cloud machine)
-and `tools/samples/listen_tables.py R01` for the tables. 1.2 MB in all.
+and `tools/samples/listen_tables.py R01` for the tables. 0.5 MB in all.
 
 ## What it says
 

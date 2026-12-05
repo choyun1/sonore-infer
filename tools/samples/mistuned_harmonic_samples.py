@@ -13,7 +13,7 @@ above A05's threshold of 8.2%), writes into ``results/sounds/A05/``:
 - for each hypothesis, seeds 0 to 11 of its prior as one sheet of pictures,
   the first 3 also as sounds (V3);
 
-each as a WAV file and an SVG picture of its cochleagram, and
+each as a FLAC file and an SVG picture of its cochleagram, and
 ``manifest.txt``: one line per sound with its file, what it is, and the dB
 it was turned down to fit full scale, and comment lines with each stimulus's
 log odds and each hypothesis's effective sample size.

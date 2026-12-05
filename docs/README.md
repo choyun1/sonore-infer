@@ -7,7 +7,7 @@ number (for example "design C3 (B)"). Every document, design or
 results, follows the [writing rule](#writing-rule-every-claim-says-what-it-means) below.
 A design document that introduces an experiment also has a **Stimuli**
 section: each stimulus it will use (or, for a sweep, both ends and one in
-the middle) as a WAV file and a cochleagram, made with
+the middle) as a FLAC file and a cochleagram, made with
 `tools/samples/preview_stimulus.py`, and the experiment is not run until Cho
 has listened to them and said they are right
 ([listening-samples V9](design/listening-samples.md#v9-listening-before-a-run)).

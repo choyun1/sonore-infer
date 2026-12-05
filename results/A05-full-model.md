@@ -61,7 +61,7 @@ cochleagram: the model's own time-frequency picture of it (64 channels from
 experiment), which is what the likelihood compares with the stimulus's. Colors
 run from dark purple at 20 dB (the cochleagram's floor: anything at or below
 it is invisible to the model) to yellow at 80 dB, the same on every picture.
-Every sound is a 16-bit WAV file at the model's 20 kHz sampling rate, written
+Every sound is a 16-bit FLAC file (lossless compression: the same samples as a WAV file, about a tenth of the size) at the model's 20 kHz sampling rate, written
 at one fixed gain, so loudness differences between files are the model's
 level differences; a file is turned down only if it would otherwise clip, and
 the caption says by how much. On GitHub the links download the files; on the
@@ -93,15 +93,15 @@ Log posterior odds of two sources over one, Laplace estimate: −20.6 (the model
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus | ![200-h1-0pct-stimulus](sounds/A05/200-h1-0pct-stimulus.svg) | [200-h1-0pct-stimulus.wav](sounds/A05/200-h1-0pct-stimulus.wav) |
-| One source: best fit | ![200-h1-0pct-one-fit](sounds/A05/200-h1-0pct-one-fit.svg) | [200-h1-0pct-one-fit.wav](sounds/A05/200-h1-0pct-one-fit.wav) |
-| One source: posterior draw 1 | ![200-h1-0pct-one-posterior-0](sounds/A05/200-h1-0pct-one-posterior-0.svg) | [200-h1-0pct-one-posterior-0.wav](sounds/A05/200-h1-0pct-one-posterior-0.wav) |
-| One source: posterior draw 2 | ![200-h1-0pct-one-posterior-1](sounds/A05/200-h1-0pct-one-posterior-1.svg) | [200-h1-0pct-one-posterior-1.wav](sounds/A05/200-h1-0pct-one-posterior-1.wav) |
-| Harmonic plus whistle: best fit | ![200-h1-0pct-two-fit](sounds/A05/200-h1-0pct-two-fit.svg) | [200-h1-0pct-two-fit.wav](sounds/A05/200-h1-0pct-two-fit.wav) |
-| Harmonic plus whistle: the harmonic source alone | ![200-h1-0pct-two-fit-h0](sounds/A05/200-h1-0pct-two-fit-h0.svg) | [200-h1-0pct-two-fit-h0.wav](sounds/A05/200-h1-0pct-two-fit-h0.wav) |
-| Harmonic plus whistle: the whistle alone | ![200-h1-0pct-two-fit-w0](sounds/A05/200-h1-0pct-two-fit-w0.svg) | [200-h1-0pct-two-fit-w0.wav](sounds/A05/200-h1-0pct-two-fit-w0.wav) |
-| Harmonic plus whistle: posterior draw 1 | ![200-h1-0pct-two-posterior-0](sounds/A05/200-h1-0pct-two-posterior-0.svg) | [200-h1-0pct-two-posterior-0.wav](sounds/A05/200-h1-0pct-two-posterior-0.wav) |
-| Harmonic plus whistle: posterior draw 2 | ![200-h1-0pct-two-posterior-1](sounds/A05/200-h1-0pct-two-posterior-1.svg) | [200-h1-0pct-two-posterior-1.wav](sounds/A05/200-h1-0pct-two-posterior-1.wav) |
+| Stimulus | ![200-h1-0pct-stimulus](sounds/A05/200-h1-0pct-stimulus.svg) | [200-h1-0pct-stimulus.flac](sounds/A05/200-h1-0pct-stimulus.flac) |
+| One source: best fit | ![200-h1-0pct-one-fit](sounds/A05/200-h1-0pct-one-fit.svg) | [200-h1-0pct-one-fit.flac](sounds/A05/200-h1-0pct-one-fit.flac) |
+| One source: posterior draw 1 | ![200-h1-0pct-one-posterior-0](sounds/A05/200-h1-0pct-one-posterior-0.svg) | [200-h1-0pct-one-posterior-0.flac](sounds/A05/200-h1-0pct-one-posterior-0.flac) |
+| One source: posterior draw 2 | ![200-h1-0pct-one-posterior-1](sounds/A05/200-h1-0pct-one-posterior-1.svg) | [200-h1-0pct-one-posterior-1.flac](sounds/A05/200-h1-0pct-one-posterior-1.flac) |
+| Harmonic plus whistle: best fit | ![200-h1-0pct-two-fit](sounds/A05/200-h1-0pct-two-fit.svg) | [200-h1-0pct-two-fit.flac](sounds/A05/200-h1-0pct-two-fit.flac) |
+| Harmonic plus whistle: the harmonic source alone | ![200-h1-0pct-two-fit-h0](sounds/A05/200-h1-0pct-two-fit-h0.svg) | [200-h1-0pct-two-fit-h0.flac](sounds/A05/200-h1-0pct-two-fit-h0.flac) |
+| Harmonic plus whistle: the whistle alone | ![200-h1-0pct-two-fit-w0](sounds/A05/200-h1-0pct-two-fit-w0.svg) | [200-h1-0pct-two-fit-w0.flac](sounds/A05/200-h1-0pct-two-fit-w0.flac) |
+| Harmonic plus whistle: posterior draw 1 | ![200-h1-0pct-two-posterior-0](sounds/A05/200-h1-0pct-two-posterior-0.svg) | [200-h1-0pct-two-posterior-0.flac](sounds/A05/200-h1-0pct-two-posterior-0.flac) |
+| Harmonic plus whistle: posterior draw 2 | ![200-h1-0pct-two-posterior-1](sounds/A05/200-h1-0pct-two-posterior-1.svg) | [200-h1-0pct-two-posterior-1.flac](sounds/A05/200-h1-0pct-two-posterior-1.flac) |
 
 #### 200 Hz, harmonic 1 mistuned by 8% (8% of f0, at A05's threshold of 8.2%)
 
@@ -109,15 +109,15 @@ Log posterior odds of two sources over one, Laplace estimate: −0.8 (the model 
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus | ![200-h1-8pct-stimulus](sounds/A05/200-h1-8pct-stimulus.svg) | [200-h1-8pct-stimulus.wav](sounds/A05/200-h1-8pct-stimulus.wav) |
-| One source: best fit | ![200-h1-8pct-one-fit](sounds/A05/200-h1-8pct-one-fit.svg) | [200-h1-8pct-one-fit.wav](sounds/A05/200-h1-8pct-one-fit.wav) |
-| One source: posterior draw 1 | ![200-h1-8pct-one-posterior-0](sounds/A05/200-h1-8pct-one-posterior-0.svg) | [200-h1-8pct-one-posterior-0.wav](sounds/A05/200-h1-8pct-one-posterior-0.wav) |
-| One source: posterior draw 2 | ![200-h1-8pct-one-posterior-1](sounds/A05/200-h1-8pct-one-posterior-1.svg) | [200-h1-8pct-one-posterior-1.wav](sounds/A05/200-h1-8pct-one-posterior-1.wav) |
-| Harmonic plus whistle: best fit | ![200-h1-8pct-two-fit](sounds/A05/200-h1-8pct-two-fit.svg) | [200-h1-8pct-two-fit.wav](sounds/A05/200-h1-8pct-two-fit.wav) |
-| Harmonic plus whistle: the harmonic source alone | ![200-h1-8pct-two-fit-h0](sounds/A05/200-h1-8pct-two-fit-h0.svg) | [200-h1-8pct-two-fit-h0.wav](sounds/A05/200-h1-8pct-two-fit-h0.wav) |
-| Harmonic plus whistle: the whistle alone | ![200-h1-8pct-two-fit-w0](sounds/A05/200-h1-8pct-two-fit-w0.svg) | [200-h1-8pct-two-fit-w0.wav](sounds/A05/200-h1-8pct-two-fit-w0.wav) |
-| Harmonic plus whistle: posterior draw 1 | ![200-h1-8pct-two-posterior-0](sounds/A05/200-h1-8pct-two-posterior-0.svg) | [200-h1-8pct-two-posterior-0.wav](sounds/A05/200-h1-8pct-two-posterior-0.wav) |
-| Harmonic plus whistle: posterior draw 2 | ![200-h1-8pct-two-posterior-1](sounds/A05/200-h1-8pct-two-posterior-1.svg) | [200-h1-8pct-two-posterior-1.wav](sounds/A05/200-h1-8pct-two-posterior-1.wav) |
+| Stimulus | ![200-h1-8pct-stimulus](sounds/A05/200-h1-8pct-stimulus.svg) | [200-h1-8pct-stimulus.flac](sounds/A05/200-h1-8pct-stimulus.flac) |
+| One source: best fit | ![200-h1-8pct-one-fit](sounds/A05/200-h1-8pct-one-fit.svg) | [200-h1-8pct-one-fit.flac](sounds/A05/200-h1-8pct-one-fit.flac) |
+| One source: posterior draw 1 | ![200-h1-8pct-one-posterior-0](sounds/A05/200-h1-8pct-one-posterior-0.svg) | [200-h1-8pct-one-posterior-0.flac](sounds/A05/200-h1-8pct-one-posterior-0.flac) |
+| One source: posterior draw 2 | ![200-h1-8pct-one-posterior-1](sounds/A05/200-h1-8pct-one-posterior-1.svg) | [200-h1-8pct-one-posterior-1.flac](sounds/A05/200-h1-8pct-one-posterior-1.flac) |
+| Harmonic plus whistle: best fit | ![200-h1-8pct-two-fit](sounds/A05/200-h1-8pct-two-fit.svg) | [200-h1-8pct-two-fit.flac](sounds/A05/200-h1-8pct-two-fit.flac) |
+| Harmonic plus whistle: the harmonic source alone | ![200-h1-8pct-two-fit-h0](sounds/A05/200-h1-8pct-two-fit-h0.svg) | [200-h1-8pct-two-fit-h0.flac](sounds/A05/200-h1-8pct-two-fit-h0.flac) |
+| Harmonic plus whistle: the whistle alone | ![200-h1-8pct-two-fit-w0](sounds/A05/200-h1-8pct-two-fit-w0.svg) | [200-h1-8pct-two-fit-w0.flac](sounds/A05/200-h1-8pct-two-fit-w0.flac) |
+| Harmonic plus whistle: posterior draw 1 | ![200-h1-8pct-two-posterior-0](sounds/A05/200-h1-8pct-two-posterior-0.svg) | [200-h1-8pct-two-posterior-0.flac](sounds/A05/200-h1-8pct-two-posterior-0.flac) |
+| Harmonic plus whistle: posterior draw 2 | ![200-h1-8pct-two-posterior-1](sounds/A05/200-h1-8pct-two-posterior-1.svg) | [200-h1-8pct-two-posterior-1.flac](sounds/A05/200-h1-8pct-two-posterior-1.flac) |
 
 #### 200 Hz, harmonic 1 mistuned by 20% (20% of f0, well above the threshold)
 
@@ -125,15 +125,15 @@ Log posterior odds of two sources over one, Laplace estimate: 117.0 (the model f
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |
-| Stimulus | ![200-h1-20pct-stimulus](sounds/A05/200-h1-20pct-stimulus.svg) | [200-h1-20pct-stimulus.wav](sounds/A05/200-h1-20pct-stimulus.wav) |
-| One source: best fit | ![200-h1-20pct-one-fit](sounds/A05/200-h1-20pct-one-fit.svg) | [200-h1-20pct-one-fit.wav](sounds/A05/200-h1-20pct-one-fit.wav) |
-| One source: posterior draw 1 | ![200-h1-20pct-one-posterior-0](sounds/A05/200-h1-20pct-one-posterior-0.svg) | [200-h1-20pct-one-posterior-0.wav](sounds/A05/200-h1-20pct-one-posterior-0.wav) |
-| One source: posterior draw 2 | ![200-h1-20pct-one-posterior-1](sounds/A05/200-h1-20pct-one-posterior-1.svg) | [200-h1-20pct-one-posterior-1.wav](sounds/A05/200-h1-20pct-one-posterior-1.wav) |
-| Harmonic plus whistle: best fit | ![200-h1-20pct-two-fit](sounds/A05/200-h1-20pct-two-fit.svg) | [200-h1-20pct-two-fit.wav](sounds/A05/200-h1-20pct-two-fit.wav) |
-| Harmonic plus whistle: the harmonic source alone | ![200-h1-20pct-two-fit-h0](sounds/A05/200-h1-20pct-two-fit-h0.svg) | [200-h1-20pct-two-fit-h0.wav](sounds/A05/200-h1-20pct-two-fit-h0.wav) |
-| Harmonic plus whistle: the whistle alone | ![200-h1-20pct-two-fit-w0](sounds/A05/200-h1-20pct-two-fit-w0.svg) | [200-h1-20pct-two-fit-w0.wav](sounds/A05/200-h1-20pct-two-fit-w0.wav) |
-| Harmonic plus whistle: posterior draw 1 | ![200-h1-20pct-two-posterior-0](sounds/A05/200-h1-20pct-two-posterior-0.svg) | [200-h1-20pct-two-posterior-0.wav](sounds/A05/200-h1-20pct-two-posterior-0.wav) |
-| Harmonic plus whistle: posterior draw 2 | ![200-h1-20pct-two-posterior-1](sounds/A05/200-h1-20pct-two-posterior-1.svg) | [200-h1-20pct-two-posterior-1.wav](sounds/A05/200-h1-20pct-two-posterior-1.wav) |
+| Stimulus | ![200-h1-20pct-stimulus](sounds/A05/200-h1-20pct-stimulus.svg) | [200-h1-20pct-stimulus.flac](sounds/A05/200-h1-20pct-stimulus.flac) |
+| One source: best fit | ![200-h1-20pct-one-fit](sounds/A05/200-h1-20pct-one-fit.svg) | [200-h1-20pct-one-fit.flac](sounds/A05/200-h1-20pct-one-fit.flac) |
+| One source: posterior draw 1 | ![200-h1-20pct-one-posterior-0](sounds/A05/200-h1-20pct-one-posterior-0.svg) | [200-h1-20pct-one-posterior-0.flac](sounds/A05/200-h1-20pct-one-posterior-0.flac) |
+| One source: posterior draw 2 | ![200-h1-20pct-one-posterior-1](sounds/A05/200-h1-20pct-one-posterior-1.svg) | [200-h1-20pct-one-posterior-1.flac](sounds/A05/200-h1-20pct-one-posterior-1.flac) |
+| Harmonic plus whistle: best fit | ![200-h1-20pct-two-fit](sounds/A05/200-h1-20pct-two-fit.svg) | [200-h1-20pct-two-fit.flac](sounds/A05/200-h1-20pct-two-fit.flac) |
+| Harmonic plus whistle: the harmonic source alone | ![200-h1-20pct-two-fit-h0](sounds/A05/200-h1-20pct-two-fit-h0.svg) | [200-h1-20pct-two-fit-h0.flac](sounds/A05/200-h1-20pct-two-fit-h0.flac) |
+| Harmonic plus whistle: the whistle alone | ![200-h1-20pct-two-fit-w0](sounds/A05/200-h1-20pct-two-fit-w0.svg) | [200-h1-20pct-two-fit-w0.flac](sounds/A05/200-h1-20pct-two-fit-w0.flac) |
+| Harmonic plus whistle: posterior draw 1 | ![200-h1-20pct-two-posterior-0](sounds/A05/200-h1-20pct-two-posterior-0.svg) | [200-h1-20pct-two-posterior-0.flac](sounds/A05/200-h1-20pct-two-posterior-0.flac) |
+| Harmonic plus whistle: posterior draw 2 | ![200-h1-20pct-two-posterior-1](sounds/A05/200-h1-20pct-two-posterior-1.svg) | [200-h1-20pct-two-posterior-1.flac](sounds/A05/200-h1-20pct-two-posterior-1.flac) |
 #### Prior draws
 
 Twelve scenes drawn from the prior of each hypothesis, in the stimulus's
@@ -161,9 +161,9 @@ Harmonic plus whistle:
 
 | Prior draw | One source | Harmonic plus whistle |
 | --- | --- | --- |
-| Seed 0 | [prior-one-0.wav](sounds/A05/prior-one-0.wav) | [prior-two-0.wav](sounds/A05/prior-two-0.wav) |
-| Seed 1 | [prior-one-1.wav](sounds/A05/prior-one-1.wav) | [prior-two-1.wav](sounds/A05/prior-two-1.wav) |
-| Seed 2 (turned down 45.7 dB) | [prior-one-2.wav](sounds/A05/prior-one-2.wav) | [prior-two-2.wav](sounds/A05/prior-two-2.wav) |
+| Seed 0 | [prior-one-0.flac](sounds/A05/prior-one-0.flac) | [prior-two-0.flac](sounds/A05/prior-two-0.flac) |
+| Seed 1 | [prior-one-1.flac](sounds/A05/prior-one-1.flac) | [prior-two-1.flac](sounds/A05/prior-two-1.flac) |
+| Seed 2 (turned down 45.7 dB) | [prior-one-2.flac](sounds/A05/prior-one-2.flac) | [prior-two-2.flac](sounds/A05/prior-two-2.flac) |
 
 Made by
 `python tools/samples/mistuned_harmonic_samples.py` (85 s on a cloud

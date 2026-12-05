@@ -1,10 +1,10 @@
-"""Write one stimulus as a WAV file and a cochleagram picture, to listen to before an
+"""Write one stimulus as a FLAC file and a cochleagram picture, to listen to before an
 experiment runs (design listening-samples V9).
 
 The stimulus is made by any function that returns a sonore ``Sound``, named as
 ``module:function``, with keyword arguments given as ``name=value`` (numbers
 are read as numbers, ``true``/``false`` as booleans, anything else as text).
-Writes ``<name>.wav`` and ``<name>.svg`` into ``--out`` with the writers in
+Writes ``<name>.flac`` and ``<name>.svg`` into ``--out`` with the writers in
 ``sound_files.py`` (the fixed gain and dB scale of the listening sections),
 and prints a Markdown table row for the design document.
 
@@ -21,7 +21,7 @@ import importlib
 from pathlib import Path
 
 import torch
-from sound_files import write_spectrogram, write_wav
+from sound_files import write_flac, write_spectrogram
 
 from sonore_infer.cochleagram import Cochleagram, FFTCochleagram
 
@@ -62,12 +62,12 @@ def main():
     cochleagram = (FFTCochleagram if args.cochleagram == "fft" else Cochleagram)(fs=sound.fs)
     level = cochleagram(waveform).numpy()
     times = cochleagram.window_times(waveform.shape[-1])
-    turned_down = write_wav(args.out / f"{args.name}.wav", waveform.numpy(), int(sound.fs))
+    turned_down = write_flac(args.out / f"{args.name}.flac", waveform.numpy(), int(sound.fs))
     write_spectrogram(args.out / f"{args.name}.svg", level, cochleagram.cfs, times, args.low_db, args.high_db)
     call = ", ".join(f"{name}={text}" for name, text in kwargs.items())
     note = f" (turned down {turned_down:.1f} dB)" if turned_down else ""
     name = args.name
-    print(f"| `{function_name}({call})`{note} | ![{name}]({name}.svg) | [{name}.wav]({name}.wav) |")
+    print(f"| `{function_name}({call})`{note} | ![{name}]({name}.svg) | [{name}.flac]({name}.flac) |")
 
 
 if __name__ == "__main__":
