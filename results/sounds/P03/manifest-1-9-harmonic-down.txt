@@ -1,0 +1,5 @@
+# 1-9 harmonic down 77.8->67.7: fit steps 1970, elbo -9583.0, variational -9580.4, structure -2.73, shift -0.286 ERB, 1407 s
+1-9-harmonic-down-fit	best fit, harmonic down 77.8->67.7	0.0
+# 1-9 harmonic down 77.8->67.7: posterior draws picked from 256 variational importance draws, effective sample size 3.1, 1 distinct
+1-9-harmonic-down-posterior-0	posterior draw 0, harmonic down 77.8->67.7	0.0
+1-9-harmonic-down-posterior-1	posterior draw 1, harmonic down 77.8->67.7	0.0

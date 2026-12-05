@@ -42,6 +42,15 @@ killed when a console window closed overnight and were rerun from
 scratch. One of them had been skipped by the runner and was rerun on its
 own; the runner is now fixed.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Sparse harmonic spectra (§1.4), the 30 Hz floor (an option at the time), the threshold floor and dominance (§1.6).
+- P09's listener-noise readout; this is a readout, not a change to the model.
+
+Everything else as the default.
+
 ## Results
 
 **Seed noise in the log odds.** The log odds L of up against down on

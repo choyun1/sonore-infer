@@ -1,6 +1,7 @@
 # Sounds and spectrograms on the results pages — design
 
-Status: **proposed** (2026-12-04), not yet accepted. Decisions are numbered
+Status: **accepted by Cho on 2026-12-04** (V1 to V9 as recommended; see
+the last section). Decisions are numbered
 V1 to V9 (V9 added the same day at Cho's request). A pilot built as recommended is on the
 [A05 page](../../results/A05-full-model.md#listen); nothing else is built.
 AI-assisted (Claude); code as of `8c3f772`.
@@ -21,15 +22,15 @@ next to it. **[estimate]**: my estimate, with its basis.
 
 ## Decisions at a glance
 
-| Decision | Recommendation |
+| Decision | Accepted |
 |---|---|
 | V1. What each page gives | (A) For a few stimuli of the experiment: the stimulus; per hypothesis, the best-fit scene and each of its sources alone; per hypothesis, two posterior draws. Once per page: prior draws of each hypothesis |
 | V2. Which spectrogram | (A) The model's own cochleagram (the representation its likelihood compares), on one dB scale per page |
 | V3. Which prior draws, and how many | (A) Seeds 0 to 11, none chosen, as one sheet of 12 pictures, the first 3 also as sounds; draws that cannot be rendered are named, not replaced |
 | V4. Posterior draws | (B) Resampled from the importance-sampling proposal by its weights, with the effective sample size stated |
 | V5. Which stimuli | (A) Two or three per page: on either side of the page's threshold or decision boundary, and at it |
-| V6. Sound files and level | (A) 16-bit mono WAV at the model's sampling rate, one fixed gain for every file; a file that would clip is turned down and the page says by how much |
-| V7. How the page shows them | (A) A "Listen" section of Markdown tables (sound, picture, link to the WAV file); the website adds a player to each link |
+| V6. Sound files and level | (A) 16-bit mono WAV at the model's sampling rate (FLAC since 2026-12-05, see the amendment under V6), one fixed gain for every file; a file that would clip is turned down and the page says by how much |
+| V7. How the page shows them | (A) A "Listen" section of Markdown tables (sound, picture, link to the sound file); the website adds a player to each link |
 | V8. Rollout | (A) After A05 is reviewed, one page per model family next, then the rest family by family; fitted parameters saved by the experiment scripts from now on |
 | V9. Listening before a run | (A) Every new experiment's design document carries its stimuli as sounds and cochleagrams, and the experiment is not run until Cho has listened to them and said so |
 
@@ -135,6 +136,14 @@ parameters.
   same draw, and the page says so.
 - (C) No posterior draws; best fits only.
 
+*Implementation note (2026-12-04, after acceptance).* The pilot drew its
+own 128 proposals. The scripts now pick from the evidence estimate's own
+importance draws, which `log_evidence` and `variational_evidence` return
+with their log weights, so the picked draws are exactly ones the page's
+estimate used, and a page with variational evidence picks from the
+variational proposal. A05 rerun this way: effective sample sizes 1.1 to
+10.6 of 128 [measured, `results/sounds/A05/manifest.txt`].
+
 ## V5. Which stimuli
 
 - **(A) Two or three per page** (recommended), chosen by the page's own
@@ -172,14 +181,30 @@ durations]. Recommended budget: at most 1 MB per page, met by fewer
 stimuli or shorter excerpts where needed, and about 30 MB for all pages
 [estimate, 37 pages]. results/data is 18 MB now.
 
+**Amendment, 2026-12-05: FLAC instead of WAV.** The first rollout (PR
+#126) went over the budget on the long stimuli: C02 (3.1 s sequences)
+2.9 MB with the silence after the last tone cut, N03 (7.41 s) 4.6 MB.
+Cho asked whether compression was available. FLAC is lossless: it stores
+the same 16-bit samples as the WAV file, so it does not have option (C)'s
+problem of altering what the ear test listens for. Measured on the files
+then committed, FLAC is a tenth to a fifteenth of WAV's size (C02 2.39 MB
+of WAV to 0.23 MB, N03 4.15 to 0.31 MB, P03 0.82 to 0.13 MB), since these
+sounds are mostly silence and pure tones. Every page so far is now under
+1 MB including its pictures (0.5 to 0.9 MB), with no excerpts: C02's
+files are back to the whole 3.1 s. FLAC plays in the website's players in
+current Chrome, Firefox, Edge and Safari; on GitHub the links download the
+file, which common players open. The writer is `write_flac` in
+`tools/samples/sound_files.py`, using soundfile (libsndfile), which sonore
+already requires. Gain, clipping rule and sampling rate are unchanged.
+
 ## V7. How the page shows them
 
 - **(A) A "Listen" section, after Plots** (recommended): per stimulus, a
   Markdown table with one row per sound: what it is, its cochleagram, and a
-  plain link to its WAV file. GitHub removes audio players from Markdown,
+  plain link to its sound file (FLAC, see V6). GitHub removes audio players from Markdown,
   so on GitHub the links download the files. On the website, a short script
-  (`website/assets/listen.js`) puts a player before every link to a WAV
-  file. Sounds and pictures live in `results/sounds/<ID>/`, with a
+  (`website/assets/listen.js`) puts a player before every link to a FLAC
+  (or WAV) file. Sounds and pictures live in `results/sounds/<ID>/`, with a
   `manifest.txt` listing each file, what it is, and its turn-down.
 - (B) Raw HTML `<audio>` tags in the Markdown. Players on the website
   without a script, but nothing at all on GitHub, and the site build would
@@ -231,10 +256,10 @@ model is fitted to it, instead of after hours of runs on Cho's PC.
   document, and a gate on the run** (recommended). The section has one row
   per stimulus condition that the experiment will use, or, where there are
   many, the conditions at the ends of each swept parameter and one in the
-  middle: the call that makes it, its cochleagram, and its WAV file. The
+  middle: the call that makes it, its cochleagram, and its sound file. The
   files are made with `tools/samples/preview_stimulus.py`, which takes any
   stimulus function that returns a sonore `Sound` and its arguments, and
-  writes the WAV file and the picture with the same gain and dB scale as
+  writes the FLAC file and the picture with the same gain and dB scale as
   the Listen sections (V2, V6). They go in `docs/design/sounds/<document
   name>/`, so the website shows them with a player beside the design
   document. The experiment's thread does not start the runs until Cho has
@@ -249,7 +274,7 @@ An example of the section, for the buildup ABA sequence that O01 uses (4 triplet
 
 | Stimulus | Cochleagram | Listen |
 | --- | --- | --- |
-| `buildup_stimulus(triplets=4, semitones=6)` | ![aba-6st-4triplets](sounds/listening-samples/aba-6st-4triplets.svg) | [aba-6st-4triplets.wav](sounds/listening-samples/aba-6st-4triplets.wav) |
+| `buildup_stimulus(triplets=4, semitones=6)` | ![aba-6st-4triplets](sounds/listening-samples/aba-6st-4triplets.svg) | [aba-6st-4triplets.flac](sounds/listening-samples/aba-6st-4triplets.flac) |
 
 made by
 
@@ -264,4 +289,7 @@ its reply before the run, with the same gate.
 
 ## Accepted
 
-Nothing yet.
+Cho accepted V1 to V9 as recommended on 2026-12-04, after hearing the
+A05 pilot, and merged PR #122. On 2026-12-05 the sound files changed
+from WAV to lossless FLAC after Cho asked about compression (amendment
+under V6).

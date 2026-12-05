@@ -59,6 +59,14 @@ Model as B02: FFT cochleagram with BASS's gain, fixed kernels, likelihood SD
 10 dB. One seed. Cloud CPU (4-core Xeon, 2.1 GHz); several runs shared it,
 so the times are rough.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+
+Everything else as the default.
+
 ## Results
 
 ![One tone against whistles, and the reading heard, by tone; P01 and P05](plots/P05-shepard-one-tone.svg)

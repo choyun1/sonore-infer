@@ -28,6 +28,18 @@ effect, and at what thresholds?
 - Evidence by Laplace and by importance sampling from it (128 samples).
 - Mistuning: the paper's 7 levels (0–50%), plus a 1% grid inside each crossing.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The gammatone cochleagram (§1.7), not the FFT cochleagram.
+- Frequency and level constant over the sound (no trajectories).
+- The harmonic source's and the whistle's onset and duration given (the stimulus's), not inferred.
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+
+Everything else as the default.
+
 ## Results
 
 Thresholds, % of f0 (`data/A01/thresholds.txt`). 1 row left out (unreliable

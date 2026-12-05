@@ -45,6 +45,16 @@ time with one thread each, 52 jobs in 2.9 h. Each job took 9 to 14 min per
 mistuning level, 4.5 to 10 min per two-note hypothesis, and 31 to 45 min per
 ABA hypothesis.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Baseline: dense spectra and the f0 floor at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+- Then each option alone: the 30 Hz floor, or the threshold floor (§1.6).
+- ABA: each GP's $\sigma$ and $\ell$ inferred (`infer_kernel`); the threshold floor only.
+
+Everything else as the default.
+
 ## Results
 
 ![P13: mistuned harmonic, each option alone](plots/P13-earlier-experiments-alone.svg)

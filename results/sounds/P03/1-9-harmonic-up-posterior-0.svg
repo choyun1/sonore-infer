@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 154" width="448" height="308" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<image x="34" y="4" width="184" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAABACAIAAADqJdJKAAAFNElEQVR42u2XiVPbZhDFKU1LJy1Nmg5HjmlI0mBuMJjTB9hYUmnaNE2BAOEm3JQz3LY5wm1Zf3N/K5mkkJGr6aQuM3hmZ+eTD+l9b9++/ZQV/qzzikRWBkoGSgZKBkoGSgbKdYOi3OzPsJKBkoFyPaF83v3/QfmiR/KNVx8ykd2VBljXQyvqD/PKrRH10RIL7elbrXRdfbqilaxrZZtaxZZaHUkfFOXrAfX+rN23gAvn9F2ZAlm6zPhKBsonhqLkT1z45L3ppQGK5lqlzdQHc2IMP65wqT5a1FxrWumG+nCeBS2aJihq0YJaMCUgcKHHS/LJ/Vm1YFL5ZlB9uPCvOvacyJxe02z6w1/1sR9umEaLq43CaMi31968Gwzst7W9Y9GqHLUqh0Rb6CBNUJRvh8L1MXBoldtqTSTsibU37nAJPhZEQDsGaFqg3OwnUhl/2QZCvCrNfKkDMhbnCMrfj2pf9uIlSTJvj0j+bpRWTAcUJXcw1LKHvNWqbfXeTLhhpzV8KJpv2gn591V3JNj2TiteTQsrOb30WOCn44Bmdn/4EFitqqxxBS4BeqkDbSOnV63eVgun2IlWvkmmt1mEvHvtTbsYDJE8Mtu6LXw8WSablrDF0BHvf7yk5I3Tfs63yPRoeRkPqEcNr/XGPr1+UPcM6Y2v9dqxRN1YguwZ1gVfOnylLtrYq1s4yODwjOh1IwnJJhr3ZALnTQuU2ii8+n8+4TgNLHHY5l2qLLbbItVp+SNO6dMBRWW835sR7X/cnma2JoB9B+VPqHdn3qtJuTMmw/lGtwzS/Ek5wd+d5k3CESu3R5Xv31z4MLvzwwtedpeSO3TpVlmX5gKUSqf49tA/wxPpBVuld/wdxyHfvu/5GV85gpI7JIcbNgM3BVPshNaTeDCnFi3KkYh14bQ9K+6IyGo0geAt2aMvS3FE/YDoLnCxwLZQ3BFwownv73H/L6fel/HmLlk09ehNr8zo0dmkPZS6KDhqxxO1bySzRvxkAkBy2a+3BQ+cQMGZaqbljxWLRuWCUb5ilL81KpaMso3zWDOau+P2sq2PtXTG0TbBU8kcebwvzny/nfmfnYjmw4cO3QUyrMeXbkiURIySqGTXrkTxXoJge7ZQMFMeid8r7iidBoEwDFV8QuD9ZA6aTqAgsurZROWiUfWnUTkvfFjIyGWrQknplpEKCn3P11LUZye+X09ZIBco4b5Ul41il77np06gyL8saqG5M44y+K84nul7BOVDjvZQggcWcPZRNWfWeFUyeyLYX/mywd2dQPF3nAQ6jmVLZnGRLftBtmyPABwdQLYvkHfPFTMIKe1HAaUEt3ACBVXBKGRYfk8fuCck10wlqmeSAW2pmrl4P4G+EJprR4Jnl62buotKUGOHUDhOMGXc4+ZTEc28gW5ENMumaFZkAT32FleyBhR+h2IAwbMpEF3NvawuYMFEdQIFP7SYgAaCclNfkTDlXjRjyUhVIM4DMAFenidkbInmuR03AlPppgioYcARFOZLY09yMicPCcPn89k0KjjDJuyhlG/yPB4PdqvlRMILAk6INSVM+R2Nw6pt+pHREfTv4wIsUI8Vci5Tj1BxqsnMWclir9IkMNlH8xKUBnrJtLQjKEULMncKp3khlXeiO2NK3gQDUhZMVhapJzNvciiDisAeBa4zz1rWHGAh9j+ssydHM+jW8D/9YCTVKxlvlFgQQRXwDxTufSHmxrCQedYp3oAeP9nxKm/cfgZ5Ymya6jKM5LRXH6O9hUaM3xOTzFHZtfYfnbb+Ar6V0URYHjQZAAAAAElFTkSuQmCC"/>
+<line x1="31" x2="34" y1="121.4" y2="121.4"/>
+<text x="29" y="123.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="105.0" y2="105.0"/>
+<text x="29" y="107.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="76.0" y2="76.0"/>
+<text x="29" y="78.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="42.7" y2="42.7"/>
+<text x="29" y="45.2" text-anchor="end">3k</text>
+<text x="4" y="68.0" transform="rotate(-90 4 68.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="132" y2="135"/>
+<text x="34.0" y="142" text-anchor="middle">0.0</text>
+<line x1="72.9" x2="72.9" y1="132" y2="135"/>
+<text x="72.9" y="142" text-anchor="middle">0.1</text>
+<line x1="111.9" x2="111.9" y1="132" y2="135"/>
+<text x="111.9" y="142" text-anchor="middle">0.2</text>
+<line x1="150.8" x2="150.8" y1="132" y2="135"/>
+<text x="150.8" y="142" text-anchor="middle">0.3</text>
+<line x1="189.8" x2="189.8" y1="132" y2="135"/>
+<text x="189.8" y="142" text-anchor="middle">0.4</text>
+<text x="218" y="151" text-anchor="end">s</text>
+</svg>

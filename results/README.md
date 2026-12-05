@@ -16,6 +16,11 @@ Conventions on every page:
   [writing rule](../docs/README.md#writing-rule-every-claim-says-what-it-means)
   sets out: it defines its quantities, names what was compared with what
   and by which test, and says what the result means for this project.
+- **Model.** Every page has a Model section listing how its model
+  differs from the default: options turned on, settings changed, and
+  defaults that changed since the run. Every quantity of the default, its
+  distribution and a dependency diagram are in
+  [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance).
 - **Paper values are read by eye** from the paper's figures, unless a page
   says otherwise. No figures are copied here; see the paper for them.
 - **Thresholds** are in % of f0 and use Eqn 2 of the paper, read as
@@ -38,6 +43,15 @@ Conventions on every page:
   Reproduce commands need `--paper-floor` where a tool has it.
 - **Plots** in [`plots/`](plots/) are drawn from those outputs by
   `tools/results_plots.py`; rerun it after changing any output.
+- **Listen.** A page has a Listen section
+  ([listening-samples](../docs/design/listening-samples.md), V1 to V8): for
+  two or three of its stimuli, the stimulus, each hypothesis's best fit
+  (and each source alone), two posterior draws per hypothesis, and 12 prior
+  draws per hypothesis, each as a FLAC file (lossless) with its cochleagram. Files are
+  in [`sounds/`](sounds/), one folder per experiment, made by a script in
+  `tools/samples/`, at one fixed gain, so loudness differences are the
+  model's level differences. Pages are being given this section family by
+  family; [A05](A05-full-model.md#listen) was first.
 
 **Experiment IDs and decision numbers.** Experiment IDs have two digits
 (B01, P10), so file names list in order. The design documents number their

@@ -1,0 +1,25 @@
+fifth-0-stimulus	stimulus, just_fifth 0 ms	0.0
+# fifth-0 one@100: laplace -10060.6, variational -10075.7, structure -2.05, 863 s
+fifth-0-one100-fit	best fit, one@100	0.0
+# fifth-0 one@100: posterior draws picked from 256 variational importance draws, effective sample size 3.4, 2 distinct
+fifth-0-one100-posterior-0	posterior draw 0, one@100	0.0
+fifth-0-one100-posterior-1	posterior draw 1, one@100	0.0
+# fifth-0 two: laplace -9989.8, variational -10007.0, structure -4.54, 467 s
+fifth-0-two-fit	best fit, two	0.0
+fifth-0-two-fit-h0	best fit, two: h0 alone	0.0
+fifth-0-two-fit-h1	best fit, two: h1 alone	0.0
+# fifth-0 two: posterior draws picked from 256 variational importance draws, effective sample size 4.2, 2 distinct
+fifth-0-two-posterior-0	posterior draw 0, two	0.0
+fifth-0-two-posterior-1	posterior draw 1, two	0.0
+# fifth-0 whistles: laplace -10023.9, variational -10044.8, structure -11.99, 585 s
+fifth-0-whistles-fit	best fit, whistles	0.0
+fifth-0-whistles-fit-h0	best fit, whistles: h0 alone	0.0
+fifth-0-whistles-fit-w0	best fit, whistles: w0 alone	0.0
+fifth-0-whistles-fit-w1	best fit, whistles: w1 alone	0.0
+fifth-0-whistles-fit-w2	best fit, whistles: w2 alone	0.0
+fifth-0-whistles-fit-w3	best fit, whistles: w3 alone	0.0
+# fifth-0 whistles: posterior draws picked from 256 variational importance draws, effective sample size 1.8, 2 distinct
+fifth-0-whistles-posterior-0	posterior draw 0, whistles	0.0
+fifth-0-whistles-posterior-1	posterior draw 1, whistles	0.0
+# fifth-0: log odds two vs one@100 (variational) 66.2
+# fifth-0: log odds whistles vs one@100 (variational) 21.0

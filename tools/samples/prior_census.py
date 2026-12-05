@@ -17,7 +17,8 @@ import warnings
 
 import numpy as np
 import torch
-from mistuned_harmonic_samples import TIMING, prior_params
+from listening import prior_params
+from mistuned_harmonic_samples import TIMING
 from sound_files import FULL_SCALE_DB, REFERENCE_RMS
 
 from sonore_infer.cochleagram import FFTCochleagram

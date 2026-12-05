@@ -30,6 +30,15 @@ evidence with 2000 steps, one seed. The structure prior counts n!
 labellings (milestone (c) step 1), which adds 0.69 to two sources' log
 odds against A07 and B02.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+- Each GP's $\sigma$ and $\ell$ inferred (`infer_kernel`), with Table A.2's priors.
+
+Everything else as the default.
+
 ## Results
 
 Log odds of two sources over one, variational importance estimate (`data/C01/`):

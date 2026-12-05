@@ -30,6 +30,10 @@ our model, and which from how the paper turned evidence into a threshold?
   analysis code, which snaps the threshold to a level or the midpoint between
   two levels.
 
+## Model
+
+Not this project's model: BASS's own code and model (`full_enumerative`), with its sigmoid ramps, noise sources, inferred GP $\sigma$ and $\ell$, and its own count of sources. See [methods.md](../docs/methods.md#the-model-at-a-glance) for how ours differs.
+
 ## Results
 
 Thresholds, % of f0 (`data/A06/thresholds.txt`, which also lists every

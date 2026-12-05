@@ -1,0 +1,12 @@
+prior-0	prior draw, seed 0: RT60 0.40 s, band correlation 3.1 ERB, time correlation 51 ms, sd 19.5 dB	8.5
+prior-1	prior draw, seed 1: RT60 0.47 s, band correlation 3.9 ERB, time correlation 433 ms, sd 6.2 dB	0.0
+prior-2	prior draw, seed 2: RT60 0.42 s, band correlation 18.1 ERB, time correlation 60 ms, sd 11.9 dB	0.0
+# prior draw, seed 3: RT60 1.29 s, band correlation 17.6 ERB, time correlation 186 ms, sd 3.7 dB
+# prior draw, seed 4: RT60 0.21 s, band correlation 26.3 ERB, time correlation 59 ms, sd 12.1 dB
+# prior draw, seed 5: RT60 0.18 s, band correlation 9.1 ERB, time correlation 94 ms, sd 3.4 dB
+# prior draw, seed 6: RT60 0.75 s, band correlation 6.5 ERB, time correlation 115 ms, sd 29.1 dB
+# prior draw, seed 7: RT60 0.36 s, band correlation 16.6 ERB, time correlation 82 ms, sd 6.0 dB
+# prior draw, seed 8: RT60 0.10 s, band correlation 20.6 ERB, time correlation 120 ms, sd 8.2 dB
+# prior draw, seed 9: RT60 0.18 s, band correlation 11.1 ERB, time correlation 292 ms, sd 15.6 dB
+# prior draw, seed 10: RT60 0.13 s, band correlation 18.7 ERB, time correlation 69 ms, sd 9.8 dB
+# prior draw, seed 11: RT60 0.37 s, band correlation 11.1 ERB, time correlation 52 ms, sd 4.2 dB

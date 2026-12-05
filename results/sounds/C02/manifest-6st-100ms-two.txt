@@ -1,0 +1,7 @@
+# 6st-100ms two: fit steps 300, laplace -63661.9, variational -63656.2, structure -11.31, log posterior (variational) -63667.5, 2170 s
+6st-100ms-two-fit	best fit, two	0.0
+6st-100ms-two-fit-w0	best fit, two: w0 alone	0.0
+6st-100ms-two-fit-w1	best fit, two: w1 alone	0.0
+# 6st-100ms two: posterior draws picked from 256 variational importance draws, effective sample size 1.8, 1 distinct
+6st-100ms-two-posterior-0	posterior draw 0, two	0.0
+6st-100ms-two-posterior-1	posterior draw 1, two	0.0

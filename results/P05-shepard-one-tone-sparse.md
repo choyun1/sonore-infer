@@ -48,6 +48,15 @@ Model as B02: FFT cochleagram with BASS's gain, fixed kernels, likelihood SD
 10 dB; sonore 0.6.0. One seed. Cloud CPU (4-core Xeon, 2.1 GHz), 4 fits at
 a time; 130 fits took 189 to 922 s each.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Sparse harmonic spectra (§1.4).
+- The 30 Hz floor, chosen as an option before it became the default.
+
+Everything else as the default.
+
 ## Results
 
 ![One tone against whistles, and the reading heard, by tone; P01 and P05](plots/P05-shepard-one-tone.svg)
