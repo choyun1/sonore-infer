@@ -573,7 +573,8 @@ project files (JSON, 1.4 to 4.6 MB per run; not committed).
 **Result 1: on one machine, a rerun is bit-identical.** Cloud: all six
 pairs (3 jobs × 2 settings) bit-identical in every recorded value. PC:
 the two pairs that ran twice (plain B04, plain A08) bit-identical. The
-PC's other repeats did not run: from 9:26 AM the six runs still queued
+PC's other repeats did not run: from 9:13 AM, under 3 minutes after the
+start, the six runs still queued
 failed with "can't open file … determinism.py", so the checkout was
 probably switched back to `main` while the run was going (the runs
 already started finished). So K4 level (1) holds for these jobs, on both machines.
