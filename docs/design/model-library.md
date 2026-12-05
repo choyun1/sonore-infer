@@ -1,0 +1,380 @@
+# sonore-infer as a model-building library, with experiments as recipes — design
+
+Status: **proposed**, 2026-12-05. Written at Cho's request: "is there
+anything stopping this repo from becoming a model building library the
+same way sonore is a sound or stimuli building library, with each expt
+basically being a recipe? if we do that, we should be including code to
+reproduce exactly". AI-assisted (Claude); code as of `1e87667`. Design
+only: no code changes until Cho has answered the decisions below.
+
+**Why.** Today an experiment is defined by a command line for one of 49
+scripts in `tools/`, by lists of conditions written inside those scripts,
+and by the defaults of the package at the time of the run. The package's
+defaults have changed four times (methods.md, "Changes to the default
+over time"), so the same command on today's code can run a different
+model from the one on the results page. Run outputs carry no record of
+the commit, package versions or machine that made them. The accepted
+design [model-testing G12](model-testing.md#g12-what-the-model-is) says
+"the model" is the default configuration at a named commit, and
+[G2](model-testing.md#g2-the-reference-tests) says nine reference tests
+are rerun after every change to the model. Both need an experiment to be
+something that can be rerun exactly, on a stated model, with one command.
+This document says what that takes.
+
+**How sources are marked.** [measured]: from a script, results page or
+raw output in this repository, named next to it. [inference]: my
+reasoning, with its basis. [untested]: a property of a library (PyTorch,
+Intel MKL) that I have not checked on our code.
+
+**Terms.**
+
+- **Recipe**: everything needed to run one experiment and turn its raw
+  output into the numbers on its results page: the stimuli, the
+  hypotheses compared, the model configuration, the inference settings,
+  the seeds, and the analysis. In sonore, a recipe is a function that
+  analyzes a sound, changes the analysis and synthesizes the result
+  (`time_stretch`, `channel_vocode`; sonore docs/design/philosophy.md,
+  "Synthesis lives in `to_sound`"). Here it is the same idea one level
+  up: a recipe combines the library's parts (stimuli, model, inference)
+  into one experiment and holds no model code of its own.
+- **Model configuration**: the value of every part of the generative
+  model and the observer: each row of methods.md's tables "Every quantity
+  in the default model" and "Options", including the numbers of the
+  priors (Table A.1 and A.2 of the paper).
+- **Job**: one unit of a run, as `tools/run_seeds.py` defines it today:
+  one stimulus, one hypothesis (or both), one seed.
+- **Raw output**: what a job writes, before any analysis: log evidence
+  of each hypothesis by each estimator, effective sample sizes, fitted
+  parameters, timings.
+- **Bit-identical**: two runs give the same floating-point numbers in
+  every raw output, to the last bit.
+- **Log odds**: the natural log of how much more probable the model finds
+  one hypothesis than another, given the sound (for example two streams
+  over one).
+- **Environment**: the Python version and the exact version of every
+  installed package (torch, numpy, scipy, sonore and their own
+  dependencies).
+
+## Decisions at a glance
+
+| Decision | Recommendation |
+|---|---|
+| K1. What a recipe is in code | (A) A frozen dataclass in the package (`sonore_infer.recipes`), one per experiment ID, built from the library's parts, with every option written out by name |
+| K2. How the model is configured | (A) One `Model` value that holds every part of the model, including the prior's numbers, passed down to every function that needs it; `Model.default()` is G12's default |
+| K3. Which experiments become recipes | (A) The nine reference tests of G2 first, then any page when it is next rerun; older pages stay as records of the commit they were run at |
+| K4. What "reproduce exactly" means | (A) Bit-identical on the same machine and environment; across machines, within a tolerance measured for each quantity, after first measuring whether PyTorch's and MKL's determinism settings remove the difference |
+| K5. What every raw output records | (A) A header with the recipe's full configuration, the git commit (and whether the tree had uncommitted changes), the environment, the machine and the thread count; no output is transcribed by hand |
+| K6. How the environment is fixed | (A) A lock file committed in the repository (`uv.lock`), covering Linux and Windows |
+| K7. How a stored result is checked | (A) A `verify` command that reruns chosen jobs and compares them with the stored raw outputs; a small set in CI, the full set on Cho's PC when asked |
+| K8. How a recipe is run | (A) `python -m sonore_infer run <ID>`: resumable, one job per thread, progress and errors printed to the console |
+| K9. What cannot be reproduced from the repository | (A) Listed on each page and in each recipe: BASS's own code (A06, and the BASS-rule column of A07, A08, C01), restricted recordings (the corpus pilot G4 to G11); any analysis script now kept only in the project files moves into the repository |
+
+## 1. What stands in the way today
+
+Nothing in the design of the package rules it out: stimuli are already
+functions in `sonore_infer.stimuli`, a hypothesis is already a value
+(`Scene`, a frozen dataclass of sources), and inference is already a
+small set of functions (`fit`, `log_evidence`, `variational_evidence`,
+`run_online`). What stands in the way is how experiments are defined and
+recorded. Each item below names what was checked.
+
+1. **The model's settings are in five different places.** The numbers of
+   the priors are module constants in `priors.py` (for example
+   `SPECTRUM_SIGMA_DB = 11.8`, `TIMING_NORMAL_GAMMA`); three options are
+   fields of each source (`Harmonic.infer_kernel`, `sparse_spectrum`,
+   `frequency_floor_hz`); the likelihood's SD is an argument of
+   `scene.evaluate` (`sigma=10.0`); the cochleagram is chosen by class
+   (`Cochleagram` or `FFTCochleagram`, with `bass_gain`); the correlogram
+   is a wrapper (`WithCorrelogram`). A prior measured from recordings
+   (G4 to G11) could only be tried today by editing a module constant,
+   which changes every experiment at once. [measured: `src/sonore_infer/`]
+2. **Some model variants exist only inside scripts.** Milestone (a)'s
+   steps A01 to A04 (constant trajectories, given harmonic timing) are
+   flags of `tools/bass/compare_mistuned_harmonic.py`, not parts of the
+   package. [measured: `tools/README.md`]
+3. **An experiment is a command line, not a value.** The conditions of
+   C02 (5 gaps × 6 intervals) are lists inside `tools/run_seeds.py`
+   (`ABA_SEMITONES`, `ABA_INTERVALS`); C02's Reproduce block is five
+   commands in a set order, the third of which merges the outputs of the
+   first two. [measured: `results/C02-aba-streaming.md`, "Reproduce"]
+4. **Old Reproduce blocks run a different model on today's code.** C02
+   ran with the f0 floor at 87.5 Hz (its Model section says so), but the
+   default became 30 Hz on 2026-11-06 and `compare_aba.py` has no
+   `--paper-floor` flag, so C02 cannot be rerun as it was on today's
+   main. P13 says the same of its ABA runs. Runs before 2026-10-11 also
+   predate the n! labeling term in the structure prior (decision C6,
+   +0.69 to two sources' log odds). [measured: `results/C02-aba-streaming.md`,
+   "Model"; `results/P13-earlier-experiments-alone.md` line 152;
+   `tools/grammar/compare_aba.py`]
+5. **Raw outputs do not say what made them.** A raw output opens with a
+   line of prose listing the settings (for example T01's "6000 Adam steps
+   at most, … frequency floor 30 Hz, autocorrelation correlogram term,
+   sigma_r 4"), but no commit, no package versions, no machine and no
+   thread count. Two of 35 results pages name the commit a run was made at (A07 and
+   B02: `c3a2968`). All 31 raw outputs of T01 were transcribed from runs on
+   Cho's PC ("transcribed from the PC run timing/step3"). [measured:
+   `results/data/T01/`, `grep` over `results/`]
+6. **The environment is not fixed.** `pyproject.toml` gives lower bounds
+   only (`torch>=2.4`, `numpy>=1.26`); sonore is pinned (`==0.10.0`).
+   There is no lock file, so two installs a month apart can get
+   different torch versions. [measured: `pyproject.toml`]
+7. **The same job gives different numbers on different machines.**
+   Same code, same seed, Cho's PC against the cloud container: the
+   fitted modes are the same, but the Hessian of the log posterior at the
+   mode comes out differently, and so do the Laplace estimate and the
+   variational estimate (which starts from coordinates whitened by that
+   Hessian). Most log odds agree within about 1; the fifth at 0 ms
+   differs by 10 (56.0 against 66.1) and the octave at 0 ms by 5; in
+   milestone (a), three cells move by 1 to 7. Results from the two
+   machines are therefore not pooled. [measured:
+   `results/B04-two-notes-seeds.md`, "Open"; `results/A08-ten-seeds.md`,
+   "Open"] Same-machine reruns of a whole job have not been compared
+   bit by bit; the one bit-level check on record is that every stimulus
+   was bit-identical across sonore 0.8.0 and 0.10.0
+   (`tools/measurements/sonore_stimuli.py`, PR #89).
+8. **Some pieces are outside the repository.** BASS's code has no
+   license, so A06 (BASS's own code) and the BASS-rule column of A07,
+   A08 and C01 come from local scripts in the project files. The
+   averages of A08 and B04 and the P14 aggregate also come from scripts
+   kept only in the project files. Run outputs on Cho's PC stay
+   untracked in his checkout until copied into a PR. [measured: results
+   pages A06, A07, A08, B04, C01]
+9. **Full reruns are long.** One hypothesis of one ABA stimulus takes
+   about 1 to 1.5 h on one thread of Cho's PC (C02's 30 stimuli × 2
+   hypotheses); one T01 job takes about 6300 to 6700 s. Long runs on the
+   PC die when started from a Remote Control session, so Cho starts them
+   in his own PowerShell. [measured: C02 "Reproduce";
+   `results/data/T01/heldout/`] So the nine reference tests are a job of
+   many hours on the PC, not something to rerun in CI.
+
+Items 1 to 6 and 8 are work, not obstacles. Item 7 limits what "exactly"
+can mean across machines (K4). Item 9 decides where full reruns happen
+(K7).
+
+## 2. Decisions
+
+### K1. What a recipe is in code
+
+- **(A) A frozen dataclass in the package**, `sonore_infer.recipes`, one
+  value per experiment ID. Its fields: `id` ("C02"), `stimuli` (a
+  stimulus function from `sonore_infer.stimuli` and the grid of its
+  arguments), `hypotheses` (the scenes compared), `model` (a `Model`,
+  K2), `inference` (optimizer steps, stopping tolerance, starting points,
+  evidence estimators, samples, variational steps, and online settings
+  such as window and lag), `seeds`, and `analysis` (a function from raw
+  outputs to the page's table). A reference test also carries its
+  listener data and pass rule from G2. A variant is a new value
+  (`dataclasses.replace(C02, model=...)`), never an edit of the old one.
+  Sketch:
+
+  ```python
+  from sonore_infer import Model, recipes
+
+  recipe = recipes.C02                    # a value; nothing runs yet
+  print(recipe.model.differences())      # the page's Model section, from Model.default()
+  runs = recipe.run(jobs=6, out="runs/C02")   # resumable (K8)
+  table = recipe.analyze(runs)            # the page's results table
+  ```
+
+  Because the page's Model section and Reproduce block are printed from
+  the recipe, a test can check that each page still matches its recipe,
+  which keeps PR #125's convention (every page lists how its model
+  differs from the default) true without checking by hand.
+- **(B) A configuration file per experiment** (YAML or TOML) read by one
+  general runner. Easy to read, but the analysis and the stimulus grids
+  are code, so they would be split between the file and the runner, and
+  mypy cannot check a file.
+- **(C) Keep the scripts and add a manifest** listing each page's
+  commands and commit. Least work, but an experiment stays a command
+  line, and items 1 to 4 of §1 remain.
+
+**Recommendation: (A).** It follows sonore's own rules (philosophy.md:
+"build a thing with its class", "a sound is a value", options
+keyword-only), mypy checks it, and a recipe can be written to JSON for
+the output header (K5).
+
+### K2. How the model is configured
+
+- **(A) One `Model` value with every part of the model.** A frozen
+  dataclass whose fields are the rows of methods.md's two tables: the
+  cochleagram (gammatone or FFT, BASS's gain or calibrated), the
+  likelihood's SD, threshold floor, dominance, correlogram term (none,
+  or its kind and $\sigma_r$), the f0 floor, inferred GP kernels, sparse
+  spectra, the reset rule, and `priors`, a `Priors` value holding the
+  numbers that are now module constants in `priors.py`.
+  `Model.default()` is G12's default at the current commit;
+  `Model.bass()` is the paper's model as far as we implement it (87.5 Hz
+  floor, FFT cochleagram with BASS's gain, kernels inferred).
+  `Model.differences(other)` lists the fields that differ, each with its
+  methods.md row. A prior measured from recordings (G4 to G11) is a new
+  `Priors` value with a name and the recipe that measured it, swapped
+  into one `Model` without touching any other experiment. Functions that
+  now read module constants take the `Model` (or its `Priors`) as an
+  argument.
+- **(B) Keep module constants, override them in a context** (for
+  example `with priors.override(...)`). Less code to change, but a
+  setting can then come from outside the arguments, which sonore's
+  philosophy rules out ("no global side effects") and which makes a
+  run's model hard to record.
+
+**Recommendation: (A).** This is the largest piece of work in this
+design: every function that reads a prior constant gains an argument. It
+can be checked step by step: after each step, every stimulus and every
+log evidence on a fixed set of jobs must be bit-identical to before on
+the same machine (K4).
+
+### K3. Which experiments become recipes
+
+- **(A) The nine reference tests of G2 first** (A08, C02, O01, O03, the
+  0 st ABA test, P12, B04, P01, N03), each written against today's
+  default model and run once to give its "Today" column (model-testing
+  §4, step 1, already asks for that rerun). Any other page becomes a
+  recipe when someone next reruns it. A page that is not a recipe stays
+  as a record of a past run, with its commit added where it can be found
+  from git history.
+- **(B) Every page now**, 35 pages. Pages A01 to A04 need model variants
+  that exist only in scripts (§1 item 2), and A06 cannot be a recipe
+  (K9), so this is much more work for results that are steps toward A05.
+- **(C) New experiments only.** The reference tests, which G2 says are
+  rerun after every change, would stay command lines.
+
+**Recommendation: (A).** The reference tests are the results that must
+be rerun, so they gain most.
+
+### K4. What "reproduce exactly" means
+
+- **(A) Two levels, with a measurement first.** (1) Same machine, same
+  environment (K6), same commit, same thread count: raw outputs are
+  bit-identical, and `verify` (K7) fails on any difference. That this
+  holds for our jobs is expected (each job is one thread, seeded with an
+  explicit `torch.Generator`) but is checked in step 1 of §3, not
+  assumed. [inference] (2) Another
+  machine: each reported quantity has a tolerance, measured by running
+  the same jobs on Cho's PC and in the cloud container and written in
+  the recipe (for example "log odds within 1, except where the effective
+  sample size is under 10"). Before fixing those tolerances, measure
+  whether the following make the two machines bit-identical, and at what
+  cost in speed: the same torch version on both, one thread per job,
+  `torch.use_deterministic_algorithms(True)`, `MKL_CBWR=COMPATIBLE`
+  (Intel MKL's setting for the same results across processors), and
+  `ATEN_CPU_CAPABILITY=default` (PyTorch without its AVX2 and AVX-512
+  code paths). [untested: whether these remove the Hessian difference of
+  §1 item 7 on our code. The PC has an AMD Ryzen 5 7600X3D and ran torch
+  2.14.1 under Windows when last recorded (2026-10-05); the cloud
+  container's processor and torch version at the time of the B04 runs
+  were not recorded, which is itself an instance of §1 item 5.]
+- **(B) Bit-identical everywhere**, whatever it costs in speed. May not
+  be reachable: the PC runs Windows and the cloud Linux, and the torch
+  builds differ. [inference]
+- **(C) Tolerances only**, no bit-identical check. Simpler, but a
+  same-machine difference, which should never happen, would then pass
+  unnoticed.
+
+**Recommendation: (A).** Level (1) catches any change to the code or
+environment; level (2) states honestly what another machine gives.
+
+### K5. What every raw output records
+
+- **(A) A header written by the runner**, in JSON, at the top of each
+  raw output: the recipe ID and its full configuration (model,
+  inference, seed, the job's stimulus), the git commit and whether the
+  working tree had uncommitted changes, the environment (Python and
+  every package version, from the lock file), the machine (processor,
+  operating system) and the number of threads, and start and end times.
+  The rest of the file is as now. No raw output is transcribed by hand:
+  if a run happens on the PC, its files are copied unchanged.
+- **(B) As now**, a line of prose with the settings.
+
+**Recommendation: (A).** Without the commit and environment, a stored
+result cannot be checked (K7).
+
+### K6. How the environment is fixed
+
+- **(A) A lock file committed in the repository**, `uv.lock` (uv's lock
+  file, which covers several operating systems in one file), resolved
+  for Linux and Windows. `pyproject.toml` keeps its ranges for people
+  who install the library for their own use; recipes are run in the
+  locked environment, and the header (K5) records it. In the cloud,
+  torch comes from PyPI (download.pytorch.org is refused by the cloud
+  proxy [measured, sonore 0.10.0 upgrade thread]).
+- **(B) No lock**; record versions only (K5). A result could be
+  checked, but not rerun in the same environment once versions move.
+
+**Recommendation: (A).**
+
+### K7. How a stored result is checked
+
+- **(A) A `verify` command**: `python -m sonore_infer verify <ID>
+  [--jobs ...]` reruns the chosen jobs and compares each raw output with
+  the stored one, by K4's level (1) if the machine and environment match
+  the header, else by level (2). CI runs a small set on every pull
+  request: one short job per reference test (a few minutes each), chosen
+  so that the whole set stays under about 30 minutes [inference: today's
+  CI runs the tests only]. The full set runs on Cho's PC when a change to
+  the model is proposed (G1, G3), started by Cho in his own PowerShell,
+  since runs started from Remote Control die when the session idles.
+- **(B) Full rerun on every pull request.** Many hours of computing per
+  pull request (§1 item 9).
+
+**Recommendation: (A).**
+
+### K8. How a recipe is run
+
+- **(A) `python -m sonore_infer run <ID>`**, which replaces
+  `tools/run_seeds.py`'s job runner (resumable: each finished job is a
+  file; one CPU thread per job; Ctrl+C to stop) and prints each job's
+  start, end and any error to the console, as Cho asked on 2026-12-02.
+  A launcher script for the PC calls `.venv\Scripts\python.exe`
+  explicitly. Scripts in `tools/` stay for measurements and one-off
+  checks; the experiment runners move into recipes as each experiment
+  does (K3).
+- **(B) Keep `tools/run_seeds.py`** and add each recipe to its job
+  lists.
+
+**Recommendation: (A).**
+
+### K9. What cannot be reproduced from the repository
+
+- **(A) Listed, never hidden.** Each recipe and page names any input
+  that is not in the repository:
+  - **BASS's own code** (A06, and the BASS-rule column of A07, A08 and
+    C01): BASS has no license, so its code, and our local fixes and
+    re-implementations of its analysis rule, stay out of the repository
+    (decision D7). These stay pages, not recipes; the Eqn 2 values on the
+    same pages are reproducible.
+  - **Recordings that may not be redistributed** (the corpus pilot, G4
+    to G11; for example HomeBank and Ego4D need an access agreement): the
+    recipe that measures a prior is committed, with each corpus's name,
+    version and a list of the files used with their checksums, and the
+    resulting numbers are committed (Cho agreed to publishing numbers
+    from non-commercial corpora on 2026-12-04). Anyone with access can
+    rerun it; anyone without can still rerun every experiment that uses
+    the prior.
+  - **Analysis scripts now kept only in the project files** (A08 and B04
+    averages, P14 aggregate): moved into the repository, since they hold
+    no BASS code.
+- **(B) Leave these as now**, mentioned in page text.
+
+**Recommendation: (A).**
+
+## 3. Order of work, if accepted
+
+Each step is its own pull request; each is checked by K4 level (1) on a
+fixed set of jobs, before and after, on the same machine.
+
+1. Measure K4: the same three jobs (one from B04, one from A08, one from
+   C02), each run twice on the PC and twice in the cloud, with and
+   without the determinism settings; report whether the two runs on one
+   machine are bit-identical, how far the two machines differ, and the
+   cost in speed.
+2. Lock file (K6) and output header (K5) for the existing scripts.
+3. `Model` and `Priors` (K2), with outputs bit-identical to before.
+4. `Recipe`, `run` and `verify` (K1, K7, K8) with one reference test
+   (B04, the shortest).
+5. The other eight reference tests, and their "Today" column on the
+   default model (model-testing §4, step 1).
+6. Move the project-files analysis scripts in (K9).
+
+## 4. Cho's answers
+
+(none yet)
