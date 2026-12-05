@@ -1,6 +1,6 @@
 # Priors from natural sound statistics — design
 
-Status: **proposed, not accepted.** Decisions G4 to G11, split from the
+Status: **accepted 2026-12-05** (Cho, all as recommended). Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -51,16 +51,16 @@ tests and the register of the model's parts are in model-testing.md.
 
 ## Decisions at a glance
 
-| Decision | Recommendation | Status |
+| Decision | Accepted (2026-12-05) | Status |
 |---|---|---|
-| G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses | Proposed |
-| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it | Proposed |
-| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed | Proposed |
-| G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half | Proposed |
-| G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus | Proposed |
-| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Proposed |
-| G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | Proposed |
-| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Proposed |
+| G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses | Accepted |
+| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it | Accepted |
+| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed | Accepted |
+| G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half | Accepted |
+| G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus | Accepted |
+| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Accepted |
+| G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | Accepted |
+| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Accepted |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -580,7 +580,8 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
 - 2026-12-04: numbers derived from non-commercial corpora (MAESTRO, much
   of xeno-canto) may be published in the repository; no audio is
   committed.
+- 2026-12-05: G4 to G11 accepted, all as recommended.
 
 ## 7. Questions for Cho
 
-1. G4 to G11 as recommended, or changes?
+None open.
