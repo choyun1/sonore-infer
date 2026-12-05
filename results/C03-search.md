@@ -53,6 +53,14 @@ Model as B02: FFT cochleagram, fixed kernels, likelihood SD 10 dB. One
 seed. The (b) stimuli ran with one thread each on the cloud CPU; the ABA
 stimuli ran on Cho's PC (CPU), three at once with two threads each.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+
+Everything else as the default.
+
 ## Results
 
 Log posteriors on this page are shifted by a constant so they read as

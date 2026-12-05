@@ -35,6 +35,15 @@ Each harmonic source has the two starts of P05, and each mode is scored
 separately (`combine_starts.py`). 50 fits took 158 to 2046 s each; a
 chord took about 30 min per start.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Sparse harmonic spectra (§1.4).
+- The 30 Hz floor, chosen as an option before it became the default.
+
+Everything else as the default.
+
 ## Results
 
 Log posteriors shifted by 4329.7, as on P01. All values in

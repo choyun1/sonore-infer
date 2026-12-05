@@ -16,6 +16,11 @@ Conventions on every page:
   [writing rule](../docs/README.md#writing-rule-every-claim-says-what-it-means)
   sets out: it defines its quantities, names what was compared with what
   and by which test, and says what the result means for this project.
+- **Model.** Every page has a Model section listing how its model
+  differs from the default: options turned on, settings changed, and
+  defaults that changed since the run. Every quantity of the default, its
+  distribution and a dependency diagram are in
+  [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance).
 - **Paper values are read by eye** from the paper's figures, unless a page
   says otherwise. No figures are copied here; see the paper for them.
 - **Thresholds** are in % of f0 and use Eqn 2 of the paper, read as

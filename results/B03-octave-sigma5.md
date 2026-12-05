@@ -24,6 +24,17 @@ As B02 (300 Adam steps, variational evidence with 2000 steps, one seed),
 with the likelihood SD at 5 dB instead of 10 dB, for the octave at all 8
 asynchronies and the 4 one-note controls.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+- Likelihood SD $\sigma_y$ = 5 dB, not 10 dB.
+- $K$: every harmonic up to 2400 Hz.
+
+Everything else as the default.
+
 ## Results
 
 Log odds of two sources over the best one source, variational estimate,

@@ -49,6 +49,15 @@ also carries (T3)?
   listeners per condition (values in `tools/results_plots.py`,
   `T01_LISTENERS`).
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The gammatone cochleagram (§1.7), not the FFT cochleagram.
+- The correlogram term added to the likelihood (§1.6): rectified with $\sigma_r$ = 4, or linear with $\sigma_r$ = 8; the baseline runs have no correlogram term.
+
+Everything else as the default.
+
 ## Results
 
 Thresholds, % of f0, Eqn 2 on the Laplace log odds. Rows with a floored

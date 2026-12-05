@@ -34,6 +34,16 @@ estimates' own noise for the same mode.
    structure prior of milestone (c) (which adds 0.69 to two notes' log
    odds and 3.2 to 10.6 to the whistles' against B02).
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+- The structure prior without the $n!$ labelings in part 1 (2026-10-11), with them in part 2.
+- $K$: every harmonic up to 2400 Hz.
+
+Everything else as the default.
+
 ## Results
 
 Ten seeds, log odds over the best one source, variational estimate, mean ±

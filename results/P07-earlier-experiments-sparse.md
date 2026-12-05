@@ -55,6 +55,16 @@ options were rerun on sonore 0.8.0 as a baseline (`data/P07/baseline-0.8.0/`,
 same commands without `--sparse-spectrum --floor 30`). One seed. Cloud CPU, 4 jobs at a
 time: 28 to 37 min per mistuning level, 5 to 17 min per two-note hypothesis.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- Sparse harmonic spectra (§1.4).
+- The 30 Hz floor, chosen as an option before it became the default.
+- The baseline runs: dense spectra and the 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+
+Everything else as the default.
+
 ## Results
 
 ### Mistuned harmonic

@@ -38,6 +38,14 @@ their tone. One seed, the cloud CPU (4 threads), as O01.
   window's start by a quadratic pull (radius 100 Adam learning rates),
   followed by the usual Adam fit from its point.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz (no effect here: every tone is at 500 Hz or above).
+
+Everything else as the default.
+
 ## Results
 
 ### S1 leaves every answer as it was

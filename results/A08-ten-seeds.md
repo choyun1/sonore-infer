@@ -31,6 +31,14 @@ The run used mistunings of 0 to 30% in steps of 5, not the paper's grid
 until PR #36. Every condition has crossed well before 30% (mean log odds +8 to
 +106 there), so thresholds can also be read on the paper's points up to 30%.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+
+Everything else as the default.
+
 ## Results
 
 Thresholds (% of f0) from the mean log odds over ten seeds, variational

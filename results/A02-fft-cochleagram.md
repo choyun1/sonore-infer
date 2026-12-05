@@ -28,6 +28,18 @@ Measured effect on channel width (`data/A02/bandwidths.txt`, from
 2.1–3.6 times wider than true half-ERB channels (64.4 Hz against 18.0 Hz
 at 104 Hz; 72.1 Hz against 34.0 Hz at 401 Hz).
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The FFT cochleagram with each channel calibrated (`bass_gain=False`), not BASS's gain.
+- Frequency and level constant over the sound (no trajectories).
+- The harmonic source's and the whistle's onset and duration given (the stimulus's), not inferred.
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+
+Everything else as the default.
+
 ## Results
 
 Thresholds, % of f0 (`data/A02/thresholds.txt`). 1 row left out.

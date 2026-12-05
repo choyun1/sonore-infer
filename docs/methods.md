@@ -33,6 +33,135 @@ There are two models. They share only the ERB scale:
 | $r_0$ | the level reference, an RMS of $10^{-6}$; levels are in dB re $r_0$ |
 | $\mathcal{N}(x; \mu, s^2)$ | the normal density |
 
+## The model at a glance
+
+This section lists every quantity in the default model of §1 to §3: what
+it is, the distribution it is drawn from (or the formula that computes
+it), what it depends on, and whether it comes from BASS or was added by
+this project. The sections after it give the full definitions. The
+register in [model-testing.md](design/model-testing.md) (decision G12)
+gives each added part's reason. Each experiment page has a **Model**
+section that lists how its model differs from this default.
+
+### Every quantity in the default model
+
+Per sound of duration $T$. Index $i$ runs over sources, $j$ over a
+source's events, $g$ over the 10 ms grid, $k$ over harmonics. "Latent"
+means inferred from the sound; "fixed" means set by hand; "computed"
+means a deterministic function of the quantities it depends on.
+
+| Quantity | Kind | Distribution or formula | Depends on | Origin | §  |
+|---|---|---|---|---|---|
+| $n$, number of sources | latent (discrete) | Poisson with mean $T \times 1\,\text{s}^{-1}$, conditioned on $n \ge 1$ | $T$ | BASS | 1.1 |
+| $\kappa_i$, kind of source $i$ | latent (discrete) | Uniform over noise, harmonic, whistle (noise not implemented) | none | BASS | 1.1 |
+| $m_i$, number of events of source $i$ | latent (discrete) | Geometric(1/2) on $1, 2, \dots$ | none | BASS | 1.1 |
+| $a_{i1}$, first onset | latent | $\mathcal{U}(0, T)$ | $T$ | BASS | 1.2 |
+| $(\mu^d_i, \tau^d_i)$, typical log duration and its precision | latent, integrated out | Normal-gamma$(\mu_0 = -1, \lambda_0 = 0.5, \alpha_0 = 2.5, \beta_0 = 1)$ | none | BASS | 1.2 |
+| $\log d_{ij}$, log duration of event $j$ | latent | $\mathcal{N}(\mu^d_i, 1/\tau^d_i)$, independent over $j$ | $\mu^d_i, \tau^d_i$ | BASS | 1.2 |
+| $(\mu^r_i, \tau^r_i)$, typical log rest and its precision | latent, integrated out | Normal-gamma, same four settings | none | BASS | 1.2 |
+| $\log r_{ij}$, log rest after event $j$ | latent | $\mathcal{N}(\mu^r_i, 1/\tau^r_i)$, independent over $j$ | $\mu^r_i, \tau^r_i$ | BASS | 1.2 |
+| $a_{i,j+1}$, later onsets | computed | $a_{ij} + d_{ij} + r_{ij}$ | $a_{ij}, d_{ij}, r_{ij}$ | BASS | 1.2 |
+| $\gamma_{ij}(t)$, gate of event $j$ | computed | raised-cosine ramps at onset and offset | $a_{ij}, d_{ij}$ | added (BASS: sigmoid ramps) | 1.2 |
+| $\sigma, \ell$ of each GP (frequency, level) | fixed | Table A.2's medians | none | added (BASS infers them) | 1.3 |
+| $\bar\phi_i$, mean frequency (f0 or whistle) in ERB number | latent | $\mathcal{U}(E(30\ \text{Hz}), 33.19)$ | none | BASS; the 30 Hz floor added (BASS: 3 Cams, 87.5 Hz) | 1.3 |
+| $\boldsymbol\delta_i$, frequency deviation on the grid | latent | $\mathcal{N}(\mathbf 0, K_\phi)$, $K_\phi$ from $\sigma, \ell, \beta, \epsilon$ and the gates | $\gamma_{i\cdot}$ | BASS | 1.3 |
+| $\phi_i(t_g) = \bar\phi_i + \delta_{ig}$, frequency trajectory | computed | | $\bar\phi_i, \boldsymbol\delta_i$ | BASS | 1.3 |
+| $\bar A_i$, mean level [dB] | latent | $\mathcal{U}(0, 120)$ | none | BASS | 1.3 |
+| $\boldsymbol\eta_i$, level deviation on the grid | latent | $\mathcal{N}(\mathbf 0, K_A)$, as $K_\phi$ with the level's settings | $\gamma_{i\cdot}$ | BASS | 1.3 |
+| $A_i(t_g) = \bar A_i + \eta_{ig}$, level trajectory | computed | | $\bar A_i, \boldsymbol\eta_i$ | BASS | 1.3 |
+| $K$, number of harmonics | fixed per experiment | | none | added (BASS: all below Nyquist) | 1.4 |
+| $\mathbf s_i$, harmonic spectrum [dB], harmonic sources only | latent | $\mathcal{N}(\mathbf 0, \Sigma)$, $\Sigma$ a GP over the harmonics' ERB numbers | $\phi_i$ (through $\tilde f_0$) | BASS | 1.4 |
+| $x(t)$, waveform | computed | sum over sources and events of gated cosines | $\gamma, \phi, A, \mathbf s$ | BASS | 1.5 |
+| $\mathbf c$, cochleagram of $x$ | computed | FFT cochleagram with BASS's channel gain | $x$ | BASS (code) | 1.7 |
+| $\mathbf y$, the observed cochleagram | observed | $\mathcal{N}(c_{cm}, \sigma_y^2)$, independent over cells, $\sigma_y = 10$ dB | $\mathbf c$ | BASS | 1.6 |
+
+### Dependency diagram
+
+Each arrow points from a quantity to one that depends on it. Ovals are
+latents, rectangles are computed, the shaded box is observed. The box
+"each source" repeats for $i = 1, \dots, n$, and "each event" for
+$j = 1, \dots, m_i$. Fixed settings ($\mu_0, \lambda_0, \alpha_0, \beta_0$,
+the GP settings, $K$, $\sigma_y$) are left out.
+
+```mermaid
+flowchart TD
+  T["T, duration (given)"] --> n(["n, number of sources"])
+  n --> S
+  subgraph S["each source i"]
+    kind(["κ, kind"])
+    m(["m, number of events"])
+    NGd(["μ^d, τ^d"])
+    NGr(["μ^r, τ^r"])
+    a1(["a_1, first onset"])
+    phibar(["φ̄, mean frequency"])
+    Abar(["Ā, mean level"])
+    subgraph E["each event j"]
+      d(["log d_j, duration"])
+      r(["log r_j, rest"])
+      a["a_j, onset"]
+      g["γ_j, gate"]
+    end
+    delta(["δ, frequency deviation"])
+    eta(["η, level deviation"])
+    phi["φ(t), frequency trajectory"]
+    A["A(t), level trajectory"]
+    s(["s, spectrum (harmonic only)"])
+  end
+  m --> E
+  NGd --> d
+  NGr --> r
+  a1 --> a
+  d --> a
+  r --> a
+  a --> g
+  d --> g
+  g --> delta
+  g --> eta
+  phibar --> phi
+  delta --> phi
+  Abar --> A
+  eta --> A
+  phi --> s
+  kind --> x
+  g --> x["x(t), waveform"]
+  phi --> x
+  A --> x
+  s --> x
+  x --> c["c, cochleagram"]
+  c --> y[["y, observed cochleagram"]]
+  style y fill:#ddd,stroke:#333
+```
+
+### Options
+
+Each option changes one row above, is off by default, and was added by
+this project unless marked. The experiment pages that use one say so in
+their Model section.
+
+| Option | What changes | §  | Used by |
+|---|---|---|---|
+| `infer_kernel` | $\sigma, \ell$ of each GP become latents with Table A.2's priors (BASS's own model) | 1.3 | C01, C02, N01, P10 and P13 (ABA) |
+| `frequency_floor_hz=None` (`--paper-floor`) | floor of $\bar\phi$ back to BASS's 3 Cams (87.5 Hz) | 1.3 | every run before 2026-11-06 |
+| Sparse spectra | each harmonic gets an offset $o_k$: present or absent, with $\pi \sim \mathcal U(0,1)$ | 1.4 | P03, P05 to P12 |
+| Likelihood SD | $\sigma_y$ other than 10 dB | 1.6 | B03 (5 dB), P09 (25.4 dB check) |
+| Threshold floor | $\mathbf y$ and $\mathbf c$ floored at the threshold of hearing | 1.6 | P09 to P13 |
+| Dominance | $\sigma_y$ per channel, $10 / \sqrt{w(f_c)}$ dB | 1.6 | P09 to P12 |
+| Correlogram term | a second observation, the correlogram, with SD $\sigma_r$ | 1.6 | T01 |
+| Gammatone cochleagram | $\mathbf c$ from true gammatone filters | 1.7 | A01, T01 |
+| `bass_gain=False` | each FFT channel calibrated | 1.7 | A02, A03 |
+
+### Changes to the default over time
+
+An experiment page's model is the default at the time of its run, plus
+its options. The default changed on these dates:
+
+| Date | Change |
+|---|---|
+| 2026-10-06 | Trajectories and the harmonic source's onset and duration inferred (A05); before, frequency and level were constant and the harmonic's timing given (A01 to A04). Whistle timing inferred from A03 on. |
+| 2026-10-06 | FFT cochleagram with BASS's uncalibrated gain (A04). |
+| 2026-10-11 | Structure prior counts the $n!$ labelings of the sources (decision C6, PR #31): adds $\log 2 = 0.69$ to two sources' log odds against one. |
+| 2026-11-06 | Floor of $\bar\phi$ at 30 Hz instead of 87.5 Hz (decision P13). |
+
 ## 1. The generative model
 
 A scene is a set of sources. Each source is a **harmonic** source or a
@@ -551,6 +680,28 @@ Experiments [R01](../results/R01-source-and-room.md) and
 [R02](../results/R02-atypical-rooms.md) ask whether a room's reverberation
 time can be told apart from the source from one sound (design R1 to R8).
 The model is separate from §1 to §3.
+
+Every quantity, as in "The model at a glance" for §1 (all added by this
+project; BASS has no room):
+
+| Quantity | Kind | Distribution or formula | Depends on | §  |
+|---|---|---|---|---|
+| $r$, median RT60 [s] | latent | Gamma, shape 1.9668, scale 0.2203 s (fitted to Traer & McDermott's survey) | none | 4.1 |
+| DRR | fixed | 9.9 dB, the survey's median | none | 4.1 |
+| $\kappa_b, \kappa_t$, correlation lengths across bands and time | latent | log-uniform on $[\psi_0/\sqrt{10}, \psi_0\sqrt{10}]$ | none | 4.1 |
+| $s$, level SD [dB] | latent | log-uniform on $[3, 30]$ | none | 4.1 |
+| $\mathbf l$, source levels, 39 bands by 41 steps | latent | $\mathcal N(\boldsymbol\mu, s^2 R_b \otimes R_t)$ | $\kappa_b, \kappa_t, s$ | 4.1 |
+| $P_{bk}$, expected block energy [dB] | computed | source energies convolved with the room's expected gain, plus $\beta_e = -1.3$ dB | $\mathbf l, r$ | 4.2 |
+| $\mathbf Y$, observed block energies [dB] | observed | $\mathcal N(P_{bk}, \sigma_e^2)$ above a floor, $\sigma_e = 3.6$ dB | $P$ | 4.2 |
+
+```mermaid
+flowchart TD
+  kb(["κ_b, κ_t, s"]) --> l(["l, source levels"])
+  r(["r, RT60"]) --> P["P, expected block energy"]
+  l --> P
+  P --> Y[["Y, observed block energies"]]
+  style Y fill:#ddd,stroke:#333
+```
 
 ### 4.1 Latents and priors
 

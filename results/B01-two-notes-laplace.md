@@ -36,6 +36,16 @@ how does that depend on the interval and on onset asynchrony?
 - A05's full model (FFT cochleagram with BASS's gain, trajectories, all timing
   inferred). 3000 Adam steps per fit; Laplace and importance-sampling evidence.
 
+## Model
+
+How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+
+- The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+- $K$: every harmonic up to 2400 Hz.
+
+Everything else as the default.
+
 ## Results
 
 Log posterior odds over the best one-source fit; positive favours the
