@@ -64,6 +64,16 @@ within 240 ms for the octave (Eqn 2 returns the largest asynchrony).
 
 *Log odds of two sources over the best one-source fit (variational estimate), from [`data/B02/summary.txt`](data/B02/summary.txt). Above zero favors two notes.*
 
+## Listen
+
+This page has no sounds of its own: [B04](B04-two-notes-seeds.md)'s seed 0
+is this page's run (`compare_two_notes.py --variational-steps 2000 --seed
+0`), so [B04's Listen section](B04-two-notes-seeds.md#listen) has this
+page's fits: the octave with both notes together and with the upper note
+240 ms late, and the just fifth with both together, each with its best
+fits, each source alone, posterior draws from the variational evidence's
+importance draws, and prior draws.
+
 ## What it says
 
 - Tritones and the just fifth: two sources at every asynchrony, synchronous

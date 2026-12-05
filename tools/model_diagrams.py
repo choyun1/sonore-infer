@@ -1,0 +1,588 @@
+"""Graphical-model (plate) diagrams of the models in docs/methods.md.
+
+    python tools/model_diagrams.py        # writes docs/figures/*.svg
+
+Each diagram is one self-contained SVG file in docs/figures/, drawn in the
+usual notation of graphical models (Bishop, 2006, ch. 8; Koller & Friedman,
+2009): a circle is a random quantity, a shaded circle is observed, a double
+circle is computed (a deterministic function of its parents), a small black
+dot is a setting fixed by hand, and an arrow points from a quantity to one
+whose distribution or formula uses it. A rounded box (a plate) holds the
+quantities that repeat; its corner says over which index and how many times.
+A dashed arrow from a count to a plate means that the count sets how many
+times the plate repeats. Colors follow the reader's light or dark theme, as
+the results plots do (tools/results_plots.py).
+
+A diagram is a list of nodes, edges and plates (see ``default_model``), so a
+variant of the model for one experiment is a copy of the list with nodes and
+edges added or taken away. ``overlaps`` lists every edge that passes through
+a node it does not join, so a change of layout can be checked before it is
+committed; the script stops with an error if there is one.
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import re
+import sys
+from dataclasses import dataclass, field
+from html import escape
+
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "figures")
+
+STYLE = """
+:root { --background: #f6f7f5; --text: #1b1d1c; --muted: #5d625f; --rule: #9ea39f;
+  --observed: #c4c8c4; --plate: #fbfcfb }
+@media (prefers-color-scheme: dark) { :root { --background: #1f2221; --text: #e9ebe8; --muted: #a3a8a4;
+  --rule: #6b706d; --observed: #555b58; --plate: #232625 } }
+.background { fill: var(--background) }
+text { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+  fill: var(--text) }
+.name { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 10.5px; fill: var(--muted) }
+.index { font-size: 13px }
+.node { fill: var(--background); stroke: var(--text); stroke-width: 1.4 }
+.observed { fill: var(--observed) }
+.dot { fill: var(--text) }
+.plate { fill: none; stroke: var(--text); stroke-width: 1.2 }
+.edge { stroke: var(--text); stroke-width: 1.3; fill: none }
+.count { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none }
+.head { fill: var(--text) }
+.head-count { fill: var(--muted) }
+"""
+
+RADIUS = 24  # of a node's circle
+DOT = 4  # radius of a fixed setting's dot
+
+
+@dataclass
+class Node:
+    """A quantity. ``label`` is in the small markup of :func:`label_svg`."""
+
+    key: str
+    label: str
+    x: float
+    y: float
+    kind: str = "latent"  # latent, observed, computed or fixed
+    name: str = ""  # a word or two under the node (beside a fixed dot)
+    radius: float = RADIUS
+    name_side: str = "below"  # for a fixed dot: left, right, above or below
+
+    @property
+    def size(self) -> float:
+        return DOT if self.kind == "fixed" else self.radius
+
+
+@dataclass
+class Plate:
+    label: str  # in the markup of label_svg, e.g. "i = 1, …, n"
+    x: float
+    y: float
+    width: float
+    height: float
+
+
+@dataclass
+class Diagram:
+    title: str
+    width: float
+    height: float
+    nodes: list[Node]
+    edges: list[tuple[str, str]]
+    plates: list[Plate] = field(default_factory=list)
+    # a count's dashed arrow: (node, index of the plate it sets, point on that plate's edge)
+    counts: list[tuple[str, int, tuple[float, float]]] = field(default_factory=list)
+    key: tuple[float, float] | None = None  # top left corner of the key to the symbols
+    edge_labels: dict[tuple[str, str], str] = field(default_factory=dict)  # names written beside arrows
+    # a dashed line across the diagram: (height, right end, label above it, label below it)
+    divider: tuple[float, float, str, str] | None = None
+
+
+# ---------------------------------------------------------------- labels
+
+TOKEN = re.compile(r"([*!]?)([^\^_\s*!{}])|([\^_])(\{[^}]*\}|[^\s{}])|(\s+)")
+GREEK = set("αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΦΨΩϑϕ")
+
+
+def label_svg(label: str, size: float = 16) -> tuple[str, float]:
+    """``label`` as SVG tspans, and its estimated width in pixels.
+
+    Markup: a character is set in italic (letters) or upright (digits,
+    punctuation); ``*`` before a character sets it in bold upright (a
+    vector) and ``!`` puts a bar over it (a mean); ``^x`` or ``^{xy}`` is a superscript, ``_x`` or ``_{xy}`` a
+    subscript, and a superscript followed by a subscript is stacked over it;
+    text between backquotes is upright (an abbreviation, such as DRR).
+    """
+    small = size * 0.68
+    parts: list[str] = []
+    width = 0.0
+    pending_sup = 0.0  # width of a superscript that a subscript may stack under
+    upright = False  # inside `...`
+    for bold, char, script, script_text, space in TOKEN.findall(label):
+        if char == "`":
+            upright = not upright
+            continue
+        if space:
+            parts.append(f'<tspan font-style="normal">{" " * len(space)}</tspan>')
+            width += size * 0.3 * len(space)
+            pending_sup = 0.0
+        elif char:
+            text = char
+            if char in "̄̅":  # combining bar: belongs to the last letter
+                parts[-1] = parts[-1].replace("</tspan>", f"{char}</tspan>")
+                continue
+            letter = char.isalpha()
+            italic = letter and not upright and char not in "ΓΔΘΛΞΠΣΦΨΩ"
+            style = (
+                'font-weight="bold" font-style="normal"'
+                if bold == "*"
+                else ('font-style="italic"' if italic else 'font-style="normal"')
+            )
+            if bold == "!":
+                style += ' text-decoration="overline"'
+            parts.append(f"<tspan {style}>{escape(text)}</tspan>")
+            width += size * (0.55 if letter or char.isdigit() else 0.4)
+            pending_sup = 0.0
+        else:
+            text = script_text[1:-1] if script_text.startswith("{") else script_text
+            text_width = small * 0.55 * len(text)
+            up = script == "^"
+            rise = -size * 0.38 if up else size * 0.28
+            if not up and pending_sup:
+                # stack under the superscript just written: step back over it
+                parts.append(
+                    f'<tspan dx="{-pending_sup:.1f}" dy="{size * 0.66:.1f}" font-size="{small:.1f}" '
+                    f'font-style="italic">{escape(text)}</tspan><tspan dy="{-size * 0.28:.1f}"></tspan>'
+                )
+                width += max(0.0, text_width - pending_sup)
+                pending_sup = 0.0
+                continue
+            parts.append(
+                f'<tspan dy="{rise:.1f}" font-size="{small:.1f}" font-style="italic">{escape(text)}</tspan>'
+                f'<tspan dy="{-rise:.1f}"></tspan>'
+            )
+            width += text_width
+            pending_sup = text_width if up else 0.0
+    return "".join(parts), width
+
+
+# ---------------------------------------------------------------- geometry
+
+
+def distance_to_segment(px, py, ax, ay, bx, by) -> float:
+    dx, dy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def segment_hits_box(ax, ay, bx, by, box, margin) -> bool:
+    x0, y0, x1, y1 = box[0] - margin, box[1] - margin, box[2] + margin, box[3] + margin
+    steps = max(2, int(math.hypot(bx - ax, by - ay) / 2))
+    points = ((ax + (bx - ax) * t / steps, ay + (by - ay) * t / steps) for t in range(steps + 1))
+    return any(x0 <= x <= x1 and y0 <= y <= y1 for x, y in points)
+
+
+def overlaps(diagram: Diagram, margin: float = 5) -> list[str]:
+    """Every edge that passes within ``margin`` of a node it does not join, or across any node's text."""
+    nodes = {node.key: node for node in diagram.nodes}
+    found = []
+    lines = [(start, end, nodes[start], nodes[end]) for start, end in diagram.edges]
+    lines += [
+        (key, "plate", nodes[key], Node("", "", px, py, "fixed")) for key, _, (px, py) in diagram.counts
+    ]
+    for start, end, a, b in lines:
+        # the drawn part of the line: from circle edge to circle edge
+        length = math.hypot(b.x - a.x, b.y - a.y)
+        ux, uy = (b.x - a.x) / length, (b.y - a.y) / length
+        ax, ay = a.x + ux * (a.size + 2), a.y + uy * (a.size + 2)
+        bx, by = b.x - ux * (b.size + 2), b.y - uy * (b.size + 2)
+        for node in diagram.nodes:
+            if node.key not in (start, end):
+                gap = distance_to_segment(node.x, node.y, ax, ay, bx, by) - node.size
+                if gap < margin:
+                    found.append(f"{diagram.title}: {start} -> {end} passes {gap:.0f} px from {node.key}")
+            for box in text_boxes(node):
+                if segment_hits_box(ax, ay, bx, by, box, 1):
+                    found.append(f"{diagram.title}: edge {start} -> {end} crosses the text of {node.key}")
+    for i, first in enumerate(diagram.nodes):
+        for second in diagram.nodes[i + 1 :]:
+            for box in text_boxes(first):
+                for other in text_boxes(second):
+                    if box[0] < other[2] and other[0] < box[2] and box[1] < other[3] and other[1] < box[3]:
+                        found.append(f"{diagram.title}: texts of {first.key} and {second.key} overlap")
+    for node in diagram.nodes:
+        for box in text_boxes(node):
+            for other in diagram.nodes:
+                if other is node:
+                    continue
+                nearest_x = min(max(other.x, box[0]), box[2])
+                nearest_y = min(max(other.y, box[1]), box[3])
+                if math.hypot(other.x - nearest_x, other.y - nearest_y) < other.size + 2:
+                    found.append(f"{diagram.title}: text of {node.key} covers {other.key}")
+    return found
+
+
+def arrow(x1, y1, x2, y2, start_gap, end_gap, css="edge", head="head") -> str:
+    """A line from (x1, y1) to (x2, y2), shortened by the gaps, with a head at the end."""
+    length = math.hypot(x2 - x1, y2 - y1)
+    ux, uy = (x2 - x1) / length, (y2 - y1) / length
+    sx, sy = x1 + ux * start_gap, y1 + uy * start_gap
+    ex, ey = x2 - ux * end_gap, y2 - uy * end_gap
+    tip_length, half_width = 9, 4
+    bx, by = ex - ux * tip_length, ey - uy * tip_length
+    corners = [
+        (ex, ey),
+        (bx - uy * half_width, by + ux * half_width),
+        (bx + uy * half_width, by - ux * half_width),
+    ]
+    points = " ".join(f"{x:.1f},{y:.1f}" for x, y in corners)
+    return (
+        f'<line class="{css}" x1="{sx:.1f}" y1="{sy:.1f}" x2="{bx:.1f}" y2="{by:.1f}"/>'
+        f'<polygon class="{head}" points="{points}"/>'
+    )
+
+
+# ---------------------------------------------------------------- drawing
+
+
+NAME_CHAR = 5.9  # estimated width of a character of a name, px
+NAME_HEIGHT = 11
+
+
+def text_boxes(node: Node) -> list[tuple[float, float, float, float, str, str, str]]:
+    """Where a node's label (fixed dots only) and name go: (x0, y0, x1, y1, anchor, kind, text) per line."""
+    boxes = []
+    if node.kind == "fixed":
+        _, width = label_svg(node.label, 15)
+        lines = [("label", node.label, width, 15)]
+        if node.name:
+            lines.append(("name", node.name, NAME_CHAR * len(node.name), NAME_HEIGHT))
+        if node.name_side == "above":  # the name over the symbol, the symbol next to the dot
+            lines = lines[::-1]
+        gap = 12 if node.name_side == "above" else 8
+    else:
+        lines = [("name", line, NAME_CHAR * len(line), NAME_HEIGHT) for line in node.name.split("\n") if line]
+        gap = node.radius + 4
+    side = node.name_side
+    if side == "above":  # stacked upward from the node
+        lines = lines[::-1]
+    y = {"above": node.y - gap, "below": node.y + gap}.get(side, node.y - sum(h for *_, h in lines) / 2 + 2)
+    for kind, text, width, height in lines:
+        if side == "above":
+            y0, y = y - height - 2, y - height - 3
+        else:
+            y0, y = y, y + height + 3
+        if side == "right":
+            x0, anchor = node.x + gap, "start"
+        elif side == "left":
+            x0, anchor = node.x - gap - width, "end"
+        else:
+            x0, anchor = node.x - width / 2, "middle"
+        boxes.append((x0, y0, x0 + width, y0 + height, anchor, kind, text))
+    return boxes
+
+
+def node_svg(node: Node) -> str:
+    parts = []
+    if node.kind == "fixed":
+        parts.append(f'<circle class="dot" cx="{node.x}" cy="{node.y}" r="{DOT}"/>')
+    else:
+        css = "node observed" if node.kind == "observed" else "node"
+        parts.append(f'<circle class="{css}" cx="{node.x}" cy="{node.y}" r="{node.radius}"/>')
+        if node.kind == "computed":
+            parts.append(f'<circle class="node" cx="{node.x}" cy="{node.y}" r="{node.radius - 4}"/>')
+        label, width = label_svg(node.label)
+        size = 16 if width < 2 * node.radius - 10 else 16 * (2 * node.radius - 10) / width
+        if size != 16:
+            label, width = label_svg(node.label, size)
+        parts.append(
+            f'<text x="{node.x}" y="{node.y + size * 0.3:.1f}" text-anchor="middle" '
+            f'font-size="{size:.1f}">{label}</text>'
+        )
+    for x0, _, x1, y1, anchor, kind, text in text_boxes(node):
+        x = {"start": x0, "end": x1, "middle": (x0 + x1) / 2}[anchor]
+        if kind == "label":
+            label, _ = label_svg(text, 15)
+            parts.append(
+                f'<text x="{x:.1f}" y="{y1 - 3:.1f}" text-anchor="{anchor}" font-size="15">{label}</text>'
+            )
+        else:
+            parts.append(
+                f'<text class="name" x="{x:.1f}" y="{y1 - 2:.1f}" '
+                f'text-anchor="{anchor}">{escape(text)}</text>'
+            )
+    return "".join(parts)
+
+
+def plate_svg(plate: Plate) -> str:
+    label, width = label_svg(plate.label, 13)
+    return (
+        f'<rect class="plate" x="{plate.x}" y="{plate.y}" width="{plate.width}" '
+        f'height="{plate.height}" rx="12"/>'
+        f'<text class="index" x="{plate.x + plate.width - 10}" y="{plate.y + plate.height - 9}" '
+        f'text-anchor="end">{label}</text>'
+    )
+
+
+KEY_WIDTH, KEY_HEIGHT = 330, 150
+
+
+def key_svg(x: float, y: float) -> str:
+    """The key to the symbols, KEY_WIDTH by KEY_HEIGHT, with its top left corner at (x, y)."""
+    rows = [
+        ("latent", "inferred from the sound"),
+        ("observed", "observed"),
+        ("computed", "computed from its parents"),
+        ("fixed", "setting fixed by hand"),
+        ("count", "count: how many times a box repeats"),
+    ]
+    parts = [f'<rect class="plate" x="{x}" y="{y}" width="{KEY_WIDTH}" height="{KEY_HEIGHT}" rx="6"/>']
+    for row, (kind, text) in enumerate(rows):
+        cx, cy = x + 30, y + 20 + row * 27
+        if kind == "count":
+            parts.append(arrow(cx - 18, cy, cx + 16, cy, 0, 0, css="count", head="head-count"))
+        elif kind == "fixed":
+            parts.append(f'<circle class="dot" cx="{cx}" cy="{cy}" r="{DOT}"/>')
+        else:
+            css = "node observed" if kind == "observed" else "node"
+            parts.append(f'<circle class="{css}" cx="{cx}" cy="{cy}" r="10"/>')
+            if kind == "computed":
+                parts.append(f'<circle class="node" cx="{cx}" cy="{cy}" r="6.5"/>')
+        parts.append(
+            f'<text class="name" x="{cx + 28}" y="{cy + 4}" style="font-size: 12px">{escape(text)}</text>'
+        )
+    return "".join(parts)
+
+
+def render(diagram: Diagram) -> str:
+    nodes = {node.key: node for node in diagram.nodes}
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {diagram.width} {diagram.height}" '
+        f'width="{diagram.width}" '
+        f'height="{diagram.height}" role="img" aria-label="{escape(diagram.title)}">',
+        f"<style>{STYLE}</style>",
+        f'<rect class="background" width="{diagram.width}" height="{diagram.height}" rx="8"/>',
+    ]
+    parts += [plate_svg(plate) for plate in diagram.plates]
+    if diagram.divider:
+        height, right, above, below = diagram.divider
+        parts.append(f'<line class="count" x1="16" y1="{height}" x2="{right}" y2="{height}"/>')
+        parts.append(
+            f'<text class="name" x="20" y="{height - 7}" style="font-size: 12px">{escape(above)}</text>'
+        )
+        parts.append(
+            f'<text class="name" x="20" y="{height + 17}" style="font-size: 12px">{escape(below)}</text>'
+        )
+    for (start, end), text in diagram.edge_labels.items():
+        a, b = nodes[start], nodes[end]
+        parts.append(
+            f'<text class="name" x="{(a.x + b.x) / 2 + 10:.1f}" y="{(a.y + b.y) / 2 + 4:.1f}" '
+            f'style="font-size: 12px">{escape(text)}</text>'
+        )
+    for start, end in diagram.edges:
+        a, b = nodes[start], nodes[end]
+        parts.append(arrow(a.x, a.y, b.x, b.y, a.size + 2, b.size + 2))
+    for key, _, (px, py) in diagram.counts:
+        a = nodes[key]
+        parts.append(arrow(a.x, a.y, px, py, a.size + 2, 1, css="count", head="head-count"))
+    parts += [node_svg(node) for node in diagram.nodes]
+    if diagram.key:
+        parts.append(key_svg(*diagram.key))
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
+
+
+# ---------------------------------------------------------------- the models
+
+
+def overview_model() -> Diagram:
+    """§1 to §3 of methods.md in outline: each circle bundles quantities of ``default_model``."""
+    n = Node
+    nodes = [
+        n("n", "n", 290, 60, name="sources", name_side="right"),
+        n("kappa", "κ_i", 100, 180, name="kind", name_side="right"),
+        n("g", "γ_i", 220, 180, name="timing", name_side="right"),
+        n("phi", "φ_i", 340, 180, name="frequency", name_side="right"),
+        n("A", "A_i", 470, 180, name="level", name_side="right"),
+        n("s", "*s_i", 410, 270, name="spectrum", name_side="right"),
+        n("xi", "x_i", 280, 300, "computed", "source sound", name_side="right"),
+        n("x", "x", 280, 400, "computed", "mixture", name_side="right"),
+        n("y", "y_{cm}", 280, 530, "observed", "heard", name_side="right"),
+        n("sy", "σ_y", 120, 530, "fixed", "noise SD", name_side="above"),
+    ]
+    edges = [
+        ("kappa", "xi"),
+        ("g", "xi"),
+        ("phi", "xi"),
+        ("A", "xi"),
+        ("phi", "s"),
+        ("s", "xi"),
+        ("xi", "x"),
+        ("x", "y"),
+        ("sy", "y"),
+    ]
+    plates = [
+        Plate("i = 1, …, n", 50, 120, 520, 235),  # each source
+        Plate("cells (c, m)", 190, 485, 230, 100),  # channel c, time window m
+    ]
+    counts = [("n", 0, (290, 120))]
+    return Diagram(
+        "The default model in outline",
+        1000,
+        610,
+        nodes,
+        edges,
+        plates,
+        counts,
+        key=(640, 120),
+        edge_labels={("x", "y"): "ear: C(x) + noise"},
+        divider=(452, 600, "the world: sound sources", "the listener: auditory representation"),
+    )
+
+
+def default_model() -> Diagram:
+    """§1 to §3 of methods.md: harmonic sources and whistles heard through a cochleagram."""
+    n = Node
+    nodes = [
+        # fixed settings and the given duration
+        n("T", "T", 70, 100, "fixed", "duration (given)", name_side="above"),
+        n("ng", "μ_0, λ_0, α_0, β_0", 320, 70, "fixed", "normal-gamma settings", name_side="above"),
+        n("gpf", "σ_φ, ℓ_φ, β_φ, ε_φ", 640, 70, "fixed", "frequency GP", name_side="above"),
+        n("gpa", "σ_A, ℓ_A, β_A, ε_A", 880, 70, "fixed", "level GP", name_side="above"),
+        n("gps", "Σ", 960, 560, "fixed", "spectrum GP", name_side="right"),
+        n("K", "K", 960, 620, "fixed", "harmonics", name_side="right"),
+        n("sy", "σ_y", 290, 885, "fixed", "noise SD", name_side="above"),
+        # one per sound
+        n("n", "n", 200, 100, name="sources", name_side="right"),
+        # per source
+        n("m", "m_i", 120, 205, name="events", name_side="above"),
+        n("NGd", "μ^d_i, τ^d_i", 240, 205, radius=30, name="typical\nduration", name_side="right"),
+        n("NGr", "μ^r_i, τ^r_i", 400, 205, radius=30, name="typical\nrest", name_side="right"),
+        n("phibar", "!φ_i", 560, 205, name="mean freq.", name_side="above"),
+        n("Abar", "!A_i", 720, 205, name="mean level", name_side="above"),
+        n("a1", "a_{i1}", 120, 410, name="first onset"),
+        n("delta", "*δ_i", 600, 330, name="freq. deviation", name_side="right"),
+        n("eta", "*η_i", 760, 330, name="level deviation", name_side="right"),
+        n("phi", "φ_i", 560, 450, "computed", "freq. trajectory", name_side="right"),
+        n("A", "A_i", 720, 450, "computed", "level trajectory", name_side="right"),
+        n("s", "*s_i", 680, 560, name="spectrum"),
+        n("kappa", "κ_i", 120, 630, name="kind"),
+        # per event
+        n("d", "d_{ij}", 240, 315, name="duration", name_side="right"),
+        n("r", "r_{ij}", 400, 315, name="rest", name_side="right"),
+        n("a", "a_{ij}", 320, 410, "computed", "onset", name_side="right"),
+        n("g", "γ_{ij}", 240, 510, "computed", "gate"),
+        n("xi", "x_i", 450, 630, "computed", "source sound", name_side="right"),
+        # per sound again
+        n("x", "x", 450, 760, "computed", "mixture", name_side="right"),
+        n("y", "y_{cm}", 450, 885, "observed", "heard", name_side="right"),
+    ]
+    edges = [
+        ("T", "n"),
+        ("T", "a1"),
+        ("ng", "NGd"),
+        ("ng", "NGr"),
+        ("NGd", "d"),
+        ("NGr", "r"),
+        ("a1", "a"),
+        ("d", "a"),
+        ("r", "a"),
+        ("a", "g"),
+        ("d", "g"),
+        ("g", "delta"),
+        ("g", "eta"),
+        ("gpf", "delta"),
+        ("gpa", "eta"),
+        ("phibar", "phi"),
+        ("delta", "phi"),
+        ("Abar", "A"),
+        ("eta", "A"),
+        ("phi", "s"),
+        ("gps", "s"),
+        ("K", "s"),
+        ("kappa", "xi"),
+        ("g", "xi"),
+        ("phi", "xi"),
+        ("A", "xi"),
+        ("s", "xi"),
+        ("xi", "x"),
+        ("x", "y"),
+        ("sy", "y"),
+    ]
+    plates = [
+        Plate("i = 1, …, n", 70, 150, 860, 530),  # each source
+        Plate("j = 1, …, m_i", 180, 255, 290, 310),  # each event of source i
+        Plate("cells (c, m)", 370, 840, 230, 100),  # channel c, time window m
+    ]
+    counts = [("n", 0, (200, 150)), ("m", 1, (180, 270))]
+    return Diagram(
+        "Default model: harmonic sources and whistles heard through a cochleagram",
+        1060,
+        960,
+        nodes,
+        edges,
+        plates,
+        counts,
+        key=(690, 785),
+        edge_labels={("x", "y"): "ear: C(x) + noise"},
+        divider=(812, 660, "the world: sound sources", "the listener: auditory representation"),
+    )
+
+
+def source_room_model() -> Diagram:
+    """§4 of methods.md: a random spectrogram heard through a room."""
+    n = Node
+    nodes = [
+        n("psi0", "*ψ_0", 240, 60, "fixed", "prior ranges", name_side="above"),
+        n("room0", "k, ϑ", 560, 60, "fixed", "RT60 prior", name_side="above"),
+        n("drr", "`DRR`, β_e", 680, 200, "fixed", "room settings", name_side="right"),
+        n("se", "σ_e", 720, 400, "fixed", "likelihood SD", name_side="right"),
+        n("kb", "κ_b", 120, 160, name="band corr.", name_side="left"),
+        n("kt", "κ_t", 240, 160, name="time corr.", name_side="right"),
+        n("sd", "s", 360, 160, name="level SD", name_side="right"),
+        n("l", "*l", 240, 270, name="source levels"),
+        n("r", "r", 560, 160, name="RT60", name_side="right"),
+        n("P", "P_{bk}", 480, 300, "computed", "expected energy", name_side="right"),
+        n("Y", "Y_{bk}", 480, 400, "observed", "block energy", name_side="left"),
+    ]
+    edges = [
+        ("psi0", "kb"),
+        ("psi0", "kt"),
+        ("psi0", "sd"),
+        ("kb", "l"),
+        ("kt", "l"),
+        ("sd", "l"),
+        ("room0", "r"),
+        ("r", "P"),
+        ("l", "P"),
+        ("drr", "P"),
+        ("P", "Y"),
+        ("se", "Y"),
+    ]
+    plates = [Plate("b = 1, …, 39;  k = 1, …, 41", 360, 255, 290, 210)]
+    return Diagram("Source-and-room model", 860, 500, nodes, edges, plates)
+
+
+DIAGRAMS = {
+    "model-overview.svg": overview_model,
+    "model-default.svg": default_model,
+    "model-source-room.svg": source_room_model,
+}
+
+
+def main() -> None:
+    problems = []
+    os.makedirs(OUT, exist_ok=True)
+    for file_name, make in DIAGRAMS.items():
+        diagram = make()
+        problems += overlaps(diagram)
+        with open(os.path.join(OUT, file_name), "w", encoding="utf-8") as file:
+            file.write(render(diagram))
+        print(f"wrote docs/figures/{file_name}")
+    for problem in problems:
+        print("overlap:", problem, file=sys.stderr)
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

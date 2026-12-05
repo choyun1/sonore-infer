@@ -17,7 +17,7 @@ repository root, for example `python tools/grammar/compare_aba.py`.
 | `source_room/` | Source and room |
 | `online/` | Online inference |
 | `measurements/` | Measurements of the cochleagram and the machine, and readings of the paper |
-| (top level) | `results_plots.py` and `run_seeds.py`, which serve several directions |
+| (top level) | `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md), which serve several directions |
 
 In sonore's terms (its docs/design/philosophy.md), the scripts that import
 `sonore_infer` measure what this package does; none of them is an
@@ -70,7 +70,8 @@ not import the package.
 |---|---|
 | `results_plots.py` | Draws the SVG plots in `results/plots/` from the committed outputs in `results/data/` |
 | `samples/mistuned_harmonic_samples.py` | Sounds (FLAC) and cochleagram pictures for A05's Listen section, in `results/sounds/A05/`: stimuli, best fits, posterior and prior draws (design listening-samples) |
-| `samples/two_notes_samples.py` | The same for B04 (octave 0 and 240 ms, just fifth 0 ms), one process per stimulus, in `results/sounds/B04/` |
+| `samples/constant_mistuned_samples.py` | The same for A01 to A04 (the mistuned harmonic with constant-frequency sources, each page's cochleagram and whistle timing), in `results/sounds/<ID>/` |
+| `samples/two_notes_samples.py` | The same for B04 (octave 0 and 240 ms, just fifth 0 ms), one process per stimulus, in `results/sounds/B04/`; with `--steps`, `--sigma` and `--variational-steps 0`, for B01 and B03 |
 | `samples/aba_samples.py` | The same for C02 (ABA sequences), one process per stimulus and hypothesis, in `results/sounds/C02/` |
 | `samples/shepard_pair_samples.py` | The same for P03 (Shepard pairs from tone 1), one process per pair and hypothesis family, in `results/sounds/P03/` |
 | `samples/source_room_samples.py` | The same for R01 (source and room), one process per true RT60, with band-energy pictures instead of cochleagrams, in `results/sounds/R01/` |

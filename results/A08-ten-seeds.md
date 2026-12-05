@@ -61,6 +61,17 @@ with one 7.8 (100 Hz h1 at 0%, far below zero).
 
 *Log odds of two sources over one against mistuning, from [`data/A08/summary.txt`](data/A08/summary.txt) and [`data/A07/`](data/A07/). Bars are ± 1 SD over seeds. Above zero favors two sources.*
 
+## Listen
+
+This page has no sounds of its own. It reruns [A07](A07-variational-evidence.md)
+with seeds 0 to 9, and the fits are deterministic: the seed changes only
+which draws the evidence estimates sample. So every seed has the same best
+fits as A07's seed 0, and those, with their stimuli, posterior draws (from
+seed 0's variational importance draws) and prior draws, are in
+[A07's Listen section](A07-variational-evidence.md#listen) (100 Hz with
+harmonic 1 mistuned by 0, 20 and 30% of f0). Another seed's two posterior
+draws would be two other draws from the same posterior approximation.
+
 ## What it says
 
 - Ten seeds change no threshold on the paper's points.

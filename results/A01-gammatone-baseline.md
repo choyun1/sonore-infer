@@ -63,6 +63,116 @@ evidence estimate).
 
 *Posterior probability of two sources against mistuning, per condition, from the kept rows in [`data/A01/`](data/A01/) (Laplace estimate). The solid green line is our threshold (Eqn 2); the dashed line is the paper's model, read by eye. Left-out rows are not plotted.*
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each picture is the gammatone cochleagram (64 gammatone filters from 20 to 9423 Hz, their output pooled in 25 ms windows every 10 ms), the one this experiment used, colored from dark
+purple at the 20 dB floor (invisible to the model) to yellow at 80 dB
+(20 dB above a 60 dB component), the same on every picture. Every sound is a
+16-bit FLAC file (lossless) at 20 kHz at one fixed gain for all files, so
+loudness differences are the model's level differences. On the project
+website each link has a player.
+
+The stimuli are those of [A05](A05-full-model.md)'s Listen section: f0
+200 Hz with harmonic 1 mistuned by 0, 8 and 20% of f0, so the five
+mistuned-harmonic pages can be compared on the same sounds. This
+experiment's threshold there is 3.5% (Laplace; A05's is
+8.2%). The hypotheses are this page's: **one source** (a harmonic tone with
+12 harmonics, one f0 and one level for the whole sound) and **harmonic plus
+whistle** (the same tone plus a whistle, a sinusoid with one frequency and
+one level), with the whistle's timing given (the stimulus's). Each is fitted
+exactly as on this page (300 Adam steps, the two starts for harmonic plus
+whistle, seed 0) with `tools/bass/compare_mistuned_harmonic.py`'s model,
+and the log odds below reproduce `data/A01/coarse/f0-200_h1.txt` to the printed digit at 0 and 20% (A01 did not run 8% at this condition).
+
+- **Best fit**: the scene at the posterior mode, rendered; for harmonic plus
+  whistle, each source alone too. These sources hold their frequency and
+  level for the whole sound, unlike A05's.
+- **Posterior draws**: two of the importance-sampling evidence's 128 draws
+  (from the Laplace Gaussian at the mode), picked with probability
+  proportional to their weights. The weights' effective sample size (1 /
+  Σ w², how many equally weighted draws they are worth) was
+  24 to 120 of 128 for one source and
+  9.3 to 63.0 for harmonic plus whistle.
+- **Prior draws** (at the end): scenes from the prior of each hypothesis.
+
+#### 200 Hz, harmonic 1 mistuned by 0% (in tune)
+
+Log posterior odds of two sources over one: −8.1 (Laplace), −8.5 (importance sampling); the model favors one source.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 0% mistuning | ![200-h1-0pct-stimulus](sounds/A01/200-h1-0pct-stimulus.svg) | [200-h1-0pct-stimulus.flac](sounds/A01/200-h1-0pct-stimulus.flac) |
+| Best fit, one source | ![200-h1-0pct-one-fit](sounds/A01/200-h1-0pct-one-fit.svg) | [200-h1-0pct-one-fit.flac](sounds/A01/200-h1-0pct-one-fit.flac) |
+| Posterior draw 1, one source | ![200-h1-0pct-one-posterior-0](sounds/A01/200-h1-0pct-one-posterior-0.svg) | [200-h1-0pct-one-posterior-0.flac](sounds/A01/200-h1-0pct-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![200-h1-0pct-one-posterior-1](sounds/A01/200-h1-0pct-one-posterior-1.svg) | [200-h1-0pct-one-posterior-1.flac](sounds/A01/200-h1-0pct-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![200-h1-0pct-two-fit](sounds/A01/200-h1-0pct-two-fit.svg) | [200-h1-0pct-two-fit.flac](sounds/A01/200-h1-0pct-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![200-h1-0pct-two-fit-h0](sounds/A01/200-h1-0pct-two-fit-h0.svg) | [200-h1-0pct-two-fit-h0.flac](sounds/A01/200-h1-0pct-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![200-h1-0pct-two-fit-w0](sounds/A01/200-h1-0pct-two-fit-w0.svg) | [200-h1-0pct-two-fit-w0.flac](sounds/A01/200-h1-0pct-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![200-h1-0pct-two-posterior-0](sounds/A01/200-h1-0pct-two-posterior-0.svg) | [200-h1-0pct-two-posterior-0.flac](sounds/A01/200-h1-0pct-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![200-h1-0pct-two-posterior-1](sounds/A01/200-h1-0pct-two-posterior-1.svg) | [200-h1-0pct-two-posterior-1.flac](sounds/A01/200-h1-0pct-two-posterior-1.flac) |
+
+#### 200 Hz, harmonic 1 mistuned by 8% of f0
+
+Log posterior odds of two sources over one: 60.4 (Laplace), 60.8 (importance sampling); the model favors two sources.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 8% mistuning | ![200-h1-8pct-stimulus](sounds/A01/200-h1-8pct-stimulus.svg) | [200-h1-8pct-stimulus.flac](sounds/A01/200-h1-8pct-stimulus.flac) |
+| Best fit, one source | ![200-h1-8pct-one-fit](sounds/A01/200-h1-8pct-one-fit.svg) | [200-h1-8pct-one-fit.flac](sounds/A01/200-h1-8pct-one-fit.flac) |
+| Posterior draw 1, one source | ![200-h1-8pct-one-posterior-0](sounds/A01/200-h1-8pct-one-posterior-0.svg) | [200-h1-8pct-one-posterior-0.flac](sounds/A01/200-h1-8pct-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![200-h1-8pct-one-posterior-1](sounds/A01/200-h1-8pct-one-posterior-1.svg) | [200-h1-8pct-one-posterior-1.flac](sounds/A01/200-h1-8pct-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![200-h1-8pct-two-fit](sounds/A01/200-h1-8pct-two-fit.svg) | [200-h1-8pct-two-fit.flac](sounds/A01/200-h1-8pct-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![200-h1-8pct-two-fit-h0](sounds/A01/200-h1-8pct-two-fit-h0.svg) | [200-h1-8pct-two-fit-h0.flac](sounds/A01/200-h1-8pct-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![200-h1-8pct-two-fit-w0](sounds/A01/200-h1-8pct-two-fit-w0.svg) | [200-h1-8pct-two-fit-w0.flac](sounds/A01/200-h1-8pct-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![200-h1-8pct-two-posterior-0](sounds/A01/200-h1-8pct-two-posterior-0.svg) | [200-h1-8pct-two-posterior-0.flac](sounds/A01/200-h1-8pct-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![200-h1-8pct-two-posterior-1](sounds/A01/200-h1-8pct-two-posterior-1.svg) | [200-h1-8pct-two-posterior-1.flac](sounds/A01/200-h1-8pct-two-posterior-1.flac) |
+
+#### 200 Hz, harmonic 1 mistuned by 20% of f0
+
+Log posterior odds of two sources over one: 382.4 (Laplace), 382.6 (importance sampling); the model favors two sources.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 20% mistuning | ![200-h1-20pct-stimulus](sounds/A01/200-h1-20pct-stimulus.svg) | [200-h1-20pct-stimulus.flac](sounds/A01/200-h1-20pct-stimulus.flac) |
+| Best fit, one source | ![200-h1-20pct-one-fit](sounds/A01/200-h1-20pct-one-fit.svg) | [200-h1-20pct-one-fit.flac](sounds/A01/200-h1-20pct-one-fit.flac) |
+| Posterior draw 1, one source | ![200-h1-20pct-one-posterior-0](sounds/A01/200-h1-20pct-one-posterior-0.svg) | [200-h1-20pct-one-posterior-0.flac](sounds/A01/200-h1-20pct-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![200-h1-20pct-one-posterior-1](sounds/A01/200-h1-20pct-one-posterior-1.svg) | [200-h1-20pct-one-posterior-1.flac](sounds/A01/200-h1-20pct-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![200-h1-20pct-two-fit](sounds/A01/200-h1-20pct-two-fit.svg) | [200-h1-20pct-two-fit.flac](sounds/A01/200-h1-20pct-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![200-h1-20pct-two-fit-h0](sounds/A01/200-h1-20pct-two-fit-h0.svg) | [200-h1-20pct-two-fit-h0.flac](sounds/A01/200-h1-20pct-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![200-h1-20pct-two-fit-w0](sounds/A01/200-h1-20pct-two-fit-w0.svg) | [200-h1-20pct-two-fit-w0.flac](sounds/A01/200-h1-20pct-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![200-h1-20pct-two-posterior-0](sounds/A01/200-h1-20pct-two-posterior-0.svg) | [200-h1-20pct-two-posterior-0.flac](sounds/A01/200-h1-20pct-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![200-h1-20pct-two-posterior-1](sounds/A01/200-h1-20pct-two-posterior-1.svg) | [200-h1-20pct-two-posterior-1.flac](sounds/A01/200-h1-20pct-two-posterior-1.flac) |
+
+#### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis, seeds 0 to 11, none
+chosen: f0 and whistle frequency uniform in ERB number from 3 to 33 (about
+87 Hz to 8.7 kHz), levels uniform from 0 to 120 dB, the spectrum from its
+GP prior.
+All could be rendered. The first three of each are given as sounds;
+one source seed 0 was turned down 6.2 dB to fit full scale; harmonic plus whistle seed 0 was turned down 14.6 dB to fit full scale. Many draws are far louder or quieter than the stimulus,
+because the level prior spans 0 to 120 dB.
+
+One source:
+
+![prior draws, one source](sounds/A01/prior-one-sheet.svg)
+
+Harmonic plus whistle:
+
+![prior draws, harmonic plus whistle](sounds/A01/prior-two-sheet.svg)
+
+| Prior draw | One source | Harmonic plus whistle |
+| --- | --- | --- |
+| Seed 0 | [prior-one-0.flac](sounds/A01/prior-one-0.flac) | [prior-two-0.flac](sounds/A01/prior-two-0.flac) |
+| Seed 1 | [prior-one-1.flac](sounds/A01/prior-one-1.flac) | [prior-two-1.flac](sounds/A01/prior-two-1.flac) |
+| Seed 2 | [prior-one-2.flac](sounds/A01/prior-one-2.flac) | [prior-two-2.flac](sounds/A01/prior-two-2.flac) |
+
+Made by `python tools/samples/constant_mistuned_samples.py A01` and
+`tools/samples/listen_tables.py A01` for the tables; the files and a
+manifest with each file's turn-down are in [`sounds/A01/`](sounds/A01/).
+
 ## What it says
 
 There is a mistuned-harmonic effect, with thresholds that rise with harmonic

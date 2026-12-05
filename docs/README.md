@@ -72,7 +72,7 @@ has its own design documents, tools and results.
 | **Other species** | [design/other-species.md](design/other-species.md): the same engine with another species as the observer, starting with European starlings hearing ABA sequences | N1-N8 | 2026-12-01 |
 | **Testing the model** (across directions) | [design/model-testing.md](design/model-testing.md): what "the model" is (the default configuration, with a register of parts marked BASS or added), what may justify changing it, and nine reference tests every change is checked on | G1-G3, G12 | 2026-12-04 |
 | | [design/model-library.md](design/model-library.md): the package as a model-building library, each experiment a recipe (a value holding its stimuli, model, inference and analysis), and what reproducing a result exactly takes | K1-K10 | K10 2026-12-05; K1-K9 proposed |
-| | [design/sound-statistics.md](design/sound-statistics.md): the event-timing prior measured from speech, music, everyday and bird recordings, held-out tests of its form, and what it means for current work | G4-G11 | proposed |
+| | [design/sound-statistics.md](design/sound-statistics.md): the event-timing prior measured from speech, music, everyday and bird recordings, held-out tests of its form, and what it means for current work; a second candidate, the number of sources and their lifetimes | G4-G11, G13 | G4-G11 2026-12-05; G13 proposed |
 | **Listening** (across directions) | [design/listening-samples.md](design/listening-samples.md): sounds and cochleagrams on every results page (stimulus, best fits, posterior and prior draws), and every experiment's stimuli listened to by Cho before it runs | V1-V9 | 2026-12-04 |
 
 ## Names used across the code
@@ -86,7 +86,7 @@ has its own design documents, tools and results.
 - **Decision numbers** carry the letter of their document: D (design-v1),
   B (milestone-b), R (source-reverb), C (milestone-c), O (online),
   S (online-speed), E (order-effects), L (live-input), P (relative-pitch),
-  N (other-species), T (timing-likelihood), G (model-testing, G1-G3 and G12; sound-statistics, G4-G11),
+  N (other-species), T (timing-likelihood), G (model-testing, G1-G3 and G12; sound-statistics, G4-G11 and G13),
   V (listening-samples).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, O01–O03,
   P01–P12, R01, R02; pages in [`results/`](../results/README.md)) and share

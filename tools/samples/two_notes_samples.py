@@ -22,6 +22,10 @@ can run as separate processes:
     python tools/samples/two_notes_samples.py --stimulus octave-0
     python tools/samples/two_notes_samples.py --stimulus octave-240
     python tools/samples/two_notes_samples.py --stimulus fifth-0
+
+The same for B01 (``--steps 3000 --variational-steps 0``: Laplace and
+importance-sampling evidence only, posterior draws from the latter's 128
+draws) and B03 (``--sigma 5``: the likelihood SD at 5 dB), with ``--out``.
 """
 
 from __future__ import annotations
@@ -47,6 +51,7 @@ REPO = TOOLS.parent
 LOW_DB, HIGH_DB = 20.0, 80.0
 STIMULI = {
     "octave-0": ({"interval": "octave", "asynchrony": 0.0}, ["one@200", "two"]),
+    "octave-80": ({"interval": "octave", "asynchrony": 0.08}, ["one@200", "two"]),
     "octave-240": ({"interval": "octave", "asynchrony": 0.24}, ["one@200", "two"]),
     "fifth-0": ({"interval": "just_fifth", "asynchrony": 0.0}, ["one@100", "two", "whistles"]),
 }
@@ -57,7 +62,9 @@ def main():
     parser.add_argument("--stimulus", choices=list(STIMULI))
     parser.add_argument("--priors", action="store_true")
     parser.add_argument("--posterior-draws", type=int, default=2)
-    parser.add_argument("--variational-steps", type=int, default=2000)
+    parser.add_argument("--variational-steps", type=int, default=2000, help="0: no variational evidence")
+    parser.add_argument("--steps", type=int, default=300, help="Adam steps per fit")
+    parser.add_argument("--sigma", type=float, default=10.0, help="likelihood SD [dB]")
     parser.add_argument("--out", type=Path, default=REPO / "results" / "sounds" / "B04")
     args = parser.parse_args()
     cochleagram = FFTCochleagram()
@@ -90,12 +97,15 @@ def main():
             cochleagram,
             generator=generator,
             variational_steps=args.variational_steps,
+            steps=args.steps,
+            sigma=args.sigma,
         )
         results[name] = result
         label = name.replace("@", "")
+        variational = f"{result.variational.importance:.1f}" if args.variational_steps else "not made"
         listening.note(
             f"{tag} {name}: laplace {result.evidence.laplace:.1f}, "
-            f"variational {result.variational.importance:.1f}, "
+            f"importance {result.evidence.importance:.1f}, variational {variational}, "
             f"structure {result.structure_log_prior:.2f}, {time.perf_counter() - begin:.0f} s"
         )
         mode = result.fit.params
@@ -107,10 +117,12 @@ def main():
                     f"best fit, {name}: {source.name} alone",
                     source.render(mode, scene.timing),
                 )
-        draws, ess, distinct = posterior_draws(result.variational, args.posterior_draws, picker)
+        source = result.variational if args.variational_steps else result.evidence
+        kind = "variational importance" if args.variational_steps else "Laplace-proposal importance"
+        draws, ess, distinct = posterior_draws(source, args.posterior_draws, picker)
         listening.note(
-            f"{tag} {name}: posterior draws picked from {result.variational.n_samples} "
-            f"variational importance draws, effective sample size {ess:.1f}, {distinct} distinct"
+            f"{tag} {name}: posterior draws picked from {source.n_samples} "
+            f"{kind} draws, effective sample size {ess:.1f}, {distinct} distinct"
         )
         for index, params in enumerate(draws):
             listening.write(
@@ -119,8 +131,11 @@ def main():
     one = next(name for name in results if name.startswith("one"))
     for name, result in results.items():
         if name != one:
-            odds = result.log_posterior_variational - results[one].log_posterior_variational
-            listening.note(f"{tag}: log odds {name} vs {one} (variational) {odds:.1f}")
+            odds = result.log_posterior_laplace - results[one].log_posterior_laplace
+            listening.note(f"{tag}: log odds {name} vs {one} (Laplace) {odds:.1f}")
+            if args.variational_steps:
+                odds = result.log_posterior_variational - results[one].log_posterior_variational
+                listening.note(f"{tag}: log odds {name} vs {one} (variational) {odds:.1f}")
     listening.save_as(f"manifest-{tag}.txt")
 
 
