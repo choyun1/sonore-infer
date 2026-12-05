@@ -46,8 +46,8 @@ tests and the register of the model's parts are in model-testing.md.
   ABA sequence.
 - **Closed form**: computed directly from a formula at the stimulus's
   known tone times, with no fitting of the model to the sound. Runs in
-  seconds. The tool `tools/rhythm/rhythm_prior_candidates.py` (on PR
-  #119's branch) does this for the timing prior.
+  seconds. The tool `tools/rhythm/rhythm_prior_candidates.py` does this
+  for the timing prior.
 
 ## Decisions at a glance
 
@@ -610,7 +610,11 @@ corpus (license to check), and annotated fixed-site soundscapes (G9).
 - **Timing likelihood (T1 to T7):** no change. The held-out runs
   (`queue_step3.ps1`, sent 2026-12-02) go on. σ_r is a listener parameter
   set on one threshold with the others left out, which G1 (A) allows.
-- **Rhythm prior (PR #119, M1 to M8):** on hold, left open. Its forms M2
+- **Rhythm prior (PR #119, M1 to M8):** on hold; the PR was closed
+  unmerged on 2026-12-05 and its design text stays on its branch
+  (`claude/project-thread-4uszum` at `e39e599`). Its tool and tests are
+  on main (`tools/rhythm/`), so every PR #119 number cited here can be
+  recomputed. Its forms M2
   to M4 become G7's candidates. M6's τ_m comes from G7, not from listener
   data. M1's four checks become results 4, 5 and 9 and G7's held-out
   test. Its tool scores any fitted prior in closed form.

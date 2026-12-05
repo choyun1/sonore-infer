@@ -149,6 +149,19 @@ with the target last and with one more triplet, hours per run):
 
     python tools/other_species/n03_summary.py n03/n03
 
+## Rhythm prior (closed form)
+
+`rhythm/rhythm_prior_candidates.py` scores candidate timing priors at the
+tones' nominal onsets, with no fitting: the present prior, and the
+periodic, independent-mean, floored and fading-memory forms that PR #119
+proposed and sound-statistics G7 compares on corpus data. The `aba` table
+gives the timing prior's log odds of two streams over one for regular
+ABA- triplets; the `n03` table gives N03's criterion and the two-stream
+delay that reaches it.
+
+    python tools/rhythm/rhythm_prior_candidates.py aba --triplets 4 23 60
+    python tools/rhythm/rhythm_prior_candidates.py n03 --triplets 24 --memory 4
+
 ## Machine and timing
 
 | Script | What it does |
