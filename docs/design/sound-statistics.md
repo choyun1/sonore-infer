@@ -1,6 +1,6 @@
 # Priors from natural sound statistics — design
 
-Status: **G4 to G11 accepted 2026-12-05** (Cho, all as recommended); G13 proposed. Decisions G4 to G11, split from the
+Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -61,7 +61,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Accepted |
 | G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | Accepted |
 | G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Accepted |
-| G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Proposed |
+| G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Accepted |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -507,7 +507,7 @@ and I found no recordings from starling-worn microphones.
 
 ### G13. A second candidate: how many sources a scene has, and how long each lasts
 
-Added 2026-12-05 at Cho's request. **Proposed, not accepted.** G4 chose
+Added 2026-12-05 at Cho's request; accepted the same day. G4 chose
 event timing as the first prior to measure; this is a candidate for the
 second.
 
@@ -680,8 +680,8 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
 - 2026-12-04: numbers derived from non-commercial corpora (MAESTRO, much
   of xeno-canto) may be published in the repository; no audio is
   committed.
-- 2026-12-05: G4 to G11 accepted, all as recommended.
+- 2026-12-05: G4 to G11 accepted, all as recommended. G13 accepted as recommended.
 
 ## 7. Questions for Cho
 
-1. G13 as recommended, or changes?
+None open.
