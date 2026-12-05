@@ -90,6 +90,104 @@ Right: the starlings' delay thresholds read by eye from Itatani & Klump's
 Fig. 1B. The two panels are different measures; N03 is the experiment
 that maps one to the other.*
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7): BASS's FFT cochleagram (64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), colored from dark purple at the 20 dB
+floor to yellow at 85 dB, the same on every picture; 16-bit FLAC files
+at 20 kHz at one fixed gain, so loudness differences are the model's level
+differences. On the project website each link has a player. The 65 dB tones peak 35 dB below full scale.
+
+The stimuli are the birds' regular triplets with A at 1000 Hz and B 0, 6
+and 12 semitones above (the middle column of the table above; at 0
+semitones every tone is the same). The hypotheses are C02's: **one
+stream** (one whistle with all 12 tones) and **two streams** (one whistle
+for the 8 A tones, w0, and one for the 4 B tones, w1), fitted as on this
+page (both until the log joint rises by less than 0.5 over 1000 Adam
+steps, kernels inferred, variational evidence with 2000 steps, seed 0) by
+`aba_samples.py --a-freq 1000`. **Posterior draws** are two of the
+variational evidence's 256 importance draws, picked with probability
+proportional to their weights (effective sample size 1.4 to 13.3).
+
+Refit against `data/N01/map.txt` (variational log odds of two streams over
+one): −26.2 at 0 semitones (map −24.5), 75.7 at 6 (map 76.0) and 81.4 at 12
+(map 76.2). The one-stream fits stopped after 1166, 6213 and 7496 steps
+(the page's range is 1165 to 8374). The 12-semitone value is 5.2 higher,
+within the spread of these variational estimates between runs on
+different machines seen on [C02](C02-aba-streaming.md#listen) and
+[B04](B04-two-notes-seeds.md#listen); every sign is the same. All numbers
+are in the manifests in [`sounds/N01/`](sounds/N01/).
+
+### Same tones (0 semitones)
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, A 1000 Hz, B 0 semitones above | ![1000hz-0st-stimulus](sounds/N01/1000hz-0st-stimulus.svg) | [1000hz-0st-stimulus.flac](sounds/N01/1000hz-0st-stimulus.flac) |
+| Best fit, one stream | ![1000hz-0st-one-fit](sounds/N01/1000hz-0st-one-fit.svg) | [1000hz-0st-one-fit.flac](sounds/N01/1000hz-0st-one-fit.flac) |
+| Posterior draw 1, one stream | ![1000hz-0st-one-posterior-0](sounds/N01/1000hz-0st-one-posterior-0.svg) | [1000hz-0st-one-posterior-0.flac](sounds/N01/1000hz-0st-one-posterior-0.flac) |
+| Posterior draw 2, one stream | ![1000hz-0st-one-posterior-1](sounds/N01/1000hz-0st-one-posterior-1.svg) | [1000hz-0st-one-posterior-1.flac](sounds/N01/1000hz-0st-one-posterior-1.flac) |
+| Best fit, two streams | ![1000hz-0st-two-fit](sounds/N01/1000hz-0st-two-fit.svg) | [1000hz-0st-two-fit.flac](sounds/N01/1000hz-0st-two-fit.flac) |
+| Best fit, two streams: the A stream (w0) alone | ![1000hz-0st-two-fit-w0](sounds/N01/1000hz-0st-two-fit-w0.svg) | [1000hz-0st-two-fit-w0.flac](sounds/N01/1000hz-0st-two-fit-w0.flac) |
+| Best fit, two streams: the B stream (w1) alone | ![1000hz-0st-two-fit-w1](sounds/N01/1000hz-0st-two-fit-w1.svg) | [1000hz-0st-two-fit-w1.flac](sounds/N01/1000hz-0st-two-fit-w1.flac) |
+| Posterior draw 1, two streams | ![1000hz-0st-two-posterior-0](sounds/N01/1000hz-0st-two-posterior-0.svg) | [1000hz-0st-two-posterior-0.flac](sounds/N01/1000hz-0st-two-posterior-0.flac) |
+| Posterior draw 2, two streams | ![1000hz-0st-two-posterior-1](sounds/N01/1000hz-0st-two-posterior-1.svg) | [1000hz-0st-two-posterior-1.flac](sounds/N01/1000hz-0st-two-posterior-1.flac) |
+
+### B 6 semitones above A
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, A 1000 Hz, B 6 semitones above | ![1000hz-6st-stimulus](sounds/N01/1000hz-6st-stimulus.svg) | [1000hz-6st-stimulus.flac](sounds/N01/1000hz-6st-stimulus.flac) |
+| Best fit, one stream | ![1000hz-6st-one-fit](sounds/N01/1000hz-6st-one-fit.svg) | [1000hz-6st-one-fit.flac](sounds/N01/1000hz-6st-one-fit.flac) |
+| Posterior draw 1, one stream | ![1000hz-6st-one-posterior-0](sounds/N01/1000hz-6st-one-posterior-0.svg) | [1000hz-6st-one-posterior-0.flac](sounds/N01/1000hz-6st-one-posterior-0.flac) |
+| Posterior draw 2, one stream | ![1000hz-6st-one-posterior-1](sounds/N01/1000hz-6st-one-posterior-1.svg) | [1000hz-6st-one-posterior-1.flac](sounds/N01/1000hz-6st-one-posterior-1.flac) |
+| Best fit, two streams | ![1000hz-6st-two-fit](sounds/N01/1000hz-6st-two-fit.svg) | [1000hz-6st-two-fit.flac](sounds/N01/1000hz-6st-two-fit.flac) |
+| Best fit, two streams: the A stream (w0) alone | ![1000hz-6st-two-fit-w0](sounds/N01/1000hz-6st-two-fit-w0.svg) | [1000hz-6st-two-fit-w0.flac](sounds/N01/1000hz-6st-two-fit-w0.flac) |
+| Best fit, two streams: the B stream (w1) alone | ![1000hz-6st-two-fit-w1](sounds/N01/1000hz-6st-two-fit-w1.svg) | [1000hz-6st-two-fit-w1.flac](sounds/N01/1000hz-6st-two-fit-w1.flac) |
+| Posterior draw 1, two streams | ![1000hz-6st-two-posterior-0](sounds/N01/1000hz-6st-two-posterior-0.svg) | [1000hz-6st-two-posterior-0.flac](sounds/N01/1000hz-6st-two-posterior-0.flac) |
+| Posterior draw 2, two streams | ![1000hz-6st-two-posterior-1](sounds/N01/1000hz-6st-two-posterior-1.svg) | [1000hz-6st-two-posterior-1.flac](sounds/N01/1000hz-6st-two-posterior-1.flac) |
+
+### B 12 semitones above A
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, A 1000 Hz, B 12 semitones above | ![1000hz-12st-stimulus](sounds/N01/1000hz-12st-stimulus.svg) | [1000hz-12st-stimulus.flac](sounds/N01/1000hz-12st-stimulus.flac) |
+| Best fit, one stream | ![1000hz-12st-one-fit](sounds/N01/1000hz-12st-one-fit.svg) | [1000hz-12st-one-fit.flac](sounds/N01/1000hz-12st-one-fit.flac) |
+| Posterior draw 1, one stream | ![1000hz-12st-one-posterior-0](sounds/N01/1000hz-12st-one-posterior-0.svg) | [1000hz-12st-one-posterior-0.flac](sounds/N01/1000hz-12st-one-posterior-0.flac) |
+| Posterior draw 2, one stream | ![1000hz-12st-one-posterior-1](sounds/N01/1000hz-12st-one-posterior-1.svg) | [1000hz-12st-one-posterior-1.flac](sounds/N01/1000hz-12st-one-posterior-1.flac) |
+| Best fit, two streams | ![1000hz-12st-two-fit](sounds/N01/1000hz-12st-two-fit.svg) | [1000hz-12st-two-fit.flac](sounds/N01/1000hz-12st-two-fit.flac) |
+| Best fit, two streams: the A stream (w0) alone | ![1000hz-12st-two-fit-w0](sounds/N01/1000hz-12st-two-fit-w0.svg) | [1000hz-12st-two-fit-w0.flac](sounds/N01/1000hz-12st-two-fit-w0.flac) |
+| Best fit, two streams: the B stream (w1) alone | ![1000hz-12st-two-fit-w1](sounds/N01/1000hz-12st-two-fit-w1.svg) | [1000hz-12st-two-fit-w1.flac](sounds/N01/1000hz-12st-two-fit-w1.flac) |
+| Posterior draw 1, two streams | ![1000hz-12st-two-posterior-0](sounds/N01/1000hz-12st-two-posterior-0.svg) | [1000hz-12st-two-posterior-0.flac](sounds/N01/1000hz-12st-two-posterior-0.flac) |
+| Posterior draw 2, two streams | ![1000hz-12st-two-posterior-1](sounds/N01/1000hz-12st-two-posterior-1.svg) | [1000hz-12st-two-posterior-1.flac](sounds/N01/1000hz-12st-two-posterior-1.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis, with the sources of
+the 6 semitone stimulus (one whistle with 12 events; two whistles with 8
+and 4 events) and kernels drawn too, in the 3.1 s window, seeds 0 to 11,
+none chosen; all could be rendered and none had to be turned down.
+
+One stream:
+
+![prior draws, one stream](sounds/N01/prior-one-sheet.svg)
+
+Two streams:
+
+![prior draws, two streams](sounds/N01/prior-two-sheet.svg)
+
+| Prior draw | One stream | Two streams |
+| --- | --- | --- |
+| Seed 0 | [prior-one-0.flac](sounds/N01/prior-one-0.flac) | [prior-two-0.flac](sounds/N01/prior-two-0.flac) |
+| Seed 1 | [prior-one-1.flac](sounds/N01/prior-one-1.flac) | [prior-two-1.flac](sounds/N01/prior-two-1.flac) |
+| Seed 2 | [prior-one-2.flac](sounds/N01/prior-one-2.flac) | [prior-two-2.flac](sounds/N01/prior-two-2.flac) |
+
+Made by `tools/samples/aba_samples.py --a-freq 1000 --out results/sounds/N01`
+(`--priors --semitones 6`, then one process per stimulus and hypothesis;
+18 to 29 min each on one thread of the cloud machine, four at a time) and
+`tools/samples/listen_tables.py N01`.
+
 ## What it says
 
 - **This is a baseline, not a prediction.** The model's output is

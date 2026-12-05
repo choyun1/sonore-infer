@@ -72,7 +72,7 @@ not import the package.
 | `samples/mistuned_harmonic_samples.py` | Sounds (FLAC) and cochleagram pictures for A05's Listen section, in `results/sounds/A05/`: stimuli, best fits, posterior and prior draws (design listening-samples) |
 | `samples/constant_mistuned_samples.py` | The same for A01 to A04 (the mistuned harmonic with constant-frequency sources, each page's cochleagram and whistle timing), in `results/sounds/<ID>/` |
 | `samples/two_notes_samples.py` | The same for B04 (octave 0 and 240 ms, just fifth 0 ms), one process per stimulus, in `results/sounds/B04/`; with `--steps`, `--sigma` and `--variational-steps 0`, for B01 and B03 |
-| `samples/aba_samples.py` | The same for C02 (ABA sequences), one process per stimulus and hypothesis, in `results/sounds/C02/` |
+| `samples/aba_samples.py` | The same for C02 (ABA sequences), one process per stimulus and hypothesis, in `results/sounds/C02/`; with `--a-freq`, for N01 (the birds' triplets) |
 | `samples/shepard_pair_samples.py` | The same for P03 (Shepard pairs from tone 1), one process per pair and hypothesis family, in `results/sounds/P03/` |
 | `samples/source_room_samples.py` | The same for R01 (source and room), one process per true RT60, with band-energy pictures instead of cochleagrams, in `results/sounds/R01/` |
 | `samples/time_shift_samples.py` | The same for N03 (the starlings' time-shift task, run online): stimuli, the final online fit per hypothesis and prior draws, in `results/sounds/N03/` |
