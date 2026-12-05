@@ -420,6 +420,12 @@ be rerun, so they gain most.
 **Recommendation: (A).** Level (1) catches any change to the code or
 environment; level (2) states honestly what another machine gives.
 
+**Measured (§5, 2026-12-05):** level (1) holds on both machines; the
+strict settings do not make the PC and the cloud agree and are dropped;
+across machines the differences start at rounding size and grow only
+where the Hessian's floored eigenvalues or a small effective sample
+size amplify them.
+
 ### K5. What every raw output records
 
 - **(A) A header written by the runner**, in JSON, at the top of each
@@ -531,3 +537,89 @@ fixed set of jobs, before and after, on the same machine.
   that cross roles, and interactions between parts). K1 to K9 still
   open.
 - 2026-12-05: K1 to K9 accepted as recommended (option (A) each).
+
+## 5. Measurement for K4 (step 1 of §3), 2026-12-05
+
+**Question.** Does the same job give bit-identical numbers when it is
+run twice on one machine, and when it is run on Cho's PC and in the
+cloud? And do the determinism settings of K4 (A) make the two machines
+agree?
+
+**How.** `tools/measurements/determinism.py` (commit `a53d46e`) runs
+three existing jobs with their tools' own command lines, at shorter
+budgets so that each takes minutes (100 Adam steps, 200 variational
+steps, 32 importance samples, seed 0): B04's just fifth at 0 ms
+(`compare_two_notes.py`, 5 hypotheses), A08's 400 Hz, harmonic 3, 5%
+mistuning (`scene_mistuned_harmonic.py`, one source against two), and
+C02's ABA at 1 semitone, 67 ms, with GP kernels inferred
+(`compare_aba.py`). Each job ran under two settings: *plain* (one
+thread, as `run_seeds.py` runs jobs) and *strict* (plain, plus
+`torch.use_deterministic_algorithms(True)`, `MKL_CBWR=COMPATIBLE` and
+`ATEN_CPU_CAPABILITY=default`). The script records every value that
+`fit`, `log_evidence` and `variational_evidence` return as exact
+hexadecimal floats and hashes of their tensors, so "bit-identical" is
+checked on every value, not on the printed tables (one decimal place).
+
+| | Cloud container | Cho's PC |
+|---|---|---|
+| Processor | Intel Xeon, 2.1 GHz | AMD Ryzen 5 7600X3D (family 25, model 97) |
+| Operating system | Linux | Windows 11 |
+| Python, torch, numpy | 3.13.18, 2.15.0, 2.5.5 | 3.14.7, 2.15.0 (CPU build), 2.5.4 |
+| PyTorch's vector code path | AVX-512 | AVX-512 |
+
+Raw outputs: `determinism/det_cloud/` and `determinism/det_pc/` in the
+project files (JSON, 1.4 to 4.6 MB per run; not committed).
+
+**Result 1: on one machine, a rerun is bit-identical.** Cloud: all six
+pairs (3 jobs × 2 settings) bit-identical in every recorded value. PC:
+the two pairs that ran twice (plain B04, plain A08) bit-identical. The
+PC's other repeats did not run: from 9:13 AM, under 3 minutes after the
+start, the six runs still queued
+failed with "can't open file … determinism.py", so the checkout was
+probably switched back to `main` while the run was going (the runs
+already started finished). So K4 level (1) holds for these jobs, on both machines.
+
+**Result 2: across machines, no run is bit-identical, with or without
+the strict settings.** In all six job-and-setting pairs, 87 to 88% of
+recorded values differ. The difference starts at rounding size: the
+objective at the end of the first fit differs by 3.6 × 10⁻¹² to
+2.3 × 10⁻⁸, on values of 10⁴ to 6 × 10⁴ in size, so beyond the 12th
+significant digit. It then
+grows only where the computation is sensitive to small changes:
+
+| Job (plain setting) | Printed log odds, cloud | Printed log odds, PC | Where the difference comes from |
+|---|---|---|---|
+| B04, two notes vs best one note | Laplace 27.5, variational 61.8 | Laplace 27.5, variational 61.7 | rounding only |
+| B04, whistles vs best one note | Laplace −20.8, variational 11.1 | Laplace −30.8, variational 10.5 | the whistles fit ends 0.17 apart in log joint, and its Hessian has 3 eigenvalues floored on the cloud and 2 on the PC, which moves its Laplace estimate by 10.0 |
+| A08, two sources vs one | Laplace 89.6, variational −22.2 | the same | the second of three fits differs by 2.5 in log joint, but it is not the best mode, so no estimate changes |
+| C02, two streams vs one | variational −19.2, importance −14.7, ELBO −18.3 | −17.8, −14.8, −18.0 | the variational estimate of one stream rests on an effective sample size of 3 to 5 of 32 draws, and differs by 1.4 |
+
+(*Laplace*: the estimate of the log evidence from a Gaussian fitted at
+the posterior mode; eigenvalues of its Hessian below a floor are raised
+to it, and how many are raised can differ between machines.
+*Variational*: the importance estimate from the variational fit;
+*effective sample size*: how many of the importance draws carry the
+weight.) Under the strict settings the same places differ, by 6.1
+(B04 whistles Laplace, 6 floored eigenvalues on the cloud against 4),
+5.3 (B04 whistles variational) and 0.5 (C02 variational).
+
+**Result 3: the strict settings cost time and change the numbers.**
+Strict runs took 1.3 to 2.2 times as long in the cloud (A08 90 → 121 s,
+B04 295 → 402 s, C02 662 → 1458 s) and 1.1 to 1.7 times on the PC.
+On one machine, strict and plain differ by as much as two machines do
+(for example B04's whistles importance estimate by 88 in the cloud).
+
+**What this means for K4.** Level (1) stands: `verify` (K7) can require
+bit-identical outputs when the machine and environment in the header
+(K5) match. The strict settings are dropped: they do not make the PC
+and the cloud agree, and they make runs slower. Across machines, level
+(2) applies, with two concrete rules for the tolerances, both visible
+in the recorded values: (a) a Laplace estimate is compared only when
+both machines floored the same number of Hessian eigenvalues; otherwise
+it is reported as differing for that reason; (b) an importance or
+variational estimate whose effective sample size is below 10 of its
+draws is not compared to better than a few units of log odds. The size
+of the tolerance for each kept quantity is set when the reference tests
+are rerun (§3, step 6), from those runs, not from these short ones.
+This confirms the explanation B04 and A08 already gave for the 5 to 10
+differences between machines, now traced to the specific calls.
