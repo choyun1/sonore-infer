@@ -1,0 +1,7 @@
+prior-harmonic92.5-0	prior draw, harmonic92.5, seed 0	3.9
+prior-harmonic92.5-1	prior draw, harmonic92.5, seed 1	0.0
+prior-harmonic92.5-2	prior draw, harmonic92.5, seed 2	0.0
+# prior-harmonic92.5-sheet: seeds 0 to 11, not rendered: [9]
+prior-chord4-0	prior draw, chord4, seed 0	48.3
+prior-chord4-1	prior draw, chord4, seed 1	59.7
+# prior-chord4-sheet: seeds 0 to 11, not rendered: [2, 9]

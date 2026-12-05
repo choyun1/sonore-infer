@@ -1,0 +1,17 @@
+two-tritone-0.04-stimulus	stimulus, two:tritone:0.04	0.0
+# two-tritone-0.04: hypotheses fitted 23, 3386 s
+# two-tritone-0.04 finalist 1: h[200x1] + h[269x1]; Laplace -10035.8, variational -10018.5; h200Hz[50-450] + h274Hz[96-450]
+two-tritone-0.04-final-1-fit	finalist 1, best fit: h[200x1] + h[269x1]	0.0
+two-tritone-0.04-final-1-fit-source0	finalist 1, best fit: source 0 (harmonic) alone	0.0
+two-tritone-0.04-final-1-fit-source1	finalist 1, best fit: source 1 (harmonic) alone	0.0
+# two-tritone-0.04 finalist 1: posterior draws picked from 256 variational importance draws, effective sample size 1.2, 2 distinct
+two-tritone-0.04-final-1-posterior-0	finalist 1, posterior draw 0	0.0
+two-tritone-0.04-final-1-posterior-1	finalist 1, posterior draw 1	0.0
+# two-tritone-0.04 finalist 2: h[200x1] + h[269x1] + w[1715x1]; Laplace -10057.2, variational -10040.2; h200Hz[49-450] + h274Hz[96-450] + w1708Hz[98-450]
+two-tritone-0.04-final-2-fit	finalist 2, best fit: h[200x1] + h[269x1] + w[1715x1]	0.0
+# two-tritone-0.04 finalist 3: h[200x1] + w[269x1] + w[1715x1]; Laplace -10057.6, variational -10040.9; h199Hz[49-450] + w266Hz[95-451] + w1706Hz[98-451]
+two-tritone-0.04-final-3-fit	finalist 3, best fit: h[200x1] + w[269x1] + w[1715x1]	0.0
+# two-tritone-0.04 finalist 4: h[200x1] + h[269x1] + h[1715x1]; Laplace -10060.9, variational -10042.3; h200Hz[50-450] + h274Hz[97-446] + h1711Hz[98-450]
+two-tritone-0.04-final-4-fit	finalist 4, best fit: h[200x1] + h[269x1] + h[1715x1]	0.0
+# two-tritone-0.04 finalist 5: h[200x1] + h[254x1] + h[269x1]; Laplace -10065.2, variational -10042.6; h201Hz[49-450] + h275Hz[95-448] + h254Hz[98-456]
+two-tritone-0.04-final-5-fit	finalist 5, best fit: h[200x1] + h[254x1] + h[269x1]	0.0

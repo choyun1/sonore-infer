@@ -1,0 +1,12 @@
+200-h1-1pct-stimulus	stimulus, 1% mistuning	0.0
+# 200-h1-1pct-rectified-sigma4: log odds two vs one source, Laplace -40.4, importance -174.6; 4660 s
+200-h1-1pct-rectified-sigma4-one-fit	best fit, one	0.0
+# 200-h1-1pct-rectified-sigma4 one: posterior draws picked from 128 importance draws, effective sample size 22.2, 2 distinct
+200-h1-1pct-rectified-sigma4-one-posterior-0	posterior draw 0, one	0.0
+200-h1-1pct-rectified-sigma4-one-posterior-1	posterior draw 1, one	0.0
+200-h1-1pct-rectified-sigma4-two-fit	best fit, two	0.0
+200-h1-1pct-rectified-sigma4-two-fit-h0	best fit, two: h0 alone	0.0
+200-h1-1pct-rectified-sigma4-two-fit-w0	best fit, two: w0 alone	0.0
+# 200-h1-1pct-rectified-sigma4 two: posterior draws picked from 128 importance draws, effective sample size 1.0, 1 distinct
+200-h1-1pct-rectified-sigma4-two-posterior-0	posterior draw 0, two	0.0
+200-h1-1pct-rectified-sigma4-two-posterior-1	posterior draw 1, two	0.0

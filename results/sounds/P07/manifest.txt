@@ -1,0 +1,14 @@
+200-h2-15pct-stimulus	stimulus, 15% mistuning	0.0
+# 200-h2-15pct: log odds two vs one source, Laplace 9.4, variational importance 16.6; 1766 s
+# 200-h2-15pct one: 2 modes, variational log posteriors -10008.4, -10007.8; the best is rendered
+200-h2-15pct-one-fit	best fit, one	0.0
+# 200-h2-15pct one: posterior draws picked from 256 variational importance draws, effective sample size 4.3, 2 distinct
+200-h2-15pct-one-posterior-0	posterior draw 0, one	0.0
+200-h2-15pct-one-posterior-1	posterior draw 1, one	0.0
+# 200-h2-15pct two: 2 modes, variational log posteriors -10000.9, -9990.7; the best is rendered
+200-h2-15pct-two-fit	best fit, two	0.0
+200-h2-15pct-two-fit-h0	best fit, two: h0 alone	0.0
+200-h2-15pct-two-fit-w0	best fit, two: w0 alone	0.0
+# 200-h2-15pct two: posterior draws picked from 256 variational importance draws, effective sample size 11.9, 1 distinct
+200-h2-15pct-two-posterior-0	posterior draw 0, two	0.0
+200-h2-15pct-two-posterior-1	posterior draw 1, two	0.0

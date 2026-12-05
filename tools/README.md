@@ -72,10 +72,15 @@ not import the package.
 | `samples/mistuned_harmonic_samples.py` | Sounds (FLAC) and cochleagram pictures for A05's Listen section, in `results/sounds/A05/`: stimuli, best fits, posterior and prior draws (design listening-samples) |
 | `samples/constant_mistuned_samples.py` | The same for A01 to A04 (the mistuned harmonic with constant-frequency sources, each page's cochleagram and whistle timing), in `results/sounds/<ID>/` |
 | `samples/two_notes_samples.py` | The same for B04 (octave 0 and 240 ms, just fifth 0 ms), one process per stimulus, in `results/sounds/B04/`; with `--steps`, `--sigma` and `--variational-steps 0`, for B01 and B03 |
-| `samples/aba_samples.py` | The same for C02 (ABA sequences), one process per stimulus and hypothesis, in `results/sounds/C02/` |
-| `samples/shepard_pair_samples.py` | The same for P03 (Shepard pairs from tone 1), one process per pair and hypothesis family, in `results/sounds/P03/` |
-| `samples/source_room_samples.py` | The same for R01 (source and room), one process per true RT60, with band-energy pictures instead of cochleagrams, in `results/sounds/R01/` |
+| `samples/aba_samples.py` | The same for C02 (ABA sequences), one process per stimulus and hypothesis, in `results/sounds/C02/`; with `--a-freq`, for N01 (the birds' triplets) |
+| `samples/shepard_pair_samples.py` | The same for P03 (Shepard pairs from tone 1), one process per pair and hypothesis family, in `results/sounds/P03/`; with `--octave`, for P08 |
+| `samples/shepard_tone_samples.py` | The same for P01, P02, P05 and P06 (one Shepard tone): the ten tones, and chosen hypotheses of `relative_pitch/one_tone.py` fitted with its options |
+| `samples/source_room_samples.py` | The same for R01 (source and room), one process per true RT60, with band-energy pictures instead of cochleagrams, in `results/sounds/R01/`; with `--room`, for R02's atypical rooms |
 | `samples/time_shift_samples.py` | The same for N03 (the starlings' time-shift task, run online): stimuli, the final online fit per hypothesis and prior draws, in `results/sounds/N03/` |
+| `samples/online_samples.py` | The same for O01 and O02 (buildup of streaming, run online at O02's defaults), in `results/sounds/O01/` |
+| `samples/order_samples.py` | The same for O03 (reset after silence): the stimuli, and the online fits of Beauvois & Meddis's test alone, in `results/sounds/O03/` |
+| `samples/correlogram_samples.py` | The same for T01 (a correlogram term in the likelihood), one process per mistuning and term, in `results/sounds/T01/` |
+| `samples/search_samples.py` | The same for C03: runs the structure search on one stimulus and renders its five finalists, in `results/sounds/C03/` |
 | `samples/listen_tables.py` | Prints a Listen section's Markdown tables from the manifests in `results/sounds/<ID>/` |
 | `samples/listening.py` | What the sample scripts share: prior draws by seed, posterior draws picked by importance weight, and the writer of sounds, pictures, sheets and manifests |
 | `samples/prior_census.py` | Counts how much of each prior draw of the mistuned harmonic's hypotheses the model can see, and how many would clip |
@@ -148,6 +153,19 @@ at fitted and at stimulus onsets, the mixed task variable, the closed form
 with the target last and with one more triplet, hours per run):
 
     python tools/other_species/n03_summary.py n03/n03
+
+## Rhythm prior (closed form)
+
+`rhythm/rhythm_prior_candidates.py` scores candidate timing priors at the
+tones' nominal onsets, with no fitting: the present prior, and the
+periodic, independent-mean, floored and fading-memory forms that PR #119
+proposed and sound-statistics G7 compares on corpus data. The `aba` table
+gives the timing prior's log odds of two streams over one for regular
+ABA- triplets; the `n03` table gives N03's criterion and the two-stream
+delay that reaches it.
+
+    python tools/rhythm/rhythm_prior_candidates.py aba --triplets 4 23 60
+    python tools/rhythm/rhythm_prior_candidates.py n03 --triplets 24 --memory 4
 
 ## Machine and timing
 

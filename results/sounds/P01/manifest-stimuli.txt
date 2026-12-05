@@ -1,0 +1,10 @@
+tone1-stimulus	stimulus, tone 1, octave spacing	0.0
+tone2-stimulus	stimulus, tone 2, octave spacing	0.0
+tone3-stimulus	stimulus, tone 3, octave spacing	0.0
+tone4-stimulus	stimulus, tone 4, octave spacing	0.0
+tone5-stimulus	stimulus, tone 5, octave spacing	0.0
+tone6-stimulus	stimulus, tone 6, octave spacing	0.0
+tone7-stimulus	stimulus, tone 7, octave spacing	0.0
+tone8-stimulus	stimulus, tone 8, octave spacing	0.0
+tone9-stimulus	stimulus, tone 9, octave spacing	0.0
+tone10-stimulus	stimulus, tone 10, octave spacing	0.0

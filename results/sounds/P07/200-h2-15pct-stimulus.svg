@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 154" width="464" height="308" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<image x="34" y="4" width="192" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAIAAADTQmMRAAAC1UlEQVR42u2YV28TQRCAwzvP8Aj2NXcncRqE2HFi3yGEEKEIAQoihBJRnGaHuGDH7VzudoVICCUEsKii/kXmjB8sZZcnawLopE+n0Y0fPu3OzK6vL3bgwl9Fny1kC9lCtpAtZAvZQraQLWQL/cNC8UN34gM5NZDFRPNnuUJjl8zgPdK/gI0azLKFnJRIHyrS+yomYksPzROO0FND+VaUv5RQ+Vz2L1KO0LOm92fe/WMDE3DyJyh3heAXyvciJrBCgQccIcdjIn+sSO+qqLT04F1eDW2alvXXEiawBNBoHCGTgLL4VkfldW3gNuG2vfypLMGuYdLSB29yhMQGsZR3a5gIO/XQDY6QYOzHYHxTG7pusoXkIoFR5NwyUdk0h69xhIRmu+1xgRUaucoRcmco1LUAldSwnjx6nDXI6GXelpUJNKG4W8dEeN6EWwa3hsRXdSh7TJzbzWMXDbaQb5mCE2wcJkqBHj/PEVLyVHjZEF6gAo02PvMHoR30LdsyTpxpsoXg1HWnKWwcJp51OnG6zhaCm5tcIq5HtEN+T9BNj7JQQxOnOEKubLuGcLfM8cQMn6yxhWD1II0MDMaIqnO2LEG9SRpIUN8ShRhuln4IFmngvvWEGN70POtboZFYlTuHpCqBeY0J1NDkVIUt5E1R57ZhHfiYEBINl7hdBmk4XzERdTI9VmALwb0E/krDDRcTKCm1P8cWikbKk9GK5su0vwFkNG+68z3Am9b87cCX6XHWn4EhpLkfsoVg6abGi6qwoskpVVxVHcsQaHJSdSypUtJ66VzucVZcjUxXIWYLwak7esU66jqc3RN005PsjDE0Z2quNbYQ5KwrQRoVzxrV3OtsISix33dKTJQNqnk4QoO39kOoQDUlxW17V44i40lR9egSW2j8nAF/IodnTUxC80Q9vMCdQ7GRAnQjHkoqrOnxg7NsIZgK3Tkc1COL9odzW+i/FvoF7HDbarviooYAAAAASUVORK5CYII="/>
+<line x1="31" x2="34" y1="121.4" y2="121.4"/>
+<text x="29" y="123.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="105.0" y2="105.0"/>
+<text x="29" y="107.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="76.0" y2="76.0"/>
+<text x="29" y="78.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="42.7" y2="42.7"/>
+<text x="29" y="45.2" text-anchor="end">3k</text>
+<text x="4" y="68.0" transform="rotate(-90 4 68.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="132" y2="135"/>
+<text x="34.0" y="142" text-anchor="middle">0.0</text>
+<line x1="73.0" x2="73.0" y1="132" y2="135"/>
+<text x="73.0" y="142" text-anchor="middle">0.1</text>
+<line x1="112.0" x2="112.0" y1="132" y2="135"/>
+<text x="112.0" y="142" text-anchor="middle">0.2</text>
+<line x1="151.0" x2="151.0" y1="132" y2="135"/>
+<text x="151.0" y="142" text-anchor="middle">0.3</text>
+<line x1="189.9" x2="189.9" y1="132" y2="135"/>
+<text x="189.9" y="142" text-anchor="middle">0.4</text>
+<text x="226" y="151" text-anchor="end">s</text>
+</svg>

@@ -268,6 +268,18 @@ them at 4 st and 2.3 at 8 st at every triplet, inside S6's 3, so these
 stimuli are not affected. Table in
 [O03](O03-order-effects.md), section "Checked: 6 st, Beauvois & Meddis and O02 at the same budget".
 
+## Listen
+
+This page changes how fast the online runs are, not what they hear: its
+stimuli are [O01](O01-online-buildup.md)'s, and its current defaults
+(100 ms windows, each window fitted until it gains less than 1 over 50 Adam
+steps, evidence every 0.5 s, the past summarized) are the ones O01's
+Listen section runs. The stimuli, the online fits at 4 and 8 semitones
+with each stream alone, and the prior draws are in
+[O01's Listen section](O01-online-buildup.md#listen); its reruns reproduce
+this page's `data/O02/st4_w100_p50_lag1_e0.5_s4.txt` and `st8_...` (log
+odds 16.6 and 130.3 at 6 triplets).
+
 ## What is open
 
 - What still grows with the sound under S4 (the prior, inferred). S3 (D)

@@ -107,6 +107,109 @@ minus one):
 (Laplace, floored rows kept). Points past 10% were never two sources on
 the grid. Diamonds: listeners' geometric mean.*
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each picture is the gammatone cochleagram (64
+gammatone filters from 20 to 9423 Hz, their output pooled in 25 ms windows
+every 10 ms), the likelihood's level term on this page; the correlogram
+term is not pictured. Colors run from dark purple at the 20 dB floor
+(invisible to the model) to yellow at 80 dB (20 dB above a 60 dB
+component), the same on every picture. Every sound is a 16-bit FLAC file
+(lossless compression: the same samples as a WAV file, about a tenth of
+the size) at 20 kHz at one fixed gain for all files, so loudness
+differences are the model's level differences. On the project website
+each link has a player.
+
+The stimuli are f0 200 Hz with harmonic 1 mistuned by 1% and 3% of f0,
+either side of the threshold the rectified term was calibrated to (2.5%,
+listeners 2.2%). The hypotheses are A01's (**one source**: a harmonic tone;
+**harmonic plus whistle**: the same tone plus a whistle, a sinusoid), with
+today's default sources (trajectories, timing inferred, 30 Hz floor).
+Each is fitted exactly as on this page with
+`tools/bass/scene_mistuned_harmonic.py`'s starts and seed 0: with the
+rectified correlogram term at σ_r 4, a warm start on the cochleagram
+alone, then both terms, Adam up to 6000 steps stopping at a rise under 0.5
+over 1000; the baseline (cochleagram alone) with 300 Adam steps. The
+reruns reproduce the committed Laplace log odds to within 0.1
+(`data/T01/sweep/f0-200_h1_autocorrelation_sigma4.txt`,
+`data/T01/baseline/f0-200_h1.txt`). Each correlogram run took 75 to 78 min
+on one thread of the cloud machine; the baseline 5 min.
+
+- **Best fit**: the scene at the posterior mode, rendered; for harmonic plus
+  whistle, each source alone too.
+- **Posterior draws**: two of the importance-sampling evidence's 128 draws
+  (from the Laplace Gaussian at the mode), picked with probability
+  proportional to their weights. The weights' effective sample size (1 /
+  Σ w², how many equally weighted draws they are worth) was 17 to 28 of 128
+  for one source and 1.0 to 11 for harmonic plus whistle; at 1% the
+  harmonic plus whistle weights sit on one draw, so both its picks are the
+  same draw.
+
+Prior draws are on [A05](A05-full-model.md#listen): the hypotheses have the
+same priors, and the correlogram term changes only the likelihood.
+
+#### 1%, rectified correlogram term (σ_r 4)
+
+Log posterior odds of harmonic plus whistle over one source: −40.4
+(Laplace), −174.6 (importance sampling, unreliable here: effective sample
+size 1); the model favors one source, as listeners would at 1%.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 1% mistuning | ![200-h1-1pct-stimulus](sounds/T01/200-h1-1pct-stimulus.svg) | [200-h1-1pct-stimulus.flac](sounds/T01/200-h1-1pct-stimulus.flac) |
+| Best fit, one source | ![200-h1-1pct-rectified-sigma4-one-fit](sounds/T01/200-h1-1pct-rectified-sigma4-one-fit.svg) | [200-h1-1pct-rectified-sigma4-one-fit.flac](sounds/T01/200-h1-1pct-rectified-sigma4-one-fit.flac) |
+| Posterior draw 1, one source | ![200-h1-1pct-rectified-sigma4-one-posterior-0](sounds/T01/200-h1-1pct-rectified-sigma4-one-posterior-0.svg) | [200-h1-1pct-rectified-sigma4-one-posterior-0.flac](sounds/T01/200-h1-1pct-rectified-sigma4-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![200-h1-1pct-rectified-sigma4-one-posterior-1](sounds/T01/200-h1-1pct-rectified-sigma4-one-posterior-1.svg) | [200-h1-1pct-rectified-sigma4-one-posterior-1.flac](sounds/T01/200-h1-1pct-rectified-sigma4-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![200-h1-1pct-rectified-sigma4-two-fit](sounds/T01/200-h1-1pct-rectified-sigma4-two-fit.svg) | [200-h1-1pct-rectified-sigma4-two-fit.flac](sounds/T01/200-h1-1pct-rectified-sigma4-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![200-h1-1pct-rectified-sigma4-two-fit-h0](sounds/T01/200-h1-1pct-rectified-sigma4-two-fit-h0.svg) | [200-h1-1pct-rectified-sigma4-two-fit-h0.flac](sounds/T01/200-h1-1pct-rectified-sigma4-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![200-h1-1pct-rectified-sigma4-two-fit-w0](sounds/T01/200-h1-1pct-rectified-sigma4-two-fit-w0.svg) | [200-h1-1pct-rectified-sigma4-two-fit-w0.flac](sounds/T01/200-h1-1pct-rectified-sigma4-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![200-h1-1pct-rectified-sigma4-two-posterior-0](sounds/T01/200-h1-1pct-rectified-sigma4-two-posterior-0.svg) | [200-h1-1pct-rectified-sigma4-two-posterior-0.flac](sounds/T01/200-h1-1pct-rectified-sigma4-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![200-h1-1pct-rectified-sigma4-two-posterior-1](sounds/T01/200-h1-1pct-rectified-sigma4-two-posterior-1.svg) | [200-h1-1pct-rectified-sigma4-two-posterior-1.flac](sounds/T01/200-h1-1pct-rectified-sigma4-two-posterior-1.flac) |
+
+#### 3%, cochleagram alone (the baseline)
+
+Log posterior odds: −20.9 (Laplace), −21.2 (importance sampling); the
+model favors one source, though listeners hear the mistuned harmonic out
+at 3%.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 3% mistuning | ![200-h1-3pct-stimulus](sounds/T01/200-h1-3pct-stimulus.svg) | [200-h1-3pct-stimulus.flac](sounds/T01/200-h1-3pct-stimulus.flac) |
+| Best fit, one source | ![200-h1-3pct-baseline-one-fit](sounds/T01/200-h1-3pct-baseline-one-fit.svg) | [200-h1-3pct-baseline-one-fit.flac](sounds/T01/200-h1-3pct-baseline-one-fit.flac) |
+| Posterior draw 1, one source | ![200-h1-3pct-baseline-one-posterior-0](sounds/T01/200-h1-3pct-baseline-one-posterior-0.svg) | [200-h1-3pct-baseline-one-posterior-0.flac](sounds/T01/200-h1-3pct-baseline-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![200-h1-3pct-baseline-one-posterior-1](sounds/T01/200-h1-3pct-baseline-one-posterior-1.svg) | [200-h1-3pct-baseline-one-posterior-1.flac](sounds/T01/200-h1-3pct-baseline-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![200-h1-3pct-baseline-two-fit](sounds/T01/200-h1-3pct-baseline-two-fit.svg) | [200-h1-3pct-baseline-two-fit.flac](sounds/T01/200-h1-3pct-baseline-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![200-h1-3pct-baseline-two-fit-h0](sounds/T01/200-h1-3pct-baseline-two-fit-h0.svg) | [200-h1-3pct-baseline-two-fit-h0.flac](sounds/T01/200-h1-3pct-baseline-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![200-h1-3pct-baseline-two-fit-w0](sounds/T01/200-h1-3pct-baseline-two-fit-w0.svg) | [200-h1-3pct-baseline-two-fit-w0.flac](sounds/T01/200-h1-3pct-baseline-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![200-h1-3pct-baseline-two-posterior-0](sounds/T01/200-h1-3pct-baseline-two-posterior-0.svg) | [200-h1-3pct-baseline-two-posterior-0.flac](sounds/T01/200-h1-3pct-baseline-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![200-h1-3pct-baseline-two-posterior-1](sounds/T01/200-h1-3pct-baseline-two-posterior-1.svg) | [200-h1-3pct-baseline-two-posterior-1.flac](sounds/T01/200-h1-3pct-baseline-two-posterior-1.flac) |
+
+#### 3%, rectified correlogram term (σ_r 4)
+
+Log posterior odds: 50.6 (Laplace), 52.7 (importance sampling); with the
+correlogram term the model favors harmonic plus whistle on the same
+stimulus, as listeners do.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 3% mistuning | ![200-h1-3pct-stimulus](sounds/T01/200-h1-3pct-stimulus.svg) | [200-h1-3pct-stimulus.flac](sounds/T01/200-h1-3pct-stimulus.flac) |
+| Best fit, one source | ![200-h1-3pct-rectified-sigma4-one-fit](sounds/T01/200-h1-3pct-rectified-sigma4-one-fit.svg) | [200-h1-3pct-rectified-sigma4-one-fit.flac](sounds/T01/200-h1-3pct-rectified-sigma4-one-fit.flac) |
+| Posterior draw 1, one source | ![200-h1-3pct-rectified-sigma4-one-posterior-0](sounds/T01/200-h1-3pct-rectified-sigma4-one-posterior-0.svg) | [200-h1-3pct-rectified-sigma4-one-posterior-0.flac](sounds/T01/200-h1-3pct-rectified-sigma4-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![200-h1-3pct-rectified-sigma4-one-posterior-1](sounds/T01/200-h1-3pct-rectified-sigma4-one-posterior-1.svg) | [200-h1-3pct-rectified-sigma4-one-posterior-1.flac](sounds/T01/200-h1-3pct-rectified-sigma4-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![200-h1-3pct-rectified-sigma4-two-fit](sounds/T01/200-h1-3pct-rectified-sigma4-two-fit.svg) | [200-h1-3pct-rectified-sigma4-two-fit.flac](sounds/T01/200-h1-3pct-rectified-sigma4-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![200-h1-3pct-rectified-sigma4-two-fit-h0](sounds/T01/200-h1-3pct-rectified-sigma4-two-fit-h0.svg) | [200-h1-3pct-rectified-sigma4-two-fit-h0.flac](sounds/T01/200-h1-3pct-rectified-sigma4-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![200-h1-3pct-rectified-sigma4-two-fit-w0](sounds/T01/200-h1-3pct-rectified-sigma4-two-fit-w0.svg) | [200-h1-3pct-rectified-sigma4-two-fit-w0.flac](sounds/T01/200-h1-3pct-rectified-sigma4-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![200-h1-3pct-rectified-sigma4-two-posterior-0](sounds/T01/200-h1-3pct-rectified-sigma4-two-posterior-0.svg) | [200-h1-3pct-rectified-sigma4-two-posterior-0.flac](sounds/T01/200-h1-3pct-rectified-sigma4-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![200-h1-3pct-rectified-sigma4-two-posterior-1](sounds/T01/200-h1-3pct-rectified-sigma4-two-posterior-1.svg) | [200-h1-3pct-rectified-sigma4-two-posterior-1.flac](sounds/T01/200-h1-3pct-rectified-sigma4-two-posterior-1.flac) |
+
+Made by `tools/samples/correlogram_samples.py` (`--percent 1` and `3` with
+`--correlogram autocorrelation --sigma-r 4 --steps 6000 --tolerance 0.5`,
+and `--percent 3` alone for the baseline) and
+`tools/samples/listen_tables.py T01` for the tables; the files and a
+manifest per run are in [`sounds/T01/`](sounds/T01/).
+
 ## What it says
 
 - **Both terms bring 200 and 400 Hz to the listeners.** Held out, all five

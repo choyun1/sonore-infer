@@ -114,6 +114,55 @@ but quiet it scores −10053.2 (baseline −10064.0); with them marked absent
 it scores −9999.8, 54 higher, and wins
 (`data/P07/two_notes/just_fifth_0ms_one@100.txt`).
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each picture is BASS's FFT cochleagram (64 channels from 20 to 9423 Hz, 25 ms windows every 10 ms), the one these fits compare, colored from dark purple at
+the 20 dB floor to yellow at 80 dB (20 dB above a 60 dB component), the
+same on every picture. Every sound is a 16-bit FLAC file (lossless
+compression: the same samples as a WAV file, about a tenth of the size) at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences. On the project website each link has a player.
+
+The stimulus is f0 200 Hz with harmonic 2 mistuned by 15% of f0, one of
+this page's two conditions, where the baseline's two estimates disagree in
+sign (−12.1 Laplace, 5.1 variational importance, `data/P07/baseline-0.8.0/`). The
+hypotheses (**one source**: a harmonic tone; **harmonic plus whistle**: the
+same tone plus a whistle) have this page's options: sparse harmonic spectra
+and a 30 Hz floor. Each is fitted exactly as on this page
+(`tools/bass/scene_mistuned_harmonic.py --sparse-spectrum --floor 30
+--steps 15000 --tolerance 0.5 --variational-steps 2000`, seed 0). With
+sparse spectra each start is fitted and scored on its own; each hypothesis
+reached two modes, and the one with the higher variational log posterior
+is rendered (one source: −10007.8 against −10008.4; harmonic plus whistle:
+−9990.7 against −10000.9). The rerun reproduces
+`data/P07/mistuned/f0-200_h2_p15.txt` to the printed digit: log odds of
+harmonic plus whistle over one source 9.4 (Laplace) and 16.6 (variational
+importance), so the model favors harmonic plus whistle. The run took
+29 min on one thread of the cloud machine.
+
+- **Best fit**: the scene at the posterior mode, rendered; for harmonic plus
+  whistle, each source alone too.
+- **Posterior draws**: two of the variational evidence's 256 importance
+  draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) was 4.3 for one source and 11.9 for harmonic plus whistle, whose two picks are the same draw.
+
+Prior draws: the dense-spectrum hypotheses' are on [A05](A05-full-model.md#listen), and draws of a sparse harmonic source's prior on [P05](P05-shepard-one-tone-sparse.md#listen).
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 15% mistuning | ![200-h2-15pct-stimulus](sounds/P07/200-h2-15pct-stimulus.svg) | [200-h2-15pct-stimulus.flac](sounds/P07/200-h2-15pct-stimulus.flac) |
+| Best fit, one source | ![200-h2-15pct-one-fit](sounds/P07/200-h2-15pct-one-fit.svg) | [200-h2-15pct-one-fit.flac](sounds/P07/200-h2-15pct-one-fit.flac) |
+| Posterior draw 1, one source | ![200-h2-15pct-one-posterior-0](sounds/P07/200-h2-15pct-one-posterior-0.svg) | [200-h2-15pct-one-posterior-0.flac](sounds/P07/200-h2-15pct-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![200-h2-15pct-one-posterior-1](sounds/P07/200-h2-15pct-one-posterior-1.svg) | [200-h2-15pct-one-posterior-1.flac](sounds/P07/200-h2-15pct-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![200-h2-15pct-two-fit](sounds/P07/200-h2-15pct-two-fit.svg) | [200-h2-15pct-two-fit.flac](sounds/P07/200-h2-15pct-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![200-h2-15pct-two-fit-h0](sounds/P07/200-h2-15pct-two-fit-h0.svg) | [200-h2-15pct-two-fit-h0.flac](sounds/P07/200-h2-15pct-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![200-h2-15pct-two-fit-w0](sounds/P07/200-h2-15pct-two-fit-w0.svg) | [200-h2-15pct-two-fit-w0.flac](sounds/P07/200-h2-15pct-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![200-h2-15pct-two-posterior-0](sounds/P07/200-h2-15pct-two-posterior-0.svg) | [200-h2-15pct-two-posterior-0.flac](sounds/P07/200-h2-15pct-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![200-h2-15pct-two-posterior-1](sounds/P07/200-h2-15pct-two-posterior-1.svg) | [200-h2-15pct-two-posterior-1.flac](sounds/P07/200-h2-15pct-two-posterior-1.flac) |
+
+Made by `tools/samples/option_mistuned_samples.py --f0 200 --harmonic 2 --percent 15 --sparse-spectrum --floor 30` and `tools/samples/listen_tables.py P07` for the table; the files and manifest are in [`sounds/P07/`](sounds/P07/).
+
 ## What it says
 
 - **The mistuned harmonic moves as expected, a little.** At 100 Hz

@@ -30,6 +30,15 @@ part (carrier, room, draw) has its own seed, and all are fixed.
 
     python tools/samples/source_room_samples.py --priors
     python tools/samples/source_room_samples.py --rt60 0.4
+
+With ``--room`` (experiment R02, atypical rooms), the stimulus is instead
+R02's first sound at that RT60 (seed 0, the source and room noise of
+``tools/source_room/atypical_rooms.py``) in a room with that atypical
+property, inferred at R02's 60 dB floor, with ``--out``. The fits are
+rendered in the model's own (exponential, typical-profile) rooms, so they
+are what the model thinks it heard.
+
+    python tools/samples/source_room_samples.py --rt60 0.4 --room time_reversed --out results/sounds/R02
 """
 
 from __future__ import annotations
@@ -49,6 +58,7 @@ from sound_files import write_contact_sheet
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS / "source_room"))
 
+import atypical_rooms as atypical  # noqa: E402
 import recovery  # noqa: E402
 
 from sonore_infer.blockpower import BlockPower  # noqa: E402
@@ -110,6 +120,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--rt60", type=float, choices=list(recovery.RT60S))
     parser.add_argument("--priors", action="store_true")
+    parser.add_argument("--room", choices=list(atypical.CONDITIONS), help="R02: an atypical room")
     parser.add_argument("--posterior-draws", type=int, default=2)
     parser.add_argument("--out", type=Path, default=REPO / "results" / "sounds" / "R01")
     args = parser.parse_args()
@@ -155,14 +166,23 @@ def main():
     )
     dry = envelope.to_sound(so.gaussian_noise(power.duration, FS, rng=carrier_seed)).ramp(power.ramp)
     ir = so.synth_ir(args.rt60, FS, drr_db=TYPICAL_DRR_DB, rng=ir_seed)
+    what = f"stimulus, RT60 {args.rt60:g} s, sonore's default source, run {run}"
+    if args.room:
+        # atypical_rooms.observe: sound index 0 is RT60 0.4 s seed 0, 5 is 0.8 s seed 0
+        index = next(i for i, rt60, seed in atypical.sounds(5) if rt60 == args.rt60 and seed == 0)
+        seeds = np.random.SeedSequence(10**4 + index).generate_state(3)
+        env_seed, carrier_seed, ir_seed = (int(seed) for seed in seeds)
+        envelope = so.gaussian_spectrogram(power.duration, FS, rng=env_seed)
+        dry = envelope.to_sound(so.gaussian_noise(power.duration, FS, rng=carrier_seed)).ramp(power.ramp)
+        ir = so.synth_ir(args.rt60, FS, drr_db=TYPICAL_DRR_DB, rng=ir_seed, **atypical.CONDITIONS[args.room])
+        t20, _, _ = atypical.measure(ir)
+        what = f"stimulus, {args.room.replace('_', ' ')} room, RT60 {args.rt60:g} s (T20 x 3 {t20:.2f} s)"
     stimulus = to_recording(power, fftconvolve(dry.data.ravel(), ir.data.ravel()))
     observed = power.analyze(stimulus)
     peak_db = float(10 * torch.log10(observed.max()))
     listening = Listening(args.out, bands, int(FS), LOW_DB, HIGH_DB, full_scale=FULL_SCALE)
-    tag = f"rt{args.rt60:g}"
-    listening.write(
-        f"{tag}-stimulus", f"stimulus, RT60 {args.rt60:g} s, sonore's default source, run {run}", stimulus
-    )
+    tag = f"rt{args.rt60:g}" + (f"-{args.room.replace('_', '-')}" if args.room else "")
+    listening.write(f"{tag}-stimulus", what, stimulus)
     begin = time.perf_counter()
     model = Model(observed, power)
     posterior = infer(model)

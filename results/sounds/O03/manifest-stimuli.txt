@@ -1,0 +1,7 @@
+bm-0s-stimulus	stimulus, Beauvois & Meddis, 0 s of silence	0.0
+bm-2s-stimulus	stimulus, Beauvois & Meddis, 2 s of silence	0.0
+bm-8s-stimulus	stimulus, Beauvois & Meddis, 8 s of silence	0.0
+bm-alone-stimulus	stimulus, Beauvois & Meddis, test alone	0.0
+cusack-4st-1s-stimulus	stimulus, Cusack et al., 4 st, 1 s of silence	0.0
+cusack-6st-1s-stimulus	stimulus, Cusack et al., 6 st, 1 s of silence	0.0
+cusack-6st-5s-stimulus	stimulus, Cusack et al., 6 st, 5 s of silence	0.0

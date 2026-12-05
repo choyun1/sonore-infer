@@ -21,7 +21,8 @@ log odds and each hypothesis's effective sample size.
 With ``--variational-steps`` (experiment A07: the same model with the
 paper's variational evidence), each hypothesis's variational evidence is
 estimated too, the manifest gives its log odds, and the posterior draws are
-picked from its 256 importance draws instead.
+picked from its 256 importance draws instead. ``--infer-kernel`` (experiment
+C01) makes each Gaussian process's sigma and lengthscale latents.
 
     python tools/samples/mistuned_harmonic_samples.py
     python tools/samples/mistuned_harmonic_samples.py --f0 100 --percents 0 20 30 \
@@ -53,13 +54,16 @@ def main():
     parser.add_argument("--percents", type=float, nargs="+", default=[0.0, 8.0, 20.0])
     parser.add_argument("--posterior-draws", type=int, default=2)
     parser.add_argument("--variational-steps", type=int, default=0)
+    parser.add_argument(
+        "--infer-kernel", action="store_true", help="infer each GP's sigma and lengthscale (C01)"
+    )
     parser.add_argument("--out", type=Path, default=REPO / "results" / "sounds" / "A05")
     args = parser.parse_args()
     dtype = torch.float64
     cochleagram = FFTCochleagram()
     listening = Listening(args.out, cochleagram, int(mh.FS), LOW_DB, HIGH_DB)
-    harmonic = Harmonic("h0", len(mh.harmonic_numbers(args.f0)))
-    whistle = Whistle("w0")
+    harmonic = Harmonic("h0", len(mh.harmonic_numbers(args.f0)), infer_kernel=args.infer_kernel)
+    whistle = Whistle("w0", infer_kernel=args.infer_kernel)
     hypotheses = {"one": Scene((harmonic,), TIMING), "two": Scene((harmonic, whistle), TIMING)}
 
     for label, scene in hypotheses.items():

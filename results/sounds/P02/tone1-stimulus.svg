@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 154" width="248" height="308" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<image x="34" y="4" width="84" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAABACAIAAAB6NquFAAADmElEQVR42u1WaU9TQRRFBRUEjTFqjAalr0BbNgtlL6VI30MNKonsLaAEC4jsolAopQhd34ziEhRC/KueSwuUNvP6wZDwocnJ5M7MO/eee2d7WY4L3f+DrAw/w8/wM/zzwr8y4LgsBmbPt345f1jOHzrCcDIKhs9af06f41KvEJhNoz/X5bg6KIKc6zxj/cqjWW2ki3+xRytgymxK/gUjcp5LvjZ0CBfZx10YBSOa/Oy+jgqPNpKWICV+nou+ALJ7E4x+uAbS1J+2l2VdrvEmwxI3aPZ0Cqf5uU4SaVoWYIX0YyMI+ddHlMrVjrKVFHgI5R7M4hQI+crD2VbHdqsc0IByf0qDP4MkFfOabPYqVWgJiYajziffGhPyodD6MmJ9pQVFWhDnX+O1KQFbR8D2NBhvyQged1ueh+TbbiG/vd7X9Dra1B1t7D5pE7uNPVGsgpD/pNnf0KfWDx7CeWQMxLt1TrLbWjaFfMzF+HWuOGJ8MONdp2pv2xLHt/rNbnaC8RS4WZtNHB/Lc0I7Mh5PJGCS2e1fxOtX5ilf4OXzvGKWV02xymlePsdpZIFXzNAIgAUW758HH0yfedlH+rr6HUUDEyOmJQ5fGAG/oV8V68/pM6xRfNMnbvSQo7JFbvCSDb5xhVA7rGqd/9INXvWegQADXirmeImfGdZ5zSjDCLyjLmn4xmVeHGAIXrzNEBAjMFA8fYihLkhNi29cpYDEX+L6ACvZZNCvU2khir4yiEdGWnwIxnfQDw7U6hgzLdMI8i/6rjZ3RZGUFt/yRpV2I+Dja32QSREG8ZADUfBSPUYZafGtnWHpdwSy9WGm+xmFC0goXeew4avUx7Xi04Vv8RbtEBP5o9X9UOELTGkvDCFFOypKKN4/d8eVe5MU/G8QglFw3W5ECpMh7RNf+hNGgmK+fpFKOMP1ByEwKeA3BglYCGk/BI9Q0dIZFvPNa2gbe6NIQX8QBBPKsRAoAfhYDsR31K6Lz2+Tn26hho3YpwAcoWakfy9M8Xc17z97+9ZhFSawWyWVktf9oiUwrHLY2IjoyjfeCvm2Z8HY84hXAPtXijJaC0YbCQZWDltA6/2zvgjH+PhPwFWJk1u8RcWPpYCdi4om/QKc4jd3RfDOx/dCtRfXHs4/gkM/TgH4OB1a7yduaKVwhp5q8PHO1Ptwf+LOABOOqJ3nuGOEfNyweALkO2755iigFE5DBYqCPQPgCOEU4zlNpPwD8AfyZkdoT2QAAAAASUVORK5CYII="/>
+<line x1="31" x2="34" y1="121.4" y2="121.4"/>
+<text x="29" y="123.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="105.0" y2="105.0"/>
+<text x="29" y="107.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="76.0" y2="76.0"/>
+<text x="29" y="78.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="42.7" y2="42.7"/>
+<text x="29" y="45.2" text-anchor="end">3k</text>
+<text x="4" y="68.0" transform="rotate(-90 4 68.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="132" y2="135"/>
+<text x="34.0" y="142" text-anchor="middle">0.0</text>
+<line x1="71.8" x2="71.8" y1="132" y2="135"/>
+<text x="71.8" y="142" text-anchor="middle">0.1</text>
+<line x1="109.5" x2="109.5" y1="132" y2="135"/>
+<text x="109.5" y="142" text-anchor="middle">0.2</text>
+<text x="118" y="151" text-anchor="end">s</text>
+</svg>

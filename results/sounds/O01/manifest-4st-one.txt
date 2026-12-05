@@ -1,0 +1,2 @@
+# 4st-one: log posterior -62693.93 (structure -15.46), 200 s
+4st-one-fit	online fit at the end of the sound, 4 st, one	0.0

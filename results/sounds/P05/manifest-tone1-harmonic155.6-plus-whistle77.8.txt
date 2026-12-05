@@ -1,0 +1,8 @@
+# tone1-harmonic155.6-plus-whistle77.8 start 1: structure -5.19, log joint at mode -4441.9, Laplace -4399.2, ELBO -4397.4, variational importance -4392.0, 198 s
+# tone1-harmonic155.6-plus-whistle77.8 start 2: structure -5.19, log joint at mode -4401.7, Laplace -4425.1, ELBO -4419.6, variational importance -4421.6, 226 s
+tone1-harmonic155.6-plus-whistle77.8-fit	best fit, tone 1, harmonic@155.6+whistle@77.8	0.0
+tone1-harmonic155.6-plus-whistle77.8-fit-h0	best fit, tone 1, harmonic@155.6+whistle@77.8: h0 alone	0.0
+tone1-harmonic155.6-plus-whistle77.8-fit-w0	best fit, tone 1, harmonic@155.6+whistle@77.8: w0 alone	0.0
+# tone1-harmonic155.6-plus-whistle77.8: posterior draws picked from 256 variational importance draws, effective sample size 1.0, 1 distinct
+tone1-harmonic155.6-plus-whistle77.8-posterior-0	posterior draw 0, tone 1, harmonic@155.6+whistle@77.8	0.0
+tone1-harmonic155.6-plus-whistle77.8-posterior-1	posterior draw 1, tone 1, harmonic@155.6+whistle@77.8	0.0

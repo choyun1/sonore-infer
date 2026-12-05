@@ -104,6 +104,78 @@ reading (one tone at 155.6 Hz) and 28 above the four whistles.
 **Time per hypothesis**, fitted to convergence plus the variational fit:
 86 to 247 s; 11 to 15 min per tone for 4 or 5 hypotheses.
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 76 dB (20 dB above the envelope's 56 dB peak), the
+same on every picture. Every sound is a 16-bit FLAC file (lossless
+compression: the same samples as a WAV file, about a tenth of the size) at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences. On the project website each link has a player.
+
+### Stimuli
+
+Shepard's tones 1 to 10 with octave spacing, each 0.225 s (125 ms tone, 50 ms of silence each side).
+
+| Tone | Cochleagram | Listen |
+| --- | --- | --- |
+
+
+### Fits, tone 1
+
+Tone 1's best harmonic reading and its whistles, fitted exactly as on this page (`tools/relative_pitch/one_tone.py --paper-floor`: Adam to convergence, 2000 variational steps, seed 0). Both reproduce `data/P01/step1.txt` to the printed digit. Each fit took about 3 min on one thread of the cloud machine.
+
+There are two posterior draws per hypothesis: two of the variational evidence's 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
+
+#### One harmonic source at 155.6 Hz
+
+The best harmonic reading: one harmonic tone, f0 started at the component at 155.6 Hz. Log posterior −126.0 (variational importance plus the structure prior, shifted by 4329.7 as in Results). Effective sample size 2.2 of 256, both picks the same draw.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![tone1-harmonic155.6-fit](sounds/P01/tone1-harmonic155.6-fit.svg) | [tone1-harmonic155.6-fit.flac](sounds/P01/tone1-harmonic155.6-fit.flac) |
+| Posterior draw 1 | ![tone1-harmonic155.6-posterior-0](sounds/P01/tone1-harmonic155.6-posterior-0.svg) | [tone1-harmonic155.6-posterior-0.flac](sounds/P01/tone1-harmonic155.6-posterior-0.flac) |
+| Posterior draw 2 | ![tone1-harmonic155.6-posterior-1](sounds/P01/tone1-harmonic155.6-posterior-1.svg) | [tone1-harmonic155.6-posterior-1.flac](sounds/P01/tone1-harmonic155.6-posterior-1.flac) |
+
+#### Four whistles
+
+One whistle per component at or above 30 dB and above 87.5 Hz; the model's best on tone 1, by 9.3. Log posterior −116.7 (variational importance plus the structure prior, shifted by 4329.7 as in Results). Effective sample size 1.0 of 256, both picks the same draw.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![tone1-whistlesx4-fit](sounds/P01/tone1-whistlesx4-fit.svg) | [tone1-whistlesx4-fit.flac](sounds/P01/tone1-whistlesx4-fit.flac) |
+| Best fit: w0 alone | ![tone1-whistlesx4-fit-w0](sounds/P01/tone1-whistlesx4-fit-w0.svg) | [tone1-whistlesx4-fit-w0.flac](sounds/P01/tone1-whistlesx4-fit-w0.flac) |
+| Best fit: w1 alone | ![tone1-whistlesx4-fit-w1](sounds/P01/tone1-whistlesx4-fit-w1.svg) | [tone1-whistlesx4-fit-w1.flac](sounds/P01/tone1-whistlesx4-fit-w1.flac) |
+| Best fit: w2 alone | ![tone1-whistlesx4-fit-w2](sounds/P01/tone1-whistlesx4-fit-w2.svg) | [tone1-whistlesx4-fit-w2.flac](sounds/P01/tone1-whistlesx4-fit-w2.flac) |
+| Best fit: w3 alone | ![tone1-whistlesx4-fit-w3](sounds/P01/tone1-whistlesx4-fit-w3.svg) | [tone1-whistlesx4-fit-w3.flac](sounds/P01/tone1-whistlesx4-fit-w3.flac) |
+| Posterior draw 1 | ![tone1-whistlesx4-posterior-0](sounds/P01/tone1-whistlesx4-posterior-0.svg) | [tone1-whistlesx4-posterior-0.flac](sounds/P01/tone1-whistlesx4-posterior-0.flac) |
+| Posterior draw 2 | ![tone1-whistlesx4-posterior-1](sounds/P01/tone1-whistlesx4-posterior-1.svg) | [tone1-whistlesx4-posterior-1.flac](sounds/P01/tone1-whistlesx4-posterior-1.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis above, with tone 1's sources, seeds 0 to 11, not chosen. Could not be rendered: one harmonic source at 155.6 Hz seed 9. The first three of each are given as sounds; turn-downs to avoid clipping are noted.
+
+One harmonic source at 155.6 Hz:
+
+![prior draws, one harmonic source at 155.6 Hz](sounds/P01/prior-harmonic155.6-sheet.svg)
+
+Four whistles:
+
+![prior draws, four whistles](sounds/P01/prior-whistlesx4-sheet.svg)
+
+| Prior draw | One harmonic source at 155.6 Hz | Four whistles |
+| --- | --- | --- |
+| Seed 0 | [prior-harmonic155.6-0.flac](sounds/P01/prior-harmonic155.6-0.flac) | [prior-whistlesx4-0.flac](sounds/P01/prior-whistlesx4-0.flac) (turned down 18.7 dB) |
+| Seed 1 | [prior-harmonic155.6-1.flac](sounds/P01/prior-harmonic155.6-1.flac) | [prior-whistlesx4-1.flac](sounds/P01/prior-whistlesx4-1.flac) (turned down 19.1 dB) |
+| Seed 2 | [prior-harmonic155.6-2.flac](sounds/P01/prior-harmonic155.6-2.flac) | [prior-whistlesx4-2.flac](sounds/P01/prior-whistlesx4-2.flac) |
+
+Made by `tools/samples/shepard_tone_samples.py --paper-floor` (`--stimuli`, `--priors`, then one process per hypothesis with `--only`) and `tools/samples/listen_tables.py P01` for the tables; the files and manifests are in [`sounds/P01/`](sounds/P01/).
+
 ## What it says
 
 - **The octave the model hears is set by the prior floor, not by

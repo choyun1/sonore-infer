@@ -73,6 +73,14 @@ noise on the model's log odds:
 | Group III, interval noise on L, log likelihood | −741.3 | −740.9 | −738.7 | −745.1 | −743.7 | nominal circle −736.8 |
 | Group III, interval noise on L, held out | −752.2 | −752.3 | −748.5 | −756.0 | −754.3 | nominal circle −738.3 |
 
+## Listen
+
+The seeds change only the importance sampling and the variational fit,
+not the modes, so each fit's best-fit sound is the same on every seed. The
+fits of pair 4 to 7 with both hearing options (seed 0) are in
+[P09's Listen section](P09-shepard-listener-noise.md#listen), and the
+pairs and prior draws in [P03's](P03-shepard-pairs.md#listen).
+
 ## What it says
 
 - **P09's Group I gap was at the lucky end.** On the cloud seed the model
