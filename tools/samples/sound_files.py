@@ -2,8 +2,10 @@
 
 Two writers, used by the scripts in this folder:
 
-- :func:`write_wav`: a waveform in the model's units (pascal-like, with
-  ``REFERENCE_RMS`` = 0 dB) as a 16-bit mono WAV file, at one fixed gain
+- :func:`write_flac`: a waveform in the model's units (pascal-like, with
+  ``REFERENCE_RMS`` = 0 dB) as a 16-bit mono FLAC file (lossless: the same
+  samples a WAV file would hold, about a tenth of the size for these
+  sounds; design listening-samples V3), at one fixed gain
   for every file (:data:`FULL_SCALE_DB`), so that two files differ in
   loudness exactly as the model's sounds differ in level. A sound whose
   peak would pass full scale is turned down until its peak is at full
@@ -15,8 +17,8 @@ Two writers, used by the scripts in this folder:
   picture on a page uses the same dB range, so colors compare across
   pictures.
 
-Only the standard library and numpy are used, so the files do not depend on
-an audio or plotting package.
+The pictures use only the standard library and numpy; the sound files use
+soundfile (libsndfile), which sonore already requires.
 """
 
 from __future__ import annotations
@@ -25,11 +27,11 @@ import base64
 import math
 import re
 import struct
-import wave
 import zlib
 from pathlib import Path
 
 import numpy as np
+import soundfile
 
 REFERENCE_RMS = 1e-6  # the model's 0 dB, as in sonore_infer.cochleagram
 
@@ -55,9 +57,15 @@ VIRIDIS = np.array(
 )
 
 
-def write_wav(path: Path, waveform: np.ndarray, fs: int) -> float:
-    """Write ``waveform`` (model units) to ``path``; return the dB it was turned down (0 if none)."""
-    full_scale = REFERENCE_RMS * 10 ** (FULL_SCALE_DB / 20) * math.sqrt(2)
+def write_flac(path: Path, waveform: np.ndarray, fs: int, full_scale: float | None = None) -> float:
+    """Write ``waveform`` (model units) to ``path``; return the dB it was turned down (0 if none).
+
+    ``full_scale`` is the waveform value written as digital full scale; by
+    default that of :data:`FULL_SCALE_DB`, for the scene model's units. A
+    model in other units (the source-and-room model, in sonore's) gives its own.
+    """
+    if full_scale is None:
+        full_scale = REFERENCE_RMS * 10 ** (FULL_SCALE_DB / 20) * math.sqrt(2)
     samples = np.asarray(waveform, dtype=float) / full_scale
     peak = float(np.max(np.abs(samples))) if samples.size else 0.0
     turned_down_db = 0.0
@@ -66,11 +74,7 @@ def write_wav(path: Path, waveform: np.ndarray, fs: int) -> float:
         samples = samples / peak
     pcm = np.round(np.clip(samples, -1.0, 1.0) * 32767).astype("<i2")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(path), "wb") as file:
-        file.setnchannels(1)
-        file.setsampwidth(2)
-        file.setframerate(fs)
-        file.writeframes(pcm.tobytes())
+    soundfile.write(str(path), pcm, fs, format="FLAC", subtype="PCM_16")
     return turned_down_db
 
 

@@ -1,0 +1,12 @@
+prior-one-0	prior draw, one, seed 0	0.0
+prior-one-1	prior draw, one, seed 1	0.0
+prior-one-2	prior draw, one, seed 2	45.7
+# prior-one-sheet: seeds 0 to 11, not rendered: [9]
+prior-two-0	prior draw, two, seed 0	0.0
+prior-two-1	prior draw, two, seed 1	0.0
+prior-two-2	prior draw, two, seed 2	45.7
+# prior-two-sheet: seeds 0 to 11, not rendered: [9]
+prior-whistles-0	prior draw, whistles, seed 0	12.5
+prior-whistles-1	prior draw, whistles, seed 1	0.0
+prior-whistles-2	prior draw, whistles, seed 2	45.7
+# prior-whistles-sheet: seeds 0 to 11, not rendered: [9]

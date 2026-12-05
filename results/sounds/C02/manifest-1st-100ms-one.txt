@@ -1,0 +1,6 @@
+1st-100ms-stimulus	stimulus, 1 st, 100 ms	0.0
+# 1st-100ms one: fit steps 1215, laplace -63632.5, variational -63637.0, structure -11.34, log posterior (variational) -63648.4, 1497 s
+1st-100ms-one-fit	best fit, one	0.0
+# 1st-100ms one: posterior draws picked from 256 variational importance draws, effective sample size 2.8, 2 distinct
+1st-100ms-one-posterior-0	posterior draw 0, one	0.0
+1st-100ms-one-posterior-1	posterior draw 1, one	0.0

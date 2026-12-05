@@ -101,6 +101,129 @@ best. P(up) is between 0.01 and 0.99 in 9 pairs, all at 3 to 5 steps, where
 up and down are within 3.5 of each other. Effective sample sizes are 1 to 4
 of 128, as on P05, so the importance estimates are rough.
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 80 dB (24 dB above the loudest component of a Shepard
+tone, 56 dB), the same on every picture. Every sound is a 16-bit FLAC file (lossless)
+at 20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences. On the project website each link has a player.
+
+Three pairs from tone 1 (77.8 Hz in the 52 to 104 Hz reading): 1 step
+clockwise (tone 1 then tone 2; the model says up, P(up) 1.00), 4 steps
+(tone 1 then tone 5; the model's tie, P(up) 0.47) and 8 steps (tone 1
+then tone 9; the model says down, P(up) 0.00). The hypotheses are this
+page's four: **harmonic up** and **harmonic down** (one harmonic source
+whose second event moves to the nearest component of the second tone above
+or below 77.8 Hz; the fitted f0s are in each row), and **whistles up** and
+**whistles down** (one whistle per component of the first tone, each
+moving to the nearest component above or below). Each is fitted exactly as
+on this page (until the log joint rises by less than 0.5 over 1000 Adam
+steps, variational evidence with 2000 steps, seed 0) and its best fit
+rendered; a whistle hypothesis's 5 or 6 whistles are not written one by
+one. **Posterior draws** are two of the variational evidence's 256
+importance draws, picked with probability proportional to their weights.
+The weights' effective sample size (1 / Σ w², how many equally weighted
+draws they are worth) was 1.4 to 3.4 for the harmonic hypotheses, so the
+two picks are often the same draw, and 1.0 for every whistle hypothesis,
+so both picks are the same draw there. For whistles up at 8 steps every
+importance draw has zero probability under the model (its variational
+importance estimate is −∞, as in `data/P03/1-9.txt`, where the page uses
+its ELBO instead), so it has no posterior draws.
+
+The refits reproduce `data/P03/1-2.txt`, `1-5.txt` and `1-9.txt` to the
+printed digits: the same ELBO, variational importance estimate and fitted
+shift (in ERB number) for all twelve fits. For example
+at 4 steps, harmonic up −9593.9 and harmonic down −9593.8, the tie behind
+P(up) 0.47. All numbers are in the manifests in
+[`sounds/P03/`](sounds/P03/).
+
+### 1 step: tone 1 then tone 2
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, tone 1 then tone 2 (1 step clockwise) | ![1-2-stimulus](sounds/P03/1-2-stimulus.svg) | [1-2-stimulus.flac](sounds/P03/1-2-stimulus.flac) |
+| Best fit, harmonic down f0 77.8 to 41.7 Hz | ![1-2-harmonic-down-fit](sounds/P03/1-2-harmonic-down-fit.svg) | [1-2-harmonic-down-fit.flac](sounds/P03/1-2-harmonic-down-fit.flac) |
+| Posterior draw 1, harmonic down f0 77.8 to 41.7 Hz | ![1-2-harmonic-down-posterior-0](sounds/P03/1-2-harmonic-down-posterior-0.svg) | [1-2-harmonic-down-posterior-0.flac](sounds/P03/1-2-harmonic-down-posterior-0.flac) |
+| Posterior draw 2, harmonic down f0 77.8 to 41.7 Hz | ![1-2-harmonic-down-posterior-1](sounds/P03/1-2-harmonic-down-posterior-1.svg) | [1-2-harmonic-down-posterior-1.flac](sounds/P03/1-2-harmonic-down-posterior-1.flac) |
+| Best fit, harmonic up f0 77.8 to 83.4 Hz | ![1-2-harmonic-up-fit](sounds/P03/1-2-harmonic-up-fit.svg) | [1-2-harmonic-up-fit.flac](sounds/P03/1-2-harmonic-up-fit.flac) |
+| Posterior draw 1, harmonic up f0 77.8 to 83.4 Hz | ![1-2-harmonic-up-posterior-0](sounds/P03/1-2-harmonic-up-posterior-0.svg) | [1-2-harmonic-up-posterior-0.flac](sounds/P03/1-2-harmonic-up-posterior-0.flac) |
+| Posterior draw 2, harmonic up f0 77.8 to 83.4 Hz | ![1-2-harmonic-up-posterior-1](sounds/P03/1-2-harmonic-up-posterior-1.svg) | [1-2-harmonic-up-posterior-1.flac](sounds/P03/1-2-harmonic-up-posterior-1.flac) |
+| Best fit, whistles down (5 whistles) | ![1-2-whistles-down-fit](sounds/P03/1-2-whistles-down-fit.svg) | [1-2-whistles-down-fit.flac](sounds/P03/1-2-whistles-down-fit.flac) |
+| Posterior draw 1, whistles down (5 whistles) | ![1-2-whistles-down-posterior-0](sounds/P03/1-2-whistles-down-posterior-0.svg) | [1-2-whistles-down-posterior-0.flac](sounds/P03/1-2-whistles-down-posterior-0.flac) |
+| Posterior draw 2, whistles down (5 whistles) | ![1-2-whistles-down-posterior-1](sounds/P03/1-2-whistles-down-posterior-1.svg) | [1-2-whistles-down-posterior-1.flac](sounds/P03/1-2-whistles-down-posterior-1.flac) |
+| Best fit, whistles up (6 whistles) | ![1-2-whistles-up-fit](sounds/P03/1-2-whistles-up-fit.svg) | [1-2-whistles-up-fit.flac](sounds/P03/1-2-whistles-up-fit.flac) |
+| Posterior draw 1, whistles up (6 whistles) | ![1-2-whistles-up-posterior-0](sounds/P03/1-2-whistles-up-posterior-0.svg) | [1-2-whistles-up-posterior-0.flac](sounds/P03/1-2-whistles-up-posterior-0.flac) |
+| Posterior draw 2, whistles up (6 whistles) | ![1-2-whistles-up-posterior-1](sounds/P03/1-2-whistles-up-posterior-1.svg) | [1-2-whistles-up-posterior-1.flac](sounds/P03/1-2-whistles-up-posterior-1.flac) |
+
+### 4 steps: tone 1 then tone 5
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, tone 1 then tone 5 (4 steps clockwise) | ![1-5-stimulus](sounds/P03/1-5-stimulus.svg) | [1-5-stimulus.flac](sounds/P03/1-5-stimulus.flac) |
+| Best fit, harmonic down f0 77.8 to 51.3 Hz | ![1-5-harmonic-down-fit](sounds/P03/1-5-harmonic-down-fit.svg) | [1-5-harmonic-down-fit.flac](sounds/P03/1-5-harmonic-down-fit.flac) |
+| Posterior draw 1, harmonic down f0 77.8 to 51.3 Hz | ![1-5-harmonic-down-posterior-0](sounds/P03/1-5-harmonic-down-posterior-0.svg) | [1-5-harmonic-down-posterior-0.flac](sounds/P03/1-5-harmonic-down-posterior-0.flac) |
+| Posterior draw 2, harmonic down f0 77.8 to 51.3 Hz | ![1-5-harmonic-down-posterior-1](sounds/P03/1-5-harmonic-down-posterior-1.svg) | [1-5-harmonic-down-posterior-1.flac](sounds/P03/1-5-harmonic-down-posterior-1.flac) |
+| Best fit, harmonic up f0 77.8 to 102.7 Hz | ![1-5-harmonic-up-fit](sounds/P03/1-5-harmonic-up-fit.svg) | [1-5-harmonic-up-fit.flac](sounds/P03/1-5-harmonic-up-fit.flac) |
+| Posterior draw 1, harmonic up f0 77.8 to 102.7 Hz | ![1-5-harmonic-up-posterior-0](sounds/P03/1-5-harmonic-up-posterior-0.svg) | [1-5-harmonic-up-posterior-0.flac](sounds/P03/1-5-harmonic-up-posterior-0.flac) |
+| Posterior draw 2, harmonic up f0 77.8 to 102.7 Hz | ![1-5-harmonic-up-posterior-1](sounds/P03/1-5-harmonic-up-posterior-1.svg) | [1-5-harmonic-up-posterior-1.flac](sounds/P03/1-5-harmonic-up-posterior-1.flac) |
+| Best fit, whistles down (5 whistles) | ![1-5-whistles-down-fit](sounds/P03/1-5-whistles-down-fit.svg) | [1-5-whistles-down-fit.flac](sounds/P03/1-5-whistles-down-fit.flac) |
+| Posterior draw 1, whistles down (5 whistles) | ![1-5-whistles-down-posterior-0](sounds/P03/1-5-whistles-down-posterior-0.svg) | [1-5-whistles-down-posterior-0.flac](sounds/P03/1-5-whistles-down-posterior-0.flac) |
+| Posterior draw 2, whistles down (5 whistles) | ![1-5-whistles-down-posterior-1](sounds/P03/1-5-whistles-down-posterior-1.svg) | [1-5-whistles-down-posterior-1.flac](sounds/P03/1-5-whistles-down-posterior-1.flac) |
+| Best fit, whistles up (6 whistles) | ![1-5-whistles-up-fit](sounds/P03/1-5-whistles-up-fit.svg) | [1-5-whistles-up-fit.flac](sounds/P03/1-5-whistles-up-fit.flac) |
+| Posterior draw 1, whistles up (6 whistles) | ![1-5-whistles-up-posterior-0](sounds/P03/1-5-whistles-up-posterior-0.svg) | [1-5-whistles-up-posterior-0.flac](sounds/P03/1-5-whistles-up-posterior-0.flac) |
+| Posterior draw 2, whistles up (6 whistles) | ![1-5-whistles-up-posterior-1](sounds/P03/1-5-whistles-up-posterior-1.svg) | [1-5-whistles-up-posterior-1.flac](sounds/P03/1-5-whistles-up-posterior-1.flac) |
+
+### 8 steps: tone 1 then tone 9
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, tone 1 then tone 9 (8 steps clockwise) | ![1-9-stimulus](sounds/P03/1-9-stimulus.svg) | [1-9-stimulus.flac](sounds/P03/1-9-stimulus.flac) |
+| Best fit, harmonic down f0 77.8 to 67.7 Hz | ![1-9-harmonic-down-fit](sounds/P03/1-9-harmonic-down-fit.svg) | [1-9-harmonic-down-fit.flac](sounds/P03/1-9-harmonic-down-fit.flac) |
+| Posterior draw 1, harmonic down f0 77.8 to 67.7 Hz | ![1-9-harmonic-down-posterior-0](sounds/P03/1-9-harmonic-down-posterior-0.svg) | [1-9-harmonic-down-posterior-0.flac](sounds/P03/1-9-harmonic-down-posterior-0.flac) |
+| Posterior draw 2, harmonic down f0 77.8 to 67.7 Hz | ![1-9-harmonic-down-posterior-1](sounds/P03/1-9-harmonic-down-posterior-1.svg) | [1-9-harmonic-down-posterior-1.flac](sounds/P03/1-9-harmonic-down-posterior-1.flac) |
+| Best fit, harmonic up f0 77.8 to 135.5 Hz | ![1-9-harmonic-up-fit](sounds/P03/1-9-harmonic-up-fit.svg) | [1-9-harmonic-up-fit.flac](sounds/P03/1-9-harmonic-up-fit.flac) |
+| Posterior draw 1, harmonic up f0 77.8 to 135.5 Hz | ![1-9-harmonic-up-posterior-0](sounds/P03/1-9-harmonic-up-posterior-0.svg) | [1-9-harmonic-up-posterior-0.flac](sounds/P03/1-9-harmonic-up-posterior-0.flac) |
+| Posterior draw 2, harmonic up f0 77.8 to 135.5 Hz | ![1-9-harmonic-up-posterior-1](sounds/P03/1-9-harmonic-up-posterior-1.svg) | [1-9-harmonic-up-posterior-1.flac](sounds/P03/1-9-harmonic-up-posterior-1.flac) |
+| Best fit, whistles down (6 whistles) | ![1-9-whistles-down-fit](sounds/P03/1-9-whistles-down-fit.svg) | [1-9-whistles-down-fit.flac](sounds/P03/1-9-whistles-down-fit.flac) |
+| Posterior draw 1, whistles down (6 whistles) | ![1-9-whistles-down-posterior-0](sounds/P03/1-9-whistles-down-posterior-0.svg) | [1-9-whistles-down-posterior-0.flac](sounds/P03/1-9-whistles-down-posterior-0.flac) |
+| Posterior draw 2, whistles down (6 whistles) | ![1-9-whistles-down-posterior-1](sounds/P03/1-9-whistles-down-posterior-1.svg) | [1-9-whistles-down-posterior-1.flac](sounds/P03/1-9-whistles-down-posterior-1.flac) |
+| Best fit, whistles up (6 whistles) | ![1-9-whistles-up-fit](sounds/P03/1-9-whistles-up-fit.svg) | [1-9-whistles-up-fit.flac](sounds/P03/1-9-whistles-up-fit.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each family, with the sources of
+pair 1 to 2 (one harmonic source with two events; 6 whistles with two
+events each), seeds 0 to 11, not chosen. Harmonic seed 6 could not be
+rendered (its spectrum prior is undefined for that draw's f0, as for the
+draws that failed on A05). Of the three written as sounds, harmonic seed 2
+was turned down by 4.5 dB to avoid clipping, and whistle seeds 0, 1 and 2
+by 22.0, 16.0 and 8.1 dB.
+
+One harmonic source:
+
+![prior draws, harmonic](sounds/P03/prior-harmonic-sheet.svg)
+
+Whistles:
+
+![prior draws, whistles](sounds/P03/prior-whistles-sheet.svg)
+
+| Prior draw | Harmonic | Whistles |
+| --- | --- | --- |
+| Seed 0 | [prior-harmonic-0.flac](sounds/P03/prior-harmonic-0.flac) | [prior-whistles-0.flac](sounds/P03/prior-whistles-0.flac) (turned down 22.0 dB) |
+| Seed 1 | [prior-harmonic-1.flac](sounds/P03/prior-harmonic-1.flac) | [prior-whistles-1.flac](sounds/P03/prior-whistles-1.flac) (turned down 16.0 dB) |
+| Seed 2 | [prior-harmonic-2.flac](sounds/P03/prior-harmonic-2.flac) (turned down 4.5 dB) | [prior-whistles-2.flac](sounds/P03/prior-whistles-2.flac) (turned down 8.1 dB) |
+
+Made by `tools/samples/shepard_pair_samples.py` (`--priors`, then one
+process per pair and hypothesis family; 13 to 38 min each on one thread of
+the cloud machine, several at a time on four cores) and
+`tools/samples/listen_tables.py P03` for the tables. 0.6 MB in all.
+
 ## What it says
 
 - **The model hears the shorter way round at small and large steps.** At

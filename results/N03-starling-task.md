@@ -111,6 +111,86 @@ the target last (as the runs) and with one more triplet after it (as the
 birds heard it), and N10's criterion. Left, 0 semitones (one stream wins);
 right, 6 semitones (two streams win), on a scale fifty times finer.*
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 85 dB (20 dB above the 65 dB tones), the same on every
+picture, and shows the whole 7.41 s. Every sound is a 16-bit FLAC file (lossless compression: the same samples as a WAV file, about a tenth of the size) at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences; the 65 dB tones peak 35 dB below full scale. On
+the project website each link has a player. The delay is in the last
+triplet: the target's B tone is due at 7.170 s and comes at 7.206 s when
+36 ms late.
+
+### Stimuli
+
+The four corners of the table above: 0 and 6 semitones, with the target's
+B tone on time (sham) and 36 ms late.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| 0 semitones, target B 0 ms late | ![0st-0ms-stimulus](sounds/N03/0st-0ms-stimulus.svg) | [0st-0ms-stimulus.flac](sounds/N03/0st-0ms-stimulus.flac) |
+| 0 semitones, target B 36 ms late | ![0st-36ms-stimulus](sounds/N03/0st-36ms-stimulus.svg) | [0st-36ms-stimulus.flac](sounds/N03/0st-36ms-stimulus.flac) |
+| 6 semitones, target B 0 ms late | ![6st-0ms-stimulus](sounds/N03/6st-0ms-stimulus.svg) | [6st-0ms-stimulus.flac](sounds/N03/6st-0ms-stimulus.flac) |
+| 6 semitones, target B 36 ms late | ![6st-36ms-stimulus](sounds/N03/6st-36ms-stimulus.svg) | [6st-36ms-stimulus.flac](sounds/N03/6st-36ms-stimulus.flac) |
+
+### Online fits, 6 semitones, 36 ms
+
+The two hypotheses (**one stream**: one whistle source, a
+frequency-modulated sinusoid, with all 69 tones as its events; **two
+streams**: one whistle with the 46 A tones, w0, and one with the 23 B
+tones, w1) run online on the 6 semitone, 36 ms stimulus exactly as above
+(`tools/other_species/time_shift_online.py`'s defaults), with each
+structure's scene at the last window rendered, and each stream alone for
+two streams. The rerun gives log posteriors −153627.4 (one stream) and
+−153062.6 (two streams), so log odds of two streams over one of 564.8,
+against 564.5 on Cho's PC (`data/N03/runs/a1000_st6_d36_*_seed0.txt`; each
+log posterior differs by 0.1 to 0.4, from the machine). The one-stream run
+took 69 min and the two-stream run 33 min on one thread of the cloud
+machine.
+
+There are **no posterior draws** here (decision V4 cannot apply): the
+online run's evidence is a Laplace estimate made window by window for the
+log odds only, and it keeps no importance draws to pick from.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| One stream | ![6st-36ms-one-fit](sounds/N03/6st-36ms-one-fit.svg) | [6st-36ms-one-fit.flac](sounds/N03/6st-36ms-one-fit.flac) |
+| Two streams | ![6st-36ms-two-fit](sounds/N03/6st-36ms-two-fit.svg) | [6st-36ms-two-fit.flac](sounds/N03/6st-36ms-two-fit.flac) |
+| Two streams: the A stream (w0) alone | ![6st-36ms-two-fit-w0](sounds/N03/6st-36ms-two-fit-w0.svg) | [6st-36ms-two-fit-w0.flac](sounds/N03/6st-36ms-two-fit-w0.flac) |
+| Two streams: the B stream (w1) alone | ![6st-36ms-two-fit-w1](sounds/N03/6st-36ms-two-fit-w1.svg) | [6st-36ms-two-fit-w1.flac](sounds/N03/6st-36ms-two-fit-w1.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis, with the sources of
+the 6 semitone, 36 ms stimulus (one whistle with 69 events; two whistles
+with 46 and 23 events), seeds 0 to 11, not chosen; all could be rendered.
+Of the three written as sounds, one-stream seed 2 was turned down by
+8.7 dB and two-stream seed 1 by 18.9 dB to avoid clipping.
+
+One stream:
+
+![prior draws, one stream](sounds/N03/prior-one-sheet.svg)
+
+Two streams:
+
+![prior draws, two streams](sounds/N03/prior-two-sheet.svg)
+
+| Prior draw | One stream | Two streams |
+| --- | --- | --- |
+| Seed 0 | [prior-one-0.flac](sounds/N03/prior-one-0.flac) | [prior-two-0.flac](sounds/N03/prior-two-0.flac) |
+| Seed 1 | [prior-one-1.flac](sounds/N03/prior-one-1.flac) | [prior-two-1.flac](sounds/N03/prior-two-1.flac) (turned down 18.9 dB) |
+| Seed 2 | [prior-one-2.flac](sounds/N03/prior-one-2.flac) (turned down 8.7 dB) | [prior-two-2.flac](sounds/N03/prior-two-2.flac) |
+
+Made by `tools/samples/time_shift_samples.py` (`--stimuli`, `--priors`,
+then `--hypothesis one` and `two`) and `tools/samples/listen_tables.py
+N03` for the tables. 0.9 MB in all.
+
 ## What it says
 
 - The model, read through the birds' task, fails against them, and in the

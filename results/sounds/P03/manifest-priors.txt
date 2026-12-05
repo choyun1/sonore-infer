@@ -1,0 +1,8 @@
+prior-harmonic-0	prior draw, harmonic, seed 0	0.0
+prior-harmonic-1	prior draw, harmonic, seed 1	0.0
+prior-harmonic-2	prior draw, harmonic, seed 2	4.5
+# prior-harmonic-sheet: seeds 0 to 11, not rendered: [6]
+prior-whistles-0	prior draw, whistles, seed 0	22.0
+prior-whistles-1	prior draw, whistles, seed 1	16.0
+prior-whistles-2	prior draw, whistles, seed 2	8.1
+# prior-whistles-sheet: seeds 0 to 11, not rendered: []
