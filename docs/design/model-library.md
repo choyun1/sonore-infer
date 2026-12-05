@@ -235,6 +235,40 @@ the switches in `scene.py`, `cochleagram.py`, `hearing.py` and
 step is checked as in K2: outputs bit-identical to before, on the same
 machine.
 
+**Downsides of (B), and how exploration stays free** (Cho asked,
+2026-12-05).
+
+1. *An idea that crosses roles is harder to try.* The roles are BASS's
+   architecture: sources make a waveform, an ear turns it into a
+   cochleagram, noise relates it to what is observed, an observer turns
+   the posterior into a response. An idea that does not fit that chain
+   (feedback from the observer to the ear, as attention would be; a
+   likelihood on a learned representation; state carried from one
+   trial to the next, which E12's reset rule already needs across the
+   observer and the online inference) needs a new or changed interface
+   before it can be tried as a part.
+2. *The interfaces fix assumptions early.* With about ten alternative
+   parts today, and none for the structure prior, some roles may be
+   drawn in the wrong place, and moving one later means changing every
+   part in it.
+3. *It costs time before any new result.* The restructuring and the
+   methods.md rewrite produce no new science, and each step must be
+   checked bit-identical (K4).
+4. *The source-and-room model (R01, R02) does not fit these roles.* It
+   would be a second base model with its own roles, or stay outside.
+
+What keeps exploration free: the discipline applies only to what is
+reported. A part can be any class that fills a role's interface,
+written in a notebook or a `tools/` script, with no tests or methods.md
+section, and a recipe can use it for a trial run. An idea that fits no
+role can be tried with the current functions directly, as now. Only a
+result that goes on a results page must come from a recipe whose parts
+are in the package, tested and described in methods.md. That is where
+the discipline helps: a reported model differs from the base by a list
+of named parts, so a change made after a miss is visible as one part
+replaced, and G1's rule about which changes are allowed can be checked
+from the recipe alone.
+
 **What changes in K1 to K9 under (B).** K2: `Model` is an assembly of
 parts, one slot per role, instead of a flat list of fields; `Priors`
 splits into the parameters of the timing part and of each source part.
