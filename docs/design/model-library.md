@@ -1,6 +1,7 @@
 # sonore-infer as a model-building library, with experiments as recipes — design
 
-Status: **proposed**, 2026-12-05. Written at Cho's request: "is there
+Status: **proposed**, 2026-12-05; K10 added the same day from Cho's
+question on methods.md. Written at Cho's request: "is there
 anything stopping this repo from becoming a model building library the
 same way sonore is a sound or stimuli building library, with each expt
 basically being a recipe? if we do that, we should be including code to
@@ -59,8 +60,9 @@ Intel MKL) that I have not checked on our code.
 
 | Decision | Recommendation |
 |---|---|
+| K10. A base model with parts swapped in, or one model with switches (decided first; Cho, 2026-12-05) | (B) A base model built from named parts, one per role (structure prior, timing prior, each kind of source, observation, observer); an experiment's model is the base with some parts replaced or added. methods.md describes the base once, then each alternative part in its own short section with its own diagram |
 | K1. What a recipe is in code | (A) A frozen dataclass in the package (`sonore_infer.recipes`), one per experiment ID, built from the library's parts, with every option written out by name |
-| K2. How the model is configured | (A) One `Model` value that holds every part of the model, including the prior's numbers, passed down to every function that needs it; `Model.default()` is G12's default |
+| K2. How the model is configured | (A) One `Model` value, passed down to every function that needs it, including the prior's numbers; `Model.default()` is G12's default. Under K10 (B) the `Model` is an assembly of parts; under K10 (A) a flat list of switches |
 | K3. Which experiments become recipes | (A) The nine reference tests of G2 first, then any page when it is next rerun; older pages stay as records of the commit they were run at |
 | K4. What "reproduce exactly" means | (A) Bit-identical on the same machine and environment; across machines, within a tolerance measured for each quantity, after first measuring whether PyTorch's and MKL's determinism settings remove the difference |
 | K5. What every raw output records | (A) A header with the recipe's full configuration, the git commit (and whether the tree had uncommitted changes), the environment, the machine and the thread count; no output is transcribed by hand |
@@ -153,6 +155,96 @@ can mean across machines (K4). Item 9 decides where full reruns happen
 
 ## 2. Decisions
 
+### K10. A base model with parts swapped in, or one model with switches
+
+Cho's question (2026-12-05), from reading methods.md: should each
+experiment be a variation on a base model, or should there be one full
+model, as now, in which each piece is switched on or off? Decided first,
+because K1, K2 and the layout of methods.md follow from it. Either way
+the numbers computed are the same; this is a choice of how the model is
+built in code and described on paper.
+
+**What it is now.** One model with switches. The default model is the
+table "Every quantity in the default model" in methods.md; the nine
+rows of its "Options" table are switches scattered through the code
+(§1 item 1), and the text of §1.3, §1.4, §1.6 and §1.7 describes each
+switch inside the formula it changes. A reader of §1.6 (the likelihood)
+has to keep in mind the threshold floor, dominance and the correlogram
+term at once, although no experiment uses all three together. That is
+the complication Cho found in methods.md.
+
+**What the parts would be.** A *part* is a piece of the model with its
+own mathematics that fills one role and can be replaced as a whole; a
+number inside a part (the f0 floor, $\sigma_y$) is a *parameter* of
+that part, not a part. The roles, and what fills each today:
+
+| Role | Base (G12's default) | Alternatives that exist today |
+|---|---|---|
+| Structure prior: how many sources, of which kinds, with how many events | Poisson, uniform kinds, geometric events, with the n! labeling term (§1.1) | none |
+| Event timing prior: onsets, durations, rests | BASS's normal-gamma (§1.2) | a prior measured from recordings (G4 to G11, coming) |
+| Harmonic source: f0 and level trajectories, spectrum | GPs with fixed $\sigma, \ell$; GP spectrum (§1.3, §1.4); f0 floor 30 Hz as a parameter | GPs with inferred $\sigma, \ell$ (`infer_kernel`); sparse spectrum |
+| Whistle source | GPs with fixed $\sigma, \ell$ | inferred $\sigma, \ell$ |
+| Ear (front end) | FFT cochleagram with BASS's gain (§1.7) | gammatone cochleagram; calibrated FFT; threshold-of-hearing floor |
+| Observation noise | Gaussian, $\sigma_y = 10$ dB in every cell (§1.6) | $\sigma_y$ per channel (dominance); a second observation, the correlogram |
+| Observer: from posterior to response | posterior odds, thresholds by Eqn 2 (§3) | decision noise and lapse (P15 to P18); noise on the heard interval (P24); reset after silence (E12) |
+
+Inference settings (Adam steps, evidence estimator, online window and
+lag) are not parts of the model; they stay in the recipe's `inference`
+field (K1).
+
+- **(A) One model with switches, as now**, with the switches gathered
+  into one `Model` value (K2) and each page's Model section listing the
+  switches that differ from the default. Least change. methods.md stays
+  as it is: every formula carries every switch that touches it.
+- **(B) A base model built from parts.** Each role in the table above
+  is a slot in `Model`, and each part is a class with its own
+  mathematics, docstring and tests (for example `NormalGammaTiming`,
+  `GammatoneCochleagram`, `CorrelogramTerm(sigma_r=4)`,
+  `SparseSpectrum()`). `Model.default()` is the base; an experiment's
+  model is the base with some parts replaced
+  (`base.replace(ear=GammatoneCochleagram())`) or added
+  (`base.add(observation=CorrelogramTerm(sigma_r=4))`). methods.md is
+  rewritten in the same shape: the base model once, with one diagram,
+  and then one short section per alternative part, each with a small
+  diagram of the base with the added or replaced nodes marked, in the
+  way of the three side-by-side plate diagrams Cho sent (each a
+  variation of the one before it). An experiment page's Model section
+  then reads "base, with the gammatone ear and the correlogram term",
+  each linked to its section. `Model.bass()` is also an assembly (BASS's
+  87.5 Hz floor, inferred $\sigma, \ell$), so "BASS plus a listed set of
+  additions" (G12) is the list of parts in which the default differs
+  from it.
+- **(C) A separate model per experiment** (copy the model and change
+  it). Each page would be easy to read on its own, but the experiments
+  would no longer share one model, which G12 rules out ("no single
+  model is being tested").
+
+**Recommendation: (B).** It gives the shorter methods.md Cho asked for:
+the base model is described without any switch, and an alternative is
+read only by someone who needs it. It also matches how the work is now
+run under G1: a change to the model is one part replaced, judged on the
+nine reference tests, and a part that passes becomes the base's part in
+its role. Two costs. (1) Each role needs a written interface (what a
+part takes and returns; for example an ear takes a waveform and returns
+a cochleagram), and parts that today reach into each other must be
+separated: dominance changes $\sigma_y$ by channel, so it needs the
+ear's channel frequencies; the threshold floor acts on both the
+observed and the predicted cochleagram. (2) It is more work than (A):
+the switches in `scene.py`, `cochleagram.py`, `hearing.py` and
+`correlogram.py` become classes, and methods.md is rewritten. Every
+step is checked as in K2: outputs bit-identical to before, on the same
+machine.
+
+**What changes in K1 to K9 under (B).** K2: `Model` is an assembly of
+parts, one slot per role, instead of a flat list of fields; `Priors`
+splits into the parameters of the timing part and of each source part.
+K1: a recipe's `model` is such an assembly, and the page's Model section
+is printed from the parts that differ from the base. K5: the output
+header names each part and its parameters. §3: step 3 builds the parts
+one role at a time (ear first, since gammatone and FFT are already two
+classes), and the methods.md rewrite goes with it. K3, K4 and K6 to K9
+do not change.
+
 ### K1. What a recipe is in code
 
 - **(A) A frozen dataclass in the package**, `sonore_infer.recipes`, one
@@ -216,6 +308,9 @@ the output header (K5).
   setting can then come from outside the arguments, which sonore's
   philosophy rules out ("no global side effects") and which makes a
   run's model hard to record.
+
+Under K10 (B), the fields of `Model` are the roles of K10's table and
+each holds a part; the prior's numbers are parameters of the parts.
 
 **Recommendation: (A).** This is the largest piece of work in this
 design: every function that reads a prior constant gains an argument. It
@@ -368,7 +463,9 @@ fixed set of jobs, before and after, on the same machine.
    machine are bit-identical, how far the two machines differ, and the
    cost in speed.
 2. Lock file (K6) and output header (K5) for the existing scripts.
-3. `Model` and `Priors` (K2), with outputs bit-identical to before.
+3. `Model` (K2), with outputs bit-identical to before. Under K10 (B),
+   one role at a time, starting with the ear, and the matching sections
+   of methods.md rewritten as base plus alternative parts.
 4. `Recipe`, `run` and `verify` (K1, K7, K8) with one reference test
    (B04, the shortest).
 5. The other eight reference tests, and their "Today" column on the
