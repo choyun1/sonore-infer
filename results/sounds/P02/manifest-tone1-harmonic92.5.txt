@@ -1,0 +1,5 @@
+# tone1-harmonic92.5 start 1: structure -1.91, log joint at mode -4438.6, Laplace -4429.1, ELBO -4427.0, variational importance -4428.9, 252 s
+tone1-harmonic92.5-fit	best fit, tone 1, harmonic@92.5	0.0
+# tone1-harmonic92.5: posterior draws picked from 256 variational importance draws, effective sample size 1.9, 2 distinct
+tone1-harmonic92.5-posterior-0	posterior draw 0, tone 1, harmonic@92.5	0.0
+tone1-harmonic92.5-posterior-1	posterior draw 1, tone 1, harmonic@92.5	0.0

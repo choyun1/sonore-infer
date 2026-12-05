@@ -17,6 +17,10 @@ and ``manifest-<pair>-<hypothesis>.txt`` with the evidence and the fitted
 shift (second tone's mean f0 or whistle frequency minus the first's, in ERB
 number; positive is up). With ``--priors`` instead, seeds 0 to 11 of each
 family's prior (for pair 1 to 2) as sheets, the first 3 also as sounds.
+With ``--octave k`` (experiment P08) the harmonic hypothesis starts the first
+tone's f0 k octaves from P03's reading, as ``pair.py --octave k``; the stimulus
+is then written only with ``--stimulus``. ``--threshold-floor`` and
+``--dominance`` are ``pair.py``'s options (experiment P09's last sections).
 
     python tools/samples/shepard_pair_samples.py --priors
     python tools/samples/shepard_pair_samples.py --first 1 --second 2 --hypothesis "harmonic up"
@@ -38,6 +42,7 @@ sys.path.insert(0, str(TOOLS / "relative_pitch"))
 import pair  # noqa: E402
 
 from sonore_infer.cochleagram import FFTCochleagram  # noqa: E402
+from sonore_infer.hearing import dominance_sigma  # noqa: E402
 from sonore_infer.scene import evaluate  # noqa: E402
 from sonore_infer.stimuli import shepard as sh  # noqa: E402
 
@@ -46,8 +51,10 @@ LOW_DB, HIGH_DB = 20.0, 80.0
 FLOOR_HZ, WHISTLE_FLOOR_DB = 30.0, 30.0
 
 
-def hypotheses(first, second):
-    return pair.hypotheses(first, second, None, True, FLOOR_HZ, WHISTLE_FLOOR_DB)
+def hypotheses(first, second, octave=0):
+    return pair.hypotheses(
+        first, second, None, True, FLOOR_HZ, WHISTLE_FLOOR_DB, octave=octave, harmonic_only=octave != 0
+    )
 
 
 def main():
@@ -57,12 +64,19 @@ def main():
     parser.add_argument(
         "--hypothesis", choices=["harmonic up", "harmonic down", "whistles up", "whistles down"]
     )
+    parser.add_argument(
+        "--octave", type=int, default=0, help="the first tone's f0 this many octaves from the reading (P08)"
+    )
+    parser.add_argument("--threshold-floor", action="store_true", help="as pair.py (P09's options)")
+    parser.add_argument("--dominance", action="store_true", help="as pair.py (P09's options)")
+    parser.add_argument("--stimulus", action="store_true", help="write the stimulus whatever the hypothesis")
     parser.add_argument("--priors", action="store_true")
     parser.add_argument("--posterior-draws", type=int, default=2)
     parser.add_argument("--variational-steps", type=int, default=2000)
     parser.add_argument("--out", type=Path, default=REPO / "results" / "sounds" / "P03")
     args = parser.parse_args()
-    cochleagram = FFTCochleagram()
+    cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)
+    sigma = dominance_sigma(cochleagram.cfs, 10.0) if args.dominance else 10.0
     listening = Listening(args.out, cochleagram, int(sh.FS), LOW_DB, HIGH_DB)
     if args.priors:
         for label, scene, _, _ in hypotheses(1, 2):
@@ -75,7 +89,7 @@ def main():
     waveform = torch.tensor(sound.data[:, 0], dtype=pair.DTYPE)
     observed = cochleagram(waveform)
     family, direction = args.hypothesis.split()
-    if args.hypothesis == "harmonic up":
+    if (args.hypothesis == "harmonic up" and not args.octave) or args.stimulus:
         steps = sh.steps_clockwise(args.first, args.second)
         listening.write(
             f"{tag}-stimulus",
@@ -84,7 +98,7 @@ def main():
         )
     label, scene, start, names = next(
         h
-        for h in hypotheses(args.first, args.second)
+        for h in hypotheses(args.first, args.second, args.octave)
         if h[0].startswith(family) and h[0].split()[-1 if family == "whistles" else 1] == direction
     )
     begin = time.perf_counter()
@@ -97,10 +111,11 @@ def main():
         tolerance=0.5,
         generator=torch.Generator().manual_seed(0),
         variational_steps=args.variational_steps,
+        sigma=sigma,
         report=lambda message: print(f"status: {tag} {label}: {message}", file=sys.stderr, flush=True),
     )
     mode = result.fit.params
-    name = f"{family}-{direction}"
+    name = f"{family}-{direction}" + (f"-octave{args.octave:+d}" if args.octave else "")
     listening.note(
         f"{tag} {label}: fit steps {len(result.fit.history) - 1}, elbo {result.variational.elbo:.1f}, "
         f"variational {result.variational.importance:.1f}, structure {result.structure_log_prior:.2f}, "

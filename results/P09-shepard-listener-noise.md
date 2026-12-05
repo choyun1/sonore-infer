@@ -265,6 +265,78 @@ Fitted fractions at 1 to 9 steps, Group I: 0.99 0.97 0.89 0.69 0.42 0.21
   a few); whether the options should become defaults (decision P13); the
   options' effect on the other experiments.
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7), for the model of the last two sections: the hearing
+threshold and spectral dominance both on (`--threshold-floor
+--dominance`). Each picture is the cochleagram those fits compare: BASS's
+FFT cochleagram (64 channels from 20 to 9423 Hz, 25 ms windows every
+10 ms) with each channel floored at the threshold of hearing, colored from
+dark purple at 20 dB to yellow at 80 dB, as on
+[P03](P03-shepard-pairs.md#listen) and [P08](P08-shepard-pairs-octave-check.md#listen).
+Every sound is a 16-bit FLAC file (lossless compression: the same samples
+as a WAV file, about a tenth of the size) at 20 kHz at one fixed gain for
+all files, so loudness differences are the model's level differences. On
+the project website each link has a player.
+
+The pair is P08's, tone 4 then tone 7 (3 steps clockwise), with the same
+three harmonic hypotheses, so the two pages can be compared by ear. Each is
+fitted exactly as in `data/P09/options/all/` (`tools/relative_pitch/pair.py
+--sparse-spectrum --floor 30 --threshold-floor --dominance`, with `--octave
+-1` for the octave-down reading; seed 0), and all three reproduce those
+files to the printed digit. The octave-up readings in that folder are not
+rendered here. Each fit took 8 to 15 min on one thread of the cloud
+machine. Posterior draws are two of the variational evidence's 256
+importance draws, picked by weight; the weights' effective sample size was
+1.0 to 2.0, and for each hypothesis both picks are the same draw. Prior
+draws are on [P03](P03-shepard-pairs.md#listen): the options change the
+likelihood, not the prior.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, tone 4 then tone 7 (3 steps clockwise) | ![4-7-stimulus](sounds/P09/4-7-stimulus.svg) | [4-7-stimulus.flac](sounds/P09/4-7-stimulus.flac) |
+
+#### Up from P03's reading, 95.8 → 117.9 Hz
+
+Log posterior (variational importance plus structure prior) −10236.4, the
+best of the three: with both options this pair is heard as up from P03's
+reading, where without them ([P08](P08-shepard-pairs-octave-check.md#listen))
+it was heard as down from that reading and up only from the reading an
+octave lower.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![4-7-harmonic-up-fit](sounds/P09/4-7-harmonic-up-fit.svg) | [4-7-harmonic-up-fit.flac](sounds/P09/4-7-harmonic-up-fit.flac) |
+| Posterior draw 1 | ![4-7-harmonic-up-posterior-0](sounds/P09/4-7-harmonic-up-posterior-0.svg) | [4-7-harmonic-up-posterior-0.flac](sounds/P09/4-7-harmonic-up-posterior-0.flac) |
+| Posterior draw 2 | ![4-7-harmonic-up-posterior-1](sounds/P09/4-7-harmonic-up-posterior-1.svg) | [4-7-harmonic-up-posterior-1.flac](sounds/P09/4-7-harmonic-up-posterior-1.flac) |
+
+#### Down from P03's reading, 95.8 → 59.0 Hz
+
+Log posterior −10254.7, 18.3 behind.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![4-7-harmonic-down-fit](sounds/P09/4-7-harmonic-down-fit.svg) | [4-7-harmonic-down-fit.flac](sounds/P09/4-7-harmonic-down-fit.flac) |
+| Posterior draw 1 | ![4-7-harmonic-down-posterior-0](sounds/P09/4-7-harmonic-down-posterior-0.svg) | [4-7-harmonic-down-posterior-0.flac](sounds/P09/4-7-harmonic-down-posterior-0.flac) |
+| Posterior draw 2 | ![4-7-harmonic-down-posterior-1](sounds/P09/4-7-harmonic-down-posterior-1.svg) | [4-7-harmonic-down-posterior-1.flac](sounds/P09/4-7-harmonic-down-posterior-1.flac) |
+
+#### Up from the octave-down reading, 47.9 → 59.0 Hz
+
+Log posterior −10258.1, 21.7 behind.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![4-7-harmonic-up-octave-1-fit](sounds/P09/4-7-harmonic-up-octave-1-fit.svg) | [4-7-harmonic-up-octave-1-fit.flac](sounds/P09/4-7-harmonic-up-octave-1-fit.flac) |
+| Posterior draw 1 | ![4-7-harmonic-up-octave-1-posterior-0](sounds/P09/4-7-harmonic-up-octave-1-posterior-0.svg) | [4-7-harmonic-up-octave-1-posterior-0.flac](sounds/P09/4-7-harmonic-up-octave-1-posterior-0.flac) |
+| Posterior draw 2 | ![4-7-harmonic-up-octave-1-posterior-1](sounds/P09/4-7-harmonic-up-octave-1-posterior-1.svg) | [4-7-harmonic-up-octave-1-posterior-1.flac](sounds/P09/4-7-harmonic-up-octave-1-posterior-1.flac) |
+
+Made by `tools/samples/shepard_pair_samples.py --first 4 --second 7
+--threshold-floor --dominance` (`--hypothesis "harmonic up"`, `"harmonic
+down"`, and `"harmonic up" --octave -1`) into
+[`sounds/P09/`](sounds/P09/), with a manifest per fit.
+
 ## Reproduce
 
 Rebuilt on 2026-11-01 from the settings the outputs' headers and this page's

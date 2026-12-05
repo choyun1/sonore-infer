@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 154" width="248" height="308" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<image x="34" y="4" width="84" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAABACAIAAAB6NquFAAACOklEQVR42u2V3U/TUBjG0ZiYGG/UC70RL9RtXbfBHIzVdbCttBVFJRHED8QAIvixGfcBg4HbAMO2tudv9nlXt8WPt14YEy+aPDk57Xl/5+N5356OzJ5Z/BuN+LzP+7zP+7zP/we8MVowrvMaLfj++TzLn10yrm3rlzc4YRQxLG/cLGUetL2FGJ6/uqUpTS3VYKU0EePn7x/xprSrxw9NqUYK9yT1215Hjx8ghuWz+ZPEupNYc6hlhBiWn753Gv0kIp9ZYRQxLJ+bOZ58bU++6mm1rx8fc9NHfP3dKuuJQzNQMQPVoW5Xhm/kPTOyz/L6lTfGjeLsuWWS+52gHQgBF1a8/NNSzXy6ZcTqkBmF9r8r4nbq2lQjr7ZYXn3UjW/+4vnGsMWo+rjL8qllO1QXoQNedTH1wmZ5jAWbInDkkFq/UbAhkCB+/We2XBZyhRSuivCOCO/2tUPC6IQHryxag2zTabecsffO2AfS+DvnziaVZnKF59ML3fFtCnWxWEFEi1Rz1BZF7KPAkPLU8qpfGduuCalGu5X26CCD1j1RZr7D8kg+eMDElMlwLB76QoujHynRe6/6NYNVbBLfiVwS8bcOVoMXbs5gIRzB7Chh/v44/xzOwSe4gFzAhcz9NjYyo3+FHXefWJhdv7Tudf/geCAxC6KTL22Q8CyrnaCPyptYs/90fyUb6sMOClFZsrA4fhgoGHW+k5lrI7uY2ovHv0G/uJrNHacXLEyBbxnr029n7hQ3F96g/xP/DefSqZa5UIXxAAAAAElFTkSuQmCC"/>
+<line x1="31" x2="34" y1="121.4" y2="121.4"/>
+<text x="29" y="123.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="105.0" y2="105.0"/>
+<text x="29" y="107.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="76.0" y2="76.0"/>
+<text x="29" y="78.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="42.7" y2="42.7"/>
+<text x="29" y="45.2" text-anchor="end">3k</text>
+<text x="4" y="68.0" transform="rotate(-90 4 68.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="132" y2="135"/>
+<text x="34.0" y="142" text-anchor="middle">0.0</text>
+<line x1="71.8" x2="71.8" y1="132" y2="135"/>
+<text x="71.8" y="142" text-anchor="middle">0.1</text>
+<line x1="109.5" x2="109.5" y1="132" y2="135"/>
+<text x="109.5" y="142" text-anchor="middle">0.2</text>
+<text x="118" y="151" text-anchor="end">s</text>
+</svg>

@@ -61,6 +61,60 @@ Its best is one harmonic tone fitted to 97 Hz alone, log posterior −95.4,
 5.2 above the enumerated reading at 92.5 Hz. Two whistles (305 and
 113 Hz) came out 99 below it.
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 76 dB (20 dB above the envelope's 56 dB peak), the
+same on every picture. Every sound is a 16-bit FLAC file (lossless
+compression: the same samples as a WAV file, about a tenth of the size) at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences. On the project website each link has a player.
+
+### Stimuli
+
+Tones 1 to 10 with minor-third spacing (4 components per octave), each 0.225 s.
+
+| Tone | Cochleagram | Listen |
+| --- | --- | --- |
+
+
+### Fits, tone 1
+
+Tone 1's best harmonic reading, fitted exactly as on this page (`tools/relative_pitch/one_tone.py --minor-third --paper-floor`). The rerun gives a variational importance estimate of −4428.9 against −4428.4 in `data/P02/step1_harmonics.txt` (ELBO and Laplace the same to the printed digit; the importance estimate rests on about 2 effective draws). The 17 whistles are not fitted here: their importance estimate failed on this page and they lose by about 270. The fit took 4 min on one thread of the cloud machine.
+
+There are two posterior draws per hypothesis: two of the variational evidence's 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
+
+#### One harmonic source at 92.5 Hz
+
+The best reading: one harmonic tone at 92.5 Hz, which the model hears for the minor-third complex where listeners hear a chord. Log posterior −101.1 (variational importance plus the structure prior, shifted by 4329.7 as in Results). Effective sample size 1.9 of 256.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![tone1-harmonic92.5-fit](sounds/P02/tone1-harmonic92.5-fit.svg) | [tone1-harmonic92.5-fit.flac](sounds/P02/tone1-harmonic92.5-fit.flac) |
+| Posterior draw 1 | ![tone1-harmonic92.5-posterior-0](sounds/P02/tone1-harmonic92.5-posterior-0.svg) | [tone1-harmonic92.5-posterior-0.flac](sounds/P02/tone1-harmonic92.5-posterior-0.flac) |
+| Posterior draw 2 | ![tone1-harmonic92.5-posterior-1](sounds/P02/tone1-harmonic92.5-posterior-1.svg) | [tone1-harmonic92.5-posterior-1.flac](sounds/P02/tone1-harmonic92.5-posterior-1.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis above, with tone 1's sources, seeds 0 to 11, not chosen. Could not be rendered: one harmonic source at 92.5 Hz seed 9. The first three of each are given as sounds; turn-downs to avoid clipping are noted.
+
+One harmonic source at 92.5 Hz:
+
+![prior draws, one harmonic source at 92.5 Hz](sounds/P02/prior-harmonic92.5-sheet.svg)
+
+| Prior draw | One harmonic source at 92.5 Hz |
+| --- | --- |
+| Seed 0 | [prior-harmonic92.5-0.flac](sounds/P02/prior-harmonic92.5-0.flac) |
+| Seed 1 | [prior-harmonic92.5-1.flac](sounds/P02/prior-harmonic92.5-1.flac) (turned down 0.4 dB) |
+| Seed 2 | [prior-harmonic92.5-2.flac](sounds/P02/prior-harmonic92.5-2.flac) |
+
+Made by `tools/samples/shepard_tone_samples.py --minor-third --paper-floor` (`--stimuli`, `--priors`, then `--only harmonic@92.5`) and `tools/samples/listen_tables.py P02` for the tables; the files and manifests are in [`sounds/P02/`](sounds/P02/).
+
 ## What it says
 
 - **The model gets Shepard's contrast backwards.** It hears the

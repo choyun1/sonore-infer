@@ -101,6 +101,86 @@ start only, which is the better mode for every reading on this tone).
 
 P01 had no tone-plus-whistle hypotheses; its search found one at −88.9.
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 76 dB (20 dB above the envelope's 56 dB peak), the
+same on every picture. Every sound is a 16-bit FLAC file (lossless
+compression: the same samples as a WAV file, about a tenth of the size) at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences. On the project website each link has a player.
+
+### Stimuli
+
+The stimuli are [P01's](P01-shepard-one-tone.md#listen): tones 1 to 10 with octave spacing.
+
+### Fits, tone 1
+
+Tone 1's best reading, the best tone plus a whistle, and the whistles, each fitted exactly as on this page (`tools/relative_pitch/one_tone.py --sparse-spectrum`, with `--mixed` for the tone plus whistle, 30 Hz floor). With sparse spectra each harmonic hypothesis has two starts, each fitted and scored on its own; both starts' log posteriors reproduce the modes in `data/P05/combined.txt` to the printed digit. Each fit took 3 to 5 min on one thread of the cloud machine.
+
+There are two posterior draws per hypothesis: two of the variational evidence's 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
+
+#### One harmonic source at 77.8 Hz
+
+The best reading: one harmonic tone at 77.8 Hz with sparse harmonics. Log posterior −65.4 (variational importance plus the structure prior, shifted by 4329.7 as in Results). The other start's mode scores −91.2; the rendered fit is start 1's. Effective sample size 7.0 of 256.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![tone1-harmonic77.8-fit](sounds/P05/tone1-harmonic77.8-fit.svg) | [tone1-harmonic77.8-fit.flac](sounds/P05/tone1-harmonic77.8-fit.flac) |
+| Posterior draw 1 | ![tone1-harmonic77.8-posterior-0](sounds/P05/tone1-harmonic77.8-posterior-0.svg) | [tone1-harmonic77.8-posterior-0.flac](sounds/P05/tone1-harmonic77.8-posterior-0.flac) |
+| Posterior draw 2 | ![tone1-harmonic77.8-posterior-1](sounds/P05/tone1-harmonic77.8-posterior-1.svg) | [tone1-harmonic77.8-posterior-1.flac](sounds/P05/tone1-harmonic77.8-posterior-1.flac) |
+
+#### A harmonic source at 155.6 Hz plus a whistle at 77.8 Hz
+
+The structure the scene search found best on P01's tone 1; here 2.1 behind the best. Log posterior −67.5 (variational importance plus the structure prior, shifted by 4329.7 as in Results). The other start's mode scores −97.1; the rendered fit is start 1's. Effective sample size 1.0 of 256, both picks the same draw.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![tone1-harmonic155.6-plus-whistle77.8-fit](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-fit.svg) | [tone1-harmonic155.6-plus-whistle77.8-fit.flac](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-fit.flac) |
+| Best fit: the harmonic source alone | ![tone1-harmonic155.6-plus-whistle77.8-fit-h0](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-fit-h0.svg) | [tone1-harmonic155.6-plus-whistle77.8-fit-h0.flac](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-fit-h0.flac) |
+| Best fit: the whistle alone | ![tone1-harmonic155.6-plus-whistle77.8-fit-w0](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-fit-w0.svg) | [tone1-harmonic155.6-plus-whistle77.8-fit-w0.flac](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-fit-w0.flac) |
+| Posterior draw 1 | ![tone1-harmonic155.6-plus-whistle77.8-posterior-0](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-posterior-0.svg) | [tone1-harmonic155.6-plus-whistle77.8-posterior-0.flac](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-posterior-0.flac) |
+| Posterior draw 2 | ![tone1-harmonic155.6-plus-whistle77.8-posterior-1](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-posterior-1.svg) | [tone1-harmonic155.6-plus-whistle77.8-posterior-1.flac](sounds/P05/tone1-harmonic155.6-plus-whistle77.8-posterior-1.flac) |
+
+#### Six whistles
+
+One whistle per component at or above 30 dB and above 30 Hz; 50.6 behind the best. Log posterior −116.0 (variational importance plus the structure prior, shifted by 4329.7 as in Results). Effective sample size 1.2 of 256.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![tone1-whistlesx6-fit](sounds/P05/tone1-whistlesx6-fit.svg) | [tone1-whistlesx6-fit.flac](sounds/P05/tone1-whistlesx6-fit.flac) |
+| Posterior draw 1 | ![tone1-whistlesx6-posterior-0](sounds/P05/tone1-whistlesx6-posterior-0.svg) | [tone1-whistlesx6-posterior-0.flac](sounds/P05/tone1-whistlesx6-posterior-0.flac) |
+| Posterior draw 2 | ![tone1-whistlesx6-posterior-1](sounds/P05/tone1-whistlesx6-posterior-1.svg) | [tone1-whistlesx6-posterior-1.flac](sounds/P05/tone1-whistlesx6-posterior-1.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis above, with tone 1's sources, seeds 0 to 11, not chosen. Could not be rendered: one harmonic source at 77.8 Hz seed 9; a harmonic source at 155.6 Hz plus a whistle at 77.8 Hz seed 9. The first three of each are given as sounds; turn-downs to avoid clipping are noted.
+
+One harmonic source at 77.8 Hz:
+
+![prior draws, one harmonic source at 77.8 Hz](sounds/P05/prior-harmonic77.8-sheet.svg)
+
+A harmonic source at 155.6 Hz plus a whistle at 77.8 Hz:
+
+![prior draws, a harmonic source at 155.6 Hz plus a whistle at 77.8 Hz](sounds/P05/prior-harmonic155.6-plus-whistle77.8-sheet.svg)
+
+Six whistles:
+
+![prior draws, six whistles](sounds/P05/prior-whistlesx6-sheet.svg)
+
+| Prior draw | One harmonic source at 77.8 Hz | A harmonic source at 155.6 Hz plus a whistle at 77.8 Hz | Six whistles |
+| --- | --- | --- | --- |
+| Seed 0 | [prior-harmonic77.8-0.flac](sounds/P05/prior-harmonic77.8-0.flac) (turned down 13.3 dB) | [prior-harmonic155.6-plus-whistle77.8-0.flac](sounds/P05/prior-harmonic155.6-plus-whistle77.8-0.flac) | [prior-whistlesx6-0.flac](sounds/P05/prior-whistlesx6-0.flac) (turned down 18.8 dB) |
+| Seed 1 | [prior-harmonic77.8-1.flac](sounds/P05/prior-harmonic77.8-1.flac) | [prior-harmonic155.6-plus-whistle77.8-1.flac](sounds/P05/prior-harmonic155.6-plus-whistle77.8-1.flac) | [prior-whistlesx6-1.flac](sounds/P05/prior-whistlesx6-1.flac) (turned down 19.1 dB) |
+| Seed 2 | [prior-harmonic77.8-2.flac](sounds/P05/prior-harmonic77.8-2.flac) | [prior-harmonic155.6-plus-whistle77.8-2.flac](sounds/P05/prior-harmonic155.6-plus-whistle77.8-2.flac) | [prior-whistlesx6-2.flac](sounds/P05/prior-whistlesx6-2.flac) (turned down 8.5 dB) |
+
+Made by `tools/samples/shepard_tone_samples.py --sparse-spectrum` (`--priors`, then one process per hypothesis with `--only`, and `--mixed` for the tone plus whistle) and `tools/samples/listen_tables.py P05` for the tables; the files and manifests are in [`sounds/P05/`](sounds/P05/).
+
 ## What it says
 
 - **With both options the model hears one tone at every step**, as

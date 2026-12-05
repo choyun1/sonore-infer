@@ -77,6 +77,72 @@ sparse runs there have the sparse start only):
 The sparse-start-only runs fit the minor-third complex 40 to 52 worse than
 the GP, which is what led to the second start.
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 76 dB (20 dB above the envelope's 56 dB peak), the
+same on every picture. Every sound is a 16-bit FLAC file (lossless
+compression: the same samples as a WAV file, about a tenth of the size) at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences. On the project website each link has a player.
+
+### Stimuli
+
+The stimuli are [P02's](P02-shepard-minor-third.md#listen): tones 1 to 10 with minor-third spacing.
+
+### Fits, tone 1
+
+Tone 1's best reading and the chord of four harmonic sources (one per component of an octave, Shepard's listeners' percept for this complex), each fitted exactly as on this page (`tools/relative_pitch/one_tone.py --minor-third --sparse-spectrum`, with `--chord`, 30 Hz floor). Each harmonic hypothesis has two starts, each fitted and scored on its own. The best reading's two starts reproduce the modes in `data/P06/combined.txt` to the printed digit. The chord's first start was scored in a job that was then stopped during the second (log posterior −302.3, as in `combined.txt`), so the second start was run again on its own and is the one rendered; it reproduces its −206.8 (the ELBO, since importance sampling failed, as there). The best reading took 4 min per start and the chord about 35 min per start on one thread of the cloud machine. The 23 whistles are not fitted here: they lose by 453.
+
+There are two posterior draws per hypothesis: two of the variational evidence's 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
+
+#### One harmonic source at 92.5 Hz
+
+The best reading: one harmonic tone at 92.5 Hz with sparse harmonics. Log posterior −105.5 (variational importance plus the structure prior, shifted by 4329.7 as in Results). The other start's mode scores −153.6; the rendered fit is start 2's. Effective sample size 4.1 of 256.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![tone1-harmonic92.5-fit](sounds/P06/tone1-harmonic92.5-fit.svg) | [tone1-harmonic92.5-fit.flac](sounds/P06/tone1-harmonic92.5-fit.flac) |
+| Posterior draw 1 | ![tone1-harmonic92.5-posterior-0](sounds/P06/tone1-harmonic92.5-posterior-0.svg) | [tone1-harmonic92.5-posterior-0.flac](sounds/P06/tone1-harmonic92.5-posterior-0.flac) |
+| Posterior draw 2 | ![tone1-harmonic92.5-posterior-1](sounds/P06/tone1-harmonic92.5-posterior-1.svg) | [tone1-harmonic92.5-posterior-1.flac](sounds/P06/tone1-harmonic92.5-posterior-1.flac) |
+
+#### A chord of four harmonic sources
+
+Four harmonic sources started at 32.7, 38.9, 46.3 and 55.0 Hz, each taking one octave-spaced series of components; 101.2 behind the best reading. Log posterior −206.8 (the ELBO, since importance sampling failed, plus the structure prior, shifted by 4329.7 as in Results). Importance sampling failed (no draw has a finite weight), so there are no posterior draws.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![tone1-chord4-fit](sounds/P06/tone1-chord4-fit.svg) | [tone1-chord4-fit.flac](sounds/P06/tone1-chord4-fit.flac) |
+| Best fit: the source started at 32.7 Hz alone | ![tone1-chord4-fit-h0](sounds/P06/tone1-chord4-fit-h0.svg) | [tone1-chord4-fit-h0.flac](sounds/P06/tone1-chord4-fit-h0.flac) |
+| Best fit: the source started at 38.9 Hz alone | ![tone1-chord4-fit-h1](sounds/P06/tone1-chord4-fit-h1.svg) | [tone1-chord4-fit-h1.flac](sounds/P06/tone1-chord4-fit-h1.flac) |
+| Best fit: the source started at 46.3 Hz alone | ![tone1-chord4-fit-h2](sounds/P06/tone1-chord4-fit-h2.svg) | [tone1-chord4-fit-h2.flac](sounds/P06/tone1-chord4-fit-h2.flac) |
+| Best fit: the source started at 55.0 Hz alone | ![tone1-chord4-fit-h3](sounds/P06/tone1-chord4-fit-h3.svg) | [tone1-chord4-fit-h3.flac](sounds/P06/tone1-chord4-fit-h3.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis above, with tone 1's sources, seeds 0 to 11, not chosen. Could not be rendered: one harmonic source at 92.5 Hz seed 9; a chord of four harmonic sources seeds 2 and 9. The first three of each are given as sounds; turn-downs to avoid clipping are noted.
+
+One harmonic source at 92.5 Hz:
+
+![prior draws, one harmonic source at 92.5 Hz](sounds/P06/prior-harmonic92.5-sheet.svg)
+
+A chord of four harmonic sources:
+
+![prior draws, a chord of four harmonic sources](sounds/P06/prior-chord4-sheet.svg)
+
+| Prior draw | One harmonic source at 92.5 Hz | A chord of four harmonic sources |
+| --- | --- | --- |
+| Seed 0 | [prior-harmonic92.5-0.flac](sounds/P06/prior-harmonic92.5-0.flac) (turned down 3.9 dB) | [prior-chord4-0.flac](sounds/P06/prior-chord4-0.flac) (turned down 48.3 dB) |
+| Seed 1 | [prior-harmonic92.5-1.flac](sounds/P06/prior-harmonic92.5-1.flac) | [prior-chord4-1.flac](sounds/P06/prior-chord4-1.flac) (turned down 59.7 dB) |
+| Seed 2 | [prior-harmonic92.5-2.flac](sounds/P06/prior-harmonic92.5-2.flac) | not rendered |
+
+Made by `tools/samples/shepard_tone_samples.py --minor-third --sparse-spectrum` (`--priors` with `--chord`, then `--only harmonic@92.5`, and `--chord --start 2 --only chord×4@32.7/38.9/46.3/55.0`) and `tools/samples/listen_tables.py P06` for the tables; the files and manifests are in [`sounds/P06/`](sounds/P06/).
+
 ## What it says
 
 - **The model still gets Shepard's contrast half backwards.** It now hears

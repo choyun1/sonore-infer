@@ -1,0 +1,5 @@
+# tone1-whistlesx6 start 1: structure -18.32, log joint at mode -4107.9, Laplace -4433.2, ELBO -4425.2, variational importance -4427.4, 251 s
+tone1-whistlesx6-fit	best fit, tone 1, whistles×6	0.0
+# tone1-whistlesx6: posterior draws picked from 256 variational importance draws, effective sample size 1.2, 2 distinct
+tone1-whistlesx6-posterior-0	posterior draw 0, tone 1, whistles×6	0.0
+tone1-whistlesx6-posterior-1	posterior draw 1, tone 1, whistles×6	0.0
