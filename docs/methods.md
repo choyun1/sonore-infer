@@ -48,51 +48,58 @@ section that lists how its model differs from this default.
 Per sound of duration $T$. Index $i$ runs over sources, $j$ over a
 source's events, $g$ over the 10 ms grid, $k$ over harmonics, and
 $(c, m)$ over the cells of the ear's representation (channel $c$, time
-window $m$). The quantities are grouped by what they describe, in the
-order of the outline diagram below. In each group the computed quantities
-come first, written as a formula ($=$) of the quantities it is
-made of; each latent is written with the distribution it is drawn from
-($\sim$); the fixed settings come last. "Latent" means inferred from the
-sound; "fixed" means set by hand; "computed" means a deterministic
-function, with no randomness of its own.
+window $m$). The quantities are grouped by what they describe, in
+the order of the outline diagram below. Within a group, the first row is
+what the group produces (the timing group also has $m_i$), and each row marked
+└─ is made from, or drawn from, the row above it at one less indent: for
+example, the frequency trajectory $\phi_i$ is made from the mean
+frequency $\bar\phi_i$ and the deviation $\boldsymbol\delta_i$, and
+$\boldsymbol\delta_i$ is drawn from the frequency GP with the settings
+below it. A computed quantity is written as a formula ($=$) of the
+quantities it is made of; a latent is written with the distribution it is
+drawn from ($\sim$). "Per" says how many there are, as the boxes of the
+diagram do: one per sound, per source $i$, per event $j$ of a source, or
+per cell $(c, m)$; "(all)" is a fixed setting, one value for the whole
+model. "Latent" means inferred from the sound; "fixed" means set by hand;
+"computed" means a deterministic function, with no randomness of its own.
 
-| Quantity | Kind | Definition | Origin | §  |
-|---|---|---|---|---|
-| **Scene** | | | | |
-| $n$, number of sources | latent (discrete) | $n \sim \text{Poisson}(\lambda T)$ conditioned on $n \ge 1$: on average one source per second of sound | BASS paper (BASS's code: Poisson(1) whatever $T$) | 1.1 |
-| $\lambda$, rate of sources | fixed | $1\ \text{s}^{-1}$ | BASS | 1.1 |
-| **Kind of source $i$** | | | | |
-| $\kappa_i$ | latent (discrete) | $\kappa_i \sim \text{Uniform}\{\text{noise}, \text{harmonic}, \text{whistle}\}$ (noise not implemented); harmonic: an f0 and its harmonics; whistle: one pure tone | BASS | 1.1 |
-| **Timing of source $i$** | | | | |
-| $\gamma_{ij}(t)$, gate of event $j$ (0 outside the event, 1 inside) | computed | $\gamma_{ij} =$ raised-cosine ramps at $a_{ij}$ and $a_{ij} + d_{ij}$ | added (BASS: sigmoid ramps) | 1.2 |
-| $a_{ij}$, onset of event $j > 1$ | computed | $a_{ij} = a_{i,j-1} + d_{i,j-1} + r_{i,j-1}$ | BASS | 1.2 |
-| $m_i$, number of events | latent (discrete) | $m_i \sim \text{Geometric}(1/2)$ on $1, 2, \dots$ | BASS | 1.1 |
-| $a_{i1}$, first onset | latent | $a_{i1} \sim \mathcal U(0, T)$ | BASS | 1.2 |
-| $d_{ij}$, duration of event $j$ | latent | $\log d_{ij} \sim \mathcal N(\mu^d_i, 1/\tau^d_i)$, independent over $j$ | BASS | 1.2 |
-| $r_{ij}$, rest after event $j$ | latent | $\log r_{ij} \sim \mathcal N(\mu^r_i, 1/\tau^r_i)$, independent over $j$ | BASS | 1.2 |
-| $(\mu^d_i, \tau^d_i)$, typical log duration and its precision | latent, integrated out | $(\mu^d_i, \tau^d_i) \sim \text{Normal-gamma}(\mu_0, \lambda_0, \alpha_0, \beta_0)$ | BASS | 1.2 |
-| $(\mu^r_i, \tau^r_i)$, typical log rest and its precision | latent, integrated out | $(\mu^r_i, \tau^r_i) \sim \text{Normal-gamma}(\mu_0, \lambda_0, \alpha_0, \beta_0)$ | BASS | 1.2 |
-| $\mu_0, \lambda_0, \alpha_0, \beta_0$, normal-gamma settings | fixed | $-1,\ 0.5,\ 2.5,\ 1$ (Table A.1) | BASS | 1.2 |
-| **Frequency of source $i$** | | | | |
-| $\phi_i(t_g)$, frequency trajectory in ERB number (f0 of a harmonic source, frequency of a whistle) | computed | $\phi_i(t_g) = \bar\phi_i + \delta_{ig}$ | BASS | 1.3 |
-| $\bar\phi_i$, mean frequency | latent | $\bar\phi_i \sim \mathcal U(E(30\ \text{Hz}), 33.19)$ | BASS; the 30 Hz floor added (BASS: 3 Cams, 87.5 Hz) | 1.3 |
-| $\boldsymbol\delta_i$, frequency deviation on the grid | latent | $\boldsymbol\delta_i \sim \mathcal N(\mathbf 0, K_\phi)$, the frequency GP; its kernel $K_\phi$ is built from $\sigma_\phi, \ell_\phi, \beta_\phi, \epsilon_\phi$ and the gates $\gamma_{i\cdot}$ | BASS | 1.3 |
-| $\sigma_\phi, \ell_\phi, \beta_\phi, \epsilon_\phi$, frequency GP settings | fixed | $5.9,\ 2.5\ \text{s},\ 0.437,\ 0.1$ ($\sigma, \ell$: Table A.2's medians) | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
-| **Level of source $i$** | | | | |
-| $A_i(t_g)$, level trajectory [dB] | computed | $A_i(t_g) = \bar A_i + \eta_{ig}$ | BASS | 1.3 |
-| $\bar A_i$, mean level | latent | $\bar A_i \sim \mathcal U(0, 120)$ | BASS | 1.3 |
-| $\boldsymbol\eta_i$, level deviation on the grid | latent | $\boldsymbol\eta_i \sim \mathcal N(\mathbf 0, K_A)$, the level GP; kernel as for frequency, with the level settings | BASS | 1.3 |
-| $\sigma_A, \ell_A, \beta_A, \epsilon_A$, level GP settings | fixed | harmonic source: $7.8,\ 0.18\ \text{s},\ 3.12,\ 0.5$; whistle: $1.3,\ 6.9\ \text{s},\ 0.542,\ 0.1$ (chosen by $\kappa_i$) | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
-| **Spectrum of source $i$** | | | | |
-| $\mathbf s_i$, level of each harmonic relative to $A_i$ [dB], harmonic sources only | latent | $\mathbf s_i \sim \mathcal N(\mathbf 0, \Sigma)$, the spectrum GP over the harmonics' ERB numbers, which depend on $\phi_i$ (through $\tilde f_0$) | BASS | 1.4 |
-| $K$, number of harmonics | fixed per experiment | | added (BASS: all below Nyquist) | 1.4 |
-| **Sound** | | | | |
-| $x_i(t)$, sound of source $i$ | computed | $x_i = \sum_j \gamma_{ij}(t) \sum_k$ (cosine at frequency $k\,E^{-1}(\phi_i)$ and level $A_i + s_{ik}$); a whistle has one component | BASS | 1.5 |
-| $x(t)$, the mixture | computed | $x = \sum_i x_i$ | BASS | 1.5 |
-| **The listener's ear** | | | | |
-| $\hat{\mathbf y}$, the ear's transform of the mixture before noise | computed | $\hat{\mathbf y} = \mathcal C(x)$, an FFT cochleagram with BASS's channel gain (64 channels, human auditory-filter bandwidths) | BASS (code) | 1.7 |
-| $\mathbf y$, the observed representation (the cochleagram of the sound heard) | observed | $y_{cm} \sim \mathcal N(\hat y_{cm}, \sigma_y^2)$, independent over cells | BASS | 1.6 |
-| $\sigma_y$, noise SD | fixed | 10 dB | BASS | 1.6 |
+| Quantity | Per | Kind | Definition | Origin | §  |
+|---|---|---|---|---|---|
+| **Scene** | | | | | |
+| $n$, number of sources | sound | latent (discrete) | $n \sim \text{Poisson}(\lambda T)$ conditioned on $n \ge 1$: on average one source per second of sound | BASS paper (BASS's code: Poisson(1) whatever $T$) | 1.1 |
+| └─&nbsp;$\lambda$, rate of sources | (all) | fixed | $1\ \text{s}^{-1}$ | BASS | 1.1 |
+| **Kind of source $i$** | | | | | |
+| $\kappa_i$ | source | latent (discrete) | $\kappa_i \sim \text{Uniform}\{\text{noise}, \text{harmonic}, \text{whistle}\}$ (noise not implemented); harmonic: an f0 and its harmonics; whistle: one pure tone | BASS | 1.1 |
+| **Timing of source $i$** | | | | | |
+| $\gamma_{ij}(t)$, gate of event $j$ (0 outside the event, 1 inside) | event | computed | $\gamma_{ij} =$ raised-cosine ramps at $a_{ij}$ and $a_{ij} + d_{ij}$ | added (BASS: sigmoid ramps) | 1.2 |
+| └─&nbsp;$a_{ij}$, onset of event $j > 1$ | event | computed | $a_{ij} = a_{i,j-1} + d_{i,j-1} + r_{i,j-1}$ | BASS | 1.2 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$a_{i1}$, first onset | source | latent | $a_{i1} \sim \mathcal U(0, T)$ | BASS | 1.2 |
+| └─&nbsp;$d_{ij}$, duration of event $j$ | event | latent | $\log d_{ij} \sim \mathcal N(\mu^d_i, 1/\tau^d_i)$, independent over $j$ | BASS | 1.2 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$(\mu^d_i, \tau^d_i)$, typical log duration and its precision | source | latent, integrated out | $(\mu^d_i, \tau^d_i) \sim \text{Normal-gamma}(\mu_0, \lambda_0, \alpha_0, \beta_0)$ | BASS | 1.2 |
+| └─&nbsp;$r_{ij}$, rest after event $j$ | event | latent | $\log r_{ij} \sim \mathcal N(\mu^r_i, 1/\tau^r_i)$, independent over $j$ | BASS | 1.2 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$(\mu^r_i, \tau^r_i)$, typical log rest and its precision | source | latent, integrated out | $(\mu^r_i, \tau^r_i) \sim \text{Normal-gamma}(\mu_0, \lambda_0, \alpha_0, \beta_0)$ | BASS | 1.2 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\mu_0, \lambda_0, \alpha_0, \beta_0$, normal-gamma settings | (all) | fixed | $-1,\ 0.5,\ 2.5,\ 1$ (Table A.1) | BASS | 1.2 |
+| $m_i$, number of events | source | latent (discrete) | $m_i \sim \text{Geometric}(1/2)$ on $1, 2, \dots$ | BASS | 1.1 |
+| **Frequency of source $i$** | | | | | |
+| $\phi_i(t_g)$, frequency trajectory in ERB number (f0 of a harmonic source, frequency of a whistle) | source | computed | $\phi_i(t_g) = \bar\phi_i + \delta_{ig}$ | BASS | 1.3 |
+| └─&nbsp;$\bar\phi_i$, mean frequency | source | latent | $\bar\phi_i \sim \mathcal U(E(30\ \text{Hz}), 33.19)$ | BASS; the 30 Hz floor added (BASS: 3 Cams, 87.5 Hz) | 1.3 |
+| └─&nbsp;$\boldsymbol\delta_i$, frequency deviation on the grid | source | latent | $\boldsymbol\delta_i \sim \mathcal N(\mathbf 0, K_\phi)$, the frequency GP; its kernel $K_\phi$ is built from $\sigma_\phi, \ell_\phi, \beta_\phi, \epsilon_\phi$ and the gates $\gamma_{i\cdot}$ | BASS | 1.3 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\sigma_\phi, \ell_\phi, \beta_\phi, \epsilon_\phi$, frequency GP settings | (all) | fixed | $5.9,\ 2.5\ \text{s},\ 0.437,\ 0.1$ ($\sigma, \ell$: Table A.2's medians) | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
+| **Level of source $i$** | | | | | |
+| $A_i(t_g)$, level trajectory [dB] | source | computed | $A_i(t_g) = \bar A_i + \eta_{ig}$ | BASS | 1.3 |
+| └─&nbsp;$\bar A_i$, mean level | source | latent | $\bar A_i \sim \mathcal U(0, 120)$ | BASS | 1.3 |
+| └─&nbsp;$\boldsymbol\eta_i$, level deviation on the grid | source | latent | $\boldsymbol\eta_i \sim \mathcal N(\mathbf 0, K_A)$, the level GP; kernel as for frequency, with the level settings | BASS | 1.3 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\sigma_A, \ell_A, \beta_A, \epsilon_A$, level GP settings | (all) | fixed | harmonic source: $7.8,\ 0.18\ \text{s},\ 3.12,\ 0.5$; whistle: $1.3,\ 6.9\ \text{s},\ 0.542,\ 0.1$ (chosen by $\kappa_i$) | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
+| **Spectrum of source $i$** | | | | | |
+| $\mathbf s_i$, level of each harmonic relative to $A_i$ [dB], harmonic sources only | source | latent | $\mathbf s_i \sim \mathcal N(\mathbf 0, \Sigma)$, the spectrum GP over the harmonics' ERB numbers, which depend on $\phi_i$ (through $\tilde f_0$) | BASS | 1.4 |
+| └─&nbsp;$K$, number of harmonics | (all) | fixed per experiment | | added (BASS: all below Nyquist) | 1.4 |
+| **Sound** | | | | | |
+| $x(t)$, the mixture | sound | computed | $x = \sum_i x_i$ | BASS | 1.5 |
+| └─&nbsp;$x_i(t)$, sound of source $i$ | source | computed | $x_i = \sum_j \gamma_{ij}(t) \sum_k$ (cosine at frequency $k\,E^{-1}(\phi_i)$ and level $A_i + s_{ik}$); a whistle has one component | BASS | 1.5 |
+| **The listener's ear** | | | | | |
+| $\mathbf y$, the observed representation (the cochleagram of the sound heard) | cell | observed | $y_{cm} \sim \mathcal N(\hat y_{cm}, \sigma_y^2)$, independent over cells | BASS | 1.6 |
+| └─&nbsp;$\hat{\mathbf y}$, the ear's transform of the mixture before noise | cell | computed | $\hat{\mathbf y} = \mathcal C(x)$, an FFT cochleagram with BASS's channel gain (64 channels, human auditory-filter bandwidths) | BASS (code) | 1.7 |
+| └─&nbsp;$\sigma_y$, noise SD | (all) | fixed | 10 dB | BASS | 1.6 |
 
 ### Diagram of the model
 
