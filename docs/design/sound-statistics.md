@@ -538,6 +538,7 @@ and I found no recordings from starling-worn microphones.
    fixed by model-testing.md G2.)
 2. Lists of recordings, with each license read on the provider's page.
    Downloads go to Cho's PC and are not committed.
+   Done 2026-12-05: [corpora/README.md](https://github.com/choyun1/sonore-infer/blob/main/corpora/README.md).
 3. The event detector (G5 (B)), its settings fixed, checked against
    LibriSpeech's word and phone timings and URMP's or MAESTRO's note
    times.
