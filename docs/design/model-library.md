@@ -170,10 +170,10 @@ can mean across machines (K4). Item 9 decides where full reruns happen
   ```python
   from sonore_infer import Model, recipes
 
-  recipe = recipes.C02                    # a value; nothing runs yet
-  print(recipe.model.differences())      # the page's Model section, from Model.default()
-  runs = recipe.run(jobs=6, out="runs/C02")   # resumable (K8)
-  table = recipe.analyze(runs)            # the page's results table
+  recipe = recipes.C02  # a value; nothing runs yet
+  print(recipe.model.differences())  # the page's Model section, from Model.default()
+  runs = recipe.run(jobs=6, out="runs/C02")  # resumable (K8)
+  table = recipe.analyze(runs)  # the page's results table
   ```
 
   Because the page's Model section and Reproduce block are printed from
