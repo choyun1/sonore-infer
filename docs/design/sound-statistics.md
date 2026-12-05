@@ -1,6 +1,6 @@
 # Priors from natural sound statistics — design
 
-Status: **accepted 2026-12-05** (Cho, all as recommended). Decisions G4 to G11, split from the
+Status: **G4 to G11 accepted 2026-12-05** (Cho, all as recommended); G13 proposed. Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -61,6 +61,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Accepted |
 | G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | Accepted |
 | G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Accepted |
+| G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Proposed |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -502,6 +503,104 @@ south-east Australia [from memory], so A2O sites there are candidates for
 a starling's habitat. Which sites record starlings is still to be checked,
 and I found no recordings from starling-worn microphones.
 
+### G13. A second candidate: how many sources a scene has, and how long each lasts
+
+Added 2026-12-05 at Cho's request. **Proposed, not accepted.** G4 chose
+event timing as the first prior to measure; this is a candidate for the
+second.
+
+**The prior today** ([methods.md §1.1](../methods.md), `priors.log_prior_structure`;
+paper Table A.1). For a sound of duration $T$ seconds:
+
+- the number of sources $n$ is Poisson with mean $\lambda T$, with
+  $\lambda = 1$ source per second, conditioned on $n \ge 1$. BASS's code
+  uses Poisson with mean 1 whatever the duration; we follow the paper;
+- each source's first onset is uniform over $(0, T)$;
+- each source makes $m$ events, with $m$ Geometric(1/2) on $1, 2, \dots$
+  (mean 2), spaced by the timing prior of §2.1. After its last event the
+  source is silent until the end of the sound.
+
+Neither $\lambda$ nor the Geometric's 1/2 was measured from sound; both
+were set by hand, like the timing prior's settings.
+
+**Does $n$ grow without limit as $T$ grows?** Yes: the expected number
+of sources is $\lambda T / (1 - e^{-\lambda T})$, which is 3.2 for a
+3.1 s sound and 19 for a 19 s sound. But $n$ counts every source that
+sounds at some time in the clip, not the sources sounding at once.
+Sources do leave: each makes about 2 events and then stops. With the
+timing prior's typical event and rest of $e^{-1} = 0.37$ s, a source with
+2 events lasts about 1.1 s (a rough figure from typical values, not a
+mean, since the timing prior has heavy tails). Sources then arrive at
+1 per second and each lasts about a second, so about one source sounds
+at any moment, however long the clip. So the prior describes a scene in
+which new sources keep arriving at a fixed rate and each leaves soon,
+not one in which sources pile up. Whether real scenes have that rate,
+and sources that short-lived, is what G13 would measure.
+
+**What it does to splitting a sequence into sources.** The prior on the
+events, summed over sources, is $(1/2)^{\text{total events}}$, whatever
+the split, so it does not favor one source or several. The rest of the
+structure prior (Poisson, the $n!$ labelings, the factor 1/3 per source
+for its kind) multiplies by $\lambda T / 3$ for each source added. For
+a 3.1 s ABA sequence (C02) that is 1.03, a gain of 0.03 nats per extra
+source. For 19 s (60 triplets, reference test 5) it is 6.3, a gain of
+1.8 nats per extra source. So in long sounds the structure prior alone
+favors more sources. This is the structure prior only: each added source
+also brings its own continuous latents (mean frequency, mean level,
+onset, trajectories), whose prior densities cost several nats each and
+usually outweigh it [not measured here]. Whether this matters for
+reference tests 3 and 5 would be checked in closed form, as G11 step 5
+does for the timing prior.
+
+**What to measure.** From recordings in which each event is labeled with
+the source that made it:
+
+- the **arrival rate**: new sources per second;
+- each source's **number of events** and **lifetime** (first onset to
+  last offset). A source that is still sounding when the recording ends
+  has its lifetime cut short, so these are estimated as survival times
+  (censored data), not as plain averages.
+
+Single-source corpora (LibriSpeech files, URMP stems) cannot give an
+arrival rate, since each file has one source by construction, and their
+file boundaries cut sources at arbitrary points. G13 needs scenes with
+several sources and labels saying which source made each event:
+candidates are meeting recordings with talker turns, such as the AMI
+corpus (license to check), and annotated fixed-site soundscapes (G9).
+
+- **(A) Candidate for later, two forms compared.** Measure the arrival
+  rate, events per source and lifetimes on held-out data as in G7, and
+  compare two forms:
+  - *now*: Poisson arrivals over the whole clip, Geometric number of
+    events;
+  - *birth and death*: sources already present at the start of the
+    clip plus Poisson arrivals, each living a time drawn from the
+    measured lifetime distribution. Then the number sounding at once
+    stays near arrival rate × mean lifetime, and only the arrivals grow
+    with $T$.
+
+  Measured after the timing pilot's fits (G11 step 4), with the same
+  rules as G5 to G8. Nothing in the model changes before then.
+- **(B) Change the prior now**, for example to Poisson(1) per scene as
+  in BASS's code. Rejected: that is a hand-set choice made because of
+  how it might change our results, which G1 does not allow.
+
+**Recommendation: (A).**
+
+**What a result means for us:**
+
+- If real scenes have far fewer than 1 new source per second, the prior
+  expects too many sources in long sounds, and its push toward splitting
+  long sequences (the factor $\lambda T/3$ per source) is larger than
+  sound justifies.
+- If sources in real scenes last much longer than about a second, the
+  Geometric(1/2) number of events is too small, and a long, steady
+  source (one ABA stream over 19 s) is less likely under the prior than
+  it should be.
+- If the birth-and-death form predicts held-out scenes better, the
+  number of sources should be modeled as sources present at once, not
+  as a count that grows with the clip.
+
 ## 3. What happens to current work (G10)
 
 ### G10. Current work
@@ -582,4 +681,4 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
 
 ## 7. Questions for Cho
 
-None open.
+1. G13 as recommended, or changes?
