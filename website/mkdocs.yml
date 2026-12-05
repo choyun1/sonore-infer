@@ -19,6 +19,7 @@ markdown_extensions:
       permalink: true
   - pymdownx.arithmatex:
       generic: true
+  - indented_math  # website/indented_math.py: display math inside list items
   - mdx_truly_sane_lists
 extra_css:
   - assets/site.css

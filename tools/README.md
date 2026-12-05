@@ -17,7 +17,7 @@ repository root, for example `python tools/grammar/compare_aba.py`.
 | `source_room/` | Source and room |
 | `online/` | Online inference |
 | `measurements/` | Measurements of the cochleagram and the machine, and readings of the paper |
-| (top level) | `results_plots.py` and `run_seeds.py`, which serve several directions |
+| (top level) | `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md), which serve several directions |
 
 In sonore's terms (its docs/design/philosophy.md), the scripts that import
 `sonore_infer` measure what this package does; none of them is an

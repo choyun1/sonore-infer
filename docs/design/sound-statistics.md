@@ -350,6 +350,7 @@ detector):
    - \left(\alpha_k + \tfrac12\right) \log\!\left(1 + \frac{(x - \mu_k)^2}{2\alpha_k s_k^2}\right),
    \qquad s_k^2 = \frac{\beta_k (\lambda_k + 1)}{\alpha_k \lambda_k}.
    $$
+
 3. The score of the source is the sum of the logs of these densities at
    the rests actually observed: log p(r1) + log p(r2 | r1) + ... +
    log p(rn | r1, ..., rn−1). In symbols, with $x_j = \log r_j$,
@@ -367,6 +368,7 @@ detector):
    \log p(x_{1:n}) = \log\Gamma(\alpha_n) - \log\Gamma(\alpha_0) + \alpha_0 \log\beta_0
    - \alpha_n \log\beta_n + \tfrac12 \log\frac{\lambda_0}{\lambda_n} - \tfrac{n}{2}\log 2\pi.
    $$
+
 4. The score of a corpus is the sum over its sources, divided by the
    total number of rests: the average log density per rest, in nats,
 

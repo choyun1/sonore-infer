@@ -75,62 +75,51 @@ means a deterministic function of the quantities it depends on.
 | $\mathbf c$, cochleagram of $x$ | computed | FFT cochleagram with BASS's channel gain | $x$ | BASS (code) | 1.7 |
 | $\mathbf y$, the observed cochleagram | observed | $\mathcal{N}(c_{cm}, \sigma_y^2)$, independent over cells, $\sigma_y = 10$ dB | $\mathbf c$ | BASS | 1.6 |
 
-### Dependency diagram
+### Diagram of the model
 
-Each arrow points from a quantity to one that depends on it. Ovals are
-latents, rectangles are computed, the shaded box is observed. The box
-"each source" repeats for $i = 1, \dots, n$, and "each event" for
-$j = 1, \dots, m_i$. Fixed settings ($\mu_0, \lambda_0, \alpha_0, \beta_0$,
-the GP settings, $K$, $\sigma_y$) are left out.
+[![Plate diagram of the default model](figures/model-default.svg)](figures/model-default.svg)
 
-```mermaid
-flowchart TD
-  T["T, duration (given)"] --> n(["n, number of sources"])
-  n --> S
-  subgraph S["each source i"]
-    kind(["κ, kind"])
-    m(["m, number of events"])
-    NGd(["μ^d, τ^d"])
-    NGr(["μ^r, τ^r"])
-    a1(["a_1, first onset"])
-    phibar(["φ̄, mean frequency"])
-    Abar(["Ā, mean level"])
-    subgraph E["each event j"]
-      d(["log d_j, duration"])
-      r(["log r_j, rest"])
-      a["a_j, onset"]
-      g["γ_j, gate"]
-    end
-    delta(["δ, frequency deviation"])
-    eta(["η, level deviation"])
-    phi["φ(t), frequency trajectory"]
-    A["A(t), level trajectory"]
-    s(["s, spectrum (harmonic only)"])
-  end
-  m --> E
-  NGd --> d
-  NGr --> r
-  a1 --> a
-  d --> a
-  r --> a
-  a --> g
-  d --> g
-  g --> delta
-  g --> eta
-  phibar --> phi
-  delta --> phi
-  Abar --> A
-  eta --> A
-  phi --> s
-  kind --> x
-  g --> x["x(t), waveform"]
-  phi --> x
-  A --> x
-  s --> x
-  x --> c["c, cochleagram"]
-  c --> y[["y, observed cochleagram"]]
-  style y fill:#ddd,stroke:#333
-```
+(Click the diagram to open it full size.)
+
+The diagram is a graphical model in the usual notation (Bishop, 2006,
+ch. 8): it shows which quantities each quantity is drawn from or computed
+from, not the distributions themselves (those are in the table above and
+in §1).
+
+- **Nodes.** A plain circle is a latent quantity, one the model infers
+  from the sound. The shaded circle, $y_{cm}$, is the one observed
+  quantity: the cochleagram of the sound heard, in channel $c$ and time
+  step $m$. A double circle is computed: a fixed function of the
+  quantities with arrows into it, with no randomness of its own. A small
+  black dot is a setting fixed by hand before inference (for example
+  $\sigma_y = 10$ dB), or the given duration $T$.
+- **Arrows.** An arrow from $u$ to $v$ means the distribution or formula
+  of $v$ uses $u$. For example, the onset $a_{ij}$ of event $j$ is computed
+  from the first onset $a_{i1}$ and the durations and rests before it, so
+  it has arrows from $a_{i1}$, $d_{ij}$ and $r_{ij}$ (the arrows stand
+  for the earlier events' $d$ and $r$ too).
+- **Boxes (plates).** The quantities inside a box exist once for each
+  value of the index in its corner: the outer box once for each source
+  $i = 1, \dots, n$, the inner box once for each event $j = 1, \dots, m_i$
+  of source $i$, and the bottom box once for each cochleagram cell
+  $(c, m)$. A dashed arrow from a count ($n$ or $m_i$) to a box means that
+  the count sets how many times the box repeats.
+- **Simplifications.** The normal-gamma pairs $(\mu^d_i, \tau^d_i)$ and
+  $(\mu^r_i, \tau^r_i)$ are integrated out in closed form (§1.2), so the
+  search never sets them; they are drawn because the durations and rests
+  of one source depend on each other through them. The bounds of the
+  uniform priors on $\bar\phi_i$, $\bar A_i$ and $a_{i1}$ are not drawn;
+  they are in the table above. The spectrum $\mathbf s_i$ exists only for
+  a harmonic source ($\kappa_i$ = harmonic); a whistle has one component.
+  The arrow from $\kappa_i$ to $x$ stands for this choice. The kind also
+  picks which of the two level settings of §1.3 (harmonic level or
+  whistle level) $\sigma_A, \ell_A, \beta_A, \epsilon_A$ are; that arrow,
+  from $\kappa_i$ to $\boldsymbol\eta_i$, is left out to keep the
+  diagram readable.
+
+The diagrams are drawn by `tools/model_diagrams.py` (an SVG file per
+model in `docs/figures/`); a variant of the model for one experiment is
+drawn by adding or removing nodes and arrows in that script.
 
 ### Options
 
@@ -405,8 +394,8 @@ differentiation. Experiment B03 uses $\sigma_y = 5$ dB.
   at the power of a rectified sinusoid at 20 dB. Every 5th lag (0.25 ms)
   is kept, and each value is an independent Gaussian with SD $\sigma_r$,
   added to the cochleagram's term:
-  $\log p = \sum_{c,m} \log \mathcal N(y_{cm}; c_{cm}(\boldsymbol\theta), \sigma_y^2)
-  + \sum_{c,m,\tau} \log \mathcal N(\rho^{\text{obs}}_{cm\tau}; \rho_{cm\tau}(\boldsymbol\theta), \sigma_r^2)$,
+  $\log p = \sum_{c,m} \log \mathcal N(y_{cm}; c_{cm}(\boldsymbol\theta), \sigma_y^2) +
+  \sum_{c,m,\tau} \log \mathcal N(\rho^{\text{obs}}_{cm\tau}; \rho_{cm\tau}(\boldsymbol\theta), \sigma_r^2)$,
   with $\rho$ the chosen measure. Fits start from a fit on the cochleagram
   alone (T7).
 
@@ -694,14 +683,15 @@ project; BASS has no room):
 | $P_{bk}$, expected block energy [dB] | computed | source energies convolved with the room's expected gain, plus $\beta_e = -1.3$ dB | $\mathbf l, r$ | 4.2 |
 | $\mathbf Y$, observed block energies [dB] | observed | $\mathcal N(P_{bk}, \sigma_e^2)$ above a floor, $\sigma_e = 3.6$ dB | $P$ | 4.2 |
 
-```mermaid
-flowchart TD
-  kb(["κ_b, κ_t, s"]) --> l(["l, source levels"])
-  r(["r, RT60"]) --> P["P, expected block energy"]
-  l --> P
-  P --> Y[["Y, observed block energies"]]
-  style Y fill:#ddd,stroke:#333
-```
+[![Plate diagram of the source-and-room model](figures/model-source-room.svg)](figures/model-source-room.svg)
+
+Symbols as in the diagram of the default model ("The model at a glance").
+$\boldsymbol\psi_0$ stands for the ranges of the three log-uniform priors
+on $\kappa_b$, $\kappa_t$ and $s$; $k$ and $\vartheta$ are the shape and
+scale of the gamma prior on the RT60 $r$ (this $k$ is not the block index
+of the box); $\mathbf l$ is the whole grid of
+source levels (one node, because its 1,599 values are correlated with each
+other); the box repeats over the 39 bands $b$ and 41 blocks $k$.
 
 ### 4.1 Latents and priors
 
@@ -771,6 +761,8 @@ give $p(r \mid \mathbf{Y})$.
 
 ## References
 
+- Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*.
+  Springer. (Chapter 8: graphical models.)
 - Cusimano, M., Hewitt, L. B., & McDermott, J. H. (2024). Listening with
   generative models. *Cognition*, 253, 105874.
 - Ellis, D. P. W. (2009). Gammatone-like spectrograms. Web resource.
