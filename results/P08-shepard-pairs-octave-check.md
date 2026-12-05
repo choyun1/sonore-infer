@@ -100,6 +100,76 @@ By steps clockwise, P(up) averaged over the 10 starting tones (1, 2 and 6 to
 | Shepard Group I | 0.89 | 0.75 | 0.53 |
 | Shepard Group III | 0.83 | 0.75 | 0.52 |
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7), on the same scale as [P03's](P03-shepard-pairs.md#listen):
+BASS's FFT cochleagram (64 channels from 20 to 9423 Hz, 25 ms windows
+every 10 ms), colored from dark purple at the 20 dB floor (invisible to
+the model) to yellow at 80 dB. Every sound is a 16-bit FLAC file (lossless
+compression: the same samples as a WAV file, about a tenth of the size) at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences. On the project website each link has a player.
+
+The pair is tone 4 then tone 7, 3 steps clockwise, where the octave-down
+reading changed the answer: P03's reading of tone 4 at 95.8 Hz hears the
+step as down, and the reading an octave lower, 47.9 Hz, hears it as up and
+scores best. Each hypothesis is one harmonic source with two events, fitted
+exactly as on this page and P03 (`tools/relative_pitch/pair.py
+--sparse-spectrum --floor 30`, with `--octave -1` for the octave-down
+reading; Adam to convergence, 2000 variational steps, seed 0). All three
+reproduce `data/P03/4-7*.txt` and `data/P08/4-7-octave-1-harmonic-up.txt`
+to the printed digit. Each fit took 8 to 14 min on one thread of the cloud
+machine.
+
+Posterior draws are two of the variational evidence's 256 importance
+draws, picked with probability proportional to their weights. The weights'
+effective sample size (1 / Σ w², how many equally weighted draws they are
+worth) was 1.0 to 3.4 of 256, and for each hypothesis both picks are the
+same draw. Prior draws are on [P03](P03-shepard-pairs.md#listen): the
+hypotheses have P03's priors.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, tone 4 then tone 7 (3 steps clockwise) | ![4-7-stimulus](sounds/P08/4-7-stimulus.svg) | [4-7-stimulus.flac](sounds/P08/4-7-stimulus.flac) |
+
+#### Down from P03's reading, 95.8 → 59.0 Hz
+
+Log posterior (variational importance plus structure prior) −9603.1; the
+best of P03's readings for this pair, as `data/P03/` gave it P(up) 0.00.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![4-7-harmonic-down-fit](sounds/P08/4-7-harmonic-down-fit.svg) | [4-7-harmonic-down-fit.flac](sounds/P08/4-7-harmonic-down-fit.flac) |
+| Posterior draw 1 | ![4-7-harmonic-down-posterior-0](sounds/P08/4-7-harmonic-down-posterior-0.svg) | [4-7-harmonic-down-posterior-0.flac](sounds/P08/4-7-harmonic-down-posterior-0.flac) |
+| Posterior draw 2 | ![4-7-harmonic-down-posterior-1](sounds/P08/4-7-harmonic-down-posterior-1.svg) | [4-7-harmonic-down-posterior-1.flac](sounds/P08/4-7-harmonic-down-posterior-1.flac) |
+
+#### Up from P03's reading, 95.8 → 117.9 Hz
+
+Log posterior −9609.2, 6.1 behind the step down.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![4-7-harmonic-up-fit](sounds/P08/4-7-harmonic-up-fit.svg) | [4-7-harmonic-up-fit.flac](sounds/P08/4-7-harmonic-up-fit.flac) |
+| Posterior draw 1 | ![4-7-harmonic-up-posterior-0](sounds/P08/4-7-harmonic-up-posterior-0.svg) | [4-7-harmonic-up-posterior-0.flac](sounds/P08/4-7-harmonic-up-posterior-0.flac) |
+| Posterior draw 2 | ![4-7-harmonic-up-posterior-1](sounds/P08/4-7-harmonic-up-posterior-1.svg) | [4-7-harmonic-up-posterior-1.flac](sounds/P08/4-7-harmonic-up-posterior-1.flac) |
+
+#### Up from the octave-down reading, 47.9 → 59.0 Hz
+
+Log posterior −9590.5, the best of the three by 12.6: with this reading
+the pair is heard as up (P(up) 1.00 on this page).
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Best fit | ![4-7-harmonic-up-octave-1-fit](sounds/P08/4-7-harmonic-up-octave-1-fit.svg) | [4-7-harmonic-up-octave-1-fit.flac](sounds/P08/4-7-harmonic-up-octave-1-fit.flac) |
+| Posterior draw 1 | ![4-7-harmonic-up-octave-1-posterior-0](sounds/P08/4-7-harmonic-up-octave-1-posterior-0.svg) | [4-7-harmonic-up-octave-1-posterior-0.flac](sounds/P08/4-7-harmonic-up-octave-1-posterior-0.flac) |
+| Posterior draw 2 | ![4-7-harmonic-up-octave-1-posterior-1](sounds/P08/4-7-harmonic-up-octave-1-posterior-1.svg) | [4-7-harmonic-up-octave-1-posterior-1.flac](sounds/P08/4-7-harmonic-up-octave-1-posterior-1.flac) |
+
+Made by `tools/samples/shepard_pair_samples.py --first 4 --second 7`
+(`--hypothesis "harmonic up"`, `"harmonic down"`, and `"harmonic up"
+--octave -1`) into [`sounds/P08/`](sounds/P08/), with a manifest per fit.
+
 ## What it says
 
 - **P03's starting-tone effect at 3 and 4 steps came from the single

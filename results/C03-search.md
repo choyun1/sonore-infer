@@ -186,6 +186,77 @@ threads, the others with one. The ABA searches are unchanged, because
 their candidates are all single tones (whistles), which `f0_scales` does
 not touch.
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7), made as on [B04](B04-two-notes-seeds.md#listen):
+BASS's FFT cochleagram, 64 channels from 20 to 9423 Hz, 25 ms windows every
+10 ms, from dark purple at the 20 dB floor to yellow at 80 dB; 16-bit FLAC
+files at 20 kHz at one fixed gain. On the project website each link has a
+player.
+
+Two of this page's stimuli: the just fifth with both notes together (the
+search's miss: it ends on note plus whistle where the enumerative
+comparison picks two notes) and the tritone with the upper note 40 ms late
+(a hit). For each, the search is run as on this page (`search_scene.py`'s
+defaults: fits until the log joint rises by less than 0.5 over 1000 Adam
+steps, 5 finalists with variational evidence of 2000 steps, seed 0), and
+all five finalists' best fits are rendered in the search's final order,
+named by what the fit contains (each source's mean frequency). The first
+finalist's sources are also rendered alone, and it gets **posterior
+draws**: two of its variational evidence's 256 importance draws, picked
+with probability proportional to their weights (effective sample size 4.6
+for the fifth, 1.2 for the tritone, where both picks are nearly the same
+draw).
+
+The reruns end on the same best structure as `data/C03/` with the same
+number of fits (12 and 23), and the same finalists; the order of finalists
+3 to 5, which are 45 or more below the first, changes. The finalists' log
+posteriors are within 1.6 (Laplace) of the committed ones, except the
+tritone's three-note finalist with a 254 Hz note (5.5 lower), and within
+9.6 (variational, largest for finalists 45 or more below the first); the
+fifth's top two are −10012.4 and −10017.0 (variational, raw, not
+shifted as in the table above) against −10014.0 and −10022.3. Prior draws
+are not repeated here: the search's sources have the priors of
+[B04](B04-two-notes-seeds.md#prior-draws) and
+[C02](C02-aba-streaming.md#prior-draws). All numbers are in the manifests
+in [`sounds/C03/`](sounds/C03/).
+
+### Just fifth, both notes together (0 ms)
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, just fifth, both notes together | ![two-just_fifth-0.0-stimulus](sounds/C03/two-just_fifth-0.0-stimulus.svg) | [two-just_fifth-0.0-stimulus.flac](sounds/C03/two-just_fifth-0.0-stimulus.flac) |
+| Finalist 1, best fit: note at 201 Hz plus a whistle at 305 Hz | ![two-just_fifth-0.0-final-1-fit](sounds/C03/two-just_fifth-0.0-final-1-fit.svg) | [two-just_fifth-0.0-final-1-fit.flac](sounds/C03/two-just_fifth-0.0-final-1-fit.flac) |
+| Finalist 1, best fit: its whistle (source 0) alone | ![two-just_fifth-0.0-final-1-fit-source0](sounds/C03/two-just_fifth-0.0-final-1-fit-source0.svg) | [two-just_fifth-0.0-final-1-fit-source0.flac](sounds/C03/two-just_fifth-0.0-final-1-fit-source0.flac) |
+| Finalist 1, best fit: its note (source 1) alone | ![two-just_fifth-0.0-final-1-fit-source1](sounds/C03/two-just_fifth-0.0-final-1-fit-source1.svg) | [two-just_fifth-0.0-final-1-fit-source1.flac](sounds/C03/two-just_fifth-0.0-final-1-fit-source1.flac) |
+| Finalist 1, posterior draw 1 | ![two-just_fifth-0.0-final-1-posterior-0](sounds/C03/two-just_fifth-0.0-final-1-posterior-0.svg) | [two-just_fifth-0.0-final-1-posterior-0.flac](sounds/C03/two-just_fifth-0.0-final-1-posterior-0.flac) |
+| Finalist 1, posterior draw 2 | ![two-just_fifth-0.0-final-1-posterior-1](sounds/C03/two-just_fifth-0.0-final-1-posterior-1.svg) | [two-just_fifth-0.0-final-1-posterior-1.flac](sounds/C03/two-just_fifth-0.0-final-1-posterior-1.flac) |
+| Finalist 2, best fit: two notes, 197 and 301 Hz | ![two-just_fifth-0.0-final-2-fit](sounds/C03/two-just_fifth-0.0-final-2-fit.svg) | [two-just_fifth-0.0-final-2-fit.flac](sounds/C03/two-just_fifth-0.0-final-2-fit.flac) |
+| Finalist 3, best fit: a whistle at 201 Hz plus notes at 299 and 391 Hz | ![two-just_fifth-0.0-final-3-fit](sounds/C03/two-just_fifth-0.0-final-3-fit.svg) | [two-just_fifth-0.0-final-3-fit.flac](sounds/C03/two-just_fifth-0.0-final-3-fit.flac) |
+| Finalist 4, best fit: notes at 201 and 299 Hz plus a whistle at 391 Hz | ![two-just_fifth-0.0-final-4-fit](sounds/C03/two-just_fifth-0.0-final-4-fit.svg) | [two-just_fifth-0.0-final-4-fit.flac](sounds/C03/two-just_fifth-0.0-final-4-fit.flac) |
+| Finalist 5, best fit: a note at 299 Hz plus whistles at 199 and 391 Hz | ![two-just_fifth-0.0-final-5-fit](sounds/C03/two-just_fifth-0.0-final-5-fit.svg) | [two-just_fifth-0.0-final-5-fit.flac](sounds/C03/two-just_fifth-0.0-final-5-fit.flac) |
+
+### Tritone, upper note 40 ms late
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, tritone, upper note 40 ms late | ![two-tritone-0.04-stimulus](sounds/C03/two-tritone-0.04-stimulus.svg) | [two-tritone-0.04-stimulus.flac](sounds/C03/two-tritone-0.04-stimulus.flac) |
+| Finalist 1, best fit: two notes, 200 and 274 Hz | ![two-tritone-0.04-final-1-fit](sounds/C03/two-tritone-0.04-final-1-fit.svg) | [two-tritone-0.04-final-1-fit.flac](sounds/C03/two-tritone-0.04-final-1-fit.flac) |
+| Finalist 1, best fit: its note (source 0) alone | ![two-tritone-0.04-final-1-fit-source0](sounds/C03/two-tritone-0.04-final-1-fit-source0.svg) | [two-tritone-0.04-final-1-fit-source0.flac](sounds/C03/two-tritone-0.04-final-1-fit-source0.flac) |
+| Finalist 1, best fit: its note (source 1) alone | ![two-tritone-0.04-final-1-fit-source1](sounds/C03/two-tritone-0.04-final-1-fit-source1.svg) | [two-tritone-0.04-final-1-fit-source1.flac](sounds/C03/two-tritone-0.04-final-1-fit-source1.flac) |
+| Finalist 1, posterior draw 1 | ![two-tritone-0.04-final-1-posterior-0](sounds/C03/two-tritone-0.04-final-1-posterior-0.svg) | [two-tritone-0.04-final-1-posterior-0.flac](sounds/C03/two-tritone-0.04-final-1-posterior-0.flac) |
+| Finalist 1, posterior draw 2 | ![two-tritone-0.04-final-1-posterior-1](sounds/C03/two-tritone-0.04-final-1-posterior-1.svg) | [two-tritone-0.04-final-1-posterior-1.flac](sounds/C03/two-tritone-0.04-final-1-posterior-1.flac) |
+| Finalist 2, best fit: two notes plus a whistle at 1708 Hz | ![two-tritone-0.04-final-2-fit](sounds/C03/two-tritone-0.04-final-2-fit.svg) | [two-tritone-0.04-final-2-fit.flac](sounds/C03/two-tritone-0.04-final-2-fit.flac) |
+| Finalist 3, best fit: a note at 199 Hz plus whistles at 266 and 1706 Hz | ![two-tritone-0.04-final-3-fit](sounds/C03/two-tritone-0.04-final-3-fit.svg) | [two-tritone-0.04-final-3-fit.flac](sounds/C03/two-tritone-0.04-final-3-fit.flac) |
+| Finalist 4, best fit: three notes, 200, 274 and 1711 Hz | ![two-tritone-0.04-final-4-fit](sounds/C03/two-tritone-0.04-final-4-fit.svg) | [two-tritone-0.04-final-4-fit.flac](sounds/C03/two-tritone-0.04-final-4-fit.flac) |
+| Finalist 5, best fit: three notes, 201, 254 and 275 Hz | ![two-tritone-0.04-final-5-fit](sounds/C03/two-tritone-0.04-final-5-fit.svg) | [two-tritone-0.04-final-5-fit.flac](sounds/C03/two-tritone-0.04-final-5-fit.flac) |
+
+Made by `tools/samples/search_samples.py two:just_fifth:0.0` and
+`two:tritone:0.04` (30 and 56 min on one thread of the cloud machine) and
+`tools/samples/listen_tables.py C03`.
+
 ## What it says
 
 - **Seven of seven match with five f0 starts.** With one start, six of seven

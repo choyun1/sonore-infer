@@ -1,0 +1,12 @@
+100-h1-10pct-stimulus	stimulus, 10% mistuning	0.0
+# 100-h1-10pct: log odds two vs one source, Laplace -16.2, variational importance -16.0; 479 s
+100-h1-10pct-one-fit	best fit, one	0.0
+# 100-h1-10pct one: posterior draws picked from 256 variational importance draws, effective sample size 1.1, 1 distinct
+100-h1-10pct-one-posterior-0	posterior draw 0, one	0.0
+100-h1-10pct-one-posterior-1	posterior draw 1, one	0.0
+100-h1-10pct-two-fit	best fit, two	0.0
+100-h1-10pct-two-fit-h0	best fit, two: h0 alone	0.0
+100-h1-10pct-two-fit-w0	best fit, two: w0 alone	0.0
+# 100-h1-10pct two: posterior draws picked from 256 variational importance draws, effective sample size 1.7, 1 distinct
+100-h1-10pct-two-posterior-0	posterior draw 0, two	0.0
+100-h1-10pct-two-posterior-1	posterior draw 1, two	0.0

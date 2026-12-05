@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6052 154" width="12104" height="308" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<image x="34" y="4" width="6012" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABd8AAABACAIAAABk/JmvAAADbklEQVR42u3dwUuTYQDH8UUEBXXo0CGtLgWxS1r2liCpL77ve44IkYIVRJBbXuq0cDPMTm77m3s8vvnqnk2bvfiBz2nvePw6Xnb44WYju/IWAAAAgIvS8BIAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAAWGcAAAAArDMAAAAA1hkAAAAArDMAAAAA1hkAAAAArDMAAAAA1hkAAAAArDMAAAAA1hkAAAAArDMAAAAA1hkAAAAArDMAAAAA1hkAAAAArDMAAAAA1hkAAAAAZrrOFA92sqR/iuL+zux/E1WqVKlSpUqVKlWqVOG+UqVKVR2rJl5n8hvvV94cLm4Pn3wdVQqXwhOy6+9m+ZKpUqVKlSpVqlSpUqUK95UqVapqWjX5OnOr9fzjoNkdPe5XC5fCE/Lbn2b6qqlSpUqVKlWqVKlSpQr3lSpVqupZVbXOXNvKrm5WCI+HvputldeHi1+GC51q4VJ4Qn7n89ijJqNKlSpVqlSpUqVKlSqm475SpUrV/11VWmeKu9tZ0l9PD9K1X8eFx48+VfXwWzHfyZd6+bNe/nT3b+HBpV5xr1M8+j7+qPDjYj7opUqVKlWqVKlSpUqVKqb72gj3lSpVqupQVf7bmZd7yYfBSR+pCsLVjeWfUe+DL8YfFX5c1FGqVKlSpUqVKlWqVKliOu4rVapU1aGqtM6kq/sL7WGzO2r+qNIdhavpq/2YvqijVs/vKFWqVKlSpUqVKlWqLk0V8dxXqlSpqkVV+W9nkn7SOnXyaQ2O/mtUzPugoxzlKEc5ylGOcpSjHOWof3QU8dxXjnKUo+pwVPl7Z+baG8t7a9nv9fTguPB4uFrMd6I+xBVz1Fz73I5SpUqVKlWqVKlSperSVDHB9864r1SpUlWHqob3awAAAIALZJ0BAAAAsM4AAAAAWGcAAAAAsM4AAAAAWGcAAAAAsM4AAAAAWGcAAAAAsM4AAAAAWGcAAAAAsM4AAAAAWGcAAAAAsM4AAAAAWGcAAAAAOKs/Pl+Io7ZswB0AAAAASUVORK5CYII="/>
+<line x1="31" x2="34" y1="121.4" y2="121.4"/>
+<text x="29" y="123.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="105.0" y2="105.0"/>
+<text x="29" y="107.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="76.0" y2="76.0"/>
+<text x="29" y="78.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="42.7" y2="42.7"/>
+<text x="29" y="45.2" text-anchor="end">3k</text>
+<text x="4" y="68.0" transform="rotate(-90 4 68.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="132" y2="135"/>
+<text x="34.0" y="142" text-anchor="middle">0.0</text>
+<line x1="74.0" x2="74.0" y1="132" y2="135"/>
+<text x="74.0" y="142" text-anchor="middle">0.1</text>
+<line x1="113.9" x2="113.9" y1="132" y2="135"/>
+<text x="113.9" y="142" text-anchor="middle">0.2</text>
+<line x1="153.9" x2="153.9" y1="132" y2="135"/>
+<text x="153.9" y="142" text-anchor="middle">0.3</text>
+<line x1="193.9" x2="193.9" y1="132" y2="135"/>
+<text x="193.9" y="142" text-anchor="middle">0.4</text>
+<line x1="233.8" x2="233.8" y1="132" y2="135"/>
+<text x="233.8" y="142" text-anchor="middle">0.5</text>
+<line x1="273.8" x2="273.8" y1="132" y2="135"/>
+<text x="273.8" y="142" text-anchor="middle">0.6</text>
+<line x1="313.8" x2="313.8" y1="132" y2="135"/>
+<text x="313.8" y="142" text-anchor="middle">0.7</text>
+<line x1="353.7" x2="353.7" y1="132" y2="135"/>
+<text x="353.7" y="142" text-anchor="middle">0.8</text>
+<line x1="393.7" x2="393.7" y1="132" y2="135"/>
+<text x="393.7" y="142" text-anchor="middle">0.9</text>
+<line x1="433.7" x2="433.7" y1="132" y2="135"/>
+<text x="433.7" y="142" text-anchor="middle">1.0</text>
+<line x1="473.6" x2="473.6" y1="132" y2="135"/>
+<text x="473.6" y="142" text-anchor="middle">1.1</text>
+<line x1="513.6" x2="513.6" y1="132" y2="135"/>
+<text x="513.6" y="142" text-anchor="middle">1.2</text>
+<line x1="553.6" x2="553.6" y1="132" y2="135"/>
+<text x="553.6" y="142" text-anchor="middle">1.3</text>
+<line x1="593.5" x2="593.5" y1="132" y2="135"/>
+<text x="593.5" y="142" text-anchor="middle">1.4</text>
+<line x1="633.5" x2="633.5" y1="132" y2="135"/>
+<text x="633.5" y="142" text-anchor="middle">1.5</text>
+<line x1="673.5" x2="673.5" y1="132" y2="135"/>
+<text x="673.5" y="142" text-anchor="middle">1.6</text>
+<line x1="713.4" x2="713.4" y1="132" y2="135"/>
+<text x="713.4" y="142" text-anchor="middle">1.7</text>
+<line x1="753.4" x2="753.4" y1="132" y2="135"/>
+<text x="753.4" y="142" text-anchor="middle">1.8</text>
+<line x1="793.4" x2="793.4" y1="132" y2="135"/>
+<text x="793.4" y="142" text-anchor="middle">1.9</text>
+<line x1="833.3" x2="833.3" y1="132" y2="135"/>
+<text x="833.3" y="142" text-anchor="middle">2.0</text>
+<line x1="873.3" x2="873.3" y1="132" y2="135"/>
+<text x="873.3" y="142" text-anchor="middle">2.1</text>
+<line x1="913.3" x2="913.3" y1="132" y2="135"/>
+<text x="913.3" y="142" text-anchor="middle">2.2</text>
+<line x1="953.2" x2="953.2" y1="132" y2="135"/>
+<text x="953.2" y="142" text-anchor="middle">2.3</text>
+<line x1="993.2" x2="993.2" y1="132" y2="135"/>
+<text x="993.2" y="142" text-anchor="middle">2.4</text>
+<line x1="1033.2" x2="1033.2" y1="132" y2="135"/>
+<text x="1033.2" y="142" text-anchor="middle">2.5</text>
+<line x1="1073.1" x2="1073.1" y1="132" y2="135"/>
+<text x="1073.1" y="142" text-anchor="middle">2.6</text>
+<line x1="1113.1" x2="1113.1" y1="132" y2="135"/>
+<text x="1113.1" y="142" text-anchor="middle">2.7</text>
+<line x1="1153.1" x2="1153.1" y1="132" y2="135"/>
+<text x="1153.1" y="142" text-anchor="middle">2.8</text>
+<line x1="1193.0" x2="1193.0" y1="132" y2="135"/>
+<text x="1193.0" y="142" text-anchor="middle">2.9</text>
+<line x1="1233.0" x2="1233.0" y1="132" y2="135"/>
+<text x="1233.0" y="142" text-anchor="middle">3.0</text>
+<line x1="1273.0" x2="1273.0" y1="132" y2="135"/>
+<text x="1273.0" y="142" text-anchor="middle">3.1</text>
+<line x1="1312.9" x2="1312.9" y1="132" y2="135"/>
+<text x="1312.9" y="142" text-anchor="middle">3.2</text>
+<line x1="1352.9" x2="1352.9" y1="132" y2="135"/>
+<text x="1352.9" y="142" text-anchor="middle">3.3</text>
+<line x1="1392.9" x2="1392.9" y1="132" y2="135"/>
+<text x="1392.9" y="142" text-anchor="middle">3.4</text>
+<line x1="1432.8" x2="1432.8" y1="132" y2="135"/>
+<text x="1432.8" y="142" text-anchor="middle">3.5</text>
+<line x1="1472.8" x2="1472.8" y1="132" y2="135"/>
+<text x="1472.8" y="142" text-anchor="middle">3.6</text>
+<line x1="1512.8" x2="1512.8" y1="132" y2="135"/>
+<text x="1512.8" y="142" text-anchor="middle">3.7</text>
+<line x1="1552.7" x2="1552.7" y1="132" y2="135"/>
+<text x="1552.7" y="142" text-anchor="middle">3.8</text>
+<line x1="1592.7" x2="1592.7" y1="132" y2="135"/>
+<text x="1592.7" y="142" text-anchor="middle">3.9</text>
+<line x1="1632.7" x2="1632.7" y1="132" y2="135"/>
+<text x="1632.7" y="142" text-anchor="middle">4.0</text>
+<line x1="1672.6" x2="1672.6" y1="132" y2="135"/>
+<text x="1672.6" y="142" text-anchor="middle">4.1</text>
+<line x1="1712.6" x2="1712.6" y1="132" y2="135"/>
+<text x="1712.6" y="142" text-anchor="middle">4.2</text>
+<line x1="1752.6" x2="1752.6" y1="132" y2="135"/>
+<text x="1752.6" y="142" text-anchor="middle">4.3</text>
+<line x1="1792.5" x2="1792.5" y1="132" y2="135"/>
+<text x="1792.5" y="142" text-anchor="middle">4.4</text>
+<line x1="1832.5" x2="1832.5" y1="132" y2="135"/>
+<text x="1832.5" y="142" text-anchor="middle">4.5</text>
+<line x1="1872.5" x2="1872.5" y1="132" y2="135"/>
+<text x="1872.5" y="142" text-anchor="middle">4.6</text>
+<line x1="1912.4" x2="1912.4" y1="132" y2="135"/>
+<text x="1912.4" y="142" text-anchor="middle">4.7</text>
+<line x1="1952.4" x2="1952.4" y1="132" y2="135"/>
+<text x="1952.4" y="142" text-anchor="middle">4.8</text>
+<line x1="1992.4" x2="1992.4" y1="132" y2="135"/>
+<text x="1992.4" y="142" text-anchor="middle">4.9</text>
+<line x1="2032.3" x2="2032.3" y1="132" y2="135"/>
+<text x="2032.3" y="142" text-anchor="middle">5.0</text>
+<line x1="2072.3" x2="2072.3" y1="132" y2="135"/>
+<text x="2072.3" y="142" text-anchor="middle">5.1</text>
+<line x1="2112.3" x2="2112.3" y1="132" y2="135"/>
+<text x="2112.3" y="142" text-anchor="middle">5.2</text>
+<line x1="2152.2" x2="2152.2" y1="132" y2="135"/>
+<text x="2152.2" y="142" text-anchor="middle">5.3</text>
+<line x1="2192.2" x2="2192.2" y1="132" y2="135"/>
+<text x="2192.2" y="142" text-anchor="middle">5.4</text>
+<line x1="2232.2" x2="2232.2" y1="132" y2="135"/>
+<text x="2232.2" y="142" text-anchor="middle">5.5</text>
+<line x1="2272.1" x2="2272.1" y1="132" y2="135"/>
+<text x="2272.1" y="142" text-anchor="middle">5.6</text>
+<line x1="2312.1" x2="2312.1" y1="132" y2="135"/>
+<text x="2312.1" y="142" text-anchor="middle">5.7</text>
+<line x1="2352.1" x2="2352.1" y1="132" y2="135"/>
+<text x="2352.1" y="142" text-anchor="middle">5.8</text>
+<line x1="2392.0" x2="2392.0" y1="132" y2="135"/>
+<text x="2392.0" y="142" text-anchor="middle">5.9</text>
+<line x1="2432.0" x2="2432.0" y1="132" y2="135"/>
+<text x="2432.0" y="142" text-anchor="middle">6.0</text>
+<line x1="2472.0" x2="2472.0" y1="132" y2="135"/>
+<text x="2472.0" y="142" text-anchor="middle">6.1</text>
+<line x1="2511.9" x2="2511.9" y1="132" y2="135"/>
+<text x="2511.9" y="142" text-anchor="middle">6.2</text>
+<line x1="2551.9" x2="2551.9" y1="132" y2="135"/>
+<text x="2551.9" y="142" text-anchor="middle">6.3</text>
+<line x1="2591.9" x2="2591.9" y1="132" y2="135"/>
+<text x="2591.9" y="142" text-anchor="middle">6.4</text>
+<line x1="2631.8" x2="2631.8" y1="132" y2="135"/>
+<text x="2631.8" y="142" text-anchor="middle">6.5</text>
+<line x1="2671.8" x2="2671.8" y1="132" y2="135"/>
+<text x="2671.8" y="142" text-anchor="middle">6.6</text>
+<line x1="2711.8" x2="2711.8" y1="132" y2="135"/>
+<text x="2711.8" y="142" text-anchor="middle">6.7</text>
+<line x1="2751.7" x2="2751.7" y1="132" y2="135"/>
+<text x="2751.7" y="142" text-anchor="middle">6.8</text>
+<line x1="2791.7" x2="2791.7" y1="132" y2="135"/>
+<text x="2791.7" y="142" text-anchor="middle">6.9</text>
+<line x1="2831.7" x2="2831.7" y1="132" y2="135"/>
+<text x="2831.7" y="142" text-anchor="middle">7.0</text>
+<line x1="2871.6" x2="2871.6" y1="132" y2="135"/>
+<text x="2871.6" y="142" text-anchor="middle">7.1</text>
+<line x1="2911.6" x2="2911.6" y1="132" y2="135"/>
+<text x="2911.6" y="142" text-anchor="middle">7.2</text>
+<line x1="2951.6" x2="2951.6" y1="132" y2="135"/>
+<text x="2951.6" y="142" text-anchor="middle">7.3</text>
+<line x1="2991.5" x2="2991.5" y1="132" y2="135"/>
+<text x="2991.5" y="142" text-anchor="middle">7.4</text>
+<line x1="3031.5" x2="3031.5" y1="132" y2="135"/>
+<text x="3031.5" y="142" text-anchor="middle">7.5</text>
+<line x1="3071.5" x2="3071.5" y1="132" y2="135"/>
+<text x="3071.5" y="142" text-anchor="middle">7.6</text>
+<line x1="3111.4" x2="3111.4" y1="132" y2="135"/>
+<text x="3111.4" y="142" text-anchor="middle">7.7</text>
+<line x1="3151.4" x2="3151.4" y1="132" y2="135"/>
+<text x="3151.4" y="142" text-anchor="middle">7.8</text>
+<line x1="3191.4" x2="3191.4" y1="132" y2="135"/>
+<text x="3191.4" y="142" text-anchor="middle">7.9</text>
+<line x1="3231.3" x2="3231.3" y1="132" y2="135"/>
+<text x="3231.3" y="142" text-anchor="middle">8.0</text>
+<line x1="3271.3" x2="3271.3" y1="132" y2="135"/>
+<text x="3271.3" y="142" text-anchor="middle">8.1</text>
+<line x1="3311.3" x2="3311.3" y1="132" y2="135"/>
+<text x="3311.3" y="142" text-anchor="middle">8.2</text>
+<line x1="3351.2" x2="3351.2" y1="132" y2="135"/>
+<text x="3351.2" y="142" text-anchor="middle">8.3</text>
+<line x1="3391.2" x2="3391.2" y1="132" y2="135"/>
+<text x="3391.2" y="142" text-anchor="middle">8.4</text>
+<line x1="3431.2" x2="3431.2" y1="132" y2="135"/>
+<text x="3431.2" y="142" text-anchor="middle">8.5</text>
+<line x1="3471.1" x2="3471.1" y1="132" y2="135"/>
+<text x="3471.1" y="142" text-anchor="middle">8.6</text>
+<line x1="3511.1" x2="3511.1" y1="132" y2="135"/>
+<text x="3511.1" y="142" text-anchor="middle">8.7</text>
+<line x1="3551.1" x2="3551.1" y1="132" y2="135"/>
+<text x="3551.1" y="142" text-anchor="middle">8.8</text>
+<line x1="3591.0" x2="3591.0" y1="132" y2="135"/>
+<text x="3591.0" y="142" text-anchor="middle">8.9</text>
+<line x1="3631.0" x2="3631.0" y1="132" y2="135"/>
+<text x="3631.0" y="142" text-anchor="middle">9.0</text>
+<line x1="3671.0" x2="3671.0" y1="132" y2="135"/>
+<text x="3671.0" y="142" text-anchor="middle">9.1</text>
+<line x1="3710.9" x2="3710.9" y1="132" y2="135"/>
+<text x="3710.9" y="142" text-anchor="middle">9.2</text>
+<line x1="3750.9" x2="3750.9" y1="132" y2="135"/>
+<text x="3750.9" y="142" text-anchor="middle">9.3</text>
+<line x1="3790.9" x2="3790.9" y1="132" y2="135"/>
+<text x="3790.9" y="142" text-anchor="middle">9.4</text>
+<line x1="3830.8" x2="3830.8" y1="132" y2="135"/>
+<text x="3830.8" y="142" text-anchor="middle">9.5</text>
+<line x1="3870.8" x2="3870.8" y1="132" y2="135"/>
+<text x="3870.8" y="142" text-anchor="middle">9.6</text>
+<line x1="3910.8" x2="3910.8" y1="132" y2="135"/>
+<text x="3910.8" y="142" text-anchor="middle">9.7</text>
+<line x1="3950.7" x2="3950.7" y1="132" y2="135"/>
+<text x="3950.7" y="142" text-anchor="middle">9.8</text>
+<line x1="3990.7" x2="3990.7" y1="132" y2="135"/>
+<text x="3990.7" y="142" text-anchor="middle">9.9</text>
+<line x1="4030.7" x2="4030.7" y1="132" y2="135"/>
+<text x="4030.7" y="142" text-anchor="middle">10.0</text>
+<line x1="4070.6" x2="4070.6" y1="132" y2="135"/>
+<text x="4070.6" y="142" text-anchor="middle">10.1</text>
+<line x1="4110.6" x2="4110.6" y1="132" y2="135"/>
+<text x="4110.6" y="142" text-anchor="middle">10.2</text>
+<line x1="4150.6" x2="4150.6" y1="132" y2="135"/>
+<text x="4150.6" y="142" text-anchor="middle">10.3</text>
+<line x1="4190.6" x2="4190.6" y1="132" y2="135"/>
+<text x="4190.6" y="142" text-anchor="middle">10.4</text>
+<line x1="4230.5" x2="4230.5" y1="132" y2="135"/>
+<text x="4230.5" y="142" text-anchor="middle">10.5</text>
+<line x1="4270.5" x2="4270.5" y1="132" y2="135"/>
+<text x="4270.5" y="142" text-anchor="middle">10.6</text>
+<line x1="4310.5" x2="4310.5" y1="132" y2="135"/>
+<text x="4310.5" y="142" text-anchor="middle">10.7</text>
+<line x1="4350.4" x2="4350.4" y1="132" y2="135"/>
+<text x="4350.4" y="142" text-anchor="middle">10.8</text>
+<line x1="4390.4" x2="4390.4" y1="132" y2="135"/>
+<text x="4390.4" y="142" text-anchor="middle">10.9</text>
+<line x1="4430.4" x2="4430.4" y1="132" y2="135"/>
+<text x="4430.4" y="142" text-anchor="middle">11.0</text>
+<line x1="4470.3" x2="4470.3" y1="132" y2="135"/>
+<text x="4470.3" y="142" text-anchor="middle">11.1</text>
+<line x1="4510.3" x2="4510.3" y1="132" y2="135"/>
+<text x="4510.3" y="142" text-anchor="middle">11.2</text>
+<line x1="4550.3" x2="4550.3" y1="132" y2="135"/>
+<text x="4550.3" y="142" text-anchor="middle">11.3</text>
+<line x1="4590.2" x2="4590.2" y1="132" y2="135"/>
+<text x="4590.2" y="142" text-anchor="middle">11.4</text>
+<line x1="4630.2" x2="4630.2" y1="132" y2="135"/>
+<text x="4630.2" y="142" text-anchor="middle">11.5</text>
+<line x1="4670.2" x2="4670.2" y1="132" y2="135"/>
+<text x="4670.2" y="142" text-anchor="middle">11.6</text>
+<line x1="4710.1" x2="4710.1" y1="132" y2="135"/>
+<text x="4710.1" y="142" text-anchor="middle">11.7</text>
+<line x1="4750.1" x2="4750.1" y1="132" y2="135"/>
+<text x="4750.1" y="142" text-anchor="middle">11.8</text>
+<line x1="4790.1" x2="4790.1" y1="132" y2="135"/>
+<text x="4790.1" y="142" text-anchor="middle">11.9</text>
+<line x1="4830.0" x2="4830.0" y1="132" y2="135"/>
+<text x="4830.0" y="142" text-anchor="middle">12.0</text>
+<line x1="4870.0" x2="4870.0" y1="132" y2="135"/>
+<text x="4870.0" y="142" text-anchor="middle">12.1</text>
+<line x1="4910.0" x2="4910.0" y1="132" y2="135"/>
+<text x="4910.0" y="142" text-anchor="middle">12.2</text>
+<line x1="4949.9" x2="4949.9" y1="132" y2="135"/>
+<text x="4949.9" y="142" text-anchor="middle">12.3</text>
+<line x1="4989.9" x2="4989.9" y1="132" y2="135"/>
+<text x="4989.9" y="142" text-anchor="middle">12.4</text>
+<line x1="5029.9" x2="5029.9" y1="132" y2="135"/>
+<text x="5029.9" y="142" text-anchor="middle">12.5</text>
+<line x1="5069.8" x2="5069.8" y1="132" y2="135"/>
+<text x="5069.8" y="142" text-anchor="middle">12.6</text>
+<line x1="5109.8" x2="5109.8" y1="132" y2="135"/>
+<text x="5109.8" y="142" text-anchor="middle">12.7</text>
+<line x1="5149.8" x2="5149.8" y1="132" y2="135"/>
+<text x="5149.8" y="142" text-anchor="middle">12.8</text>
+<line x1="5189.7" x2="5189.7" y1="132" y2="135"/>
+<text x="5189.7" y="142" text-anchor="middle">12.9</text>
+<line x1="5229.7" x2="5229.7" y1="132" y2="135"/>
+<text x="5229.7" y="142" text-anchor="middle">13.0</text>
+<line x1="5269.7" x2="5269.7" y1="132" y2="135"/>
+<text x="5269.7" y="142" text-anchor="middle">13.1</text>
+<line x1="5309.6" x2="5309.6" y1="132" y2="135"/>
+<text x="5309.6" y="142" text-anchor="middle">13.2</text>
+<line x1="5349.6" x2="5349.6" y1="132" y2="135"/>
+<text x="5349.6" y="142" text-anchor="middle">13.3</text>
+<line x1="5389.6" x2="5389.6" y1="132" y2="135"/>
+<text x="5389.6" y="142" text-anchor="middle">13.4</text>
+<line x1="5429.5" x2="5429.5" y1="132" y2="135"/>
+<text x="5429.5" y="142" text-anchor="middle">13.5</text>
+<line x1="5469.5" x2="5469.5" y1="132" y2="135"/>
+<text x="5469.5" y="142" text-anchor="middle">13.6</text>
+<line x1="5509.5" x2="5509.5" y1="132" y2="135"/>
+<text x="5509.5" y="142" text-anchor="middle">13.7</text>
+<line x1="5549.4" x2="5549.4" y1="132" y2="135"/>
+<text x="5549.4" y="142" text-anchor="middle">13.8</text>
+<line x1="5589.4" x2="5589.4" y1="132" y2="135"/>
+<text x="5589.4" y="142" text-anchor="middle">13.9</text>
+<line x1="5629.4" x2="5629.4" y1="132" y2="135"/>
+<text x="5629.4" y="142" text-anchor="middle">14.0</text>
+<line x1="5669.3" x2="5669.3" y1="132" y2="135"/>
+<text x="5669.3" y="142" text-anchor="middle">14.1</text>
+<line x1="5709.3" x2="5709.3" y1="132" y2="135"/>
+<text x="5709.3" y="142" text-anchor="middle">14.2</text>
+<line x1="5749.3" x2="5749.3" y1="132" y2="135"/>
+<text x="5749.3" y="142" text-anchor="middle">14.3</text>
+<line x1="5789.2" x2="5789.2" y1="132" y2="135"/>
+<text x="5789.2" y="142" text-anchor="middle">14.4</text>
+<line x1="5829.2" x2="5829.2" y1="132" y2="135"/>
+<text x="5829.2" y="142" text-anchor="middle">14.5</text>
+<line x1="5869.2" x2="5869.2" y1="132" y2="135"/>
+<text x="5869.2" y="142" text-anchor="middle">14.6</text>
+<line x1="5909.1" x2="5909.1" y1="132" y2="135"/>
+<text x="5909.1" y="142" text-anchor="middle">14.7</text>
+<line x1="5949.1" x2="5949.1" y1="132" y2="135"/>
+<text x="5949.1" y="142" text-anchor="middle">14.8</text>
+<line x1="5989.1" x2="5989.1" y1="132" y2="135"/>
+<text x="5989.1" y="142" text-anchor="middle">14.9</text>
+<line x1="6029.0" x2="6029.0" y1="132" y2="135"/>
+<text x="6029.0" y="142" text-anchor="middle">15.0</text>
+<text x="6046" y="151" text-anchor="end">s</text>
+</svg>

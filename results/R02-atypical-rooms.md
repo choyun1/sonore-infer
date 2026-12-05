@@ -75,6 +75,97 @@ at floors 60 and 40: time-reversed −2,141 to −34,458 nats; the other rooms
 
 *Posterior median RT60 over the true RT60, median over 5 seeds, against T20 × 3 measured from the same impulse responses. From [`data/R02/atypical_rooms_summary.txt`](data/R02/atypical_rooms_summary.txt).*
 
+## Listen
+
+Sounds and pictures as on [R01](R01-source-and-room.md#listen): this model
+compares band energy (`BlockPower`: 39 bands from 20 to 4000 Hz, 10 ms
+blocks, 1.2 s), so each picture is that band energy in dB of sonore's
+level units, from dark purple at −10 dB to yellow at 55 dB (these stimuli
+peak at 56 to 58 dB, so their loudest cells are drawn at the top of the
+scale); 16-bit FLAC files at 20 kHz at R01's fixed gain. On the project
+website each link has a player.
+
+The stimuli are this page's first sound at RT60 0.4 s (seed 0: the same
+source in every room) in five of its seven rooms; the exaggerated and
+reduced profiles, which the model reads within 5% of the control, are left
+out. Each is inferred as on this page (likelihood SD 3.6 dB, floor 60 dB
+below the peak). The fits are rendered in the model's own rooms
+(exponential decay with the typical profile across frequency), so each
+best fit is the model's reading of the atypical room: listen for whether
+it sounds like the same room. **The source alone (dry)** is the fitted
+source without any room. **Posterior draws** are two scenes, each an RT60
+point picked by posterior mass with cell levels drawn from the Laplace
+Gaussian there, rendered on a new carrier in a new room.
+
+The posterior RT60 quantiles (5, 50 and 95%) reproduce
+`data/R02/atypical_rooms.jsonl` (sound 0, floor 60) to the printed digit:
+control 0.379, 0.391 and 0.403 s; linear matched at the start 0.197,
+0.209 and 0.222; matched at the end 0.578, 0.599 and 0.620; inverted
+profile 0.119, 0.131 and 0.143; time-reversed 0.770, 0.782 and 0.796. T20
+× 3 of each room's impulse response is in its stimulus row. The
+time-reversed room's fits were turned down 0.4 to 5.5 dB to fit full scale
+(its fitted source level sd is 23.3 dB, against 13.6 for the control). All
+numbers are in the manifests in [`sounds/R02/`](sounds/R02/).
+
+### Normal exponential room (control)
+
+| Sound | Band energy | Listen |
+| --- | --- | --- |
+| Stimulus, control room, RT60 0.4 s (T20 × 3 0.41 s) | ![rt0.4-control-stimulus](sounds/R02/rt0.4-control-stimulus.svg) | [rt0.4-control-stimulus.flac](sounds/R02/rt0.4-control-stimulus.flac) |
+| Best fit in a room of RT60 0.391 s | ![rt0.4-control-fit](sounds/R02/rt0.4-control-fit.svg) | [rt0.4-control-fit.flac](sounds/R02/rt0.4-control-fit.flac) |
+| Best fit: the source alone (dry) | ![rt0.4-control-fit-source](sounds/R02/rt0.4-control-fit-source.svg) | [rt0.4-control-fit-source.flac](sounds/R02/rt0.4-control-fit-source.flac) |
+| Posterior draw 1: RT60 point 0.381 s, levels from its Laplace Gaussian | ![rt0.4-control-posterior-0](sounds/R02/rt0.4-control-posterior-0.svg) | [rt0.4-control-posterior-0.flac](sounds/R02/rt0.4-control-posterior-0.flac) |
+| Posterior draw 2: RT60 point 0.386 s, levels from its Laplace Gaussian | ![rt0.4-control-posterior-1](sounds/R02/rt0.4-control-posterior-1.svg) | [rt0.4-control-posterior-1.flac](sounds/R02/rt0.4-control-posterior-1.flac) |
+
+### Linear decay, matched at the start
+
+| Sound | Band energy | Listen |
+| --- | --- | --- |
+| Stimulus, linear matched start room, RT60 0.4 s (T20 × 3 0.15 s) | ![rt0.4-linear-matched-start-stimulus](sounds/R02/rt0.4-linear-matched-start-stimulus.svg) | [rt0.4-linear-matched-start-stimulus.flac](sounds/R02/rt0.4-linear-matched-start-stimulus.flac) |
+| Best fit in a room of RT60 0.206 s | ![rt0.4-linear-matched-start-fit](sounds/R02/rt0.4-linear-matched-start-fit.svg) | [rt0.4-linear-matched-start-fit.flac](sounds/R02/rt0.4-linear-matched-start-fit.flac) |
+| Best fit: the source alone (dry) | ![rt0.4-linear-matched-start-fit-source](sounds/R02/rt0.4-linear-matched-start-fit-source.svg) | [rt0.4-linear-matched-start-fit-source.flac](sounds/R02/rt0.4-linear-matched-start-fit-source.flac) |
+| Posterior draw 1: RT60 point 0.198 s, levels from its Laplace Gaussian | ![rt0.4-linear-matched-start-posterior-0](sounds/R02/rt0.4-linear-matched-start-posterior-0.svg) | [rt0.4-linear-matched-start-posterior-0.flac](sounds/R02/rt0.4-linear-matched-start-posterior-0.flac) |
+| Posterior draw 2: RT60 point 0.203 s, levels from its Laplace Gaussian | ![rt0.4-linear-matched-start-posterior-1](sounds/R02/rt0.4-linear-matched-start-posterior-1.svg) | [rt0.4-linear-matched-start-posterior-1.flac](sounds/R02/rt0.4-linear-matched-start-posterior-1.flac) |
+
+### Linear decay, matched at the end
+
+| Sound | Band energy | Listen |
+| --- | --- | --- |
+| Stimulus, linear matched end room, RT60 0.4 s (T20 × 3 0.70 s) | ![rt0.4-linear-matched-end-stimulus](sounds/R02/rt0.4-linear-matched-end-stimulus.svg) | [rt0.4-linear-matched-end-stimulus.flac](sounds/R02/rt0.4-linear-matched-end-stimulus.flac) |
+| Best fit in a room of RT60 0.600 s | ![rt0.4-linear-matched-end-fit](sounds/R02/rt0.4-linear-matched-end-fit.svg) | [rt0.4-linear-matched-end-fit.flac](sounds/R02/rt0.4-linear-matched-end-fit.flac) |
+| Best fit: the source alone (dry) | ![rt0.4-linear-matched-end-fit-source](sounds/R02/rt0.4-linear-matched-end-fit-source.svg) | [rt0.4-linear-matched-end-fit-source.flac](sounds/R02/rt0.4-linear-matched-end-fit-source.flac) |
+| Posterior draw 1: RT60 point 0.580 s, levels from its Laplace Gaussian | ![rt0.4-linear-matched-end-posterior-0](sounds/R02/rt0.4-linear-matched-end-posterior-0.svg) | [rt0.4-linear-matched-end-posterior-0.flac](sounds/R02/rt0.4-linear-matched-end-posterior-0.flac) |
+| Posterior draw 2: RT60 point 0.588 s, levels from its Laplace Gaussian | ![rt0.4-linear-matched-end-posterior-1](sounds/R02/rt0.4-linear-matched-end-posterior-1.svg) | [rt0.4-linear-matched-end-posterior-1.flac](sounds/R02/rt0.4-linear-matched-end-posterior-1.flac) |
+
+### Inverted RT60 profile across frequency
+
+| Sound | Band energy | Listen |
+| --- | --- | --- |
+| Stimulus, inverted room, RT60 0.4 s (T20 × 3 0.19 s) | ![rt0.4-inverted-stimulus](sounds/R02/rt0.4-inverted-stimulus.svg) | [rt0.4-inverted-stimulus.flac](sounds/R02/rt0.4-inverted-stimulus.flac) |
+| Best fit in a room of RT60 0.131 s | ![rt0.4-inverted-fit](sounds/R02/rt0.4-inverted-fit.svg) | [rt0.4-inverted-fit.flac](sounds/R02/rt0.4-inverted-fit.flac) |
+| Best fit: the source alone (dry) | ![rt0.4-inverted-fit-source](sounds/R02/rt0.4-inverted-fit-source.svg) | [rt0.4-inverted-fit-source.flac](sounds/R02/rt0.4-inverted-fit-source.flac) |
+| Posterior draw 1: RT60 point 0.121 s, levels from its Laplace Gaussian | ![rt0.4-inverted-posterior-0](sounds/R02/rt0.4-inverted-posterior-0.svg) | [rt0.4-inverted-posterior-0.flac](sounds/R02/rt0.4-inverted-posterior-0.flac) |
+| Posterior draw 2: RT60 point 0.126 s, levels from its Laplace Gaussian | ![rt0.4-inverted-posterior-1](sounds/R02/rt0.4-inverted-posterior-1.svg) | [rt0.4-inverted-posterior-1.flac](sounds/R02/rt0.4-inverted-posterior-1.flac) |
+
+### Time-reversed decay
+
+| Sound | Band energy | Listen |
+| --- | --- | --- |
+| Stimulus, time reversed room, RT60 0.4 s (T20 × 3 0.06 s) | ![rt0.4-time-reversed-stimulus](sounds/R02/rt0.4-time-reversed-stimulus.svg) | [rt0.4-time-reversed-stimulus.flac](sounds/R02/rt0.4-time-reversed-stimulus.flac) |
+| Best fit in a room of RT60 0.779 s (turned down 5.5 dB) | ![rt0.4-time-reversed-fit](sounds/R02/rt0.4-time-reversed-fit.svg) | [rt0.4-time-reversed-fit.flac](sounds/R02/rt0.4-time-reversed-fit.flac) |
+| Best fit: the source alone (dry) (turned down 5.4 dB) | ![rt0.4-time-reversed-fit-source](sounds/R02/rt0.4-time-reversed-fit-source.svg) | [rt0.4-time-reversed-fit-source.flac](sounds/R02/rt0.4-time-reversed-fit-source.flac) |
+| Posterior draw 1: RT60 point 0.771 s, levels from its Laplace Gaussian (turned down 0.4 dB) | ![rt0.4-time-reversed-posterior-0](sounds/R02/rt0.4-time-reversed-posterior-0.svg) | [rt0.4-time-reversed-posterior-0.flac](sounds/R02/rt0.4-time-reversed-posterior-0.flac) |
+| Posterior draw 2: RT60 point 0.776 s, levels from its Laplace Gaussian (turned down 2.4 dB) | ![rt0.4-time-reversed-posterior-1](sounds/R02/rt0.4-time-reversed-posterior-1.svg) | [rt0.4-time-reversed-posterior-1.flac](sounds/R02/rt0.4-time-reversed-posterior-1.flac) |
+
+### Prior draws
+
+The prior is R01's, so its draws are in
+[R01's Listen section](R01-source-and-room.md#prior-draws).
+
+Made by `tools/samples/source_room_samples.py --rt60 0.4 --room <room>
+--out results/sounds/R02` (7 to 12 min per room on one thread of the cloud
+machine) and `tools/samples/listen_tables.py R02`.
+
 ## What it says
 
 - Where the room breaks an assumption, the model's RT60 is biased the same

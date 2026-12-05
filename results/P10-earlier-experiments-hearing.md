@@ -120,6 +120,53 @@ Log odds of two streams over one, variational importance estimate
 | 3 | 13.2 | 13.5 |
 | 6 | 97.2 | 96.0 |
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each picture is BASS's FFT cochleagram (64 channels from 20 to 9423 Hz, 25 ms windows every 10 ms) with each channel floored at the threshold of hearing, the one these fits compare, colored from dark purple at
+the 20 dB floor to yellow at 80 dB (20 dB above a 60 dB component), the
+same on every picture. Every sound is a 16-bit FLAC file (lossless
+compression: the same samples as a WAV file, about a tenth of the size) at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences. On the project website each link has a player.
+
+The stimulus is [P07's](P07-earlier-experiments-sparse.md#listen): f0
+200 Hz with harmonic 2 mistuned by 15% of f0. The hypotheses (**one
+source** and **harmonic plus whistle**) have this page's options: sparse
+spectra, the 30 Hz floor, the threshold of hearing and spectral dominance.
+Each is fitted exactly as on this page (`tools/bass/scene_mistuned_harmonic.py
+--sparse-spectrum --floor 30 --threshold-floor --dominance --steps 15000
+--tolerance 0.5 --variational-steps 2000`, seed 0). Each hypothesis
+reached two modes, and the one with the higher variational log posterior
+is rendered (one source: −10702.2 against −10703.5; harmonic plus whistle:
+−10687.6 against −10699.5). The rerun reproduces
+`data/P10/mistuned/f0-200_h2_p15.txt` to the printed digit: log odds 9.8
+(Laplace) and 14.3 (variational importance), so the model favors harmonic
+plus whistle, as with P07's options alone (16.6). The run took 29 min on
+one thread of the cloud machine.
+
+- **Best fit**: the scene at the posterior mode, rendered; for harmonic plus
+  whistle, each source alone too.
+- **Posterior draws**: two of the variational evidence's 256 importance
+  draws, picked with probability proportional to their weights. The weights' effective sample size was 5.7 for one source and 4.0 for harmonic plus whistle; for each, both picks are the same draw.
+
+Prior draws: the options change the likelihood, not the prior, so they are those of [P07](P07-earlier-experiments-sparse.md#listen)'s hypotheses.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 15% mistuning | ![200-h2-15pct-stimulus](sounds/P10/200-h2-15pct-stimulus.svg) | [200-h2-15pct-stimulus.flac](sounds/P10/200-h2-15pct-stimulus.flac) |
+| Best fit, one source | ![200-h2-15pct-one-fit](sounds/P10/200-h2-15pct-one-fit.svg) | [200-h2-15pct-one-fit.flac](sounds/P10/200-h2-15pct-one-fit.flac) |
+| Posterior draw 1, one source | ![200-h2-15pct-one-posterior-0](sounds/P10/200-h2-15pct-one-posterior-0.svg) | [200-h2-15pct-one-posterior-0.flac](sounds/P10/200-h2-15pct-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![200-h2-15pct-one-posterior-1](sounds/P10/200-h2-15pct-one-posterior-1.svg) | [200-h2-15pct-one-posterior-1.flac](sounds/P10/200-h2-15pct-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![200-h2-15pct-two-fit](sounds/P10/200-h2-15pct-two-fit.svg) | [200-h2-15pct-two-fit.flac](sounds/P10/200-h2-15pct-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![200-h2-15pct-two-fit-h0](sounds/P10/200-h2-15pct-two-fit-h0.svg) | [200-h2-15pct-two-fit-h0.flac](sounds/P10/200-h2-15pct-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![200-h2-15pct-two-fit-w0](sounds/P10/200-h2-15pct-two-fit-w0.svg) | [200-h2-15pct-two-fit-w0.flac](sounds/P10/200-h2-15pct-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![200-h2-15pct-two-posterior-0](sounds/P10/200-h2-15pct-two-posterior-0.svg) | [200-h2-15pct-two-posterior-0.flac](sounds/P10/200-h2-15pct-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![200-h2-15pct-two-posterior-1](sounds/P10/200-h2-15pct-two-posterior-1.svg) | [200-h2-15pct-two-posterior-1.flac](sounds/P10/200-h2-15pct-two-posterior-1.flac) |
+
+Made by `tools/samples/option_mistuned_samples.py --f0 200 --harmonic 2 --percent 15 --sparse-spectrum --floor 30 --threshold-floor --dominance` and `tools/samples/listen_tables.py P10` for the table; the files and manifest are in [`sounds/P10/`](sounds/P10/).
+
 ## What it says
 
 - **ABA and two notes are unchanged** (within 4). ABA's tones are at 1000

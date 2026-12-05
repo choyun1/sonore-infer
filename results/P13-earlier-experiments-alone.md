@@ -108,6 +108,50 @@ structure prior, as P10 (`data/P13/threshold/aba/`):
 | 3 | 13.2 | 13.5 | 12.1 |
 | 6 | 97.2 | 96.0 | 96.7 |
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each picture is BASS's FFT cochleagram (64 channels from 20 to 9423 Hz, 25 ms windows every 10 ms) with each channel floored at the threshold of hearing, the one these fits compare, colored from dark purple at
+the 20 dB floor to yellow at 80 dB (20 dB above a 60 dB component), the
+same on every picture. Every sound is a 16-bit FLAC file (lossless
+compression: the same samples as a WAV file, about a tenth of the size) at
+20 kHz at one fixed gain for all files, so loudness differences are the
+model's level differences. On the project website each link has a player.
+
+The stimulus is f0 100 Hz with harmonic 1 mistuned by 10% of f0, where the
+threshold of hearing alone moves the Laplace log odds by 10.2 (−26.4 in
+the baseline, −16.2 with it). The hypotheses (**one source** and **harmonic
+plus whistle**) have the threshold of hearing alone, with the paper's
+87.5 Hz floor and dense spectra, as on this page. Each is fitted exactly
+as here (`tools/bass/scene_mistuned_harmonic.py --threshold-floor
+--paper-floor --steps 15000 --tolerance 0.5 --variational-steps 2000`,
+seed 0), and the rerun reproduces
+`data/P13/threshold/mistuned/f0-100_h1_p10.txt` to the printed digit: log
+odds −16.2 (Laplace) and −16.0 (variational importance), so the model
+favors one source. The run took 8 min on one thread of the cloud machine.
+
+- **Best fit**: the scene at the posterior mode, rendered; for harmonic plus
+  whistle, each source alone too.
+- **Posterior draws**: two of the variational evidence's 256 importance
+  draws, picked with probability proportional to their weights. The weights' effective sample size was 1.1 for one source and 1.7 for harmonic plus whistle; for each, both picks are the same draw.
+
+Prior draws are on [A05](A05-full-model.md#listen): the threshold changes the likelihood, not the prior (A05's draws use the 30 Hz floor, this page's fits 87.5 Hz).
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 10% mistuning | ![100-h1-10pct-stimulus](sounds/P13/100-h1-10pct-stimulus.svg) | [100-h1-10pct-stimulus.flac](sounds/P13/100-h1-10pct-stimulus.flac) |
+| Best fit, one source | ![100-h1-10pct-one-fit](sounds/P13/100-h1-10pct-one-fit.svg) | [100-h1-10pct-one-fit.flac](sounds/P13/100-h1-10pct-one-fit.flac) |
+| Posterior draw 1, one source | ![100-h1-10pct-one-posterior-0](sounds/P13/100-h1-10pct-one-posterior-0.svg) | [100-h1-10pct-one-posterior-0.flac](sounds/P13/100-h1-10pct-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![100-h1-10pct-one-posterior-1](sounds/P13/100-h1-10pct-one-posterior-1.svg) | [100-h1-10pct-one-posterior-1.flac](sounds/P13/100-h1-10pct-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![100-h1-10pct-two-fit](sounds/P13/100-h1-10pct-two-fit.svg) | [100-h1-10pct-two-fit.flac](sounds/P13/100-h1-10pct-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![100-h1-10pct-two-fit-h0](sounds/P13/100-h1-10pct-two-fit-h0.svg) | [100-h1-10pct-two-fit-h0.flac](sounds/P13/100-h1-10pct-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![100-h1-10pct-two-fit-w0](sounds/P13/100-h1-10pct-two-fit-w0.svg) | [100-h1-10pct-two-fit-w0.flac](sounds/P13/100-h1-10pct-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![100-h1-10pct-two-posterior-0](sounds/P13/100-h1-10pct-two-posterior-0.svg) | [100-h1-10pct-two-posterior-0.flac](sounds/P13/100-h1-10pct-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![100-h1-10pct-two-posterior-1](sounds/P13/100-h1-10pct-two-posterior-1.svg) | [100-h1-10pct-two-posterior-1.flac](sounds/P13/100-h1-10pct-two-posterior-1.flac) |
+
+Made by `tools/samples/option_mistuned_samples.py --f0 100 --harmonic 1 --percent 10 --threshold-floor --paper-floor` and `tools/samples/listen_tables.py P13` for the table; the files and manifest are in [`sounds/P13/`](sounds/P13/).
+
 ## What it says
 
 - **The 30 Hz floor changes nothing.** Every fit reaches the same mode as

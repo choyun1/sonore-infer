@@ -1,0 +1,2 @@
+# bm-alone-one: log posterior -30651.56 (structure -13.02), 224 s
+bm-alone-one-fit	online fit at the end of the test alone, one	0.0

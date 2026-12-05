@@ -1,0 +1,2 @@
+# 8st-one: log posterior -62807.67 (structure -15.46), 344 s
+8st-one-fit	online fit at the end of the sound, 8 st, one	0.0

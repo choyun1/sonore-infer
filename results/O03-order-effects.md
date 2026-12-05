@@ -414,6 +414,99 @@ started from a remote session, were stopped by the machine after 4
 minutes and 2 hours, with no error; these were started from Cho's own
 terminal.
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 85 dB (20 dB above Beauvois & Meddis's 65 dB tones),
+the same on every picture, and shows the whole sound, so the pictures of
+long stimuli are compressed in time. Every sound is a 16-bit FLAC file
+(lossless compression: the same samples as a WAV file, about a tenth of
+the size) at 20 kHz at one fixed gain for all files, so loudness
+differences are the model's level differences; the 65 dB tones peak 35 dB
+below full scale and Cusack et al.'s 55 dB tones 45 dB below. On the
+project website each link has a player.
+
+### Stimuli
+
+Beauvois & Meddis: the 10 s inducer of A tones, 0, 2 or 8 s of silence,
+then the 1.44 s ABAB test (A 1000 Hz, B 1420 Hz, 40 ms tones every 90 ms).
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Inducer, 0 s of silence, test | ![bm-0s-stimulus](sounds/O03/bm-0s-stimulus.svg) | [bm-0s-stimulus.flac](sounds/O03/bm-0s-stimulus.flac) |
+| Inducer, 2 s of silence, test | ![bm-2s-stimulus](sounds/O03/bm-2s-stimulus.svg) | [bm-2s-stimulus.flac](sounds/O03/bm-2s-stimulus.flac) |
+| Inducer, 8 s of silence, test | ![bm-8s-stimulus](sounds/O03/bm-8s-stimulus.svg) | [bm-8s-stimulus.flac](sounds/O03/bm-8s-stimulus.flac) |
+
+Cusack et al.: a 10 s ABA– sequence (A 400 Hz, 125 ms tones, 500 ms
+triplets), a silence, then the first 4 s of another, as run on this page.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| 4 semitones, 1 s of silence | ![cusack-4st-1s-stimulus](sounds/O03/cusack-4st-1s-stimulus.svg) | [cusack-4st-1s-stimulus.flac](sounds/O03/cusack-4st-1s-stimulus.flac) |
+| 6 semitones, 1 s of silence | ![cusack-6st-1s-stimulus](sounds/O03/cusack-6st-1s-stimulus.svg) | [cusack-6st-1s-stimulus.flac](sounds/O03/cusack-6st-1s-stimulus.flac) |
+| 6 semitones, 5 s of silence | ![cusack-6st-5s-stimulus](sounds/O03/cusack-6st-5s-stimulus.svg) | [cusack-6st-5s-stimulus.flac](sounds/O03/cusack-6st-5s-stimulus.flac) |
+
+### Online fits, the test alone
+
+Only the test alone is fitted here: the other stimuli took 6 to 23 hours
+per run on Cho's PC (see [Cost](#cost)), which is too long to repeat for sound
+samples. The two hypotheses (**one stream**: one whistle source with all
+16 tones as its events; **two streams**: one whistle with the 8 A tones,
+wA, and one with the 8 B tones, wB) run online exactly as
+`tools/online/online_reset.py bm --silence none` runs them (100 ms
+windows, lag 1 s, at most 2000 Adam steps per window, patience 50, evidence
+every 0.5 s, past summarized), and the scene at the last window is
+rendered, with each stream alone for two streams. The rerun's log odds of
+two streams over one at the end, without the structure prior, are 143.15,
+against 143.07 in `data/O03/bm_alone.txt` (the `full_sum` column; the
+table above gives 110.1, the same sum less its first 0.5 s, 32.99). The
+model favors two streams, where listeners heard one. The one-stream run
+took 4 min and the two-stream run under 1 min on one thread of the cloud
+machine.
+
+There are **no posterior draws** here (decision V4 cannot apply): the
+online run's evidence is a Laplace estimate made window by window for the
+log odds only, and it keeps no importance draws to pick from.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, the test alone | ![bm-alone-stimulus](sounds/O03/bm-alone-stimulus.svg) | [bm-alone-stimulus.flac](sounds/O03/bm-alone-stimulus.flac) |
+| One stream | ![bm-alone-one-fit](sounds/O03/bm-alone-one-fit.svg) | [bm-alone-one-fit.flac](sounds/O03/bm-alone-one-fit.flac) |
+| Two streams | ![bm-alone-two-fit](sounds/O03/bm-alone-two-fit.svg) | [bm-alone-two-fit.flac](sounds/O03/bm-alone-two-fit.flac) |
+| Two streams: the A stream (wA) alone | ![bm-alone-two-fit-wA](sounds/O03/bm-alone-two-fit-wA.svg) | [bm-alone-two-fit-wA.flac](sounds/O03/bm-alone-two-fit-wA.flac) |
+| Two streams: the B stream (wB) alone | ![bm-alone-two-fit-wB](sounds/O03/bm-alone-two-fit-wB.svg) | [bm-alone-two-fit-wB.flac](sounds/O03/bm-alone-two-fit-wB.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis, with the sources of
+the test alone (one whistle with 16 events; two whistles with 8 events
+each), seeds 0 to 11, not chosen; all could be rendered. Of the three
+written as sounds, two-stream seed 2 was turned down by 12.2 dB to avoid
+clipping.
+
+One stream:
+
+![prior draws, one stream](sounds/O03/prior-one-sheet.svg)
+
+Two streams:
+
+![prior draws, two streams](sounds/O03/prior-two-sheet.svg)
+
+| Prior draw | One stream | Two streams |
+| --- | --- | --- |
+| Seed 0 | [prior-one-0.flac](sounds/O03/prior-one-0.flac) | [prior-two-0.flac](sounds/O03/prior-two-0.flac) |
+| Seed 1 | [prior-one-1.flac](sounds/O03/prior-one-1.flac) | [prior-two-1.flac](sounds/O03/prior-two-1.flac) |
+| Seed 2 | [prior-one-2.flac](sounds/O03/prior-one-2.flac) | [prior-two-2.flac](sounds/O03/prior-two-2.flac) (turned down 12.2 dB) |
+
+Made by `tools/samples/order_samples.py` (`--stimuli`, `--priors`, then
+`--hypothesis one` and `two`) and `tools/samples/listen_tables.py O03` for
+the tables. 0.8 MB in all.
+
 ## Against design §3
 
 | §3 expected | Measured |

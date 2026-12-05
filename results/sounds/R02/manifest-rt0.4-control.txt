@@ -1,0 +1,7 @@
+rt0.4-control-stimulus	stimulus, control room, RT60 0.4 s (T20 x 3 0.41 s)	0.0
+# rt0.4-control: RT60 5/50/95% 0.379 0.391 0.403 s, 36 RT60 points, 672 s; picture scale -10 to 55 dB (stimulus peak 57.6 dB)
+# rt0.4-control: best point RT60 0.391 s (mass 0.16), band correlation 8.5 ERB, time correlation 217 ms, sd 13.6 dB (truth 8.78, 154, 14.1)
+rt0.4-control-fit	best fit in a room of RT60 0.391 s	0.0
+rt0.4-control-fit-source	best fit: the source alone (dry)	0.0
+rt0.4-control-posterior-0	posterior draw 0: RT60 point 0.381 s, levels from its Laplace Gaussian	0.0
+rt0.4-control-posterior-1	posterior draw 1: RT60 point 0.386 s, levels from its Laplace Gaussian	0.0

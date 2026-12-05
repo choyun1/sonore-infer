@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 154" width="464" height="308" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<image x="34" y="4" width="192" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAIAAADTQmMRAAACIUlEQVR42u3XW0sbQRTA8fTFD2Er6GZ3k2itVVvqXYSwFgp9iDaKTyK2iLUqoqiI1012k8yesaWUKqWoqHipFvqB+l08sw1iqOctOeZh4M8ScjLhl8kSJpHko+GqKqJBGqRBGqRBGqRBGqRBGqRBGqRBGqRBGlQ5UM2oUz/nPP7I15MZp36eBPUns51p0Z3iqyslOkYCp3b6flBiVRq7YAB3A/3u/aBoALFfO7Er1uxzN/lygwAJiF9vx39vcYYm8h6K5sMd4s2+pEGmD/aFyx8JsrIPATrLkCDbBes0wx8N2gbrJMvdcZYExTYljrk78khQfF2aBz5/JCixJs1Dj7ufORq0KqM/8uzRoMZlBOW428+ToKYliWPmjO8FGrQgja8Bd98ECXo6L6N7BebQRIKaZ2XDZ+DuCw16NiMNCcw17AIJapmGB7iHgAY9nwI8o/FHgtomwcpwZ+Zp0IvxwAiAOTwVkqBXY0HJ/4Eg3NJCeP23vgJTPBWSoM53wsypPcSr5QEej+JrsmlRNq7I2IZU2+uXf4qnQhLUNSzQa3rhGhfwjXAB/lriSlyvjm8VmOKI3qG0wAXqo4Qr8WPhYntHXdUNGL5j2aeII0Ed6aC4njE889Bf2ZBIrEh8BWfNczSo902u9QO0vS9t8r9nyjptnyi9h5y6T7fhn/6et4W+175qEPNUjld8MOgXR2WcOl53Stw1RBSzmor8+dtaVd0Aa3+pnRbqZOoAAAAASUVORK5CYII="/>
+<line x1="31" x2="34" y1="121.4" y2="121.4"/>
+<text x="29" y="123.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="105.0" y2="105.0"/>
+<text x="29" y="107.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="76.0" y2="76.0"/>
+<text x="29" y="78.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="42.7" y2="42.7"/>
+<text x="29" y="45.2" text-anchor="end">3k</text>
+<text x="4" y="68.0" transform="rotate(-90 4 68.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="132" y2="135"/>
+<text x="34.0" y="142" text-anchor="middle">0.0</text>
+<line x1="73.0" x2="73.0" y1="132" y2="135"/>
+<text x="73.0" y="142" text-anchor="middle">0.1</text>
+<line x1="112.0" x2="112.0" y1="132" y2="135"/>
+<text x="112.0" y="142" text-anchor="middle">0.2</text>
+<line x1="151.0" x2="151.0" y1="132" y2="135"/>
+<text x="151.0" y="142" text-anchor="middle">0.3</text>
+<line x1="189.9" x2="189.9" y1="132" y2="135"/>
+<text x="189.9" y="142" text-anchor="middle">0.4</text>
+<text x="226" y="151" text-anchor="end">s</text>
+</svg>

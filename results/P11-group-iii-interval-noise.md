@@ -89,6 +89,16 @@ step, and the 9-step point is 2.5 above the 8-step point. Presentations
 from one listener are not independent and Fig. 3 is read by eye, so these
 overstate the certainty. Group I has no dip: 0.990, 0.990, 0.900, 0.750.
 
+## Listen
+
+This page adds noise on the heard interval after the scene model; it runs
+no new fits, so it has no sounds of its own. The pairs are Shepard's
+([P03's Listen section](P03-shepard-pairs.md#listen) has pair 1 to 2 with
+its fits and the prior draws), and the model's log odds L come from
+[P09](P09-shepard-listener-noise.md)'s runs with the hearing threshold and
+spectral dominance, whose fits of pair 4 to 7 are in
+[P09's Listen section](P09-shepard-listener-noise.md#listen).
+
 ## What it says
 
 - **Noise on the interval describes Group III best, with one parameter

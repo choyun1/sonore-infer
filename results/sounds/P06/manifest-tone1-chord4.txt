@@ -1,0 +1,7 @@
+# tone1-chord4 start 2: structure -11.76, log joint at mode -5121.5, Laplace -4492.3, ELBO -4524.7, variational importance -inf, 2544 s
+tone1-chord4-fit	best fit, tone 1, chord×4@32.7/38.9/46.3/55.0	0.0
+tone1-chord4-fit-h0	best fit, tone 1, chord×4@32.7/38.9/46.3/55.0: h0 alone	0.0
+tone1-chord4-fit-h1	best fit, tone 1, chord×4@32.7/38.9/46.3/55.0: h1 alone	0.0
+tone1-chord4-fit-h2	best fit, tone 1, chord×4@32.7/38.9/46.3/55.0: h2 alone	0.0
+tone1-chord4-fit-h3	best fit, tone 1, chord×4@32.7/38.9/46.3/55.0: h3 alone	0.0
+# tone1-chord4: posterior draws picked from 256 variational importance draws, effective sample size 0.0, 0 distinct
