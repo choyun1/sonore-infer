@@ -63,6 +63,141 @@ the kernel fixed (`data/C01/thresholds.txt`).
 
 *Log odds of two sources over one, variational importance estimate, from [`data/C01/`](data/C01/), [`data/A07/`](data/A07/) and [`data/B02/`](data/B02/).*
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7): BASS's FFT cochleagram (64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), colored from dark purple at the 20 dB
+floor to yellow at 80 dB, the same on every picture; 16-bit FLAC files
+at 20 kHz at one fixed gain, so loudness differences are the model's level
+differences. On the project website each link has a player.
+
+The stimuli are this page's two cases, at the points
+[A07](A07-variational-evidence.md#listen) and [B04](B04-two-notes-seeds.md#listen)
+show with fixed kernels, so each pair of pages can be compared on the same
+sounds: 100 Hz with harmonic 1 mistuned by 0, 20 and 30% of f0, and the
+octave with the upper note 0 and 240 ms late. Every source here also infers
+its Gaussian processes' sigma and lengthscale, with the paper's priors, so
+a fit can make its f0, frequency and level trajectories smoother or
+rougher than the fixed medians allow. Each is fitted as on this page (300
+Adam steps, variational evidence with 2000 steps, seed 0; one note started
+at 200 Hz), with `--infer-kernel`. **Posterior draws** are two of the
+variational evidence's 256 importance draws, picked with probability
+proportional to their weights; the weights' effective sample size (1 /
+Σ w²) was 1.1 to 23.7, so the two picks are often the same draw.
+
+Refit against `data/C01/`: the mistuned harmonic's Laplace log odds match
+(−21.5, −11.0 and 8.3 against −21.4, −11.0 and 8.3) and its variational log
+odds are within 2.8 (−17.4, −8.1 and 9.2 against −18.6, −5.3 and 11.6). At
+the octave, 0 ms gives variational −44.5 against −44.2 (Laplace −63.0
+against −60.4). At 240 ms the variational estimate is −30.2 against −23.5,
+the same sign, but the Laplace estimate is +64.0 against −41.8: this run's
+two-note fit ended at a point whose Laplace estimate is 106 higher and
+whose importance estimate fails (−∞), so the Laplace value is not a valid
+evidence estimate there, as at several of this page's own points (its
+importance column for this stimulus reads +5605.5). The variational
+estimate, the page's main one, favors one note in both runs. All numbers
+are in the manifests in [`sounds/C01/`](sounds/C01/).
+
+### 100 Hz, harmonic 1 mistuned by 0% (in tune)
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 0% mistuning | ![100-h1-0pct-stimulus](sounds/C01/100-h1-0pct-stimulus.svg) | [100-h1-0pct-stimulus.flac](sounds/C01/100-h1-0pct-stimulus.flac) |
+| Best fit, one source | ![100-h1-0pct-one-fit](sounds/C01/100-h1-0pct-one-fit.svg) | [100-h1-0pct-one-fit.flac](sounds/C01/100-h1-0pct-one-fit.flac) |
+| Posterior draw 1, one source | ![100-h1-0pct-one-posterior-0](sounds/C01/100-h1-0pct-one-posterior-0.svg) | [100-h1-0pct-one-posterior-0.flac](sounds/C01/100-h1-0pct-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![100-h1-0pct-one-posterior-1](sounds/C01/100-h1-0pct-one-posterior-1.svg) | [100-h1-0pct-one-posterior-1.flac](sounds/C01/100-h1-0pct-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![100-h1-0pct-two-fit](sounds/C01/100-h1-0pct-two-fit.svg) | [100-h1-0pct-two-fit.flac](sounds/C01/100-h1-0pct-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![100-h1-0pct-two-fit-h0](sounds/C01/100-h1-0pct-two-fit-h0.svg) | [100-h1-0pct-two-fit-h0.flac](sounds/C01/100-h1-0pct-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![100-h1-0pct-two-fit-w0](sounds/C01/100-h1-0pct-two-fit-w0.svg) | [100-h1-0pct-two-fit-w0.flac](sounds/C01/100-h1-0pct-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![100-h1-0pct-two-posterior-0](sounds/C01/100-h1-0pct-two-posterior-0.svg) | [100-h1-0pct-two-posterior-0.flac](sounds/C01/100-h1-0pct-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![100-h1-0pct-two-posterior-1](sounds/C01/100-h1-0pct-two-posterior-1.svg) | [100-h1-0pct-two-posterior-1.flac](sounds/C01/100-h1-0pct-two-posterior-1.flac) |
+
+### 100 Hz, harmonic 1 mistuned by 20% of f0
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 20% mistuning | ![100-h1-20pct-stimulus](sounds/C01/100-h1-20pct-stimulus.svg) | [100-h1-20pct-stimulus.flac](sounds/C01/100-h1-20pct-stimulus.flac) |
+| Best fit, one source | ![100-h1-20pct-one-fit](sounds/C01/100-h1-20pct-one-fit.svg) | [100-h1-20pct-one-fit.flac](sounds/C01/100-h1-20pct-one-fit.flac) |
+| Posterior draw 1, one source | ![100-h1-20pct-one-posterior-0](sounds/C01/100-h1-20pct-one-posterior-0.svg) | [100-h1-20pct-one-posterior-0.flac](sounds/C01/100-h1-20pct-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![100-h1-20pct-one-posterior-1](sounds/C01/100-h1-20pct-one-posterior-1.svg) | [100-h1-20pct-one-posterior-1.flac](sounds/C01/100-h1-20pct-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![100-h1-20pct-two-fit](sounds/C01/100-h1-20pct-two-fit.svg) | [100-h1-20pct-two-fit.flac](sounds/C01/100-h1-20pct-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![100-h1-20pct-two-fit-h0](sounds/C01/100-h1-20pct-two-fit-h0.svg) | [100-h1-20pct-two-fit-h0.flac](sounds/C01/100-h1-20pct-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![100-h1-20pct-two-fit-w0](sounds/C01/100-h1-20pct-two-fit-w0.svg) | [100-h1-20pct-two-fit-w0.flac](sounds/C01/100-h1-20pct-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![100-h1-20pct-two-posterior-0](sounds/C01/100-h1-20pct-two-posterior-0.svg) | [100-h1-20pct-two-posterior-0.flac](sounds/C01/100-h1-20pct-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![100-h1-20pct-two-posterior-1](sounds/C01/100-h1-20pct-two-posterior-1.svg) | [100-h1-20pct-two-posterior-1.flac](sounds/C01/100-h1-20pct-two-posterior-1.flac) |
+
+### 100 Hz, harmonic 1 mistuned by 30% of f0
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, 30% mistuning | ![100-h1-30pct-stimulus](sounds/C01/100-h1-30pct-stimulus.svg) | [100-h1-30pct-stimulus.flac](sounds/C01/100-h1-30pct-stimulus.flac) |
+| Best fit, one source | ![100-h1-30pct-one-fit](sounds/C01/100-h1-30pct-one-fit.svg) | [100-h1-30pct-one-fit.flac](sounds/C01/100-h1-30pct-one-fit.flac) |
+| Posterior draw 1, one source | ![100-h1-30pct-one-posterior-0](sounds/C01/100-h1-30pct-one-posterior-0.svg) | [100-h1-30pct-one-posterior-0.flac](sounds/C01/100-h1-30pct-one-posterior-0.flac) |
+| Posterior draw 2, one source | ![100-h1-30pct-one-posterior-1](sounds/C01/100-h1-30pct-one-posterior-1.svg) | [100-h1-30pct-one-posterior-1.flac](sounds/C01/100-h1-30pct-one-posterior-1.flac) |
+| Best fit, harmonic plus whistle | ![100-h1-30pct-two-fit](sounds/C01/100-h1-30pct-two-fit.svg) | [100-h1-30pct-two-fit.flac](sounds/C01/100-h1-30pct-two-fit.flac) |
+| Best fit, harmonic plus whistle: the harmonic source alone | ![100-h1-30pct-two-fit-h0](sounds/C01/100-h1-30pct-two-fit-h0.svg) | [100-h1-30pct-two-fit-h0.flac](sounds/C01/100-h1-30pct-two-fit-h0.flac) |
+| Best fit, harmonic plus whistle: the whistle alone | ![100-h1-30pct-two-fit-w0](sounds/C01/100-h1-30pct-two-fit-w0.svg) | [100-h1-30pct-two-fit-w0.flac](sounds/C01/100-h1-30pct-two-fit-w0.flac) |
+| Posterior draw 1, harmonic plus whistle | ![100-h1-30pct-two-posterior-0](sounds/C01/100-h1-30pct-two-posterior-0.svg) | [100-h1-30pct-two-posterior-0.flac](sounds/C01/100-h1-30pct-two-posterior-0.flac) |
+| Posterior draw 2, harmonic plus whistle | ![100-h1-30pct-two-posterior-1](sounds/C01/100-h1-30pct-two-posterior-1.svg) | [100-h1-30pct-two-posterior-1.flac](sounds/C01/100-h1-30pct-two-posterior-1.flac) |
+
+### Octave, both notes together (0 ms)
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave, upper note 0 ms late | ![octave-0-stimulus](sounds/C01/octave-0-stimulus.svg) | [octave-0-stimulus.flac](sounds/C01/octave-0-stimulus.flac) |
+| Best fit, one note | ![octave-0-one200-fit](sounds/C01/octave-0-one200-fit.svg) | [octave-0-one200-fit.flac](sounds/C01/octave-0-one200-fit.flac) |
+| Posterior draw 1, one note | ![octave-0-one200-posterior-0](sounds/C01/octave-0-one200-posterior-0.svg) | [octave-0-one200-posterior-0.flac](sounds/C01/octave-0-one200-posterior-0.flac) |
+| Posterior draw 2, one note | ![octave-0-one200-posterior-1](sounds/C01/octave-0-one200-posterior-1.svg) | [octave-0-one200-posterior-1.flac](sounds/C01/octave-0-one200-posterior-1.flac) |
+| Best fit, two notes | ![octave-0-two-fit](sounds/C01/octave-0-two-fit.svg) | [octave-0-two-fit.flac](sounds/C01/octave-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-0-two-fit-h0](sounds/C01/octave-0-two-fit-h0.svg) | [octave-0-two-fit-h0.flac](sounds/C01/octave-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-0-two-fit-h1](sounds/C01/octave-0-two-fit-h1.svg) | [octave-0-two-fit-h1.flac](sounds/C01/octave-0-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-0-two-posterior-0](sounds/C01/octave-0-two-posterior-0.svg) | [octave-0-two-posterior-0.flac](sounds/C01/octave-0-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![octave-0-two-posterior-1](sounds/C01/octave-0-two-posterior-1.svg) | [octave-0-two-posterior-1.flac](sounds/C01/octave-0-two-posterior-1.flac) |
+
+### Octave, upper note 240 ms late
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave, upper note 240 ms late | ![octave-240-stimulus](sounds/C01/octave-240-stimulus.svg) | [octave-240-stimulus.flac](sounds/C01/octave-240-stimulus.flac) |
+| Best fit, one note | ![octave-240-one200-fit](sounds/C01/octave-240-one200-fit.svg) | [octave-240-one200-fit.flac](sounds/C01/octave-240-one200-fit.flac) |
+| Posterior draw 1, one note | ![octave-240-one200-posterior-0](sounds/C01/octave-240-one200-posterior-0.svg) | [octave-240-one200-posterior-0.flac](sounds/C01/octave-240-one200-posterior-0.flac) |
+| Posterior draw 2, one note | ![octave-240-one200-posterior-1](sounds/C01/octave-240-one200-posterior-1.svg) | [octave-240-one200-posterior-1.flac](sounds/C01/octave-240-one200-posterior-1.flac) |
+| Best fit, two notes | ![octave-240-two-fit](sounds/C01/octave-240-two-fit.svg) | [octave-240-two-fit.flac](sounds/C01/octave-240-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-240-two-fit-h0](sounds/C01/octave-240-two-fit-h0.svg) | [octave-240-two-fit-h0.flac](sounds/C01/octave-240-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-240-two-fit-h1](sounds/C01/octave-240-two-fit-h1.svg) | [octave-240-two-fit-h1.flac](sounds/C01/octave-240-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-240-two-posterior-0](sounds/C01/octave-240-two-posterior-0.svg) | [octave-240-two-posterior-0.flac](sounds/C01/octave-240-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![octave-240-two-posterior-1](sounds/C01/octave-240-two-posterior-1.svg) | [octave-240-two-posterior-1.flac](sounds/C01/octave-240-two-posterior-1.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each mistuned-harmonic hypothesis,
+with sigma and lengthscale drawn too (100 Hz, 12 harmonics), seeds 0 to 11,
+none chosen; all could be rendered. Harmonic plus whistle seed 0 was
+turned down 6.0 dB to fit full scale. The octave hypotheses use the same
+source priors (with 200 Hz starts) and are not drawn again.
+
+One source:
+
+![prior draws, one source](sounds/C01/prior-one-sheet.svg)
+
+Harmonic plus whistle:
+
+![prior draws, harmonic plus whistle](sounds/C01/prior-two-sheet.svg)
+
+| Prior draw | One source | Harmonic plus whistle |
+| --- | --- | --- |
+| Seed 0 | [prior-one-0.flac](sounds/C01/prior-one-0.flac) | [prior-two-0.flac](sounds/C01/prior-two-0.flac) (turned down 6.0 dB) |
+| Seed 1 | [prior-one-1.flac](sounds/C01/prior-one-1.flac) | [prior-two-1.flac](sounds/C01/prior-two-1.flac) |
+| Seed 2 | [prior-one-2.flac](sounds/C01/prior-one-2.flac) | [prior-two-2.flac](sounds/C01/prior-two-2.flac) |
+
+Made by `tools/samples/mistuned_harmonic_samples.py --f0 100 --percents 0
+20 30 --variational-steps 2000 --infer-kernel --out results/sounds/C01`,
+`tools/samples/two_notes_samples.py --infer-kernel --out
+results/sounds/C01` (`--stimulus octave-0`, `octave-240`; 6 to 9 min per
+hypothesis) and `tools/samples/listen_tables.py C01`.
+
 ## What it says
 
 - Inferring sigma and lengthscale does not close the 100 Hz h1 gap.

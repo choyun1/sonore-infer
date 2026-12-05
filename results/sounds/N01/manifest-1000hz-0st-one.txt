@@ -1,0 +1,6 @@
+1000hz-0st-stimulus	stimulus, 0 st, 80 ms	0.0
+# 1000hz-0st one: fit steps 1166, laplace -63635.1, variational -63624.8, structure -11.34, log posterior (variational) -63636.1, 1086 s
+1000hz-0st-one-fit	best fit, one	0.0
+# 1000hz-0st one: posterior draws picked from 256 variational importance draws, effective sample size 2.2, 2 distinct
+1000hz-0st-one-posterior-0	posterior draw 0, one	0.0
+1000hz-0st-one-posterior-1	posterior draw 1, one	0.0

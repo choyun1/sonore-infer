@@ -1,0 +1,7 @@
+# 1000hz-6st two: fit steps 1221, laplace -63665.4, variational -63652.1, structure -11.31, log posterior (variational) -63663.4, 1709 s
+1000hz-6st-two-fit	best fit, two	0.0
+1000hz-6st-two-fit-w0	best fit, two: w0 alone	0.0
+1000hz-6st-two-fit-w1	best fit, two: w1 alone	0.0
+# 1000hz-6st two: posterior draws picked from 256 variational importance draws, effective sample size 4.0, 2 distinct
+1000hz-6st-two-posterior-0	posterior draw 0, two	0.0
+1000hz-6st-two-posterior-1	posterior draw 1, two	0.0
