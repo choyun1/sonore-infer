@@ -643,6 +643,7 @@ corpus (license to check), and annotated fixed-site soundscapes (G9).
 3. The event detector (G5 (B)), its settings fixed, checked against
    LibriSpeech's word and phone timings and URMP's or MAESTRO's note
    times.
+   LibriSpeech check done 2026-12-05: [corpora/detector-check.md](https://github.com/choyun1/sonore-infer/blob/main/corpora/detector-check.md).
 4. Fits and held-out comparison of forms (G7), per corpus, with
    bootstraps. A results page, its ID to be assigned.
 5. Closed-form checks of results 5 and 9 with each corpus's prior,
