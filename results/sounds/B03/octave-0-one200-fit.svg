@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 154" width="464" height="308" font-family="sans-serif" font-size="7">
+<style>text{fill:#333}line{stroke:#333}@media (prefers-color-scheme: dark){text{fill:#ccc}line{stroke:#ccc}}</style>
+<image x="34" y="4" width="192" height="128" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAIAAADTQmMRAAADKElEQVR42u2Y2U8TURSH8cE3fVUffIAuU2ihLGVrgdo2XaImrijRBCJqEAQRgbaWrft0mbmjMSoobiyCCwIGhQj+cZ5pqYLMKSjtjTGTfJmXOZP75fzuMjMF9gPN/xQFspAsJAvJQrKQLCQLyUKykCz0R0LO4z3OY125ozMrYo3jSAcq5KgcaToVN7vY/eLcjS3FJxys/WCLtJD+jsAEiWZMoEzTyZi0kHqaNX8bbFjzUKNxzV3zxVfiE6SFmLmI43ufdb3fuj6QxpJPUkP0gxPEgnRoNgpCto17to1+akCfIDVEaCZqF4VyM1Kq09uQLDOueotHECHVi3jVynDZ8hhFRksWAyX3MaGXMWhg/aqXGtCe8s8jOjcipHyegNvaJT81dEt+zUIQF5qM1371GVaGaAJOugFESPGY0yyEmPdhqsxFynoxoScctLF4MZADPmVlSyU46XsQoaJHPDMfht1oGzO5YBZnOqrvxSe1MTXz09BZZaXLY3CGIss+QWArUk4kleNUmEjxLFHRiRwdCkKYd2FmPiIyl2fmN1FPsYbriJAySdRvI9nyzgOq17Hqa7y0kMYvFD0kYnA/ieeCRDYglup2RAhsNB9DzAd6wHCQCRpZ0QNRiDIghEYGpy50WBMQaKJmSd1VREjrFsR5Hc0QyQPRHbDEdJFDJnVAUL1hVVOseKXDFAtbUePZJBLZkKAYTyqe7gduz2w+Aiup8UxCWqiii2i9Qnk3Qbm9g+79Au8eDeeQyOAebEVaTwZ3jvBkA0Y0NSNCMMXEXF/HaKKcTBgvI0LKRGofWgjSBF4/jJcQISZEfrm/ogSc9g0XEKHSPgE+kXSDVBG/7U/HpYWgdXVXeIslnMb6t1h2Yk0T+R1bpL6Fhysi1MwZ2gk0MBvnuV0K9oYpQ00bbzMFpYXABiKD7TGX+DIgBbDyHYZRaaHKDgJnmZJPwVGBJ0yQOPXD0kJVNwmsfEoqGeAAdRV7pYVqW3mIjDIQmbOwT1oIJiy8vNW08jSpukGcR29JC1nNIXut38W46aHxmF0xx6FWaSGXetBxuI3yj2ln4V35T74s9F8L/QBEFTG2b9aheQAAAABJRU5ErkJggg=="/>
+<line x1="31" x2="34" y1="121.4" y2="121.4"/>
+<text x="29" y="123.9" text-anchor="end">100</text>
+<line x1="31" x2="34" y1="105.0" y2="105.0"/>
+<text x="29" y="107.5" text-anchor="end">300</text>
+<line x1="31" x2="34" y1="76.0" y2="76.0"/>
+<text x="29" y="78.5" text-anchor="end">1k</text>
+<line x1="31" x2="34" y1="42.7" y2="42.7"/>
+<text x="29" y="45.2" text-anchor="end">3k</text>
+<text x="4" y="68.0" transform="rotate(-90 4 68.0)" text-anchor="middle" dominant-baseline="hanging">Hz</text>
+<line x1="34.0" x2="34.0" y1="132" y2="135"/>
+<text x="34.0" y="142" text-anchor="middle">0.0</text>
+<line x1="73.0" x2="73.0" y1="132" y2="135"/>
+<text x="73.0" y="142" text-anchor="middle">0.1</text>
+<line x1="112.0" x2="112.0" y1="132" y2="135"/>
+<text x="112.0" y="142" text-anchor="middle">0.2</text>
+<line x1="151.0" x2="151.0" y1="132" y2="135"/>
+<text x="151.0" y="142" text-anchor="middle">0.3</text>
+<line x1="189.9" x2="189.9" y1="132" y2="135"/>
+<text x="189.9" y="142" text-anchor="middle">0.4</text>
+<text x="226" y="151" text-anchor="end">s</text>
+</svg>

@@ -18,6 +18,8 @@ therefore appears on the site with no change here.
 from __future__ import annotations
 
 import argparse
+import html.parser
+import os
 import posixpath
 import re
 import shutil
@@ -151,13 +153,67 @@ def stage() -> set[str]:
     return on_site
 
 
+class _MathLeftovers(html.parser.HTMLParser):
+    """Text of a page that MathJax will not see but that looks like TeX.
+
+    arithmatex wraps every formula it recognises in an element of class
+    ``arithmatex``, the only elements MathJax typesets here (see
+    assets/mathjax-config.js). A ``$`` or ``\\(`` left in the text outside
+    those elements and outside code is a formula that did not parse and
+    shows on the page as raw TeX.
+    """
+
+    SKIP = {"code", "pre", "script", "style"}
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input"}
+    VOID |= {"link", "meta", "source", "track", "wbr"}
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stack: list[bool] = []  # for each open element: is its text skipped?
+        self.found: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.VOID:
+            return
+        classes = (dict(attrs).get("class") or "").split()
+        skipped = bool(self.stack and self.stack[-1]) or tag in self.SKIP or "arithmatex" in classes
+        self.stack.append(skipped)
+
+    def handle_endtag(self, tag):
+        if tag not in self.VOID and self.stack:
+            self.stack.pop()
+
+    def handle_data(self, data):
+        if not (self.stack and self.stack[-1]) and re.search(r"\$|\\\(|\\\[", data):
+            self.found.append(" ".join(data.split())[:120])
+
+
+def check_math() -> list[str]:
+    """``page: text`` for every piece of raw TeX left on a built page of the site."""
+    problems = []
+    for page in sorted(SITE.rglob("*.html")):
+        finder = _MathLeftovers()
+        finder.feed(page.read_text(encoding="utf-8"))
+        problems += [f"{page.relative_to(SITE).as_posix()}: {text}" for text in finder.found]
+    return problems
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--serve", action="store_true", help="serve the site at localhost:8000 instead")
     args = parser.parse_args()
     config = write_config(stage())
     command = ["serve"] if args.serve else ["build", "--strict"]
-    sys.exit(subprocess.call([sys.executable, "-m", "mkdocs", *command, "-f", str(config)]))
+    # website/indented_math.py is a Markdown extension named in mkdocs.yml
+    python_path = os.pathsep.join(filter(None, [str(HERE), os.environ.get("PYTHONPATH")]))
+    env = os.environ | {"PYTHONPATH": python_path}
+    status = subprocess.call([sys.executable, "-m", "mkdocs", *command, "-f", str(config)], env=env)
+    if status == 0 and not args.serve:
+        problems = check_math()
+        for problem in problems:
+            print(f"ERROR   -  math not typeset: {problem}", file=sys.stderr)
+        status = 1 if problems else 0
+    sys.exit(status)
 
 
 if __name__ == "__main__":

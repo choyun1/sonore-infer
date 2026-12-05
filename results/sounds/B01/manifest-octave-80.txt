@@ -1,0 +1,14 @@
+octave-80-stimulus	stimulus, octave 80 ms	0.0
+# octave-80 one@200: laplace -9977.7, importance -9981.2, variational not made, structure -2.05, 187 s
+octave-80-one200-fit	best fit, one@200	0.0
+# octave-80 one@200: posterior draws picked from 128 Laplace-proposal importance draws, effective sample size 4.3, 1 distinct
+octave-80-one200-posterior-0	posterior draw 0, one@200	0.0
+octave-80-one200-posterior-1	posterior draw 1, one@200	0.0
+# octave-80 two: laplace -9980.2, importance -10005.7, variational not made, structure -4.54, 201 s
+octave-80-two-fit	best fit, two	0.0
+octave-80-two-fit-h0	best fit, two: h0 alone	0.0
+octave-80-two-fit-h1	best fit, two: h1 alone	0.0
+# octave-80 two: posterior draws picked from 128 Laplace-proposal importance draws, effective sample size 2.0, 1 distinct
+octave-80-two-posterior-0	posterior draw 0, two	0.0
+octave-80-two-posterior-1	posterior draw 1, two	0.0
+# octave-80: log odds two vs one@200 (Laplace) -5.1

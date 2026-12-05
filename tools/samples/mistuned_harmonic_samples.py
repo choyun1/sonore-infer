@@ -18,7 +18,14 @@ each as a FLAC file and an SVG picture of its cochleagram, and
 it was turned down to fit full scale, and comment lines with each stimulus's
 log odds and each hypothesis's effective sample size.
 
+With ``--variational-steps`` (experiment A07: the same model with the
+paper's variational evidence), each hypothesis's variational evidence is
+estimated too, the manifest gives its log odds, and the posterior draws are
+picked from its 256 importance draws instead.
+
     python tools/samples/mistuned_harmonic_samples.py
+    python tools/samples/mistuned_harmonic_samples.py --f0 100 --percents 0 20 30 \
+        --variational-steps 2000 --out results/sounds/A07
 """
 
 from __future__ import annotations
@@ -45,6 +52,7 @@ def main():
     parser.add_argument("--harmonic", type=int, default=1)
     parser.add_argument("--percents", type=float, nargs="+", default=[0.0, 8.0, 20.0])
     parser.add_argument("--posterior-draws", type=int, default=2)
+    parser.add_argument("--variational-steps", type=int, default=0)
     parser.add_argument("--out", type=Path, default=REPO / "results" / "sounds" / "A05")
     args = parser.parse_args()
     dtype = torch.float64
@@ -80,11 +88,21 @@ def main():
         # one generator through both fits, seed 0, as in A05's script
         generator = torch.Generator().manual_seed(0)
         results = {
-            "one": evaluate(hypotheses["one"], [base], observed, cochleagram, generator=generator),
-            "two": evaluate(hypotheses["two"], two_inits, observed, cochleagram, generator=generator),
+            label: evaluate(
+                hypotheses[label],
+                inits,
+                observed,
+                cochleagram,
+                generator=generator,
+                variational_steps=args.variational_steps,
+            )
+            for label, inits in (("one", [base]), ("two", two_inits))
         }
         log_odds = results["two"].log_posterior_laplace - results["one"].log_posterior_laplace
         listening.note(f"{tag}: log odds two vs one source (Laplace) {log_odds:.1f}")
+        if args.variational_steps:
+            log_odds = results["two"].log_posterior_variational - results["one"].log_posterior_variational
+            listening.note(f"{tag}: log odds two vs one source (variational importance) {log_odds:.1f}")
         picker = torch.Generator().manual_seed(1)
         for label, result in results.items():
             scene = hypotheses[label]
@@ -97,9 +115,10 @@ def main():
                         f"best fit, {label}: {source.name} alone",
                         source.render(mode, TIMING),
                     )
-            draws, ess, distinct = posterior_draws(result.evidence, args.posterior_draws, picker)
+            source = result.variational if args.variational_steps else result.evidence
+            draws, ess, distinct = posterior_draws(source, args.posterior_draws, picker)
             listening.note(
-                f"{tag} {label}: posterior draws picked from {result.evidence.n_samples} importance draws, "
+                f"{tag} {label}: posterior draws picked from {source.n_samples} importance draws, "
                 f"effective sample size {ess:.1f}, {distinct} distinct"
             )
             for index, params in enumerate(draws):

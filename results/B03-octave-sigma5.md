@@ -54,6 +54,72 @@ Controls at 5 dB: 200 Hz −25.6, 282.8 Hz −19.0, 300 Hz −21.7, 400 Hz
 
 *Octave: log odds of two sources over the best one source, recomputed from [`data/B02/`](data/B02/) and [`data/B03/`](data/B03/) by `tools/bass/two_notes_summary.py`. Below zero is one source.*
 
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V7), made as on [B04](B04-two-notes-seeds.md#listen): BASS's
+FFT cochleagram (64 channels from 20 to 9423 Hz, 25 ms windows every 10 ms),
+colored from dark purple at the 20 dB floor to yellow at 80 dB; 16-bit FLAC
+files at 20 kHz at one fixed gain, so loudness differences are the model's
+level differences. On the project website each link has a player.
+
+Two stimuli: the octave with both notes together and with the upper note
+240 ms late, the two ends of this page's asynchronies. The hypotheses are
+**one note** (one harmonic source started at 200 Hz, the start that wins)
+and **two notes**, fitted as on this page (300 Adam steps, variational
+evidence with 2000 steps, likelihood SD 5 dB, seed 0) with `--sigma 5`.
+**Posterior draws** are two of the variational evidence's 256 importance
+draws, picked with probability proportional to their weights (effective
+sample size 1.2 to 11.6).
+
+The refit reproduces `data/B03/octave_0.txt` and `octave_0.24.txt`: log odds
+of two notes over one, Laplace 22.8 and 36.8 against 22.2 and 35.2, and
+variational −63.9 and −8.6 against −65.0 and −8.2 (the structure prior now
+counts the labelings of two sources, 0.69 more for two notes). The
+estimates disagree in sign here, as on the page: the Laplace estimate
+favors two notes and the variational estimate one, so the sounds show the
+fitted modes of both hypotheses rather than a single answer. All numbers
+are in the manifests in [`sounds/B03/`](sounds/B03/).
+
+### Octave, both notes together (0 ms)
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave, upper note 0 ms late | ![octave-0-stimulus](sounds/B03/octave-0-stimulus.svg) | [octave-0-stimulus.flac](sounds/B03/octave-0-stimulus.flac) |
+| Best fit, one note (started at 200 Hz) | ![octave-0-one200-fit](sounds/B03/octave-0-one200-fit.svg) | [octave-0-one200-fit.flac](sounds/B03/octave-0-one200-fit.flac) |
+| Posterior draw 1, one note | ![octave-0-one200-posterior-0](sounds/B03/octave-0-one200-posterior-0.svg) | [octave-0-one200-posterior-0.flac](sounds/B03/octave-0-one200-posterior-0.flac) |
+| Posterior draw 2, one note | ![octave-0-one200-posterior-1](sounds/B03/octave-0-one200-posterior-1.svg) | [octave-0-one200-posterior-1.flac](sounds/B03/octave-0-one200-posterior-1.flac) |
+| Best fit, two notes | ![octave-0-two-fit](sounds/B03/octave-0-two-fit.svg) | [octave-0-two-fit.flac](sounds/B03/octave-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-0-two-fit-h0](sounds/B03/octave-0-two-fit-h0.svg) | [octave-0-two-fit-h0.flac](sounds/B03/octave-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-0-two-fit-h1](sounds/B03/octave-0-two-fit-h1.svg) | [octave-0-two-fit-h1.flac](sounds/B03/octave-0-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-0-two-posterior-0](sounds/B03/octave-0-two-posterior-0.svg) | [octave-0-two-posterior-0.flac](sounds/B03/octave-0-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![octave-0-two-posterior-1](sounds/B03/octave-0-two-posterior-1.svg) | [octave-0-two-posterior-1.flac](sounds/B03/octave-0-two-posterior-1.flac) |
+
+### Octave, upper note 240 ms late
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave, upper note 240 ms late | ![octave-240-stimulus](sounds/B03/octave-240-stimulus.svg) | [octave-240-stimulus.flac](sounds/B03/octave-240-stimulus.flac) |
+| Best fit, one note (started at 200 Hz) | ![octave-240-one200-fit](sounds/B03/octave-240-one200-fit.svg) | [octave-240-one200-fit.flac](sounds/B03/octave-240-one200-fit.flac) |
+| Posterior draw 1, one note | ![octave-240-one200-posterior-0](sounds/B03/octave-240-one200-posterior-0.svg) | [octave-240-one200-posterior-0.flac](sounds/B03/octave-240-one200-posterior-0.flac) |
+| Posterior draw 2, one note | ![octave-240-one200-posterior-1](sounds/B03/octave-240-one200-posterior-1.svg) | [octave-240-one200-posterior-1.flac](sounds/B03/octave-240-one200-posterior-1.flac) |
+| Best fit, two notes | ![octave-240-two-fit](sounds/B03/octave-240-two-fit.svg) | [octave-240-two-fit.flac](sounds/B03/octave-240-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-240-two-fit-h0](sounds/B03/octave-240-two-fit-h0.svg) | [octave-240-two-fit-h0.flac](sounds/B03/octave-240-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-240-two-fit-h1](sounds/B03/octave-240-two-fit-h1.svg) | [octave-240-two-fit-h1.flac](sounds/B03/octave-240-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-240-two-posterior-0](sounds/B03/octave-240-two-posterior-0.svg) | [octave-240-two-posterior-0.flac](sounds/B03/octave-240-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![octave-240-two-posterior-1](sounds/B03/octave-240-two-posterior-1.svg) | [octave-240-two-posterior-1.flac](sounds/B03/octave-240-two-posterior-1.flac) |
+
+### Prior draws
+
+The priors are the same as B04's (the likelihood and the fitting do not
+change them), so the prior sheets and sounds are in
+[B04's Listen section](B04-two-notes-seeds.md#prior-draws).
+
+Made by `tools/samples/two_notes_samples.py --sigma 5 --out
+results/sounds/B03` (one process per stimulus; 6 to 8 min per hypothesis)
+and `tools/samples/listen_tables.py B03`.
+
 ## What it says
 
 - At 5 dB the octave is still one source at every asynchrony up to 240 ms.

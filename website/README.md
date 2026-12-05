@@ -17,11 +17,24 @@ here: the navigation lists the folders' Markdown files, titled by their
 first heading. Links to files that are not on the site (code, tools,
 tests) go to the file on GitHub. Mathematics is written as `$...$` and
 `$$...$$`, which GitHub renders too; on the site MathJax renders it.
+Two things that GitHub accepts break a formula on the site, where it then
+shows as raw TeX:
+
+- A line of a formula that begins with `+` or `-` followed by a space,
+  inside a list item, starts a new list item instead. Put the sign at the
+  end of the line before.
+- A `$$` block inside a list item needs a blank line before and after it,
+  also before the next item. (`website/indented_math.py` lets the block be
+  indented as the list item's text is.)
+
+After building, `build.py` looks through every page for a `$`, `\(` or
+`\[` that is outside a typeset formula and outside code, and fails the
+build if it finds one, naming the page and the text.
 
 ## Build it
 
     pip install -r website/requirements.txt
-    python website/build.py            # writes website/_build/site; fails on a broken link
+    python website/build.py            # writes website/_build/site; fails on a broken link or raw TeX
     python website/build.py --serve    # the same, at http://localhost:8000
 
 The workflow `.github/workflows/website.yml` builds the site on every pull
