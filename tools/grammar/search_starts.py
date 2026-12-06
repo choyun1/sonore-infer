@@ -26,6 +26,7 @@ from pathlib import Path
 
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.detect import detect
 from sonore_infer.erb import freq_to_erb
@@ -46,6 +47,7 @@ def main():
     parser.add_argument("start", choices=STARTS)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
+    provenance.record_run()
     waveform, ramp = stimulus("two:just_fifth:0.0")
     cochleagram = FFTCochleagram()
     observed = cochleagram(waveform)

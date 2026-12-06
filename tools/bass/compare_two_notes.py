@@ -38,6 +38,7 @@ import time
 import sparse_options
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.hearing import dominance_sigma
 from sonore_infer.scene import Harmonic, Scene, SceneTiming, Whistle, evaluate
@@ -213,6 +214,7 @@ def main():
         help="likelihood SD per channel by spectral dominance (design relative-pitch-dominance P20)",
     )
     args = parser.parse_args()
+    provenance.record_run()
     if args.controls is not None:
         conditions = [{"interval": "control", "f0": float(f0)} for f0 in (args.controls or tn.CONTROL_F0S)]
     elif args.interval:

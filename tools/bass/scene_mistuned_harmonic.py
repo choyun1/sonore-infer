@@ -34,6 +34,7 @@ import time
 import sparse_options
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import Cochleagram, FFTCochleagram
 from sonore_infer.correlogram import Correlogram, WithCorrelogram
 from sonore_infer.erb import erb_to_freq
@@ -161,6 +162,7 @@ def main():
         "--sigma-r", type=float, default=1.0, help="SD of the correlogram term (design timing-likelihood T5)"
     )
     args = parser.parse_args()
+    provenance.record_run()
     dtype = torch.float64
     level_cochleagram = (FFTCochleagram if args.cochleagram == "fft" else Cochleagram)(
         threshold_floor=args.threshold_floor

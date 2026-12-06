@@ -18,6 +18,7 @@ import sys
 
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.erb import erb_to_freq
 from sonore_infer.search import build, describe, search
@@ -69,6 +70,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--threads", type=int, default=0, help="torch CPU threads (0: torch's default)")
     args = parser.parse_args()
+    provenance.record_run()
     if args.threads:
         torch.set_num_threads(args.threads)
     waveform, ramp = stimulus(args.stimulus)

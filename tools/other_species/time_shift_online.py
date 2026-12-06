@@ -34,6 +34,7 @@ import time
 
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.online import Tone, WhistleSpec, prefix_scene, run_online
 from sonore_infer.priors import NormalGammaMarginal
@@ -114,6 +115,7 @@ def main():
     parser.add_argument("--summarize-past", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--only", nargs="+", choices=["one", "two"], default=["one", "two"])
     args = parser.parse_args()
+    provenance.record_run()
     started = time.perf_counter()
     delay = args.delay_ms / 1000
     target = args.triplets - 1

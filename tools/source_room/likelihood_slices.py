@@ -27,6 +27,7 @@ import torch
 from scipy.signal import fftconvolve
 from sonore.core.utils import as_rng
 
+from sonore_infer import provenance
 from sonore_infer.blockpower import BIAS_DB, SIGMA_DB, BlockPower, log_likelihood
 from sonore_infer.room import RoomGain
 from sonore_infer.spectrotemporal import SpectrogramPrior
@@ -41,6 +42,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--plot", default=None, help="save the slices as an image here")
     args = parser.parse_args()
+    provenance.record_run()
     power, prior = BlockPower(), SpectrogramPrior()
     rng = as_rng(args.seed)
     # the cell levels gaussian_spectrogram(rng=seed) draws (SpectrogramPrior.color runs sonore's recursion)

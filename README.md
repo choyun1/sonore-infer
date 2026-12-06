@@ -26,6 +26,16 @@ This project is developed with AI assistance (Claude).
 oracle; the core never imports it (`tests/test_layers.py` checks this). CI
 runs the same commands on Linux and Windows, Python 3.11 and 3.14.
 
+For a run whose results go on a results page, install the exact versions in
+`uv.lock` instead (design [model-library](docs/design/model-library.md) K6),
+resolved for Linux and Windows:
+
+    uv sync --frozen --extra dev
+
+Every experiment tool prints a `# run:` line before its results (the command,
+git commit, package versions, lock file, processor and threads) and a `# end:`
+line after them (`src/sonore_infer/provenance.py`, decision K5).
+
 ## Directions
 
 The work runs in six directions, each with its own design documents in

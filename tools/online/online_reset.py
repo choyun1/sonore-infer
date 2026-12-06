@@ -49,6 +49,7 @@ import time
 
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.online import Tone, WhistleSpec, leaky_log_odds, run_online
 from sonore_infer.stimuli import reset
@@ -129,6 +130,7 @@ def main():
         "--first-duration", type=float, default=None, help="s; shortens the first part, for timing runs"
     )
     args = parser.parse_args()
+    provenance.record_run()
     started = time.perf_counter()
     silence = None if args.silence == "none" else float(args.silence)
     if args.study == "bm":

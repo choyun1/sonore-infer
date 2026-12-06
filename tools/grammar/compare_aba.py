@@ -26,6 +26,7 @@ import time
 
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.hearing import dominance_sigma
 from sonore_infer.scene import Scene, SceneTiming, Whistle, evaluate
@@ -169,6 +170,7 @@ def main():
         help="likelihood SD per channel by spectral dominance (design relative-pitch-dominance P20)",
     )
     args = parser.parse_args()
+    provenance.record_run()
     if args.semitones is None:
         args.semitones = list(ab.SEMITONES if args.stimulus == "paper" else ts.SEMITONES)
     cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)

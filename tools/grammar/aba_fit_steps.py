@@ -13,6 +13,7 @@ import time
 import compare_aba
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.fit import fit
 
@@ -26,6 +27,7 @@ def main():
     parser.add_argument("--hypothesis", choices=["one", "two"], required=True)
     parser.add_argument("--steps", type=int, default=15000)
     args = parser.parse_args()
+    provenance.record_run()
     cochleagram = FFTCochleagram()
     sound = compare_aba.ab.bistability_stimulus(args.interval, args.semitones, lead=compare_aba.LEAD)
     observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=compare_aba.DTYPE))

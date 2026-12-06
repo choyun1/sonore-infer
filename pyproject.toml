@@ -41,6 +41,11 @@ stimuli = ["sonore==0.10.0"]
 pyro = ["pyro-ppl>=1.9"]
 dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.11", "sonore==0.10.0", "pyro-ppl>=1.9"]
 
+[tool.uv]
+# uv.lock fixes every package's version for recipe runs (design model-library K6): resolved for the
+# two machines the project runs on, Linux (the cloud) and Windows (Cho's PC)
+environments = ["sys_platform == 'linux'", "sys_platform == 'win32'"]
+
 [tool.hatch.version]
 path = "src/sonore_infer/__init__.py"
 
