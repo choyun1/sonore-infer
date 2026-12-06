@@ -39,8 +39,8 @@ STYLE = """
 .background { fill: var(--background) }
 text { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", "Times New Roman", serif;
   fill: var(--text) }
-.name { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 10.5px; fill: var(--muted) }
-.index { font-size: 13px }
+.name { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; fill: var(--muted) }
+.index { font-size: 15px }
 .node { fill: var(--background); stroke: var(--text); stroke-width: 1.4 }
 .observed { fill: var(--observed) }
 .dot { fill: var(--text) }
@@ -245,16 +245,16 @@ def arrow(x1, y1, x2, y2, start_gap, end_gap, css="edge", head="head") -> str:
 # ---------------------------------------------------------------- drawing
 
 
-NAME_CHAR = 5.9  # estimated width of a character of a name, px
-NAME_HEIGHT = 11
+NAME_CHAR = 7.3  # estimated width of a character of a name, px
+NAME_HEIGHT = 14
 
 
 def text_boxes(node: Node) -> list[tuple[float, float, float, float, str, str, str]]:
     """Where a node's label (fixed dots only) and name go: (x0, y0, x1, y1, anchor, kind, text) per line."""
     boxes = []
     if node.kind == "fixed":
-        _, width = label_svg(node.label, 15)
-        lines = [("label", node.label, width, 15)]
+        _, width = label_svg(node.label, 17)
+        lines = [("label", node.label, width, 17)]
         if node.name:
             lines.append(("name", node.name, NAME_CHAR * len(node.name), NAME_HEIGHT))
         if node.name_side == "above":  # the name over the symbol, the symbol next to the dot
@@ -291,9 +291,9 @@ def node_svg(node: Node) -> str:
         parts.append(f'<circle class="{css}" cx="{node.x}" cy="{node.y}" r="{node.radius}"/>')
         if node.kind == "computed":
             parts.append(f'<circle class="node" cx="{node.x}" cy="{node.y}" r="{node.radius - 4}"/>')
-        label, width = label_svg(node.label)
-        size = 16 if width < 2 * node.radius - 10 else 16 * (2 * node.radius - 10) / width
-        if size != 16:
+        label, width = label_svg(node.label, 18)
+        size = 18 if width < 2 * node.radius - 10 else 18 * (2 * node.radius - 10) / width
+        if size != 18:
             label, width = label_svg(node.label, size)
         parts.append(
             f'<text x="{node.x}" y="{node.y + size * 0.3:.1f}" text-anchor="middle" '
@@ -302,9 +302,9 @@ def node_svg(node: Node) -> str:
     for x0, _, x1, y1, anchor, kind, text in text_boxes(node):
         x = {"start": x0, "end": x1, "middle": (x0 + x1) / 2}[anchor]
         if kind == "label":
-            label, _ = label_svg(text, 15)
+            label, _ = label_svg(text, 17)
             parts.append(
-                f'<text x="{x:.1f}" y="{y1 - 3:.1f}" text-anchor="{anchor}" font-size="15">{label}</text>'
+                f'<text x="{x:.1f}" y="{y1 - 3:.1f}" text-anchor="{anchor}" font-size="17">{label}</text>'
             )
         else:
             parts.append(
@@ -349,7 +349,7 @@ def key_svg(x: float, y: float) -> str:
             if kind == "computed":
                 parts.append(f'<circle class="node" cx="{cx}" cy="{cy}" r="6.5"/>')
         parts.append(
-            f'<text class="name" x="{cx + 28}" y="{cy + 4}" style="font-size: 12px">{escape(text)}</text>'
+            f'<text class="name" x="{cx + 28}" y="{cy + 4}" style="font-size: 14px">{escape(text)}</text>'
         )
     return "".join(parts)
 
@@ -368,16 +368,16 @@ def render(diagram: Diagram) -> str:
         height, right, above, below = diagram.divider
         parts.append(f'<line class="count" x1="16" y1="{height}" x2="{right}" y2="{height}"/>')
         parts.append(
-            f'<text class="name" x="20" y="{height - 7}" style="font-size: 12px">{escape(above)}</text>'
+            f'<text class="name" x="20" y="{height - 7}" style="font-size: 14px">{escape(above)}</text>'
         )
         parts.append(
-            f'<text class="name" x="20" y="{height + 17}" style="font-size: 12px">{escape(below)}</text>'
+            f'<text class="name" x="20" y="{height + 17}" style="font-size: 14px">{escape(below)}</text>'
         )
     for (start, end), text in diagram.edge_labels.items():
         a, b = nodes[start], nodes[end]
         parts.append(
             f'<text class="name" x="{(a.x + b.x) / 2 + 10:.1f}" y="{(a.y + b.y) / 2 + 4:.1f}" '
-            f'style="font-size: 12px">{escape(text)}</text>'
+            f'style="font-size: 14px">{escape(text)}</text>'
         )
     for start, end in diagram.edges:
         a, b = nodes[start], nodes[end]
@@ -461,10 +461,10 @@ def default_model() -> Diagram:
         n("phibar", "!φ_i", 560, 205, name="mean freq.", name_side="above"),
         n("Abar", "!A_i", 720, 205, name="mean level", name_side="above"),
         n("a1", "a_{i1}", 120, 410, name="first onset"),
-        n("delta", "*δ_i", 600, 330, name="freq. deviation", name_side="right"),
-        n("eta", "*η_i", 760, 330, name="level deviation", name_side="right"),
-        n("phi", "φ_i", 560, 450, "computed", "freq. trajectory", name_side="right"),
-        n("A", "A_i", 720, 450, "computed", "level trajectory", name_side="right"),
+        n("delta", "*δ_i", 600, 330, name="freq.\ndeviation", name_side="right"),
+        n("eta", "*η_i", 760, 330, name="level\ndeviation", name_side="right"),
+        n("phi", "φ_i", 560, 450, "computed", "freq.\ntrajectory", name_side="right"),
+        n("A", "A_i", 720, 450, "computed", "level\ntrajectory", name_side="right"),
         n("s", "*s_i", 680, 560, name="spectrum"),
         n("kappa", "κ_i", 120, 630, name="kind"),
         # per event
@@ -538,7 +538,7 @@ def source_room_model() -> Diagram:
         n("drr", "`DRR`, β_e", 680, 200, "fixed", "room settings", name_side="right"),
         n("se", "σ_e", 720, 400, "fixed", "likelihood SD", name_side="right"),
         n("kb", "κ_b", 120, 160, name="band corr.", name_side="left"),
-        n("kt", "κ_t", 240, 160, name="time corr.", name_side="right"),
+        n("kt", "κ_t", 240, 160, name="time\ncorr.", name_side="right"),
         n("sd", "s", 360, 160, name="level SD", name_side="right"),
         n("l", "*l", 240, 270, name="source levels"),
         n("r", "r", 560, 160, name="RT60", name_side="right"),

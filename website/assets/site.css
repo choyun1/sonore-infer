@@ -45,3 +45,15 @@
 
 /* players added by listen.js before links to WAV files */
 audio.listen { display: block; height: 2em; max-width: 16em; margin: 0.2em 0; }
+
+/* Model diagrams (docs/figures/model-*.svg) are drawn wider than the text
+   column (at most 800 px in this theme). Scaled down to the column, their
+   labels came out about 8 px high, too small to read. Here a diagram is
+   shown at its drawn size, reaching past the column to the right where the
+   window has room (the side menu is 300 px wide), and shrinks only when
+   the window is narrower than that. */
+@media screen and (min-width: 769px) {
+  .rst-content img[src*="figures/model-"] {
+    max-width: calc(100vw - 300px - 3.6em);
+  }
+}
