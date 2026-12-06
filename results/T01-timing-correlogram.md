@@ -99,6 +99,84 @@ minus one):
 
 \* floored Hessian eigenvalue.
 
+### In-tune control (0%)
+
+Run afterwards (2026-12-04, 18 jobs, same settings) to check that the
+model does not prefer two sources when nothing is mistuned. Laplace log
+odds of two sources over one; a negative value means one source is
+preferred, as it should be at 0%. The 1% value is repeated for comparison.
+
+| f0 (Hz) | Harmonic | Rectified, 0% | Rectified, 1% | Linear, 0% | Linear, 1% | Baseline, 0% |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 | 1 | −8.3 | −45.1* | +4.1* | −30.0 | −15.8 |
+| 100 | 2 | −7.6 | −26.4 | −7.6 | −23.3 | −20.8 |
+| 100 | 3 | −10.0 | −22.6 | −3.0* | −21.2 | −20.9 |
+| 200 | 1 | −12.9 | −40.4* | −10.9 | not run | −17.7 |
+| 200 | 2 | +2.5* | −19.8 | −4.7 | −20.2 | −12.1 |
+| 200 | 3 | −8.3 | −22.7 | −6.4 | −22.6 | −20.5 |
+| 400 | 1 | −18.5 | +4.5* | −9.3 | −5.7 | −7.0 |
+| 400 | 2 | +9.7* | −25.2 | −6.1 | −24.1 | −11.5 |
+| 400 | 3 | +10.1* | −45.7 | −4.1 | −38.9 | +5.8 |
+
+\* floored Hessian eigenvalue.
+
+- 14 of the 18 in-tune rows prefer one source. The 4 that prefer two
+  sources (+2.5 to +10.1) all have a floored Hessian in the two-source fit,
+  and their importance-sampling estimate is −inf or off by 10⁴ or more, so
+  their Laplace value is not reliable. The baseline has one such row too
+  (400/3, +5.8). These rows are not used for the thresholds above, which
+  use 1–10% only; adding them would lower 200/2, 400/1, 400/2 and 400/3 by
+  0.5 each, from rows we do not trust.
+- At 400 Hz harmonic 1 with the rectified term, the only condition where
+  two sources are preferred at 1%, the in-tune row is −18.5. So the +4.5 at
+  1% is a rise caused by the mistuning, not a bias that is there at 0%;
+  but the 1% row itself has a floored Hessian.
+- **The log odds are not monotonic in mistuning.** In 15 of the 17
+  condition and term pairs with both rows, the 1% row prefers one source
+  more strongly than the 0% row, by 13 to 56 (the two exceptions are 400 Hz
+  harmonic 1 with either term). The log evidence of two sources
+  (logZ2) drops more from 0 to 1% than that of one source (logZ1): at
+  100 Hz harmonic 1, rectified, logZ1 falls by 19 and logZ2 by 56.
+  Two explanations were possible: (a) the Laplace estimate's width term
+  changes between 0 and 1%, or (b) the two-source fit misses the whistle at
+  small mistunings, so logZ2 is too low and the thresholds too high.
+
+### Check of the dip (2026-12-05)
+
+Run on 4 condition and term pairs (100 Hz harmonics 1 and 2 with the
+rectified term, 200 Hz harmonic 2 and 400 Hz harmonic 3 with the linear
+term), at 0 and 1%, each twice: with the usual warm start, and with the
+two-source fits started directly with both terms, the whistle at the
+mistuned frequency (`--two-source-start direct`). Each fit's whistle was
+printed (`--report-fits`). Outputs in [`data/T01/dip-check/`](data/T01/dip-check).
+
+- **The fit is not the cause.** Starting the whistle at the mistuned
+  frequency never raised the Laplace logZ2: it was equal (within 0.2) or
+  lower (by 4.8 to 20.7) in all 8 pairs. At 1% every fit put a whistle of 32 to
+  63 dB near the mistuned component (100 Hz harmonic 1: 100.4 to 101.1 Hz,
+  component at 101 Hz; 400 Hz harmonic 3: 1200.5 to 1210.2 Hz, component at
+  1212 Hz). At 0% the whistle sat on the in-tune harmonic, at 2 to 18 dB
+  after a warm start.
+- **The dip comes from the Laplace width term (a).** Laplace log evidence
+  = log joint at the mode + a term from the Hessian's determinant (the
+  width of the posterior). At 100 Hz harmonic 1, rectified, warm start, the
+  log joint at the mode is 206.5 higher for two sources than for one at 0%,
+  and 212.2 higher at 1%: the fit advantage of two sources grows a little.
+  But the two-source width term falls by 33 from 0 to 1%, while the
+  one-source width term rises by 10, so the log odds fall from −8.3 to
+  −45.1. A weak whistle on the harmonic (0%) leaves its frequency and level
+  loosely determined, so its posterior is wide and the width term costs
+  little; a loud whistle at a separate frequency (1%) is tightly
+  determined, so its posterior is narrow and the width term costs more.
+- **What this means for the thresholds.** They are not raised by failed
+  fits. But every log odds in T01 is a difference of about +200 (the two
+  sources' advantage in log joint at the mode) and about −210 (the
+  difference in width terms), and the width term comes from the Laplace
+  Hessian alone. Where that Hessian is floored (29 of 80 held-out rows),
+  importance sampling disagrees with it. So the 1–4% thresholds are only as
+  accurate as the Laplace width term, which has not been checked against an
+  estimate that does not use the Hessian.
+
 ## Plots
 
 ![T01-thresholds](plots/T01-thresholds.svg)
@@ -241,7 +319,9 @@ python tools/bass/mistuning_thresholds.py --keep-floored results/data/T01/heldou
 
 Raw outputs: [`data/T01/baseline/`](data/T01/baseline) (step 2),
 [`data/T01/sweep/`](data/T01/sweep) (step 3) and
-[`data/T01/heldout/`](data/T01/heldout) (step 4), transcribed from the PC's
+[`data/T01/heldout/`](data/T01/heldout) (step 4) and
+[`data/T01/in-tune/`](data/T01/in-tune) (the 0% control) and
+[`data/T01/dip-check/`](data/T01/dip-check) (the check of the dip), transcribed from the PC's
 outputs, one file per condition and term with the mistunings merged.
 
 ## Open
@@ -254,5 +334,9 @@ outputs, one file per condition and term with the mistunings merged.
   the rectified term (22 of 40 rows) than the linear (7 of 40). Variational
   evidence was not run (too slow here).
 - One seed, a coarse grid, and listener values read off a figure.
+- The thresholds rest on the Laplace width term (Check of the dip, above).
+  An evidence estimate that does not use the Hessian (variational, as in
+  [A07](A07-variational-evidence.md), at reduced cost) on a few conditions
+  would check it.
 - Not yet run: P06's minor-third complex and P05's single Shepard tone as
   a no-harm check (§5 step 4; T6 needs a sine start phase in the renderer).

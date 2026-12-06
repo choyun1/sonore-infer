@@ -19,6 +19,12 @@ gets a second term on a correlogram (``autocorrelation`` is T2 (A1),
 the fit with both terms continues from there (T7). ``--cochleagram
 gammatone`` uses true gammatone filters instead of BASS's FFT cochleagram
 (T4).
+
+``--two-source-start direct`` skips that warm start for the harmonic-plus-
+whistle starts only, so their fit with both terms begins with the whistle at
+the mistuned frequency; ``--report-fits`` prints, under each row, every
+start's final log likelihood and log joint and its whistle frequency and
+level (the in-tune check of T01).
 """
 
 import argparse
@@ -30,6 +36,7 @@ import torch
 
 from sonore_infer.cochleagram import Cochleagram, FFTCochleagram
 from sonore_infer.correlogram import Correlogram, WithCorrelogram
+from sonore_infer.erb import erb_to_freq
 from sonore_infer.fit import fit as fit_params
 from sonore_infer.hearing import dominance_sigma
 from sonore_infer.scene import Harmonic, Scene, SceneTiming, Whistle, evaluate
@@ -51,6 +58,23 @@ def variational_columns(r1, r2):
         f"  {r2.log_posterior_elbo - r1.log_posterior_elbo:13.1f}"
         f"  {r2.log_posterior_variational - r1.log_posterior_variational:14.1f}"
     )
+
+
+def fit_lines(name, scene, result, args):
+    """One line per start of ``result``: log likelihood, log joint, and the whistle's frequency and level."""
+    lines = []
+    for index, start in enumerate(result.fits or [result.fit]):
+        params = start.params
+        log_joint = start.log_likelihood + float(scene.log_prior(params))
+        text = f"         fit {name} start {index}: log likelihood {start.log_likelihood:.1f}"
+        text += f", log joint {log_joint:.1f}"
+        h = params["h0.spectrum_db"][args.harmonic - 1]
+        text += f", mistuned harmonic {float(h):.1f} dB"
+        if "w0.freq_mean" in params:
+            freq = float(erb_to_freq(params["w0.freq_mean"]))
+            text += f", whistle {freq:.1f} Hz at {float(params['w0.level_mean']):.1f} dB"
+        lines.append(text)
+    return lines
 
 
 def warm_start(scene, init, observed, cochleagram, args, report):
@@ -126,6 +150,14 @@ def main():
         help="add a correlogram term to the likelihood (design timing-likelihood T2, T3)",
     )
     parser.add_argument(
+        "--two-source-start",
+        choices=["warm", "direct"],
+        default="warm",
+        help="with --correlogram: warm-start the harmonic-plus-whistle fits on the cochleagram alone "
+        "(default), or fit them with both terms from the start",
+    )
+    parser.add_argument("--report-fits", action="store_true", help="print each start's fit under its row")
+    parser.add_argument(
         "--sigma-r", type=float, default=1.0, help="SD of the correlogram term (design timing-likelihood T5)"
     )
     args = parser.parse_args()
@@ -173,6 +205,7 @@ def main():
             if timing_term
             else ""
         )
+        + (", two-source fits started directly" if args.two_source_start == "direct" else "")
     )
     print(
         f"log prior of structure: one source {one.structure_log_prior():.2f}, "
@@ -220,17 +253,21 @@ def main():
                 )
                 for init in one_inits
             ]
-            inits = [
-                warm_start(
-                    two,
-                    init,
-                    level_observed,
-                    level_cochleagram,
-                    args,
-                    status(f"{percent:g}%, harmonic plus whistle"),
-                )
-                for init in inits
-            ]
+            inits = (
+                inits
+                if args.two_source_start == "direct"
+                else [
+                    warm_start(
+                        two,
+                        init,
+                        level_observed,
+                        level_cochleagram,
+                        args,
+                        status(f"{percent:g}%, harmonic plus whistle"),
+                    )
+                    for init in inits
+                ]
+            )
         generator = torch.Generator().manual_seed(args.seed)
         r1 = fit(
             one,
@@ -272,6 +309,8 @@ def main():
             for name, result in [("one source", r1), ("two sources", r2)]:
                 print(f"         {name}:")
                 print("\n".join(sparse_options.mode_lines(result, "           ")))
+        if args.report_fits:
+            print("\n".join(fit_lines("one", one, r1, args) + fit_lines("two", two, r2, args)), flush=True)
         if e1.floored_eigenvalues or e2.floored_eigenvalues:
             print(
                 "         note: floored Hessian eigenvalues"
