@@ -32,6 +32,7 @@ import torch
 from scipy.signal import fftconvolve
 from sonore.core.utils import as_rng
 
+from sonore_infer import provenance
 from sonore_infer.blockpower import BlockPower
 from sonore_infer.cochleagram import erb_to_freq, freq_to_erb
 from sonore_infer.room import RoomGain
@@ -58,6 +59,7 @@ def main():
     parser.add_argument("--sources", type=int, default=4)
     parser.add_argument("--draws", type=int, default=16)
     args = parser.parse_args()
+    provenance.record_run()
     power = BlockPower(n_blocks=100)
     prior = SpectrogramPrior()
     playing = np.arange(power.n_blocks) < round(power.duration / power.block)

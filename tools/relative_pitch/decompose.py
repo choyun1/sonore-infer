@@ -22,6 +22,7 @@ import sys
 import torch
 from pair import DTYPE, ONSETS, TOTAL, hypotheses
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.fit import fit
 from sonore_infer.hearing import dominance_sigma
@@ -95,6 +96,7 @@ def main():
     parser.add_argument("--channels", action="store_true", help="print the second tone channel by channel")
     parser.add_argument("--only", choices=["up", "down"], help="fit only this direction")
     args = parser.parse_args()
+    provenance.record_run()
     if args.paper_floor:
         args.floor = None
     cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)

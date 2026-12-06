@@ -32,6 +32,7 @@ import time
 
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.fit import fit
 from sonore_infer.online import Tone, WhistleSpec, batch_laplace, prefix_scene, run_online
@@ -101,6 +102,7 @@ def main():
     )
     parser.add_argument("--device", default="cpu", help="torch device, e.g. cuda (design online-speed S5)")
     args = parser.parse_args()
+    provenance.record_run()
     torch.set_default_device(args.device)
     started = time.perf_counter()
     cochleagram = FFTCochleagram()

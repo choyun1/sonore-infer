@@ -28,6 +28,7 @@ import time
 
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import Cochleagram, FFTCochleagram, gaussian_log_likelihood
 from sonore_infer.erb import erb_to_freq, freq_to_erb_float
 from sonore_infer.evidence import log_evidence
@@ -222,6 +223,7 @@ def main():
     parser.add_argument("--phases", choices=["cosine", "sine"], default="cosine", help="component phases")
     parser.add_argument("--percents", type=float, nargs="+", default=list(mh.MISTUNING_PERCENTS))
     args = parser.parse_args()
+    provenance.record_run()
     dtype = torch.float64
     timed = args.whistle_timing == "inferred"
     render_one, prior_of_one = one_source, prior_one

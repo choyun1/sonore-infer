@@ -45,6 +45,7 @@ import time
 import numpy as np
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.erb import freq_to_erb_float
 from sonore_infer.evidence import log_evidence, variational_evidence
@@ -229,6 +230,8 @@ def main():
     )
     parser.add_argument("--output", help="with --seeds, a path with {seed} for each seed's rows")
     args = parser.parse_args()
+    record = provenance.record_run()
+    start = time.time()
     if args.paper_floor:
         args.floor = None
     if args.seeds and (not args.output or "{seed}" not in args.output):
@@ -239,6 +242,9 @@ def main():
         if args.seeds
         else {args.seed: sys.stdout}
     )
+    if args.seeds:
+        for out in outs.values():
+            print(provenance.run_line(record), file=out, flush=True)
     seconds = args.seconds or [s for s in range(1, sh.STEPS_PER_OCTAVE + 1) if s != args.first]
     cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)
     sigma = dominance_sigma(cochleagram.cfs, args.sigma) if args.dominance else args.sigma
@@ -336,6 +342,7 @@ def main():
                 )
     if args.seeds:
         for out in outs.values():
+            print(provenance.end_line(start), file=out)
             out.close()
 
 

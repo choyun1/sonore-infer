@@ -24,6 +24,7 @@ import time
 
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import Cochleagram, gaussian_log_likelihood
 from sonore_infer.fit import fit
 from sonore_infer.sources import harmonic_tone, whistle
@@ -54,6 +55,7 @@ def main():
     parser.add_argument("--steps", type=int, default=300)
     parser.add_argument("--percents", type=float, nargs="+", default=list(mh.MISTUNING_PERCENTS))
     args = parser.parse_args()
+    provenance.record_run()
     dtype = torch.float32
     cochleagram = Cochleagram()
     n_harmonics = len(mh.harmonic_numbers(args.f0))

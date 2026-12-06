@@ -54,6 +54,7 @@ import time
 import numpy as np
 import torch
 
+from sonore_infer import provenance
 from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.erb import erb_to_freq, freq_to_erb_float
 from sonore_infer.priors import ABSENT_OFFSET_DB, F0_TRAJECTORY
@@ -219,6 +220,7 @@ def main():
     parser.add_argument("--samples", type=int, default=128)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
+    provenance.record_run()
     if args.paper_floor:
         args.floor = None
     per_octave = 4 if args.minor_third else 1
