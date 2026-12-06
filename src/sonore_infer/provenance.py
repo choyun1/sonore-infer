@@ -54,15 +54,12 @@ def _git(args: list[str], folder: Path) -> str | None:
 
 def _processor() -> str:
     """The processor's model name, as the operating system reports it."""
-    if platform.system() == "Windows":
-        try:
-            import winreg
+    if sys.platform == "win32":  # mypy checks this branch only on Windows, where winreg exists
+        import winreg
 
-            key = winreg.OpenKey(  # type: ignore[attr-defined]
-                winreg.HKEY_LOCAL_MACHINE,  # type: ignore[attr-defined]
-                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
-            )
-            return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()  # type: ignore[attr-defined]
+        try:
+            key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0")
+            return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()
         except OSError:
             pass
     cpuinfo = Path("/proc/cpuinfo")
