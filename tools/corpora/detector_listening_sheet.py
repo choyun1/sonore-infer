@@ -11,8 +11,10 @@ writes:
 - ``<name>_clicks.flac``: the clip with a short click at each detected
   event onset, so the cut points can be heard.
 
-The detector runs on the clip with its fixed default settings, so its
-threshold comes from the clip's own level percentiles.
+The detector runs with its fixed default settings on the whole recording
+the clip was cut from (as it will in the corpus statistics), so its
+threshold comes from the whole recording's level percentiles; the picture
+and sounds then show the clip's window.
 
 Usage: called from a driver that supplies the clips; see ``make_panel``.
 """
@@ -71,16 +73,30 @@ def make_panel(
     x: np.ndarray,
     labels: np.ndarray | None = None,
     word_onsets: np.ndarray | None = None,
+    recording: np.ndarray | None = None,
+    start: int = 0,
 ) -> dict:
-    """Write the picture and both sounds for one 20 kHz clip; return its event counts."""
-    x = x / max(np.max(np.abs(x)), 1e-9) * 0.5
-    events = detect_events(x, FS)
+    """Write the picture and both sounds for one 20 kHz clip; return its event counts.
+
+    ``recording`` is the whole 20 kHz recording the clip starts ``start``
+    samples into; the detector and its threshold use it. Without it the clip
+    is taken as the whole recording.
+    """
+    if recording is None:
+        recording, start = x, 0
+    gain = 0.5 / max(np.max(np.abs(x)), 1e-9)
+    x = x * gain
+    recording = recording * gain
+    t0 = start / FS
+    duration = len(x) / FS
+    events = detect_events(recording, FS) - t0
+    events = events[(events[:, 1] > 0) & (events[:, 0] < duration)]
+    events = np.clip(events, 0, duration)
+    threshold = threshold_db(frame_levels(recording, FS))
     levels = frame_levels(x, FS)
-    threshold = threshold_db(levels)
     times = np.arange(len(levels)) * HOP_S + WINDOW_S / 2
     cochleagram = FFTCochleagram(fs=FS, bass_gain=False)
     c = cochleagram(torch.as_tensor(x[None], dtype=torch.float64))[0].numpy()
-    duration = len(x) / FS
 
     rows = 3 if labels is not None else 2
     fig, axes = plt.subplots(
@@ -103,7 +119,7 @@ def make_panel(
     for a, b in events:
         axes[1].axvspan(a, b, color="tab:blue", alpha=0.25, lw=0)
         axes[0].axvline(a, color="cyan", lw=0.6, alpha=0.8)
-    axes[1].set_ylim(low, np.max(levels) + 3)
+    axes[1].set_ylim(min(low, threshold - 3), np.max(levels) + 3)
     axes[1].set_ylabel("level [dB]")
     axes[1].legend(loc="lower right", fontsize=7, frameon=False)
     if labels is not None:
@@ -125,6 +141,8 @@ def make_panel(
     n = int(0.004 * FS)
     tick = 0.4 * np.sin(2 * np.pi * 3000 * np.arange(n) / FS) * np.hanning(n)
     for a in events[:, 0]:
+        if a <= 0:
+            continue  # event began before the clip
         i = int(a * FS)
         clicks[i : i + n] += tick[: len(clicks) - i]
     soundfile.write(out / f"{name}_clicks.flac", np.clip(clicks, -1, 1), FS, subtype="PCM_16")
