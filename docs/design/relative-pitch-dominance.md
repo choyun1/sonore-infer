@@ -4,7 +4,7 @@
 
 Status: **accepted by Cho on 2026-10-28** (P19 to P21 as recommended; see
 §4), and P22 and P23 on 2026-10-30 (§6). Follows
-[P09](../../results/P09-shepard-listener-noise.md), which traced the
+[P09](../../results/shepard-pairs.md#p09), which traced the
 model's too-sharp crossover on Shepard pairs to the lowest cochleagram
 channels. Decisions continue the numbering of
 [relative-pitch-listeners.md](relative-pitch-listeners.md) (P15 to P18).
@@ -39,10 +39,10 @@ streaming (P22, P23).
 12 behind the curve in steps alone, from 46 (P09), and the log odds fall
 evenly with steps; the change-over is still slightly early (P(up) 0.42 at
 5 steps against listeners' 0.53). On the earlier results
-([P10](../../results/P10-earlier-experiments-hearing.md)), ABA, two notes
+([P10](../../results/relative-pitch-options.md#p10)), ABA, two notes
 and the 200 Hz mistuned harmonic are unchanged, but at 100 Hz harmonic 1
 the model never prefers two sources up to 30% mistuning, further from
-listeners than before; [P13](../../results/P13-earlier-experiments-alone.md)
+listeners than before; [P13](../../results/relative-pitch-options.md#p13)
 found the threshold alone does the same. So both options stay off by
 default (Cho, 2026-11-05).
 
@@ -94,7 +94,7 @@ default (Cho, 2026-11-05).
 
 ## 1. Why
 
-[P09](../../results/P09-shepard-listener-noise.md) found that, from tone 1, the log odds of up against down fall from
+[P09](../../results/shepard-pairs.md#p09) found that, from tone 1, the log odds of up against down fall from
 +22.8 at 2 steps to −53.6 at 8, and that most of the fall is the
 likelihood of the second tone's channels at 20 to 51 Hz [measured,
 `results/data/P09/decompose/`]. The up hypothesis's f0 rises away from the
@@ -222,7 +222,7 @@ w(f), so channels far from 700 Hz count less.
 - **(A) P07's set plus 3 ABA stimuli.** The mistuned harmonic at 100 Hz
   harmonic 1 and 200 Hz harmonic 2, 0 to 30% in steps of 5, and two
   simultaneous notes (octave and just fifth at 0 ms), as
-  [P07](../../results/P07-earlier-experiments-sparse.md); and ABA streaming
+  [P07](../../results/relative-pitch-options.md#p07); and ABA streaming
   ([C02](../../results/scene-grammar.md#c02)) at 1, 3 and 6 semitones, 100
   ms, where the model goes from one stream to two. About 2.5 hours for
   P07's set [estimate, P07's 28 to 37 min per mistuning level and 5 to 17
@@ -252,4 +252,4 @@ harmonic 1, the octave at 100 and 200 Hz).
 together change a result.
 
 2026-10-30: Cho chose P22 (A) on the decision card; P23 (A) as recommended.
-Results: [P10](../../results/P10-earlier-experiments-hearing.md).
+Results: [P10](../../results/relative-pitch-options.md#p10).

@@ -38,14 +38,14 @@ Shepard's Fig. 3 (P9).
 
 **What came of it.** The unchanged model heard one Shepard tone as
 separate whistles and the minor-third control as one low tone, the reverse
-of listeners ([P01](../../results/P01-shepard-one-tone.md),
-[P02](../../results/P02-shepard-minor-third.md)). That reopened P3 as
+of listeners ([P01](../../results/shepard-one-tone.md#p01),
+[P02](../../results/shepard-one-tone.md#p02)). That reopened P3 as
 [relative-pitch-prior.md](relative-pitch-prior.md), which added sparse
 spectra and a 30 Hz f0 floor as options. With both, the model takes the
 shorter way round at 1 to 2 and 6 to 9 steps
-([P03](../../results/P03-shepard-pairs.md)), but its change-over from "up"
+([P03](../../results/shepard-pairs.md#p03)), but its change-over from "up"
 to "down" comes too early: P(up) at 5 steps is 0.40 to 0.43 on three
-seeds, against listeners' 0.53 ([P12](../../results/P12-shepard-seeds.md),
+seeds, against listeners' 0.53 ([P12](../../results/shepard-pairs.md#p12),
 a reference test the model misses). The interval latent of P1 (D) and
 the learned intervals of P9 (C) have not been built.
 
@@ -55,7 +55,7 @@ the learned intervals of P9 (C) have not been built.
   (P01, P02, ...) and results pages; decisions here have one digit (P1,
   P2, ...). This document names experiments P01 to P04; P04 has no page of
   its own (its question is answered on P03 and
-  [P08](../../results/P08-shepard-pairs-octave-check.md)).
+  [P08](../../results/shepard-pairs.md#p08)).
 - **Steps clockwise.** Shepard's tones are numbered 1 to 10; one step is
   1.2 semitones. "k steps clockwise" means the second tone is k steps
   above the first, counted around the circle.
@@ -106,11 +106,11 @@ What Cho accepted on 2026-10-18. The options and reasons are in §4.
 | P2. Observation | The cochleagram as it is for now; Shepard tones become a test case for the planned timing likelihood | Cochleagram throughout; the [timing likelihood](timing-likelihood.md) keeps Shepard pairs as a late check, not yet run |
 | P3. Spectrum prior | Unchanged for the first experiments; decide whether to change it only from what experiment P01 shows | P01 and P02 showed it fails; reopened in [relative-pitch-prior.md](relative-pitch-prior.md) (sparse spectra, off by default; 30 Hz floor, the default) |
 | P4. Hypotheses | Enumerated: one harmonic source per octave reading, and a set of whistles; the search (C3) on a few stimuli only, as a check | As accepted; the search on tone 1 found a tone plus a whistle better than both (P01); P08 added the first tone's octave-down and octave-up readings |
-| P5. Response | The model's output is P(up); no lapse or noise model until it is compared with listeners | P(up) on P03; decision noise and lapse added on [P09](../../results/P09-shepard-listener-noise.md) |
+| P5. Response | The model's output is P(up); no lapse or noise model until it is compared with listeners | P(up) on P03; decision noise and lapse added on [P09](../../results/shepard-pairs.md#p09) |
 | P6. Stimuli | Shepard's Eqs. 1–3 and his parameters, without the noise bursts | `stimuli/shepard.py`, used on every Shepard page |
 | P7. Experiments | P01 one tone, P02 octave against minor-third spacing, P03 all 90 pairs, P04 the half octave by starting tone, as a prediction | All four run; P04 answered on P03 and P08 |
 | P8. Scale, seeds | One seed and one starting tone first, then all pairs, then 10 seeds | One seed to P11; three seeds, not ten, on P12 ([relative-pitch-seeds.md](relative-pitch-seeds.md)) |
-| P9. Listener experience | One listener first; experience as fitted noise per Shepard group when comparing with Fig. 3; learned interval categories later | A on P03; B on P09 and [P11](../../results/P11-group-iii-interval-noise.md); C not built |
+| P9. Listener experience | One listener first; experience as fitted noise per Shepard group when comparing with Fig. 3; learned interval categories later | A on P03; B on P09 and [P11](../../results/shepard-pairs.md#p11); C not built |
 
 ---
 
