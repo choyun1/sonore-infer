@@ -822,3 +822,45 @@ C02 as separate jobs.
 per window, evidence times), so `Recipe` will take an online settings
 value as well as `Inference`. P12, P01 and N03 follow.
 
+## 11. Step 6, second part: the online tests as recipes, 2026-12-07
+
+Reference tests 3, 4 and 5 run online, window by window, so their
+inference settings differ from the batch fits of A08, B04 and C02.
+`recipes.Online` holds them: the window (100 ms), the lag after which a
+grid point is frozen (1 s), at most 2000 Adam steps per window, stopping
+once a window gains less than 1 over 50 steps, a tone entering the scene
+20 ms after its onset, the evidence every 0.5 s, and the past summarized
+(online-speed S4). These defaults are design E7's budget, the one O02 chose
+and O03 used. A recipe's `inference` is an `Inference` or an `Online`.
+
+| Recipe | Code | Stimuli | Reference tests |
+|---|---|---|---|
+| O01 | `recipes/buildup.py` (was `tools/online/online_buildup.py`) | App. C.11's ABA triplets, A at 500 Hz: 4 and 8 st over 6 triplets, and 0 st (identical tones) over 60 triplets, about 19 s | 3 (buildup) and 5 (identical tones) |
+| O03 | `recipes/reset.py` (was `tools/online/online_reset.py`) | Cusack et al. (2004) at 4 and 6 st: a 10 s sequence, 1 s of silence, the second sequence's first 4 s; hypotheses one, two and their restart versions | 4 (reset) |
+
+Identical tones (reference test 5) has no results page of its own; it is
+the third condition of O01, since it is the buildup stimulus at 0 st.
+O01 on the stored page used 30 or 150 Adam steps per window; the recipe
+uses E7's budget, as O03 did. The reset rule (E12) is a readout of the
+O03 runs (a source ends after 0.5 s of silence), not a model option, so
+the recipe runs the restart hypotheses and the readout comes with the
+analysis function.
+
+**Check.** The buildup and reset jobs of §6 give byte-identical output on
+this branch and on `main`, and so do two more runs that the identity set
+does not cover: the buildup tool with two lags and the batch reference
+(`--lag inf 1 --batch-steps 5`), and a short Cusack run with the restart
+hypotheses.
+
+**Quick versions.** O01: 8 st over one triplet with 30 Adam steps per
+window (about 20 s). O03: Cusack et al. at 6 st with the first sequence
+cut to 1 s and the second to 1 s, 250 ms windows and 30 steps per window
+(about 5 minutes). Both are stored in `results/data/<id>/quick/` and
+verified in CI.
+
+**Cost of the full runs** [estimate from the stored pages' runs]: O03's
+two conditions took 11 to 14 h each on Cho's PC; O01's 60-triplet
+condition has not been run online with this budget, and the cost per
+window grows with the length of the sound (O03 §Cost), so it may take a
+day or more.
+

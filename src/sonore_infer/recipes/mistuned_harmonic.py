@@ -299,7 +299,9 @@ def job_name(condition: dict[str, Any], seed: int) -> str:
 
 def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
     c = job.condition
-    results = run(c["f0"], c["harmonic"], [c["percent"]], recipe.model, recipe.inference, job.seed, out)
+    inference = recipe.inference
+    assert isinstance(inference, Inference)
+    results = run(c["f0"], c["harmonic"], [c["percent"]], recipe.model, inference, job.seed, out)
     return values(results)
 
 

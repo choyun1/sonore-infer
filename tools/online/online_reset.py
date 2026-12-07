@@ -41,62 +41,23 @@ as one alone.
 
     python tools/online/online_reset.py bm --silence 2 --restart
     python tools/online/online_reset.py cusack --semitones 6 --silence 1 --restart
+
+The experiment's code is ``sonore_infer.recipes.reset``; this tool is its command line, and
+``python -m sonore_infer run O03`` runs it as recipe O03.
 """
 
 import argparse
-import math
-import time
-
-import torch
 
 from sonore_infer import provenance
 from sonore_infer.model import Model
-from sonore_infer.online import Tone, WhistleSpec, leaky_log_odds, run_online
-from sonore_infer.stimuli import reset
-from sonore_infer.stimuli.levels import FS
-
-DTYPE = torch.float64
-LEAD = 0.05
-
-
-def hypotheses(stimulus: reset.ResetStimulus, restart: bool) -> dict:
-    # Cusack et al.'s tones fill their 125 ms slots, so one source's events would touch, and the
-    # scene needs a positive rest between them: such events start half a ramp shorter, centred
-    # on the tone (an initial value only; the fit moves it)
-    interval = min(b.onset - a.onset for a, b in zip(stimulus.tones, stimulus.tones[1:], strict=False))
-    trim = stimulus.ramp / 2 if stimulus.tone_duration >= interval else 0.0
-
-    def tone(placed):
-        return Tone(
-            placed.onset + trim / 2,
-            stimulus.tone_duration - trim,
-            stimulus.freqs[placed.kind],
-            stimulus.level_db,
-        )
-
-    def sources(tones, prefix):
-        one = (WhistleSpec(f"{prefix}0", tuple(tone(t) for t in tones)),)
-        two = tuple(
-            WhistleSpec(f"{prefix}{kind}", tuple(tone(t) for t in tones if t.kind == kind))
-            for kind in "AB"
-            if any(t.kind == kind for t in tones)
-        )
-        return one, two
-
-    one, two = sources(stimulus.tones, "w")
-    specs = {"one": one, "two": two}
-    parts = [[t for t in stimulus.tones if t.part == part] for part in ("first", "second")]
-    if restart and parts[0]:
-        (one_a, two_a), (one_b, two_b) = sources(parts[0], "f"), sources(parts[1], "s")
-        specs["one_restart"] = one_a + one_b
-        specs["two_restart"] = two_a + two_b
-    return specs
-
-
-def part_grid(start: float, end: float, step: float) -> list[float]:
-    """Multiples of ``step`` after ``start`` and before ``end``, then ``end``."""
-    n = int((end - start) / step + 1e-9)
-    return sorted({round(start + (k + 1) * step, 9) for k in range(n)} | {round(end, 9)})
+from sonore_infer.recipes import Online
+from sonore_infer.recipes.reset import (  # noqa: F401  (re-exported for tools/samples)
+    DTYPE,
+    LEAD,
+    hypotheses,
+    part_grid,
+    run,
+)
 
 
 def main():
@@ -133,110 +94,28 @@ def main():
     # online.py builds its whistles and likelihood with the default model's settings
     model = Model.default()
     provenance.record_run(model=model)
-    started = time.perf_counter()
-    silence = None if args.silence == "none" else float(args.silence)
-    if args.study == "bm":
-        inducer = reset.BM_INDUCER_TONES
-        if args.first_duration is not None:
-            inducer = int((args.first_duration - reset.BM_TONE_DURATION) / reset.BM_ONSET_INTERVAL + 1e-9) + 1
-        stimulus = reset.beauvois_meddis(silence, inducer_tones=inducer, lead=LEAD)
-    else:
-        first = reset.CU_SEQUENCE_DURATION if args.first_duration is None else args.first_duration
-        stimulus = reset.cusack(
-            silence, args.semitones, test_duration=args.test_duration, first_duration=first, lead=LEAD
-        )
-    waveform = torch.tensor(stimulus.sound.data[:, 0], dtype=DTYPE)
-    specs = hypotheses(stimulus, args.restart)
-    if args.only:
-        specs = {name: spec for name, spec in specs.items() if name in args.only}
-    gap_start, gap_end = stimulus.gap
-    has_first = any(t.part == "first" for t in stimulus.tones)
-    if has_first:
-        # each part on its own grid; the silence is one window, from the first part's end to the second's
-        first_ends = part_grid(0.0, gap_start, args.window)
-        ends = sorted(
-            set(first_ends) | set(part_grid(gap_end, stimulus.duration, args.window)) | {round(gap_end, 9)}
-        )
-        evidence = sorted(
-            set(part_grid(0.0, gap_start, args.evidence_every))
-            | {round(gap_end, 9)}
-            | set(part_grid(gap_end, stimulus.duration, args.evidence_every))
-        )
-    else:
-        ends = part_grid(0.0, stimulus.duration, args.window)
-        evidence = part_grid(0.0, stimulus.duration, args.evidence_every)
-    print(
-        f"{args.study}, silence {args.silence} s"
-        + (
-            f", {args.semitones:g} st, second sequence {args.test_duration:g} s"
-            if args.study == "cusack"
-            else ""
-        )
-        + (f", first part cut to {args.first_duration:g} s" if args.first_duration is not None else "")
-        + f", gap {gap_start:.3f}-{gap_end:.3f} s, {stimulus.duration:.3f} s in all"
-        + f"; window {1000 * args.window:g} ms, lag {args.lag:g} s, at most {args.steps} Adam steps,"
-        + f" patience {args.window_patience},"
-        + f" evidence every {args.evidence_every:g} s,"
-        + (" past summarized," if args.summarize_past else "")
-        + " fft-bass-gain cochleagram"
+    online = Online(
+        window=args.window,
+        lag=args.lag,
+        steps=args.steps,
+        patience=args.window_patience,
+        tolerance=args.window_tolerance,
+        heard=args.heard,
+        evidence_every=args.evidence_every,
+        summarize_past=args.summarize_past,
     )
-    print("window: hypothesis  end  n_free  term  total  structure  floored  log_joint  seconds  steps")
-    cochleagram = model.observation()
-    runs = {}
-    for name, spec in specs.items():
-
-        def report(step, name=name):
-            w = step.window
-            print(
-                f"window: {name}  {w.end:.3f}  {w.n_free:4d}  {w.term:9.2f}  {w.total:10.2f}"
-                f"  {step.structure_log_prior:6.2f}  {w.floored:2d}  {w.log_joint:10.2f}"
-                f"  {w.seconds:7.2f}  {w.adam_steps}",
-                flush=True,
-            )
-
-        runs[name] = {
-            round(step.window.end, 9): step
-            for step in run_online(
-                waveform,
-                spec,
-                cochleagram,
-                fs=FS,
-                ramp=stimulus.ramp,
-                window=args.window,
-                lag=args.lag,
-                steps=args.steps,
-                patience=args.window_patience,
-                tolerance=args.window_tolerance,
-                heard=args.heard,
-                ends=ends,
-                evidence_ends=evidence,
-                summarize_past=args.summarize_past,
-                report=report,
-            )
-        }
-    names = list(runs)
-    common = sorted(set.intersection(*(set(run) for run in runs.values())))
-    print(
-        "odds: end  "
-        + "  ".join(f"logpost_{n}" for n in names)
-        + "  structure  full_sum  "
-        + "  ".join(f"tau_{tau:g}" for tau in args.tau)
-        + "  (two vs one)"
+    run(
+        args.study,
+        None if args.silence == "none" else float(args.silence),
+        model,
+        online,
+        semitones=args.semitones,
+        test_duration=args.test_duration,
+        restart=args.restart,
+        only=args.only,
+        taus=args.tau,
+        first_duration=args.first_duration,
     )
-    if "one" in runs and "two" in runs:
-        terms = {n: [runs[n][e].window.term for e in common] for n in ("one", "two")}
-        curves = [leaky_log_odds(common, terms["two"], terms["one"], tau) for tau in [math.inf] + args.tau]
-    else:
-        curves = []
-    for k, end in enumerate(common):
-        posts = "  ".join(f"{runs[n][end].log_posterior:11.2f}" for n in names)
-        if curves:
-            structure = runs["two"][end].structure_log_prior - runs["one"][end].structure_log_prior
-            leaky = "  ".join(f"{curve[k]:9.2f}" for curve in curves)
-            print(f"odds: {end:.3f}  {posts}  {structure:7.2f}  {leaky}", flush=True)
-        else:
-            print(f"odds: {end:.3f}  {posts}", flush=True)
-    print(f"wall {time.perf_counter() - started:.0f} s")
 
 
 if __name__ == "__main__":

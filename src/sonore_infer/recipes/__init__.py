@@ -53,6 +53,29 @@ class Inference:
 
 
 @dataclass(frozen=True)
+class Online:
+    """How each hypothesis is run online (methods.md §3; design online O1-O10, order-effects E7).
+
+    Window ends every ``window`` s; a grid point is frozen ``lag`` s after it is heard; each
+    window gets at most ``steps`` Adam steps and, with ``patience``, stops once its log joint
+    gains less than ``tolerance`` over that many steps (the default is design E7's budget,
+    which O02 chose); a tone enters the scene ``heard`` s after its onset; the evidence is taken
+    every ``evidence_every`` s (and at the times the experiment adds); with
+    ``summarize_past``, the past's likelihood is a quadratic in the whole-sound latents
+    (online-speed S4).
+    """
+
+    window: float = 0.1
+    lag: float = 1.0
+    steps: int = 2000
+    patience: int | None = 50
+    tolerance: float = 1.0
+    heard: float = 0.02
+    evidence_every: float = 0.5
+    summarize_past: bool = True
+
+
+@dataclass(frozen=True)
 class Job:
     """One stimulus (``condition``) of a recipe at one sampling ``seed``; ``name`` names its file."""
 
@@ -76,12 +99,14 @@ class Recipe:
     title: str
     conditions: tuple[dict[str, Any], ...]
     model: Model
-    inference: Inference
+    inference: Inference | Online
     seeds: tuple[int, ...]
     run_job: Callable[[Recipe, Job, IO[str]], dict[str, float | int]]
     job_name: Callable[[dict[str, Any], int], str]
     quick_conditions: tuple[dict[str, Any], ...] = ()
-    quick_inference: Inference = Inference(steps=100, tolerance=None, samples=32, variational_steps=200)
+    quick_inference: Inference | Online = Inference(
+        steps=100, tolerance=None, samples=32, variational_steps=200
+    )
     quick_seeds: tuple[int, ...] = (0,)
 
     def jobs(self) -> list[Job]:
@@ -132,9 +157,10 @@ def source_options(model: Model) -> str:
 
 def recipes() -> dict[str, Recipe]:
     """Every recipe, by id."""
-    from sonore_infer.recipes import aba, mistuned_harmonic, two_notes
+    from sonore_infer.recipes import aba, buildup, mistuned_harmonic, reset, two_notes
 
-    return {recipe.id: recipe for recipe in (mistuned_harmonic.A08, two_notes.B04, aba.C02)}
+    found = (mistuned_harmonic.A08, two_notes.B04, aba.C02, buildup.O01, reset.O03)
+    return {recipe.id: recipe for recipe in found}
 
 
 def get(recipe_id: str) -> Recipe:

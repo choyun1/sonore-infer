@@ -17,14 +17,17 @@ ROOT = Path(__file__).parent.parent
 TINY = Inference(steps=2, tolerance=None, samples=2, variational_steps=0)
 
 
-def test_every_recipe_has_unique_job_names_and_quick_jobs_among_its_own():
+def test_every_recipe_has_unique_job_names_and_a_quick_version_of_the_same_model():
     for recipe in recipes.recipes().values():
         names = [job.name for job in recipe.jobs()]
         assert len(names) == len(set(names))
         quick = recipe.quick()
         assert quick.model == recipe.model
+        assert type(quick.inference) is type(recipe.inference)
+        # a quick job is either one of the recipe's own or a shortened stimulus with its own name
         for job in quick.jobs():
-            assert recipe.job(job.name).condition == job.condition
+            if job.name in names:
+                assert recipe.job(job.name).condition == job.condition
 
 
 def test_b04_is_the_default_model_over_ten_seeds():
@@ -128,3 +131,21 @@ def test_c02_is_the_papers_grid_and_a_job_returns_both_streams():
     values = quick.run_job(quick, quick.jobs()[0], stream)
     assert {name.split(".")[0] for name in values} == {"one", "two"}
     assert "log odds two vs one" in stream.getvalue()
+
+
+def test_the_online_recipes_cover_reference_tests_3_4_and_5():
+    o01, o03 = recipes.get("O01"), recipes.get("O03")
+    assert {(c["semitones"], c["triplets"]) for c in o01.conditions} == {(4.0, 6), (8.0, 6), (0.0, 60)}
+    assert {(c["study"], c["semitones"], c["silence"]) for c in o03.conditions} == {
+        ("cusack", 4.0, 1.0),
+        ("cusack", 6.0, 1.0),
+    }
+    assert o01.inference == o03.inference == recipes.Online()  # design E7's budget
+
+
+def test_an_online_job_returns_the_odds_at_each_triplets_end():
+    recipe = recipes.get("O01")
+    quick = dataclasses.replace(recipe.quick(), inference=recipes.Online(steps=2, patience=None, window=0.5))
+    values = quick.run_job(quick, quick.jobs()[0], io.StringIO())
+    assert "lag1.odds.1" in values
+    assert any(name.startswith("lag1.two.") and name.endswith(".log_posterior") for name in values)
