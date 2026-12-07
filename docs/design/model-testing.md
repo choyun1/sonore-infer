@@ -10,6 +10,27 @@ recordings) follow as their own design. Decision numbers are kept from
 that note, so they are not consecutive here. AI-assisted (Claude); code
 as of `9d2dcc5`. Design only.
 
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/model-testing.md).
+
+**In short.** *The problem:* parts of the model had been changed after
+results missed, and different experiments ran with different options on,
+so no single model was being tested. *What was decided:* "the model" is
+the default configuration at a named commit, with a register of its
+parts (G12); a change needs one of three allowed reasons, never one
+result's miss (G1); nine existing results are the reference tests, each
+with a pass rule written in advance (G2); and a change that turns any
+pass into a miss is not kept (G3). *What came of it:* the register is in
+[methods.md](../methods.md#register-of-parts) and the nine tests, with
+their verdicts (three pass; six miss, one of them projected), are in the
+[results index](../../results/README.md#reference-tests). Recipes that
+rerun them exactly are being built ([model-library.md](model-library.md),
+B04 first), and the first change to go by G1's route is the corpus pilot
+for the timing prior ([sound-statistics.md](sound-statistics.md)).
+
 **Why.** Until now parts of the model have been changed after a result
 missed: first a timing likelihood, then a proposed new rhythm prior (PR
 #119, decisions M1 to M8, on hold). When a model is changed after each
@@ -40,12 +61,12 @@ its basis next to it.
 
 ## Decisions at a glance
 
-| Decision | Accepted (2026-12-04) |
-|---|---|
-| G12. What "the model" is | (A) The default configuration at a named commit. A register lists every part, marked BASS or added by us, with its kind, its reason and whether that reason was written before or after a miss, and its status; an added part stays marked as added after it becomes default |
-| G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason; never because one result missed; expected results written down before each test |
-| G2. The reference tests | (A) Nine existing results, rerun after every change to the model (other results stay as recorded), each with its listener data and a pass rule written in advance, including the four that miss today |
-| G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept |
+| Decision | Accepted (2026-12-04) | What came of it |
+|---|---|---|
+| G12. What "the model" is | (A) The default configuration at a named commit. A register lists every part, marked BASS or added by us, with its kind, its reason and whether that reason was written before or after a miss, and its status; an added part stays marked as added after it becomes default | Register of parts in methods.md, kept up to date there |
+| G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason; never because one result missed; expected results written down before each test | The route the corpus pilot follows (sound-statistics.md) |
+| G2. The reference tests | (A) Nine existing results, rerun after every change to the model (other results stay as recorded), each with its listener data and a pass rule written in advance, including the four that miss today | The nine listed with pass rules and verdicts in the results index; recipes to rerun them under way |
+| G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept | No change has been judged by it yet |
 
 ## 1. What "the model" is (G12)
 

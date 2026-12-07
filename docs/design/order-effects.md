@@ -8,19 +8,67 @@ added 2026-10-17 and checked against Carlyon et al. (2001) 2026-10-18. On
 in full, E2 was changed to copy each study's stimuli (Cho accepted it in
 that form), and §2, §3 and E5 were brought up to date.
 
-## Decisions at a glance
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/order-effects.md).
 
-All accepted by Cho on 2026-10-28. The options and reasons are in §4.
+## In short
 
-| Decision | Accepted |
-|---|---|
-| E1. Which effects first | Reset after silence, then the context effect of the previous trial; hysteresis once a source is found; bistable switching later |
-| E2. Stimuli | Each study's own: Beauvois & Meddis (1997) and Cusack et al. (2004, Exp. 3) for the reset; the previous trial's context waits for a paper |
-| E3. Hypotheses across a gap | The same two, the whistles continuing through the gap; a third, restarting after the gap, as a check |
-| E4. Readout | The leaky decision (O10), τ 2.5 s fixed, never fitted to these data; the window terms reported beside it |
-| E5. Cost | One window spanning each gap, so silence costs one update; runs on Cho's PC |
-| E6. What the model is expected to get wrong | Stated before running: the context effect of the previous Δf, which listeners show as contrast |
-| E7. Compute per window | A fixed budget, part of the model, chosen once before these runs and never fitted to listeners; attention modeled later as a gate on what is integrated, not as less compute (Carlyon et al. 2001) |
+**The problem.** A model that fits the whole sound at once gives the same
+answer whatever order the sound arrived in. An online model need not, and
+listeners do not: what they hear depends on what came before. The
+question was whether the online model's time course of belief
+([online.md](online.md)) behaves like listeners' when a sequence is
+interrupted by silence or preceded by another.
+
+**What was decided.** Start with the reset of streaming after silence,
+using each study's own stimuli: Beauvois & Meddis (1997), where an
+inducer of A tones biases a later test and the bias fades with the
+silence, and Cusack et al. (2004, Exp. 3), where any gap of 1 s or more
+resets buildup (E1, E2). Keep the two hypotheses through the gap and add
+a third that restarts after it (E3). Read out the leaky decision with its
+2.5 s time constant fixed in advance (E4). Let one window span each
+silence (E5). Write down the expected failures before running (E6), and
+fix the compute per window once, as part of the model, never fitted to
+listeners (E7).
+
+**What came of it.** On [O03](../../results/O03-order-effects.md), both
+studies come out wrong with the leak alone: the rhythm prior makes any
+source that crosses a long silence pay for it, which carries the lean of
+the first sequence across the gap. That led to
+[order-effects-reset.md](order-effects-reset.md), whose reset rule (E12:
+after 0.5 s of silence the decision is emptied and the sources end) makes
+the second sequence build up as a fresh one does. Reset after silence is
+a reference test the model misses, and passes only with that rule. The
+previous trial's context effect, hysteresis and bistable switching have
+not been run.
+
+## Terms
+
+- **ABA– sequence**: repeated triplets of an A tone, a B tone, an A tone
+  and a silent slot; **ABAB**: alternating A and B tones. Δf is the
+  frequency difference between A and B in semitones (st).
+- **One stream, two streams**: hearing all tones as one sequence (a
+  gallop), or the A and B tones as separate sequences.
+- **Buildup**: listeners report two streams more and more over the first
+  seconds of a sequence; **reset**: after an interruption, buildup starts
+  again from one stream.
+- **Inducer**: a sequence played before the test to bias it, here 10 s of
+  A tones alone.
+- **Log odds** of two streams over one, **window terms**: each window's
+  contribution to the log odds, summed online
+  ([online.md, Terms](online.md#terms)).
+- **Leaky decision** (O10): the window terms summed with weight
+  $e^{-\Delta t/\tau}$, τ = 2.5 s, so evidence older than a few τ fades.
+- **Restart hypothesis**: the same scene, but with new sources after the
+  gap instead of the old ones continuing.
+- **Rhythm prior**: the prior on each source's rests between events, a
+  log-normal whose mean and precision are shared by the source's rests and
+  integrated out (normal-gamma, [methods.md §1.2](../methods.md#12-event-timing)).
+- **Compute budget**: the number of Adam steps a window may take, and the
+  stopping rule.
 
 **How numbers and sources are marked** (as in online.md).
 
@@ -34,6 +82,20 @@ All accepted by Cho on 2026-10-28. The options and reasons are in §4.
   have (Snyder et al. 2008 and later papers); to be checked against the
   original before it is used.
 
+## Decisions at a glance
+
+All accepted by Cho on 2026-10-28. The options and reasons are in §4.
+
+| Decision | Accepted | What came of it |
+|---|---|---|
+| E1. Which effects first | Reset after silence, then the context effect of the previous trial; hysteresis once a source is found; bistable switching later | Reset run (O03); the others not run |
+| E2. Stimuli | Each study's own: Beauvois & Meddis (1997) and Cusack et al. (2004, Exp. 3) for the reset; the previous trial's context waits for a paper | Both studies' stimuli on O03; Cusack's 10 s gaps not run |
+| E3. Hypotheses across a gap | The same two, the whistles continuing through the gap; a third, restarting after the gap, as a check | The model prefers restarting only after 5 s gaps (Cusack) and always for Beauvois & Meddis |
+| E4. Readout | The leaky decision (O10), τ 2.5 s fixed, never fitted to these data; the window terms reported beside it | With the leak alone both studies come out wrong; the reset rule E12 followed |
+| E5. Cost | One window spanning each gap, so silence costs one update; runs on Cho's PC | As accepted |
+| E6. What the model is expected to get wrong | Stated before running: the context effect of the previous Δf, which listeners show as contrast | Not tested; the context runs were not made |
+| E7. Compute per window | A fixed budget, part of the model, chosen once before these runs and never fitted to listeners; attention modeled later as a gate on what is integrated, not as less compute (Carlyon et al. 2001) | 2000 Adam steps per window; at 4 st the one-stream fit needed 6000 to converge, checked on O03 |
+
 ---
 
 ## 1. What this is
@@ -41,14 +103,14 @@ All accepted by Cho on 2026-10-28. The options and reasons are in §4.
 Online design §8 listed order effects as the place where an online model
 can say something a batch model cannot: a batch model gives the same answer
 whatever order the sound arrived in, an online one need not. With the online
-code merged (O1 page, PRs #46, #47, #54), the model now has a time course of
+code merged ([O01](../../results/O01-online-buildup.md), PRs #46, #47, #54), the model now has a time course of
 belief, and a leaky decision (O10). This design asks whether that time
 course behaves like listeners' when the sequence is interrupted or preceded
 by another one.
 
 It serves the project's main goal, a model of perception that matches
 listeners, errors and order effects included. It needs no speed-up: the
-stimuli are a few seconds of tones, as in O1.
+stimuli are a few seconds of tones, as in O01.
 
 ## 2. What listeners do
 
@@ -97,7 +159,7 @@ E7).
 
 Written before any run; amended 2026-10-28 for the two papers' stimuli.
 
-With the two fixed hypotheses of O1, a silent gap adds window terms that
+With the two fixed hypotheses of O01, a silent gap adds window terms that
 are close to equal for both, since neither hypothesis has a tone to explain
 there. So:
 
@@ -162,7 +224,7 @@ and long sequences; it belongs with the speed-ups of
 
 **Options.**
 
-- **(A) The O1 tones** (A 500 Hz, B 4 or 8 semitones up, 50 ms tones at
+- **(A) The O01 tones** (A 500 Hz, B 4 or 8 semitones up, 50 ms tones at
   55 dB, 125 ms onset to onset, App. C.11), as an inducer of n triplets,
   a silence of g seconds, then a test of m triplets.
 - **(B) Each study's own stimuli**, copied from its methods.
@@ -185,7 +247,7 @@ against ABA buildup), so each is copied as it was:
   (Snyder et al., 2008, could not be obtained).
 
 The tones are rendered as in `stimuli/bistability.py` and `stimuli/buildup.py`
-(cosine phase), with each study's ramps; the 50 ms lead of O1 is kept.
+(cosine phase), with each study's ramps; the 50 ms lead of O01 is kept.
 
 ### E3. Hypotheses across a gap
 
@@ -208,7 +270,7 @@ needs milestone (c)'s search, which is not yet run online.
 **Options.**
 
 - **(A) The leaky decision of O10**, τ 2.5 s, as accepted; τ 1 and 5 s
-  beside it, as on the O1 page.
+  beside it, as on the O01 page.
 - **(B) τ fitted to Beauvois & Meddis's decay.**
 
 **Recommendation: (A), with the window terms reported beside it.** Fitting
@@ -218,23 +280,23 @@ whatever τ is.
 
 ### E5. Cost
 
-The O1 runs took about 1,000 s of computing per second of sound per
+The O01 runs took about 1,000 s of computing per second of sound per
 hypothesis [measured: `results/data/O01/st8_w50_p50_lag1.txt`], and each
 window re-renders the whole sound so far [online-realtime.md §3].
 
 **Options.**
 
-- **(A) 50 ms windows through the gap**, as in O1.
+- **(A) 50 ms windows through the gap**, as in O01.
 - **(B) One window spanning each gap**: the window ends are already a
   parameter of `run_online`, so the silence becomes one update.
 - **(C) First the speed-ups of online-realtime.md §4.**
 
 **Accepted: (B), run on Cho's PC.** Nothing is heard in the gap, so
 nothing is lost by updating once across it; the 10 to 100 ms window sweep
-showed the curve barely depends on the window length [measured: O1 page,
+showed the curve barely depends on the window length [measured: O01 page,
 "Lag and window"]. (C) is done since: the speed-ups of
 [online-speed.md](online-speed.md) are merged (100 ms windows, evidence
-every 0.5 s, the past summarized), and the 3 s O1 run at 8 semitones, both
+every 0.5 s, the past summarized), and the 3 s O01 run at 8 semitones, both
 hypotheses, now takes 527 s of window time and 803 s of wall time on the
 cloud CPU [measured: results/O02-online-speed.md, S4].
 These sequences hold 11 to 14 s of tones, so a run is several times
@@ -255,7 +317,7 @@ is wrong and the reason has to be found before anything else.
 Each window's fit stops by a rule (O9: once it gains less than 1 over 50
 Adam steps). That rule decides how far each hypothesis gets towards its
 best fit before the next 50 ms arrive, so it changes the log odds, not only
-the cost [measured: O1 page, where 30 and 150 fixed steps per window gave
+the cost [measured: O01 page, where 30 and 150 fixed steps per window gave
 log odds of 143 and 25 at 4 semitones, against 16 with the rule; O2 page,
 stopping-rule sweep]. A perception model does not have to fit perfectly; listeners have
 limited time and effort too, which is the idea of resource-rational models
@@ -297,7 +359,7 @@ carries over, so buildup starts afresh when attention returns.
 In the model that is a reset of the evidence, the same kind of reset as
 E3 (B)'s restart after a silent gap. It also makes this paper a test case
 alongside E1's: inducer unattended, then the test, with a prediction that
-can be stated before running. Its tones (400 Hz A, 125 ms) are not O1's,
+can be stated before running. Its tones (400 Hz A, 125 ms) are not O01's,
 so E2's stimulus choice applies here too.
 
 **Options.**
@@ -332,7 +394,7 @@ already resets its evidence across a gap.
 No change to the library is expected: `run_online` takes any tones and any
 window ends. A new tool in `tools/online/` builds the inducer–gap–test
 sequences and the third hypothesis, and a results page (experiment O03) with
-a plot, as for O1.
+a plot, as for O01.
 
 ## 7. Order of work
 
@@ -340,7 +402,7 @@ a plot, as for O1.
    studies.
 2. The stimuli and the tool, with tests; one run timed on the cloud CPU.
 3. Reset after silence on Cho's PC: Beauvois & Meddis, then Cusack et al.;
-   page O3, PR. Done 2026-10-30, Cusack et al.'s 10 s gaps not run
+   page O03, PR. Done 2026-10-30, Cusack et al.'s 10 s gaps not run
    (cost): [O03](../../results/O03-order-effects.md).
 4. The previous trial's context, once a paper with its stimuli is in hand:
    runs, page O4, PR.

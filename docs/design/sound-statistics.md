@@ -7,9 +7,30 @@ note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
 (Claude); code as of `9d2dcc5`. Design only: nothing here is built or run.
-**Since then** (2026-12-07): the recording lists of the corpus pilot are
-made by `tools/corpora/` (xeno-canto starlings, FSD50K single-source
-clips); no prior has been fitted yet.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/sound-statistics.md).
+
+**In short.** *The problem:* the model's prior on event timing (how long
+a source's events and rests are, and how regular) was never fitted to
+sound, by the paper or by us, and it causes three of the reference-test
+misses. Model-testing G1 allows a prior to be set only from recordings,
+by a procedure fixed before the numbers are seen. *What was decided:*
+fit the timing prior first (G4), with one fixed event detector for every
+corpus (G5), on four kinds of open recordings, speech, music, everyday
+sounds and birdsong (G6); fit on half of each corpus and compare forms of
+the prior by how well they predict the other half (G7); fit each corpus
+separately and count a prediction only if every corpus gives it (G8);
+the listener's own exposure later (G9); current work unchanged (G10); and
+the order of work (G11). G13 adds a second candidate, the prior on the
+number of sources and how long each lasts. *What came of it:* the
+recording lists are committed (`corpora/`, made by `tools/corpora/`). The
+event detector is drafted and waits on Cho's listening verdict, because
+what counts as an event shapes every statistic after it. No prior has
+been fitted yet.
 
 "Result N" below means reference test N in
 [model-testing.md §3](model-testing.md#3-the-reference-tests-g2-g3).
@@ -56,17 +77,17 @@ tests and the register of the model's parts are in model-testing.md.
 
 ## Decisions at a glance
 
-| Decision | Accepted (2026-12-05) | Status |
+| Decision | Accepted (2026-12-05) | What came of it |
 |---|---|---|
-| G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses | Accepted |
-| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it | Accepted |
-| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed | Accepted |
-| G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half | Accepted |
-| G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus | Accepted |
-| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Accepted |
-| G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | Accepted |
-| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Accepted |
-| G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Accepted |
+| G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses | Not fitted yet |
+| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it | Detector drafted; waiting on Cho's listening verdict |
+| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed | Recording lists in `corpora/`: LibriSpeech, URMP, FSD50K, xeno-canto starlings |
+| G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half | Not started |
+| G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus | Not started |
+| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Later, as accepted |
+| G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | As accepted |
+| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Corpora gathered; the detector next |
+| G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Waits for the timing fits |
 
 ## 1. What the paper already measured from sound, and what it showed
 
