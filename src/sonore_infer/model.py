@@ -61,7 +61,7 @@ def _option(default: Any, row: str) -> Any:
 
 @dataclass(frozen=True)
 class Ear:
-    """The cochleagram (methods.md §1.7).
+    """The cochleagram (methods.md §1.7, §2.8, §2.9).
 
     ``filters`` is ``"fft"``, BASS's FFT approximation
     (:class:`~sonore_infer.cochleagram.FFTCochleagram`), or ``"gammatone"``,
@@ -89,7 +89,7 @@ class Ear:
 
 @dataclass(frozen=True)
 class Noise:
-    """The likelihood (methods.md §1.6).
+    """The likelihood (methods.md §1.6, §2.4 to §2.7).
 
     ``sigma_db`` is the SD [dB] of the Gaussian noise on each cochleagram
     cell, BASS's 10 dB by default. ``dominance`` divides it, channel by
@@ -115,7 +115,7 @@ class Noise:
 
 @dataclass(frozen=True)
 class HarmonicOptions:
-    """Options of every harmonic source (methods.md §1.3, §1.4).
+    """Options of every harmonic source (methods.md §2.1 to §2.3).
 
     ``frequency_floor_hz`` is the floor [Hz] of the f0 prior; None is
     Table A.2's 3 ERB number (87.5 Hz), the floor of every run before

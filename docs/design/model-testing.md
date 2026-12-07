@@ -85,38 +85,10 @@ correlogram term). Each results page says which options it used. So
 **Recommendation: (A).** Under (B), each result is from a different
 model, and no single model is being tested.
 
-**Draft register.** From `methods.md` and the design documents. "Before"
-or "after" a miss is my reading of each design document's history; Cho
-should check it.
-
-| Part | Origin | Kind | Reason, and when written | Status |
-|---|---|---|---|---|
-| Sources, events, GP trajectories, harmonic and whistle types, timing prior, Poisson number of sources, likelihood SD 10 dB | BASS | sound and listener | The paper's model | Default |
-| FFT cochleagram and its uncalibrated channel gain | BASS (code) | implementation | Each moved our thresholds toward the paper's (A02, A04); not a claim about the ear (methods.md §1.7) | Default |
-| Number of sources scored per the paper, not BASS's code | BASS (paper) | implementation | Follow the paper where it and the code differ | Default |
-| Noise sources not implemented | BASS, missing | implementation | Not needed for the stimuli so far (design C5) | Default |
-| Smooth onset and offset gates instead of sigmoid ramps | added | implementation | So timing can be fitted by gradient | Default |
-| GP kernel σ and ℓ fixed at Table A.2's medians | added (a simplification of BASS) | implementation | Cost; BASS infers them | Default |
-| GP kernel σ and ℓ inferred (`infer_kernel`) | BASS | sound | The paper's own model (C01, C02) | Option |
-| Number of harmonics K set per experiment | added | implementation | Cost | Default |
-| f0 floor 30 Hz instead of 87.5 Hz | added | listener (near the lower limit of pitch) | After P01's miss (one Shepard tone); P13 found no change elsewhere | Default since 2026-11-06 |
-| Evidence by Laplace and by a variational fit from the posterior mode | added | search | The paper's variational fits are from its proposals; A07 found the same thresholds | Default |
-| Search over structures from a hand-built detector | added | search | No trained proposal network (design C9, C10) | Default where search is used |
-| Several f0 starts | added | search | After C03's fifth came out as a note and a whistle | Option |
-| Online inference, window by window | added | listener (sound heard as it arrives) | Before any miss (design O1 to O10, 2026-10-13) | Default for online runs |
-| Summarizing the past (S4) | added | search | Speed; checked to move odds by 0.07 or less | Default for online runs |
-| Leaky decision, τ_D 2.5 s (O10) | added | listener (memory fades) | Before any miss (2026-10-14) | Reported beside the full sum |
-| Reset after 0.5 s of silence (E12), applied in O03's analysis | added | sound (a source has usually ended after 0.5 s of quiet) | After O03's miss | Analysis rule, not in the model code |
-| Sparse harmonic spectra | added | sound (harmonics can be missing) | After P01's miss | Option, off (decision P13) |
-| Threshold of hearing | added | listener | After P09's miss | Option, off (decision P13) |
-| Spectral dominance | added | listener | After P09's miss | Option, off (decision P13) |
-| Correlogram term in the likelihood | added | listener (the ear keeps periodicity) | Planned 2026-10-18 for a physiological reason; also aimed at misses (100 Hz harmonic 1, P06) | Option |
-| Rhythm prior: periodic, independent mean, fading memory (PR #119) | added | sound | After O03's and N03's misses | Proposed, on hold (PR closed unmerged 2026-12-05; forms are candidates in sound-statistics G7) |
-
-Rows marked "after a miss" are candidates under G1 even where they are
-already the default (the 30 Hz floor): their reason was written after
-the result they changed, so they have not yet been tested by the route
-G1 asks for.
+**Register.** The register now lives in
+[methods.md, "Register of parts"](../methods.md#register-of-parts)
+(moved 2026-12-07, design model-library §3 step 4), so that it changes
+with the model it describes.
 
 ## 2. What may justify a change (G1)
 
@@ -261,7 +233,7 @@ seconds [measured: PR #119 §2 and §4; `tools/rhythm/rhythm_prior_candidates.py
    some pages used options (P12 with sparse spectra, threshold of hearing
    and dominance; O03 with the reset rule). Where a result has no run on
    the default configuration, the column says so.
-2. Move the register of §1 to `methods.md`.
+2. Move the register of §1 to `methods.md` (done 2026-12-07).
 3. The corpus pilot (G4 to G11) as its own design document.
 
 ## 5. Cho's answers
