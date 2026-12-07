@@ -1,0 +1,135 @@
+"""Experiments as recipes (design model-library K1, K7, K8).
+
+A :class:`Recipe` is a value that says everything an experiment's runs
+depend on: its stimuli (a tuple of conditions), the hypotheses compared
+(through its experiment's code), its :class:`~sonore_infer.model.Model`,
+its :class:`Inference` settings and its seeds. Nothing runs until
+:mod:`sonore_infer.__main__` is asked to::
+
+    python -m sonore_infer list
+    python -m sonore_infer show B04
+    python -m sonore_infer run B04 --out runs/B04 --jobs 6
+    python -m sonore_infer verify B04 --quick
+
+A run is split into :class:`Job` values, one stimulus at one seed, each
+written to its own file, so a stopped run continues where it stopped.
+Each file begins with the ``# run:`` record of
+:mod:`~sonore_infer.provenance`, which holds the recipe, the job, every
+field of the model and the machine. A variant of a recipe is a new value
+(``dataclasses.replace(recipe, model=...)``), never an edit of the old one.
+
+:meth:`Recipe.quick` is the same recipe with short budgets and a few jobs,
+minutes in all: :mod:`sonore_infer.__main__`'s ``verify --quick``
+compares it against the outputs stored under ``results/data/<id>/quick/``.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import IO, Any
+
+from sonore_infer.model import Model
+
+# the line of a job's output that holds every number of the job at full precision, as JSON
+VALUES_PREFIX = "# values: "
+
+
+@dataclass(frozen=True)
+class Inference:
+    """How each hypothesis is fitted and scored (methods.md §3).
+
+    ``steps`` Adam steps at most; with ``tolerance``, a fit stops once its
+    log joint has risen by less than that over 1000 steps. ``samples``
+    importance samples from the Laplace Gaussian, and, if
+    ``variational_steps`` is not 0, a variational fit of that many steps.
+    """
+
+    steps: int = 15000
+    tolerance: float | None = 0.5
+    samples: int = 128
+    variational_steps: int = 2000
+
+
+@dataclass(frozen=True)
+class Job:
+    """One stimulus (``condition``) of a recipe at one sampling ``seed``; ``name`` names its file."""
+
+    name: str
+    condition: dict[str, Any]
+    seed: int
+
+
+@dataclass(frozen=True)
+class Recipe:
+    """An experiment as a value (see the module's docstring).
+
+    ``run_job`` is the experiment's own code: it runs one job of this
+    recipe, writes its output (the same text the experiment's tool prints)
+    to the stream it is given, and returns every number of the job at full
+    precision, by name, without run times; ``verify`` compares those. ``quick_conditions`` and
+    ``quick_inference`` make :meth:`quick`.
+    """
+
+    id: str
+    title: str
+    conditions: tuple[dict[str, Any], ...]
+    model: Model
+    inference: Inference
+    seeds: tuple[int, ...]
+    run_job: Callable[[Recipe, Job, IO[str]], dict[str, float | int]]
+    job_name: Callable[[dict[str, Any], int], str]
+    quick_conditions: tuple[dict[str, Any], ...] = ()
+    quick_inference: Inference = Inference(steps=100, tolerance=None, samples=32, variational_steps=200)
+    quick_seeds: tuple[int, ...] = (0,)
+
+    def jobs(self) -> list[Job]:
+        """Every job, seed by seed, so that whole seeds finish first."""
+        return [
+            Job(self.job_name(condition, seed), condition, seed)
+            for seed in self.seeds
+            for condition in self.conditions
+        ]
+
+    def job(self, name: str) -> Job:
+        """The job called ``name``."""
+        for job in self.jobs():
+            if job.name == name:
+                return job
+        raise KeyError(f"{self.id} has no job {name!r}")
+
+    def quick(self) -> Recipe:
+        """The same recipe with short budgets and a few jobs, for ``verify --quick``."""
+        return dataclasses.replace(
+            self,
+            id=self.id,
+            conditions=self.quick_conditions or self.conditions[:1],
+            inference=self.quick_inference,
+            seeds=self.quick_seeds,
+        )
+
+    def as_dict(self) -> dict[str, Any]:
+        """The recipe for a run's record: its id, conditions, inference and seeds (the model is
+        recorded on its own)."""
+        return {
+            "id": self.id,
+            "conditions": list(self.conditions),
+            "inference": dataclasses.asdict(self.inference),
+            "seeds": list(self.seeds),
+        }
+
+
+def recipes() -> dict[str, Recipe]:
+    """Every recipe, by id."""
+    from sonore_infer.recipes import two_notes
+
+    return {recipe.id: recipe for recipe in (two_notes.B04,)}
+
+
+def get(recipe_id: str) -> Recipe:
+    """The recipe ``recipe_id`` (e.g. ``"B04"``)."""
+    found = recipes()
+    if recipe_id not in found:
+        raise KeyError(f"no recipe {recipe_id!r}; recipes: {', '.join(sorted(found))}")
+    return found[recipe_id]

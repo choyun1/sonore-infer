@@ -36,6 +36,13 @@ Every experiment tool prints a `# run:` line before its results (the command,
 git commit, package versions, lock file, processor and threads) and a `# end:`
 line after them (`src/sonore_infer/provenance.py`, decision K5).
 
+An experiment that has become a recipe (so far B04) is run and checked by its
+ID (`src/sonore_infer/recipes/`, decisions K1, K7, K8):
+
+    python -m sonore_infer list
+    python -m sonore_infer run B04 --out runs/B04 --jobs 6
+    python -m sonore_infer verify B04 --quick
+
 ## Directions
 
 The work runs in seven directions, each with its own design documents in
@@ -87,6 +94,9 @@ ABA streaming, Shepard tones)
 | `evidence.py` | Marginal likelihood: Laplace, importance sampling, variational |
 | `thresholds.py` | Thresholds from posterior probabilities (the paper's Eqn 2) |
 | `online.py` | The scene's evidence accumulated window by window, with a fixed lag |
+| `model.py` | The model's options as one value (`Model`), and the sources and likelihood it builds |
+| `modes.py` | Sparse-spectrum starts and scoring of each posterior mode on its own |
+| `recipes/` | Experiments as values (`Recipe`), run and verified by `python -m sonore_infer` |
 
 **A random spectrogram heard through a room** (source and room inference,
 `docs/design/source-reverb.md`)
