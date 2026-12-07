@@ -34,7 +34,7 @@ surprise-scaled steps tried beside it (O9); and a decision that forgets
 the distant past, a leaky sum with a 2.5 s time constant, is reported
 beside the full sum (O10).
 
-**What came of it.** On [O01](../../results/O01-online-buildup.md), the
+**What came of it.** On [O01](../../results/online.md#o01), the
 whole-sound log odds of two streams over one rise with the number of
 triplets, and the online run reproduces them in one pass when each window
 is fitted to convergence (within 2 at 4 semitones and 11 at 8 at 6
@@ -43,8 +43,8 @@ slope of the buildup; the window length barely matters. One pass took
 about 1,000 s of computing per second of sound per hypothesis, three
 orders of magnitude from real time ([online-realtime.md](online-realtime.md)).
 The speed-ups of [online-speed.md](online-speed.md) cut that about
-sevenfold ([O02](../../results/O02-online-speed.md)), and the reset of
-streaming after silence ([O03](../../results/O03-order-effects.md)) was
+sevenfold ([O02](../../results/online.md#o02)), and the reset of
+streaming after silence ([O03](../../results/online.md#o03)) was
 built on this code. Online structure search (O1 (C)) has not been built.
 
 ## Terms

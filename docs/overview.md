@@ -67,7 +67,7 @@ results pages.
 |---|---|---|
 | Reproducing the paper's model | Do we get the paper's mistuned-harmonic thresholds (Fig. 7D)? And what does the same model hear in two simultaneous notes? | [A01–A08](../results/mistuned-harmonic.md), [B01–B04](../results/two-notes.md#b02) |
 | Our own scene grammar | Sources with several events, inferred Gaussian-process kernels, a search over structures, and ABA streaming (Fig. 8D) | [C01–C03](../results/scene-grammar.md#c02) |
-| Online inference | The evidence accumulated window by window as the sound arrives, the buildup of streaming (Fig. 8F), and its reset after silence | [O01](../results/O01-online-buildup.md), [O02](../results/O02-online-speed.md), [O03](../results/O03-order-effects.md) |
+| Online inference | The evidence accumulated window by window as the sound arrives, the buildup of streaming (Fig. 8F), and its reset after silence | [O01](../results/online.md#o01), [O02](../results/online.md#o02), [O03](../results/online.md#o03) |
 | Relative pitch | Whether the model hears the direction of a step between Shepard tones as Shepard's (1964) listeners did | [P01–P13](../results/README.md#experiments) |
 | Source and room | Whether a room's reverberation time can be told apart from the source from one sound | [R01](../results/R01-source-and-room.md), [R02](../results/R02-atypical-rooms.md) |
 | Timing in the likelihood | Whether a correlogram term in the likelihood, beside the cochleagram, brings the mistuned-harmonic thresholds to listeners', and whether timing or only finer frequency does it | [T01](../results/mistuned-harmonic.md#t01) |

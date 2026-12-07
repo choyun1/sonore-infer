@@ -114,8 +114,9 @@ ABA streaming, Shepard tones)
 committed outputs each number comes from. The experiments on one
 phenomenon are being gathered onto one page each, so far the
 [mistuned harmonic](results/mistuned-harmonic.md) (A01 to A08 and T01),
-[two notes](results/two-notes.md) (B01 to B04 and C01) and
-[ABA streaming and search](results/scene-grammar.md) (C02 and C03);
+[two notes](results/two-notes.md) (B01 to B04 and C01),
+[ABA streaming and search](results/scene-grammar.md) (C02 and C03) and
+[online inference](results/online.md) (O01 to O03);
 the others still have a page per experiment. Nine results with listener
 data are the model's
 [reference tests](results/README.md#reference-tests), rerun after every
