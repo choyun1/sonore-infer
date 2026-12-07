@@ -2,9 +2,81 @@
 
 <!-- nav: Online inference; group: Online and order effects -->
 
-Status: **accepted by Cho on 2026-10-13** (O1 to O9 as recommended; see §11).
-Written 2026-10-12; O9 and the later items in §8 added the same day at Cho's
-request.
+Status: **accepted by Cho on 2026-10-13** (O1 to O9 as recommended; O10
+on 2026-10-14; see §11). Written 2026-10-12; O9 and the later items in §8
+added the same day at Cho's request.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/online.md).
+
+## In short
+
+**The problem.** The model fits each hypothesis to the whole sound at
+once. Listeners hear a sound as it arrives, and some effects are about
+time: in buildup of streaming, listeners hearing a repeated ABA triplet
+report two streams more and more over several seconds. The paper
+reproduced buildup offline, by fitting separate sequences of 1 to 6
+triplets. The question was how far the model is from running online, and
+whether an online approximation gives the same answers as the whole-sound
+fits.
+
+**What was decided.** Keep the model and the paper's two hypotheses (one
+stream, two streams), and update them window by window as the sound
+arrives (O1, O7). The reference is the paper's offline run (O2). In each
+window only the latents of the last L seconds are refitted, the older
+ones held fixed (O3), with the paper's kernel and exact conditioning on
+the past (O4). The evidence is summed window by window (O5); windows are
+50 ms (O6); a fixed number of optimizer steps per window, with
+surprise-scaled steps tried beside it (O9); and a decision that forgets
+the distant past, a leaky sum with a 2.5 s time constant, is reported
+beside the full sum (O10).
+
+**What came of it.** On [O01](../../results/O01-online-buildup.md), the
+whole-sound log odds of two streams over one rise with the number of
+triplets, and the online run reproduces them in one pass when each window
+is fitted to convergence (within 2 at 4 semitones and 11 at 8 at 6
+triplets); a fixed 30 or 150 steps per window did not. The lag sets the
+slope of the buildup; the window length barely matters. One pass took
+about 1,000 s of computing per second of sound per hypothesis, three
+orders of magnitude from real time ([online-realtime.md](online-realtime.md)).
+The speed-ups of [online-speed.md](online-speed.md) cut that about
+sevenfold ([O02](../../results/O02-online-speed.md)), and the reset of
+streaming after silence ([O03](../../results/O03-order-effects.md)) was
+built on this code. Online structure search (O1 (C)) has not been built.
+
+## Terms
+
+- **Window**: the stretch of new sound (here 10 to 100 ms) after which
+  the online model updates its belief.
+- **Lag L**: how far back the latents are still refitted. Latents of the
+  sound more than L seconds old are held fixed at their fitted values
+  (frozen). A fixed-lag smoother is the standard name for this.
+- **Filtering**: updating a belief about a changing state from each new
+  observation, using only the old belief, never the old observations
+  again. The Kalman filter is the best-known case.
+- **Triplet**: one ABA– unit, A tone, B tone, A tone and a silent slot;
+  Δf is the frequency difference between A and B, in semitones (st).
+- **Log odds** of two streams over one: the difference in log posterior
+  (evidence plus structure prior) between the two hypotheses, in nats
+  ([results index, Terms](../../results/README.md#log-odds)). Positive
+  favors two streams.
+- **Evidence**: the probability of the sound under a hypothesis, with
+  every latent integrated out; **Laplace estimate**: its estimate from a
+  Gaussian at the posterior mode, whose width comes from the Hessian (the
+  matrix of second derivatives of the log joint)
+  ([methods.md §3.2](../methods.md#32-laplace-estimate)).
+- **Squared-exponential kernel**: the Gaussian-process covariance the
+  paper uses for frequency and level trajectories; its lengthscale is how
+  long a trajectory takes to change by about one SD. It has no
+  finite-state form, so an exact filter must condition on all of the past.
+- **Real-time factor**: computing time divided by the duration of the
+  sound. Real time means a factor of 1 or less.
+- **Leaky decision variable**: a sum of each window's log-odds term
+  weighted by $e^{-\Delta t/\tau}$, where $\Delta t$ is how long ago the
+  window ended, so evidence older than a few $\tau$ no longer counts.
 
 **How numbers are marked** (as in milestone (c)).
 
@@ -21,18 +93,18 @@ request.
 What Cho accepted on 2026-10-13 (O10 on 2026-10-14). The options and
 reasons are in §4, and the answers in §11.
 
-| Decision | Accepted |
-|---|---|
-| O1. Scope | A batch reference plus an online approximation for the same hypotheses; online structure search later |
-| O2. Reference | The paper's buildup of streaming (App. C.11) as the paper ran it |
-| O3. What is updated | A fixed lag L, swept over 0.5 to 2 s; kernel parameters never frozen |
-| O4. Kernel | Keep the squared-exponential kernel and condition exactly on the past; Markov kernels a later decision |
-| O5. Evidence over time | Accumulated window by window, checked against full recomputation |
-| O6. Window length | 50 ms by default, 10 and 100 ms checked; steps per window set by agreement with the reference. **Amended 2026-10-18 (Cho):** 100 ms is the online tool's default, after it passed S6 at a sixth less time (results/O2) |
-| O7. Hypotheses | The paper's two, events entering at their onsets, the B source born with the first B tone |
-| O8. Code | A new `online.py` and its tools; existing modules changed only to split latents |
-| O9. Effort | Fixed steps per window by default, surprise-scaled steps run beside it on one stimulus |
-| O10. Finite memory | A leaky decision variable (τ 2.5 s, with 1 and 5 s) reported beside the full sum |
+| Decision | Accepted | What came of it |
+|---|---|---|
+| O1. Scope | A batch reference plus an online approximation for the same hypotheses; online structure search later | Both on O01; online structure search not built |
+| O2. Reference | The paper's buildup of streaming (App. C.11) as the paper ran it | Run on O01; with converged fits the log odds rise with triplets |
+| O3. What is updated | A fixed lag L, swept over 0.5 to 2 s; kernel parameters never frozen | Swept on O01: a 0.5 s lag doubles the log odds at 6 triplets against 1 s; 1 and 2 s are close |
+| O4. Kernel | Keep the squared-exponential kernel and condition exactly on the past; Markov kernels a later decision | As accepted; a state-space kernel not adopted |
+| O5. Evidence over time | Accumulated window by window, checked against full recomputation | With no lag the window terms sum to the whole-sound Laplace odds to 0.01; with a 1 s lag within 2.3 (4 st) and 22.5 (8 st) |
+| O6. Window length | 50 ms by default, 10 and 100 ms checked; steps per window set by agreement with the reference. **Amended 2026-10-18 (Cho):** 100 ms is the online tool's default, after it passed S6 at a sixth less time (O02) | Window length barely matters after the first triplet; fixed step counts failed, so each window is fitted to convergence |
+| O7. Hypotheses | The paper's two, events entering at their onsets, the B source born with the first B tone | As accepted; an event now enters once 20 ms of its tone has arrived, after events entering on their 10 ms ramp alone broke the 10 ms windows |
+| O8. Code | A new `online.py` and its tools; existing modules changed only to split latents | `src/sonore_infer/online.py`, `tools/online/` |
+| O9. Effort | Fixed steps per window by default, surprise-scaled steps run beside it on one stimulus | Surprise-scaled steps not run; fitting each window to convergence (a stopping rule) replaced fixed steps |
+| O10. Finite memory | A leaky decision variable (τ 2.5 s, with 1 and 5 s) reported beside the full sum | Reported on O01; O03's decision too |
 
 ---
 
@@ -98,7 +170,7 @@ approximation loses.
 5,704–5,774 s for one stream and 6,621–6,695 s for two on the cloud CPU,
 for 300 Adam steps, Laplace, importance sampling and 2,000 variational
 steps [measured: four cells at 1 semitone, 67–117 ms,
-`results/aba/raw/st1_dt*.txt`, `seconds` column]. That is about 1,840 to
+`results/aba/raw/st1_dt*.txt` at the time, now under `results/data/C02/`; `seconds` column]. That is about 1,840 to
 2,160 s of computing per second of sound for one hypothesis [measured,
 divided by 3.1 s], so the batch method is three orders of magnitude from
 real time before anything else is considered.
@@ -226,7 +298,7 @@ to see whether the answer depends on it.** 50 ms sits inside the 10–100 ms
 range you suggested and gives each 125 ms tone slot two to three updates.
 The number of Adam steps per window is the other knob: fix it on one
 stimulus as the smallest number for which the online curve stays within
-the reference's seed spread (SD 2–5 in (b), results/two_notes/seeds/) at
+the reference's seed spread (SD 2–5 in milestone (b), [B04](../../results/B04-two-notes-seeds.md)) at
 the triplet boundaries, then report the time per window. That time divided
 by the window length is the measured real-time factor.
 

@@ -6,9 +6,60 @@ Status: **note for Cho, 2026-10-15** (step 4 of [online inference](online.md),
 the input to the next design). No decisions are asked here; §5 lists the
 ones the next design would ask.
 
+This is the note rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no number changed. The text as written is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/online-realtime.md).
+
 Every number below is either measured, with the file it comes from, or
 labeled an estimate with its basis. Measurements are on the cloud CPU
 (Intel Xeon, 2.1 GHz, 4 cores).
+
+## In short
+
+**The question.** How far is online inference from real time, and what
+would close the gap? Measured on the buildup stimulus of
+[O01](../../results/O01-online-buildup.md) (8 semitones, 6 triplets,
+3.05 s).
+
+**What was found.** One pass took about 1,000 s of computing per second
+of sound for one stream and 850 s for two, and the last windows were
+1,400 to 3,600 times slower than real time, because the cost grows with
+the sound so far. Three things set the cost: the Laplace Hessian (one
+backward pass per free latent) is most of it; every step renders and
+compares the whole sound so far, not just the window; and the one-stream
+fit takes up to 1,043 optimizer steps in a window. Six changes are listed
+in order of expected gain (§4).
+
+**What came of it.** The next design, [online-speed.md](online-speed.md),
+took the first four as S1 to S4 and the hardware as S5. On
+[O02](../../results/O02-online-speed.md), rendering each event over its
+own span (S1) and taking the evidence every 0.5 s (S2) keep the log odds
+within 1.2 of O01 in about a seventh of the time, and summarizing the past
+(S4) changes no answer and saves a sixth more; L-BFGS (S3) failed and was dropped; Cho's GPU was slower than his
+CPU (S5). With those, the 8 semitone case runs about 175 times slower
+than real time ([live-input.md](live-input.md) §3.1). The state-space
+kernel (§4.5) and online structure search have not been taken up.
+
+## Terms
+
+- **Window**, **lag**, **real-time factor**, **leaky decision variable**: as in
+  [online.md, Terms](online.md#terms).
+- **Free latents**: the latents still being fitted in a window: those of
+  the last lag, plus each trajectory's mean, which stays free over the
+  whole sound.
+- **Hessian**: the matrix of second derivatives of the log joint with
+  respect to the free latents, which the Laplace estimate needs. Built
+  here one row (one backward pass) per free latent.
+- **Adam step**: one update of the optimizer used for every fit, costing
+  one forward and one backward pass.
+- **Assumed-density filtering**: replacing the exact effect of the past
+  by a Gaussian approximation, updated once per window.
+- **Gauss–Newton**: an approximation to the Hessian of a sum of squares
+  that needs only first derivatives.
+- **State-space kernel**: a Gaussian-process kernel (the Matérn family)
+  whose past can be summarized by a small state vector, so each update
+  costs the same however long the sound has run.
 
 ## 1. The target
 
@@ -69,7 +120,7 @@ Three things set the cost:
   from `total_duration`], and an event is added with every tone.
 - **The steps per window vary with surprise.** One stream took up to 1043
   steps in a window, two streams 50 to 79, where 50 is the least the
-  stopping rule allows (patience 50) [measured: O1 page].
+  stopping rule allows (patience 50) [measured: O01 page].
 
 The squared-exponential prior is not yet the bottleneck at 3 s (4 to
 12 ms per evaluation) but grows as the cube of the grid: on a minute of
@@ -87,7 +138,7 @@ In order of the gain each would bring, with what each changes.
    would cut the Hessians tenfold. The window sweep says the curve barely
    depends on how often the terms are taken: 10, 50 and 100 ms windows
    agree within 7 from the second triplet on, and the leaky odds at 6
-   triplets within 3 [measured: O1 page, "Lag and window"]. Changes no
+   triplets within 3 [measured: O01 page, "Lag and window"]. Changes no
    model; a gain of about 10 on the Hessian part [estimate: from the
    count of Hessians; not run at 500 ms].
 2. **Make each evaluation local.** Render, analyze and compare only the
@@ -136,7 +187,7 @@ was measured (1,400 to 3,600 at 3 s).
 - Structure search online (online.md O1 (C)), which multiplies all of the
   above by the number of hypotheses held.
 
-The first three keep the model as it is and can be checked against the O1
+The first three keep the model as it is and can be checked against the O01
 results; I would do them first, in that order, and measure after each.
 
 ## Reproduce
