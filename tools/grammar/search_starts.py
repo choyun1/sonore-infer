@@ -27,9 +27,9 @@ from pathlib import Path
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.detect import detect
 from sonore_infer.erb import freq_to_erb
+from sonore_infer.model import Model
 from sonore_infer.scene import evaluate
 from sonore_infer.search import SourcePlan, build
 
@@ -47,9 +47,10 @@ def main():
     parser.add_argument("start", choices=STARTS)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    provenance.record_run()
+    model = Model.default()
+    provenance.record_run(model=model)
     waveform, ramp = stimulus("two:just_fifth:0.0")
-    cochleagram = FFTCochleagram()
+    cochleagram = model.observation()
     observed = cochleagram(waveform)
     group = detect(observed, cochleagram, waveform.shape[-1])[0]
     pair = next(e for e in group.explanations if [c.kind for c in e] == ["harmonic", "harmonic"])
@@ -63,7 +64,7 @@ def main():
     scene, init = build(plan, waveform.shape[-1] / FS, FS, ramp, dtype=DTYPE)
     if args.start == "b2":
         condition = {"interval": "just_fifth", "asynchrony": 0.0}
-        _, scene, starts = next(h for h in b2.hypotheses(condition) if h[0] == "two")
+        _, scene, starts = next(h for h in b2.hypotheses(condition, model) if h[0] == "two")
         init = starts[0]
     elif args.start == "true-f0":
         for index, c in enumerate(pair):
@@ -83,6 +84,7 @@ def main():
         tolerance=0.5,
         variational_steps=2000,
         generator=torch.Generator().manual_seed(args.seed),
+        sigma=model.likelihood_sd(cochleagram),
     )
     shift = observed.numel() * BIN_CONSTANT
     print("start  seed  fit_steps  laplace_posterior  variational_posterior  elbo_posterior")

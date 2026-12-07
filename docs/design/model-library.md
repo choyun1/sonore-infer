@@ -624,3 +624,50 @@ of the tolerance for each kept quantity is set when the reference tests
 are rerun (§3, step 6), from those runs, not from these short ones.
 This confirms the explanation B04 and A08 already gave for the 5 to 10
 differences between machines, now traced to the specific calls.
+
+## 6. Step 3, first part: the `Model` value, 2026-12-07
+
+**What changed.** `src/sonore_infer/model.py` holds `Model`, a frozen
+value with four groups of switches, each named after what it acts on:
+`model.ear` (the cochleagram's filters, BASS's gain, the threshold
+floor), `model.noise` (the likelihood SD $\sigma_y$, dominance, the
+correlogram term and its $\sigma_r$), `model.harmonic` (the f0 floor,
+inferred GP kernels, sparse spectra) and `model.whistle` (its frequency
+floor, inferred kernels). Each field names its row of methods.md's
+Options table, and `tests/test_model.py` fails if a field names no row
+or a row is named by no field. `Model.default()` has every field at its
+default; `Model.bass()` changes the floors to 87.5 Hz and infers the
+kernels. `model.differences()` lists the fields that differ from the
+default, with their rows, which is what a results page's Model section
+states. `model.observation()`, `model.likelihood_sd(...)`,
+`model.harmonic_source(...)` and `model.whistle_source(...)` build the
+objects the rest of the package already takes.
+
+The 14 experiment tools that print a run record (K5) and fit scenes
+(every such tool but the two under `tools/source_room/`, whose block-power
+model has its own settings) now build their cochleagram, likelihood SD
+and sources from one `Model` made from their flags, and put every field of it in the `# run:` line under `"model"`.
+Their flags and printed output are unchanged. The `hypotheses`
+functions of `compare_two_notes.py`, `compare_aba.py`, `one_tone.py`
+and `pair.py` take a `Model` in place of their separate option
+arguments.
+
+**Check.** 22 short jobs covering the 14 tools and every option (each
+option on in at least one job; for example A08 with every
+relative-pitch option at once, the correlogram term in its YIN and
+linear forms, the gammatone and calibrated cochleagrams, the ABA and
+Shepard tools with dominance and the threshold floor) were run in the
+cloud on `main` at `baeeaa5` and on this branch, one thread each, with
+the clock fixed so that the "seconds" columns read 0. Every output,
+without its `# run:` and `# end:` lines, is byte-identical between the
+two. The job list and runner are in the pull request's description.
+
+**Not yet moved.** The prior's numbers are still module constants in
+`priors.py`; they become a `Priors` group in the second part of this
+step. Library functions that build sources themselves
+(`search.build`, `online.prefix_scene`, `Scene.random`) still take
+`infer_kernel` or use the default sources, and `scene.evaluate` and
+`online.run_online` still take `sigma`; the tools pass these from the
+`Model`. The tools under `tools/samples/` (pictures and sounds for
+results pages) still build their own cochleagrams, except where they
+call a changed `hypotheses` function.

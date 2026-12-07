@@ -42,12 +42,11 @@ def add_arguments(parser):
     )
 
 
-def harmonic_options(args):
-    return dict(sparse_spectrum=args.sparse_spectrum, frequency_floor_hz=floor(args))
-
-
-def whistle_options(args):
-    return dict(frequency_floor_hz=floor(args))
+def model_options(args):
+    """The ``Model.changed`` arguments these options set: the sources' floor and sparse spectra."""
+    return dict(
+        sources=dict(frequency_floor_hz=floor(args)), harmonic=dict(sparse_spectrum=args.sparse_spectrum)
+    )
 
 
 def floor(args):

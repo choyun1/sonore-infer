@@ -44,11 +44,14 @@ sys.path.insert(0, str(TOOLS / "grammar"))
 import compare_aba as ca  # noqa: E402
 
 from sonore_infer.cochleagram import FFTCochleagram  # noqa: E402
+from sonore_infer.model import Model  # noqa: E402
 from sonore_infer.scene import evaluate  # noqa: E402
 from sonore_infer.stimuli import bistability as ab  # noqa: E402
 from sonore_infer.stimuli import time_shift as ts  # noqa: E402
 
 REPO = TOOLS.parent
+# compare_aba.py's ABA runs infer the GPs' sigma and lengthscale (design C3 (B))
+INFERRED = Model.default().changed(sources=dict(infer_kernel=True))
 LOW_DB, HIGH_DB = 20.0, 90.0  # the floor, and 20 dB above the 70 dB tones
 
 
@@ -70,7 +73,9 @@ def main():
         args.interval = ts.ONSET_INTERVAL
         tones = {"a_freq": args.a_freq, "tone_duration": ts.TONE_DURATION, "level_db": ts.TONE_LEVEL_DB}
         tones["ramp"] = ts.RAMP
-    scenes = {name: scene for name, scene, _ in ca.hypotheses(args.semitones, args.interval, True, **tones)}
+    scenes = {
+        name: scene for name, scene, _ in ca.hypotheses(args.semitones, args.interval, INFERRED, **tones)
+    }
     if args.priors:
         listening.prior_sheet("one", scenes["one"])
         listening.prior_sheet("two", scenes["two"])
@@ -88,7 +93,7 @@ def main():
             f"{tag}-stimulus", f"stimulus, {args.semitones:g} st, {1000 * args.interval:g} ms", waveform
         )
     name, scene, starts = next(
-        h for h in ca.hypotheses(args.semitones, args.interval, True, **tones) if h[0] == args.hypothesis
+        h for h in ca.hypotheses(args.semitones, args.interval, INFERRED, **tones) if h[0] == args.hypothesis
     )
     begin = time.perf_counter()
     result = evaluate(

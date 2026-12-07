@@ -14,8 +14,8 @@ import compare_aba
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.fit import fit
+from sonore_infer.model import Model
 
 CHECKPOINTS = (300, 1000, 2000, 3000, 5000, 7500, 10000, 15000)
 
@@ -27,11 +27,12 @@ def main():
     parser.add_argument("--hypothesis", choices=["one", "two"], required=True)
     parser.add_argument("--steps", type=int, default=15000)
     args = parser.parse_args()
-    provenance.record_run()
-    cochleagram = FFTCochleagram()
+    model = Model.default().changed(sources=dict(infer_kernel=True))
+    provenance.record_run(model=model)
+    cochleagram = model.observation()
     sound = compare_aba.ab.bistability_stimulus(args.interval, args.semitones, lead=compare_aba.LEAD)
     observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=compare_aba.DTYPE))
-    hypotheses = compare_aba.hypotheses(args.semitones, args.interval, infer_kernel=True)
+    hypotheses = compare_aba.hypotheses(args.semitones, args.interval, model)
     _, scene, starts = next(h for h in hypotheses if h[0] == args.hypothesis)
     begin = time.perf_counter()
     result = fit(
@@ -42,6 +43,7 @@ def main():
         learning_rates=scene.learning_rates(),
         steps=args.steps,
         log_prior=scene.log_prior,
+        sigma=model.likelihood_sd(cochleagram),
     )
     best, report = float("-inf"), []
     for step, value in enumerate(result.history):

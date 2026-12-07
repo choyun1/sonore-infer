@@ -55,10 +55,10 @@ import numpy as np
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.erb import erb_to_freq, freq_to_erb_float
+from sonore_infer.model import Model
 from sonore_infer.priors import ABSENT_OFFSET_DB, F0_TRAJECTORY
-from sonore_infer.scene import FREQUENCY_FLOOR_HZ, Harmonic, Scene, SceneTiming, Whistle, evaluate
+from sonore_infer.scene import FREQUENCY_FLOOR_HZ, Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
 
 TOTAL = sh.DURATION + 2 * sh.PADDING
@@ -120,13 +120,15 @@ def whistle_start(whistle, f, level):
     )
 
 
-def hypotheses(step, components_per_octave, lowest, highest, whistle_floor, floor, sparse, mixed, chord):
-    """(label, scene, starts) for every hypothesis fitted to this tone."""
+def hypotheses(step, components_per_octave, lowest, highest, whistle_floor, model, mixed, chord):
+    """(label, scene, starts) for every hypothesis fitted to this tone, with the sources of
+    ``model`` (a ``Model``); components below ``whistle_floor`` [dB] get no whistle."""
+    floor = model.harmonic.frequency_floor_hz
     freqs, levels = sh.components(step, components_per_octave=components_per_octave)
     out = []
     readings = freqs[(freqs >= lowest) & (freqs <= highest)]
     for f0 in readings:
-        source = Harmonic("h0", int(sh.F_MAX // f0), sparse_spectrum=sparse, frequency_floor_hz=floor)
+        source = model.harmonic_source("h0", int(sh.F_MAX // f0))
         out.append(
             (f"harmonic@{f0:.1f}", Scene((source,), TIMING), harmonic_starts(source, f0, freqs, levels))
         )
@@ -135,18 +137,16 @@ def hypotheses(step, components_per_octave, lowest, highest, whistle_floor, floo
             below = abs(freqs - f0 / 2) < 0.01
             if not below.any() or f0 / 2 < (floor or PRIOR_LOW_HZ):
                 continue
-            source = Harmonic("h0", int(sh.F_MAX // f0), sparse_spectrum=sparse, frequency_floor_hz=floor)
-            whistle = Whistle("w0", frequency_floor_hz=floor)
+            source = model.harmonic_source("h0", int(sh.F_MAX // f0))
+            whistle = model.whistle_source("w0")
             whistle_params = whistle_start(whistle, freqs[below][0], levels[below][0])
             starts = [start | whistle_params for start in harmonic_starts(source, f0, freqs, levels)]
             label = f"harmonic@{f0:.1f}+whistle@{f0 / 2:.1f}"
             out.append((label, Scene((source, whistle), TIMING), starts))
     if chord and len(readings) >= components_per_octave:
-        sources, starts = [], [{}, {}] if sparse else [{}]
+        sources, starts = [], [{}, {}] if model.harmonic.sparse_spectrum else [{}]
         for index, f0 in enumerate(readings[:components_per_octave]):
-            source = Harmonic(
-                f"h{index}", int(sh.F_MAX // f0), sparse_spectrum=sparse, frequency_floor_hz=floor
-            )
+            source = model.harmonic_source(f"h{index}", int(sh.F_MAX // f0))
             sources.append(source)
             for start, part in zip(starts, harmonic_starts(source, f0, freqs, levels), strict=True):
                 start |= part
@@ -155,7 +155,7 @@ def hypotheses(step, components_per_octave, lowest, highest, whistle_floor, floo
         )
         out.append((label, Scene(tuple(sources), TIMING), starts))
     keep = (freqs >= (floor or PRIOR_LOW_HZ)) & (levels >= whistle_floor)
-    whistles = [Whistle(f"w{index}", frequency_floor_hz=floor) for index in range(int(keep.sum()))]
+    whistles = [model.whistle_source(f"w{index}") for index in range(int(keep.sum()))]
     start = {}
     for whistle, f, level in zip(whistles, freqs[keep], levels[keep], strict=True):
         start |= whistle_start(whistle, f, level)
@@ -220,12 +220,15 @@ def main():
     parser.add_argument("--samples", type=int, default=128)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    provenance.record_run()
     if args.paper_floor:
         args.floor = None
+    model = Model.default().changed(
+        sources=dict(frequency_floor_hz=args.floor), harmonic=dict(sparse_spectrum=args.sparse_spectrum)
+    )
+    provenance.record_run(model=model)
     per_octave = 4 if args.minor_third else 1
     lowest = args.lowest if args.lowest is not None else (args.floor or PRIOR_LOW_HZ)
-    cochleagram = FFTCochleagram()
+    cochleagram = model.observation()
     print(
         f"Shepard tones, {'minor-third' if args.minor_third else 'octave'} spacing; up to {args.max_steps} "
         f"Adam steps, stop at a rise under {args.tolerance} over 1000; {args.variational_steps} variational "
@@ -246,8 +249,7 @@ def main():
             lowest,
             args.highest,
             args.whistle_floor,
-            args.floor,
-            args.sparse_spectrum,
+            model,
             args.mixed,
             args.chord,
         ):
@@ -274,6 +276,7 @@ def main():
                     generator=torch.Generator().manual_seed(args.seed),
                     variational_steps=args.variational_steps,
                     report=status(f"step {step} {label} start {index + 1}"),
+                    sigma=model.likelihood_sd(cochleagram),
                 )
                 e, v = result.evidence, result.variational
                 n_params = sum(value.numel() for value in start.values())

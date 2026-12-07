@@ -29,10 +29,11 @@ import time
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import Cochleagram, FFTCochleagram, gaussian_log_likelihood
+from sonore_infer.cochleagram import gaussian_log_likelihood
 from sonore_infer.erb import erb_to_freq, freq_to_erb_float
 from sonore_infer.evidence import log_evidence
 from sonore_infer.fit import fit
+from sonore_infer.model import Model
 from sonore_infer.priors import (
     F0_TRAJECTORY,
     GRID_STEP,
@@ -223,7 +224,13 @@ def main():
     parser.add_argument("--phases", choices=["cosine", "sine"], default="cosine", help="component phases")
     parser.add_argument("--percents", type=float, nargs="+", default=list(mh.MISTUNING_PERCENTS))
     args = parser.parse_args()
-    provenance.record_run()
+    model = Model.default().changed(
+        ear=dict(
+            filters="gammatone" if args.cochleagram == "gammatone" else "fft",
+            bass_gain=args.cochleagram != "fft-calibrated",
+        )
+    )
+    provenance.record_run(model=model)
     dtype = torch.float64
     timed = args.whistle_timing == "inferred"
     render_one, prior_of_one = one_source, prior_one
@@ -231,11 +238,7 @@ def main():
     if args.trajectories:
         render_one, prior_of_one = harmonic_with_trajectories, prior_harmonic_with_trajectories
         render_two, prior_of_two = two_sources_with_trajectories, prior_two_with_trajectories
-    cochleagram = {
-        "gammatone": Cochleagram(),
-        "fft": FFTCochleagram(),
-        "fft-calibrated": FFTCochleagram(bass_gain=False),
-    }[args.cochleagram]
+    cochleagram = model.observation()
     n_harmonics = len(mh.harmonic_numbers(args.f0))
     structure_one = log_prior_structure(["harmonic"], TOTAL)
     structure_two = log_prior_structure(["harmonic", "whistle"], TOTAL)

@@ -27,9 +27,8 @@ import time
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import FFTCochleagram
-from sonore_infer.hearing import dominance_sigma
-from sonore_infer.scene import Scene, SceneTiming, Whistle, evaluate
+from sonore_infer.model import Model
+from sonore_infer.scene import Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import bistability as ab
 from sonore_infer.stimuli import time_shift as ts
 
@@ -42,20 +41,22 @@ LEAD = 0.05
 def hypotheses(
     semitones,
     onset_interval,
-    infer_kernel=False,
+    model=None,
     a_freq=ab.A_FREQ,
     tone_duration=ab.TONE_DURATION,
     level_db=ab.TONE_LEVEL_DB,
     ramp=ab.RAMP,
 ):
-    """(label, scene, starts) for the two hypotheses of one stimulus; the last
-    four arguments default to the paper's tones (App. C.10)."""
+    """(label, scene, starts) for the two hypotheses of one stimulus, with the whistles of
+    ``model`` (a ``Model``; default ``Model.default()``); the last four arguments default to the
+    paper's tones (App. C.10)."""
+    model = model or Model.default()
     freqs = {"A": a_freq, "B": a_freq * 2 ** (semitones / 12)}
     tones = ab.tone_onsets(onset_interval, lead=LEAD)
     timing = SceneTiming(fs=ab.FS, total_duration=ab.TOTAL_DURATION, ramp=ramp)
 
     def whistle(name, selected):
-        source = Whistle(name, n_events=len(selected), infer_kernel=infer_kernel)
+        source = model.whistle_source(name, n_events=len(selected))
         start = source.initial(
             timing,
             freq=[freqs[kind] for _, kind in selected],
@@ -170,11 +171,16 @@ def main():
         help="likelihood SD per channel by spectral dominance (design relative-pitch-dominance P20)",
     )
     args = parser.parse_args()
-    provenance.record_run()
+    model = Model.default().changed(
+        ear=dict(threshold_floor=args.threshold_floor),
+        noise=dict(dominance=args.dominance),
+        sources=dict(infer_kernel=args.infer_kernel),
+    )
+    provenance.record_run(model=model)
     if args.semitones is None:
         args.semitones = list(ab.SEMITONES if args.stimulus == "paper" else ts.SEMITONES)
-    cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)
-    sigma = dominance_sigma(cochleagram.cfs) if args.dominance else 10.0
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
     print(
         ("Itatani & Klump (2014) stimuli, " if args.stimulus == "time-shift" else "")
         + f"{args.steps} Adam steps"
@@ -192,7 +198,7 @@ def main():
     for name, sound, semitones, interval, tones in stimuli(args):
         observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=DTYPE))
         results = {}
-        for hypothesis, scene, starts in hypotheses(semitones, interval, args.infer_kernel, **tones):
+        for hypothesis, scene, starts in hypotheses(semitones, interval, model, **tones):
             if hypothesis not in args.hypotheses:
                 continue
             begin = time.perf_counter()

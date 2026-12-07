@@ -46,12 +46,11 @@ import numpy as np
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.erb import freq_to_erb_float
 from sonore_infer.evidence import log_evidence, variational_evidence
-from sonore_infer.hearing import dominance_sigma
+from sonore_infer.model import Model
 from sonore_infer.priors import ABSENT_OFFSET_DB
-from sonore_infer.scene import FREQUENCY_FLOOR_HZ, GRID_STEP, Harmonic, Scene, SceneTiming, Whistle, evaluate
+from sonore_infer.scene import FREQUENCY_FLOOR_HZ, GRID_STEP, Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
 
 TOTAL = 2 * sh.DURATION + sh.GAP + 2 * sh.PADDING
@@ -110,8 +109,10 @@ def harmonic_start(source, f0s, freqs, levels):
     )
 
 
-def hypotheses(first, second, reading, sparse, floor, whistle_floor, octave=0, harmonic_only=False):
-    """(label, scene, start, frequency parameter names) for every hypothesis of this pair."""
+def hypotheses(first, second, reading, model, whistle_floor, octave=0, harmonic_only=False):
+    """(label, scene, start, frequency parameter names) for every hypothesis of this pair, with
+    the sources of ``model`` (a ``Model``); components below ``whistle_floor`` [dB] get no whistle."""
+    floor = model.harmonic.frequency_floor_hz
     freqs1, levels1 = sh.components(first)
     freqs2, _ = sh.components(second)
     reading = reading or default_reading(freqs1)
@@ -123,13 +124,7 @@ def hypotheses(first, second, reading, sparse, floor, whistle_floor, octave=0, h
         f0s = (reading, nearest(freqs2, reading, direction == "up"))
         if floor and min(f0s) < floor:
             continue  # starts outside the f0 prior
-        source = Harmonic(
-            "h0",
-            int(sh.F_MAX // min(f0s)),
-            n_events=2,
-            sparse_spectrum=sparse,
-            frequency_floor_hz=floor,
-        )
+        source = model.harmonic_source("h0", int(sh.F_MAX // min(f0s)), n_events=2)
         label = f"harmonic {direction} {f0s[0]:.1f}->{f0s[1]:.1f}"
         out.append((label, Scene((source,), TIMING), harmonic_start(source, f0s, freqs1, levels1), ["h0.f0"]))
     if harmonic_only:
@@ -142,7 +137,7 @@ def hypotheses(first, second, reading, sparse, floor, whistle_floor, octave=0, h
             target = nearest(freqs2, f, direction == "up")
             if target < lowest:
                 continue
-            whistle = Whistle(f"w{index}", n_events=2, frequency_floor_hz=floor)
+            whistle = model.whistle_source(f"w{index}", n_events=2)
             whistles.append(whistle)
             start |= whistle.initial(
                 TIMING,
@@ -230,10 +225,16 @@ def main():
     )
     parser.add_argument("--output", help="with --seeds, a path with {seed} for each seed's rows")
     args = parser.parse_args()
-    record = provenance.record_run()
-    start = time.time()
     if args.paper_floor:
         args.floor = None
+    model = Model.default().changed(
+        ear=dict(threshold_floor=args.threshold_floor),
+        noise=dict(sigma_db=args.sigma, dominance=args.dominance),
+        sources=dict(frequency_floor_hz=args.floor),
+        harmonic=dict(sparse_spectrum=args.sparse_spectrum),
+    )
+    record = provenance.record_run(model=model)
+    start = time.time()
     if args.seeds and (not args.output or "{seed}" not in args.output):
         parser.error("--seeds needs --output with {seed} in it")
     seeds = args.seeds or [args.seed]
@@ -246,8 +247,8 @@ def main():
         for out in outs.values():
             print(provenance.run_line(record), file=out, flush=True)
     seconds = args.seconds or [s for s in range(1, sh.STEPS_PER_OCTAVE + 1) if s != args.first]
-    cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)
-    sigma = dominance_sigma(cochleagram.cfs, args.sigma) if args.dominance else args.sigma
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
     for seed, out in outs.items():
         print(
             f"Shepard pairs from tone {args.first}; up to {args.max_steps} Adam steps, stop at a rise under "
@@ -274,8 +275,7 @@ def main():
             args.first,
             second,
             args.reading,
-            args.sparse_spectrum,
-            args.floor,
+            model,
             args.whistle_floor,
             args.octave,
             harmonic_only=args.octave != 0,
