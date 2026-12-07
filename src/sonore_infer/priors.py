@@ -71,15 +71,17 @@ def spectrum_distribution(
     f0: torch.Tensor,
     sigma: float | torch.Tensor = SPECTRUM_SIGMA_DB,
     lengthscale: float | torch.Tensor = SPECTRUM_LENGTHSCALE_ERB,
+    jitter_db: float = SPECTRUM_JITTER_DB,
 ) -> torch.distributions.MultivariateNormal:
     """The GP prior of a harmonic spectrum (dB, one value per harmonic 1..K),
     with the kernel evaluated at the ERB numbers of the harmonics of ``f0``.
-    ``sigma`` and ``lengthscale`` default to the Table A.2 medians."""
+    ``sigma`` and ``lengthscale`` default to the Table A.2 medians, ``jitter_db``
+    (the SD added on the diagonal) to the paper's epsilon."""
     numbers = torch.arange(1, n_harmonics + 1, dtype=f0.dtype, device=f0.device)
     erbs = freq_to_erb(numbers * f0)
     distance = erbs[:, None] - erbs[None, :]
     covariance = sigma**2 * torch.exp(-0.5 * (distance / lengthscale) ** 2)
-    covariance = covariance + SPECTRUM_JITTER_DB**2 * torch.eye(n_harmonics, dtype=f0.dtype, device=f0.device)
+    covariance = covariance + jitter_db**2 * torch.eye(n_harmonics, dtype=f0.dtype, device=f0.device)
     mean = torch.zeros(n_harmonics, dtype=f0.dtype, device=f0.device)
     return torch.distributions.MultivariateNormal(mean, covariance_matrix=covariance)
 
@@ -115,17 +117,22 @@ class StandardLogistic(torch.distributions.Distribution):
 
 
 def presence_offset_distribution(
-    n_harmonics: int, presence_logit: torch.Tensor
+    n_harmonics: int,
+    presence_logit: torch.Tensor,
+    present_sd_db: float = PRESENT_OFFSET_SD_DB,
+    absent_db: float = ABSENT_OFFSET_DB,
+    absent_sd_db: float = ABSENT_OFFSET_SD_DB,
 ) -> torch.distributions.Distribution:
     """Prior of a sparse spectrum's offsets [dB], one per harmonic: each harmonic is
     present with probability sigmoid(``presence_logit``), offset Normal(0,
-    ``PRESENT_OFFSET_SD_DB``), or absent, offset Normal(``ABSENT_OFFSET_DB``,
-    ``ABSENT_OFFSET_SD_DB``); present or absent is summed out, harmonic by harmonic."""
+    ``present_sd_db``), or absent, offset Normal(``absent_db``, ``absent_sd_db``);
+    present or absent is summed out, harmonic by harmonic. The defaults are the
+    module's constants."""
     dtype = presence_logit.dtype
     # present against absent: probabilities sigmoid(logit) and 1 - sigmoid(logit)
     logits = torch.stack([presence_logit, torch.zeros_like(presence_logit)]).expand(n_harmonics, 2)
-    loc = torch.tensor([0.0, ABSENT_OFFSET_DB], dtype=dtype).expand(n_harmonics, 2)
-    scale = torch.tensor([PRESENT_OFFSET_SD_DB, ABSENT_OFFSET_SD_DB], dtype=dtype).expand(n_harmonics, 2)
+    loc = torch.tensor([0.0, absent_db], dtype=dtype).expand(n_harmonics, 2)
+    scale = torch.tensor([present_sd_db, absent_sd_db], dtype=dtype).expand(n_harmonics, 2)
     mixture = torch.distributions.MixtureSameFamily(
         torch.distributions.Categorical(logits=logits, validate_args=False),
         torch.distributions.Normal(loc, scale, validate_args=False),
@@ -140,26 +147,32 @@ def log_prior_spectrum(spectrum_db: torch.Tensor, f0: torch.Tensor) -> torch.Ten
     return spectrum_distribution(spectrum_db.shape[-1], f0).log_prob(spectrum_db)
 
 
-def log_prior_structure(source_types: list[str], duration: float, n_events: list[int] | None = None) -> float:
+def log_prior_structure(
+    source_types: list[str],
+    duration: float,
+    n_events: list[int] | None = None,
+    sources_per_second: float = SOURCES_PER_SECOND,
+    events_geometric_p: float = EVENTS_GEOMETRIC_P,
+) -> float:
     """Log prior of a scene's discrete structure: how many sources, their types and events.
 
     ``source_types`` is the unordered list of types, e.g. ``["harmonic", "whistle"]``;
     ``n_events`` the number of events of each (one each by default), each
-    Geometric(0.5) on 1, 2, ... [Table A.1].
-    The number of sources is zero-truncated Poisson(rate * duration). A fitted
+    Geometric(``events_geometric_p``, 0.5 by default) on 1, 2, ... [Table A.1].
+    The number of sources is zero-truncated Poisson(``sources_per_second`` * duration). A fitted
     hypothesis is one mode with labeled sources; every permutation of the
     labels is another mode of equal mass that the same hypothesis includes,
     so the prior counts all n! labelings (design C6). For sources of the same
     type this is more than the number of type orders.
     """
     n = len(source_types)
-    rate = SOURCES_PER_SECOND * duration
+    rate = sources_per_second * duration
     log_poisson = n * math.log(rate) - rate - math.lgamma(n + 1)
     log_truncation = -math.log1p(-math.exp(-rate))
     log_labellings = math.lgamma(n + 1)
     log_types = -n * math.log(N_SOURCE_TYPES)
     extra_events = 0 if n_events is None else sum(n_events) - n
-    log_events = n * math.log(EVENTS_GEOMETRIC_P) + extra_events * math.log1p(-EVENTS_GEOMETRIC_P)
+    log_events = n * math.log(events_geometric_p) + extra_events * math.log1p(-events_geometric_p)
     return log_poisson + log_truncation + log_labellings + log_types + log_events
 
 
@@ -192,17 +205,22 @@ class ZeroTruncatedPoisson(torch.distributions.Distribution):
 SOURCE_TYPES = ("noise", "harmonic", "whistle")
 
 
-def sample_structure(duration: float, exclude: tuple[str, ...] = ()) -> list[tuple[str, int]]:
+def sample_structure(
+    duration: float,
+    exclude: tuple[str, ...] = (),
+    sources_per_second: float = SOURCES_PER_SECOND,
+    events_geometric_p: float = EVENTS_GEOMETRIC_P,
+) -> list[tuple[str, int]]:
     """Draw (type, number of events) for each source from the prior that
     :func:`log_prior_structure` scores, using torch's global random state.
 
     Types in ``exclude`` are rejected by drawing the whole structure again, so
     the result is the prior conditioned on not containing them.
     """
-    n_sources = ZeroTruncatedPoisson(SOURCES_PER_SECOND * duration)
+    n_sources = ZeroTruncatedPoisson(sources_per_second * duration)
     types = torch.distributions.Categorical(torch.ones(N_SOURCE_TYPES))
     # torch's Geometric counts failures before the first success: m - 1
-    events = torch.distributions.Geometric(torch.tensor(EVENTS_GEOMETRIC_P))
+    events = torch.distributions.Geometric(torch.tensor(events_geometric_p))
     while True:
         n = int(n_sources.sample())
         structure = [(SOURCE_TYPES[int(types.sample())], int(events.sample()) + 1) for _ in range(n)]
@@ -210,7 +228,19 @@ def sample_structure(duration: float, exclude: tuple[str, ...] = ()) -> list[tup
             return structure
 
 
-TIMING_NORMAL_GAMMA = dict(mu=-1.0, lam=0.5, alpha=2.5, beta=1.0)
+@dataclass(frozen=True)
+class NormalGamma:
+    """The normal-gamma prior of a source's (mu, tau), the mean and precision of its log
+    durations and of its log rests [Table A.1]: tau ~ Gamma(``alpha``, ``beta``) and
+    mu ~ Normal(``mu``, 1 / (``lam`` tau))."""
+
+    mu: float
+    lam: float
+    alpha: float
+    beta: float
+
+
+TIMING_NORMAL_GAMMA = NormalGamma(mu=-1.0, lam=0.5, alpha=2.5, beta=1.0)
 
 
 class BoundedUniform(torch.distributions.Uniform):
@@ -233,15 +263,17 @@ class BoundedUniform(torch.distributions.Uniform):
         )
 
 
-def log_duration_distribution(dtype: torch.dtype = torch.float64) -> torch.distributions.StudentT:
+def log_duration_distribution(
+    dtype: torch.dtype = torch.float64, prior: NormalGamma = TIMING_NORMAL_GAMMA
+) -> torch.distributions.StudentT:
     """Prior of one event's log duration [log s], or of one rest: the log-normal with
-    the normal-gamma of Table A.1 integrated out, a Student-t (see
+    the normal-gamma ``prior`` (Table A.1's by default) integrated out, a Student-t (see
     :func:`log_prior_event_timing`)."""
-    p = TIMING_NORMAL_GAMMA
-    scale = math.sqrt(p["beta"] * (p["lam"] + 1) / (p["alpha"] * p["lam"]))
+    p = prior
+    scale = math.sqrt(p.beta * (p.lam + 1) / (p.alpha * p.lam))
     return torch.distributions.StudentT(
-        torch.tensor(2 * p["alpha"], dtype=dtype),
-        torch.tensor(p["mu"], dtype=dtype),
+        torch.tensor(2 * p.alpha, dtype=dtype),
+        torch.tensor(p.mu, dtype=dtype),
         torch.tensor(scale, dtype=dtype),
     )
 
@@ -264,40 +296,44 @@ class NormalGammaMarginal(torch.distributions.Distribution):
     arg_constraints: ClassVar[dict] = {}
     support = torch.distributions.constraints.real_vector
 
-    def __init__(self, k: int, dtype: torch.dtype = torch.float64):
+    def __init__(self, k: int, dtype: torch.dtype = torch.float64, prior: NormalGamma = TIMING_NORMAL_GAMMA):
         self.k = k
         self.dtype = dtype
+        self.prior = prior
         super().__init__(event_shape=torch.Size([k]), validate_args=False)
 
     def log_prob(self, value: torch.Tensor) -> torch.Tensor:
-        p, k = TIMING_NORMAL_GAMMA, self.k
+        p, k = self.prior, self.k
         mean = value.mean(-1)
         sum_of_squares = ((value - mean[..., None]) ** 2).sum(-1)
-        lam_k = p["lam"] + k
-        alpha_k = p["alpha"] + k / 2
-        beta_k = p["beta"] + sum_of_squares / 2 + p["lam"] * k * (mean - p["mu"]) ** 2 / (2 * lam_k)
+        lam_k = p.lam + k
+        alpha_k = p.alpha + k / 2
+        beta_k = p.beta + sum_of_squares / 2 + p.lam * k * (mean - p.mu) ** 2 / (2 * lam_k)
         return (
             math.lgamma(alpha_k)
-            - math.lgamma(p["alpha"])
-            + p["alpha"] * math.log(p["beta"])
+            - math.lgamma(p.alpha)
+            + p.alpha * math.log(p.beta)
             - alpha_k * torch.log(beta_k)
-            + 0.5 * math.log(p["lam"] / lam_k)
+            + 0.5 * math.log(p.lam / lam_k)
             - 0.5 * k * math.log(2 * math.pi)
         )
 
     def sample(self, sample_shape: torch.Size | list[int] | tuple[int, ...] = ()) -> torch.Tensor:
-        p = TIMING_NORMAL_GAMMA
+        p = self.prior
         shape = torch.Size(sample_shape)
         tau = torch.distributions.Gamma(
-            torch.tensor(p["alpha"], dtype=self.dtype), torch.tensor(p["beta"], dtype=self.dtype)
+            torch.tensor(p.alpha, dtype=self.dtype), torch.tensor(p.beta, dtype=self.dtype)
         ).sample(shape)
-        mu = p["mu"] + torch.randn(shape, dtype=self.dtype) / torch.sqrt(p["lam"] * tau)
+        mu = p.mu + torch.randn(shape, dtype=self.dtype) / torch.sqrt(p.lam * tau)
         noise = torch.randn(shape + (self.k,), dtype=self.dtype)
         return mu[..., None] + noise / torch.sqrt(tau)[..., None]
 
 
 def log_prior_event_timing(
-    onset: torch.Tensor, log_duration: torch.Tensor, scene_duration: float
+    onset: torch.Tensor,
+    log_duration: torch.Tensor,
+    scene_duration: float,
+    prior: NormalGamma = TIMING_NORMAL_GAMMA,
 ) -> torch.Tensor:
     """Log prior of a source's first (here only) event: its onset and its log duration [s].
 
@@ -307,11 +343,11 @@ def log_prior_event_timing(
     those out leaves a Student-t on the log duration with 2 alpha0 degrees of
     freedom, location mu0 and squared scale beta0 (lambda0 + 1) / (alpha0 lambda0).
     """
-    p = TIMING_NORMAL_GAMMA
-    scale = math.sqrt(p["beta"] * (p["lam"] + 1) / (p["alpha"] * p["lam"]))
+    p = prior
+    scale = math.sqrt(p.beta * (p.lam + 1) / (p.alpha * p.lam))
     student = torch.distributions.StudentT(
-        torch.tensor(2 * p["alpha"], dtype=log_duration.dtype),
-        torch.tensor(p["mu"], dtype=log_duration.dtype),
+        torch.tensor(2 * p.alpha, dtype=log_duration.dtype),
+        torch.tensor(p.mu, dtype=log_duration.dtype),
         torch.tensor(scale, dtype=log_duration.dtype),
     )
     inside = (onset >= 0) & (onset <= scene_duration)
@@ -565,3 +601,52 @@ SPECTRUM_KERNEL = (
     KernelParameterPrior(12.0, 4.6, (0.1, 50.0)),
     KernelParameterPrior(-0.13, 9.2, (0.1, 33.0)),
 )
+
+
+@dataclass(frozen=True)
+class Priors:
+    """The numbers of the scene model's prior, as one value (design model-library K2).
+
+    ``name`` says where the numbers come from. The defaults are the paper's
+    [Tables A.1-A.2 of Cusimano et al., 2024] with this project's departures
+    noted at the module constants above, which keep the same values. A prior
+    measured from recordings (design sound-statistics G4 to G11) is another
+    ``Priors`` with its own ``name``, put into a
+    :class:`~sonore_infer.model.Model` in place of this one.
+
+    - Structure: ``sources_per_second`` (the Poisson rate of the number of
+      sources per second of scene) and ``events_geometric_p`` (the
+      geometric distribution of events per source).
+    - Timing: ``event_timing``, the normal-gamma of each source's log
+      durations and log rests.
+    - Trajectories: the GP priors over time of f0 (and whistle frequency) and
+      of the harmonic and whistle levels, with their fixed sigma and
+      lengthscale; ``*_kernel`` are the priors on those two numbers when
+      they are inferred (``infer_kernel``).
+    - Spectrum: the GP prior over harmonics' levels (``spectrum_sigma_db``,
+      ``spectrum_lengthscale_erb``, ``spectrum_jitter_db``,
+      ``spectrum_kernel``), and the sparse spectrum's offsets
+      (``present_offset_sd_db``, ``absent_offset_db``,
+      ``absent_offset_sd_db``).
+    """
+
+    name: str = "BASS (Tables A.1-A.2)"
+    sources_per_second: float = SOURCES_PER_SECOND
+    events_geometric_p: float = EVENTS_GEOMETRIC_P
+    event_timing: NormalGamma = TIMING_NORMAL_GAMMA
+    f0_trajectory: TrajectoryPrior = F0_TRAJECTORY
+    harmonic_level_trajectory: TrajectoryPrior = HARMONIC_LEVEL_TRAJECTORY
+    whistle_level_trajectory: TrajectoryPrior = WHISTLE_LEVEL_TRAJECTORY
+    f0_kernel: tuple[KernelParameterPrior, KernelParameterPrior] = F0_KERNEL
+    harmonic_level_kernel: tuple[KernelParameterPrior, KernelParameterPrior] = HARMONIC_LEVEL_KERNEL
+    whistle_level_kernel: tuple[KernelParameterPrior, KernelParameterPrior] = WHISTLE_LEVEL_KERNEL
+    spectrum_sigma_db: float = SPECTRUM_SIGMA_DB
+    spectrum_lengthscale_erb: float = SPECTRUM_LENGTHSCALE_ERB
+    spectrum_jitter_db: float = SPECTRUM_JITTER_DB
+    spectrum_kernel: tuple[KernelParameterPrior, KernelParameterPrior] = SPECTRUM_KERNEL
+    present_offset_sd_db: float = PRESENT_OFFSET_SD_DB
+    absent_offset_db: float = ABSENT_OFFSET_DB
+    absent_offset_sd_db: float = ABSENT_OFFSET_SD_DB
+
+
+PRIORS = Priors()

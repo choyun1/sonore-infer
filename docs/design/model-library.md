@@ -662,12 +662,44 @@ the clock fixed so that the "seconds" columns read 0. Every output,
 without its `# run:` and `# end:` lines, is byte-identical between the
 two. The job list and runner are in the pull request's description.
 
-**Not yet moved.** The prior's numbers are still module constants in
-`priors.py`; they become a `Priors` group in the second part of this
-step. Library functions that build sources themselves
-(`search.build`, `online.prefix_scene`, `Scene.random`) still take
-`infer_kernel` or use the default sources, and `scene.evaluate` and
-`online.run_online` still take `sigma`; the tools pass these from the
-`Model`. The tools under `tools/samples/` (pictures and sounds for
-results pages) still build their own cochleagrams, except where they
-call a changed `hypotheses` function.
+**Not yet moved.** Library functions that build sources themselves
+(`search.build`, `online.prefix_scene`) use the default sources, and
+`scene.evaluate` and `online.run_online` still take `sigma`; the tools
+pass these from the `Model`. The tools under `tools/samples/` (pictures
+and sounds for results pages) still build their own cochleagrams, except
+where they call a changed `hypotheses` function.
+
+## 7. Step 3, second part: the prior's numbers as one value, 2026-12-07
+
+**What changed.** `sonore_infer.priors.Priors` is a frozen value holding
+every number of the scene model's prior: the structure prior (sources
+per second, the geometric parameter of events per source), the
+normal-gamma of each source's log durations and log rests, the three
+trajectory priors (f0 and whistle frequency, harmonic level, whistle
+level) with their fixed sigma and lengthscale, the four kernel priors
+used when the kernels are inferred, the spectrum prior (sigma,
+lengthscale, jitter) and the sparse spectrum's offsets. It has a `name`;
+the default, `priors.PRIORS`, is named "BASS (Tables A.1-A.2)" and holds
+the values the module constants hold, which stay as they are.
+
+`Harmonic` and `Whistle` take a `priors` field (default `PRIORS`) and
+read every number from it; a `Scene` takes its sources' priors (they
+must all be the same) for the structure prior. The functions that read
+a constant take the number as an argument whose default is that
+constant. `Model` has a `priors` field; `model.harmonic_source` and
+`model.whistle_source` pass it on, the run record holds every number of
+it, and `model.differences()` names the prior and lists each number that
+differs. A prior measured from recordings (sound-statistics G4 to G11)
+is then `Model.default().changed(priors=dict(name=..., event_timing=...))`.
+
+**Check.** The same 22 jobs as in §6, on this branch against `main` at
+`baeeaa5`: every output, without its record lines, is byte-identical.
+New tests check that a changed `Priors` reaches the sources and the
+structure prior, and that changing the timing, level or f0 prior
+changes a source's log prior.
+
+**Not moved.** The constant-parameter priors of milestone (a)
+(`log_prior_log_frequency`, `log_prior_level`, `log_prior_spectrum`),
+used only by `compare_mistuned_harmonic.py` (A01 to A04), still read
+the module constants. `Scene.sample` takes `priors`; `search` and
+`online` build their sources with the default priors.

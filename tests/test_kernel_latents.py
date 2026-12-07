@@ -80,7 +80,7 @@ def test_inferred_kernels_start_at_the_fixed_values():
     # the prior is the fixed one's plus the kernel latents' own prior
     kernel_prior = 0.0
     for source in inferred.sources:
-        for gp, (_, priors, _) in source.KERNELS.items():
+        for gp, (_, priors, _) in source.kernels.items():
             for which, prior in zip(("sigma", "lengthscale"), priors, strict=True):
                 kernel_prior += (
                     prior.distribution().log_prob(params[f"{source.name}.{gp}_{which}_free"]).item()

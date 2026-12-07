@@ -10,6 +10,12 @@ grouped by what they act on:
 - ``model.harmonic`` and ``model.whistle``: the two source kinds'
   options (:class:`HarmonicOptions`, :class:`WhistleOptions`).
 
+``model.priors`` (a :class:`~sonore_infer.priors.Priors`) holds the numbers
+of the prior: the structure, timing, trajectory, kernel and spectrum priors.
+It is not a group of switches: each of its values is a whole prior with a
+name, the paper's by default, and a prior measured from recordings is
+another value (design model-library K2, sound-statistics G4 to G11).
+
 :meth:`Model.default` is the model every experiment uses unless its
 results page says otherwise (design model-testing G12); every field's
 default is that model's value. :meth:`Model.bass` is the model of
@@ -22,9 +28,8 @@ A ``Model`` holds settings only. :meth:`Model.observation`,
 :meth:`Model.likelihood_sd`, :meth:`Model.harmonic_source` and
 :meth:`Model.whistle_source` build the objects the rest of the package
 takes, so a tool builds its ear, noise and sources from one value instead
-of from its own flags. The prior's numbers are still module constants in
-:mod:`sonore_infer.priors`; they become a ``priors`` field in a later step
-(design model-library §3, step 3).
+of from its own flags. The sources it builds carry ``model.priors``, and a
+scene's prior is its sources'.
 
 To add an option: add a field to the group it acts on, with a default
 that keeps today's model, an ``option`` naming its methods.md Options row
@@ -34,6 +39,7 @@ it where it acts.
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass, field, fields, replace
 from typing import Any, Literal
 
@@ -42,6 +48,7 @@ import torch
 from sonore_infer.cochleagram import Cochleagram, FFTCochleagram
 from sonore_infer.correlogram import Correlogram, WithCorrelogram
 from sonore_infer.hearing import dominance_sigma
+from sonore_infer.priors import PRIORS, Priors
 from sonore_infer.scene import FREQUENCY_FLOOR_HZ, Harmonic, Whistle
 
 CORRELOGRAMS = ("none", "autocorrelation", "yin", "linear")
@@ -142,6 +149,7 @@ class Model:
     noise: Noise = field(default_factory=Noise)
     harmonic: HarmonicOptions = field(default_factory=HarmonicOptions)
     whistle: WhistleOptions = field(default_factory=WhistleOptions)
+    priors: Priors = PRIORS
 
     @classmethod
     def default(cls) -> Model:
@@ -167,17 +175,29 @@ class Model:
             self, **{name: replace(getattr(self, name), **values) for name, values in groups.items()}
         )
 
-    def as_dict(self) -> dict[str, dict[str, Any]]:
-        """Every field, by group, for a run's record."""
-        return asdict(self)
+    def as_dict(self) -> dict[str, Any]:
+        """Every field, by group, and every number of the prior, for a run's record, as JSON
+        gives them back (tuples as lists)."""
+        return json.loads(json.dumps(asdict(self)))
 
     def differences(self, other: Model | None = None) -> list[str]:
         """One line per field that differs from ``other`` (default :meth:`default`): its name, its
-        value here and there, and the methods.md Options row that describes it."""
+        value here and there, and the methods.md Options row that describes it. A different
+        prior is one line naming both priors, then one per number that differs."""
         other = Model.default() if other is None else other
         lines = []
         for group in fields(self):
             here, there = getattr(self, group.name), getattr(other, group.name)
+            if group.name == "priors":
+                if here != there:
+                    lines.append(f"priors = {here.name!r} (not {there.name!r})")
+                    lines += [
+                        f"  priors.{number.name} = {getattr(here, number.name)!r}"
+                        f" (not {getattr(there, number.name)!r})"
+                        for number in fields(here)
+                        if number.name != "name" and getattr(here, number.name) != getattr(there, number.name)
+                    ]
+                continue
             for setting in fields(here):
                 value, reference = getattr(here, setting.name), getattr(there, setting.name)
                 if value != reference:
@@ -227,11 +247,16 @@ class Model:
             infer_kernel=options.infer_kernel,
             sparse_spectrum=options.sparse_spectrum,
             frequency_floor_hz=options.frequency_floor_hz,
+            priors=self.priors,
         )
 
     def whistle_source(self, name: str, n_events: int = 1) -> Whistle:
         """A whistle with this model's whistle options."""
         options = self.whistle
         return Whistle(
-            name, n_events, infer_kernel=options.infer_kernel, frequency_floor_hz=options.frequency_floor_hz
+            name,
+            n_events,
+            infer_kernel=options.infer_kernel,
+            frequency_floor_hz=options.frequency_floor_hz,
+            priors=self.priors,
         )
