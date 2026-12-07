@@ -1,9 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 500" width="860" height="500" role="img" aria-label="Source-and-room model">
 <style>
 :root { --background: #f6f7f5; --text: #1b1d1c; --muted: #5d625f; --rule: #9ea39f;
-  --observed: #c4c8c4; --plate: #fbfcfb }
+  --observed: #c4c8c4; --plate: #fbfcfb;
+  --timing: #dbe7f3; --frequency: #dcecd8; --level: #f4e6cc; --spectrum: #ebdff1; --kind: #f3dcdc;
+  --timing-text: #2f5b86; --frequency-text: #3d6b33; --level-text: #7d5a17; --spectrum-text: #6a3f80;
+  --kind-text: #8a3434 }
 @media (prefers-color-scheme: dark) { :root { --background: #1f2221; --text: #e9ebe8; --muted: #a3a8a4;
-  --rule: #6b706d; --observed: #555b58; --plate: #232625 } }
+  --rule: #6b706d; --observed: #555b58; --plate: #232625;
+  --timing: #22313f; --frequency: #24352a; --level: #3a3222; --spectrum: #33283b; --kind: #3b2727;
+  --timing-text: #8db8e0; --frequency-text: #95c98a; --level-text: #d8b46e; --spectrum-text: #c39ad6;
+  --kind-text: #e09a9a } }
 .background { fill: var(--background) }
 text { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", "Times New Roman", serif;
   fill: var(--text) }

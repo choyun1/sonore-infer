@@ -140,11 +140,18 @@ levels make it probable?
   likelihood).
 
 The same model in full, with every quantity of the table above. Each
-circle of the outline is here split into the quantities it is made of:
-timing into durations $d_{ij}$, rests $r_{ij}$, onsets $a_{ij}$ and gates
-$\gamma_{ij}$ of each event $j$; frequency into a mean $\bar\phi_i$ and a
-deviation $\boldsymbol\delta_i$; level likewise into $\bar A_i$ and
-$\boldsymbol\eta_i$; and the fixed settings each prior uses are shown.
+circle of the outline is here split into the quantities it is made of,
+and a tinted area (blue, green, orange) groups the quantities that make
+up one outline circle, which has the same tint in the outline:
+timing $\gamma_i$ (blue) into the number of events $m_i$, the first onset
+$a_{i1}$, the typical duration and rest $(\mu^d_i, \tau^d_i)$ and
+$(\mu^r_i, \tau^r_i)$, and the durations $d_{ij}$, rests $r_{ij}$, onsets
+$a_{ij}$ and gates $\gamma_{ij}$ of each event $j$; frequency $\phi_i$
+(green) into a mean $\bar\phi_i$ and a deviation $\boldsymbol\delta_i$;
+level $A_i$ (orange) likewise into $\bar A_i$ and $\boldsymbol\eta_i$.
+The circles outside the tinted areas ($n$, $\kappa_i$, $\mathbf s_i$,
+$x_i$, $x$, $y_{cm}$) are the same in both diagrams, and the fixed
+settings each prior uses are shown.
 The ear is drawn as in the outline.
 
 [![Plate diagram of the default model](figures/model-default.svg)](figures/model-default.svg)
