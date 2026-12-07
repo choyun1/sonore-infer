@@ -6,7 +6,10 @@ Status: **N1 to N8 accepted by Cho on 2026-12-01** (§8); N9 to N12 (§9)
 accepted on 2026-12-02. Written 2026-11-30. AI-assisted
 (Claude), from a conversation with Cho on the same date, the repository at
 9e00cfc, and a first literature search. No library code, tools or runs until
-Cho accepts this. The papers in §5 have not been read in full: every claim
+Cho accepts this. **Since then** (2026-12-07): run as
+[N01](../../results/N01-starling-time-shift.md) and
+[N03](../../results/N03-starling-task.md) (N02 not run); N03 is reference
+test 9 of [model-testing.md](model-testing.md). The papers in §5 have not been read in full: every claim
 about their methods or numbers is marked **[to read]** and is to be checked
 against the paper before anything rests on it. Updated 2026-12-01: Itatani &
 Klump (2014) read (§5.1); MacDougall-Shackleton et al. (1998), Dooling et

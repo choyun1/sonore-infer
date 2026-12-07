@@ -7,6 +7,9 @@ note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
 (Claude); code as of `9d2dcc5`. Design only: nothing here is built or run.
+**Since then** (2026-12-07): the recording lists of the corpus pilot are
+made by `tools/corpora/` (xeno-canto starlings, FSD50K single-source
+clips); no prior has been fitted yet.
 
 "Result N" below means reference test N in
 [model-testing.md §3](model-testing.md#3-the-reference-tests-g2-g3).

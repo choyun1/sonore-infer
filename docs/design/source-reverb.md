@@ -5,7 +5,9 @@
 Status: **accepted by Cho on 2026-10-10** (R1 to R8 as recommended; see §7). Written 2026-10-10; R1 updated the same day for sonore's `gaussian_spectrogram`. AI-assisted (Claude), from
 HANDOFF-source-reverb.md, the 2017-18 archive, McDermott, Wrobleski & Oxenham
 (2011) and the evaluation of the same date. No library code until Cho accepts
-this.
+this. **Since then** (2026-12-07): built and run as
+[R01](../../results/R01-source-and-room.md) and
+[R02](../../results/R02-atypical-rooms.md).
 
 **How numbers are marked.**
 

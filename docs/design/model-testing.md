@@ -67,7 +67,9 @@ correlogram term). Each results page says which options it used. So
   default only by G1's route, after which all nine reference tests are
   rerun with it.
 
-  One table (below; to be moved to `methods.md`) lists every
+  One table (below; moved to methods.md's
+  [Register of parts](../methods.md#register-of-parts) on 2026-12-07,
+  which is now the one kept up to date) lists every
   part of the model and every option, with:
   - **Origin:** *BASS* (in the paper or BASS's code) or *added* (ours).
     An added part stays marked *added* after it becomes default, so the

@@ -6,7 +6,9 @@ Status: **accepted by Cho on 2026-12-04** (V1 to V9 as recommended; see
 the last section). Decisions are numbered
 V1 to V9 (V9 added the same day at Cho's request). A pilot built as recommended is on the
 [A05 page](../../results/A05-full-model.md#listen); nothing else is built.
-AI-assisted (Claude); code as of `8c3f772`.
+AI-assisted (Claude); code as of `8c3f772`. **Since then** (2026-12-07):
+every results page has a Listen section, as FLAC files (Cho's choice of
+2026-12-05), the last added in PR #137.
 
 **Why.** Cho (2026-12-04): every experiment page should let the reader hear
 draws from the generative process, with spectrograms of typical draws, so

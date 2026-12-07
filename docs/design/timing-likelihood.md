@@ -9,7 +9,10 @@ the likelihood" entry under [Planned](../../results/README.md#planned)
 (Cho, 2026-10-18) and decision P2 (C) of [relative-pitch.md](relative-pitch.md),
 which reserved a timing likelihood and named Shepard tones as a test case
 for it. Decisions are numbered T1 to T7. AI-assisted (Claude); code as of
-`9ba1a5c`.
+`9ba1a5c`. **Since then** (2026-12-07): the correlogram term is built as
+an option, off by default, and run on the mistuned harmonic as
+[T01](../../results/T01-timing-correlogram.md); the minor-third complex
+(P06) has not been run.
 
 **How numbers and sources are marked** (as in relative-pitch.md).
 
