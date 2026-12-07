@@ -214,7 +214,11 @@ their Model section. In code, each option is a field of
 `sonore_infer.model.Model`, grouped by what it acts on (`model.ear`,
 `model.noise`, `model.harmonic`, `model.whistle`); `Model.default()` has
 every option off, and `tests/test_model.py` checks that every field
-names a row of this table (design model-library K2).
+names a row of this table (design model-library K2). The numbers of the
+prior in §1 (Tables A.1 and A.2, with this project's departures) are
+`model.priors`, a `sonore_infer.priors.Priors` value named after where
+they come from; a prior measured from recordings will be another such
+value (design sound-statistics).
 
 | Option | What changes | §  | Used by |
 |---|---|---|---|
