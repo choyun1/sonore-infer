@@ -176,7 +176,9 @@ above and in §1).
   of $v$ uses $u$. A solid head means $v$ is drawn from a distribution
   that uses $u$ (for example $T \to n$: $n \sim \text{Poisson}(\lambda T)$);
   a hollow head means $v$ is computed by a fixed formula that uses $u$,
-  with nothing drawn (every arrow into a double circle). For example, the onset $a_{ij}$ of event $j$ is computed
+  with nothing drawn (every arrow into a double circle). These arrowheads
+  follow BUGS, where a solid arrow is a stochastic dependence and a hollow
+  arrow a logical (deterministic) function. For example, the onset $a_{ij}$ of event $j$ is computed
   from the first onset $a_{i1}$ and the durations and rests before it, so
   it has arrows from $a_{i1}$, $d_{ij}$ and $r_{ij}$ (the arrows stand
   for the earlier events' $d$ and $r$ too).
