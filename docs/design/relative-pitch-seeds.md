@@ -1,5 +1,7 @@
 # Relative pitch: Shepard pairs on other seeds — design
 
+<!-- nav: Other seeds; group: Relative pitch -->
+
 Status: **started on Cho's go-ahead, 2026-11-01** ("let's start ... other
 seeds"); P27 (A) as recommended, run done 2026-11-03, results
 [P12](../../results/P12-shepard-seeds.md). Every Shepard

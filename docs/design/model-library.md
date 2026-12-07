@@ -1,5 +1,7 @@
 # sonore-infer as a model-building library, with experiments as recipes — design
 
+<!-- nav: Experiments as recipes; group: Model and testing -->
+
 Status: **accepted by Cho on 2026-12-05**: K1 to K9 as recommended
 (option (A) each), and K10 as option (A), one model with switches (see
 §4). K10 was added the same day from Cho's question on methods.md. Written at Cho's request: "is there

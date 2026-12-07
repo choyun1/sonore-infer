@@ -1,5 +1,7 @@
 # Milestone (b): two simultaneous notes — design
 
+<!-- nav: Milestone (b): two notes; group: Reproducing the paper -->
+
 Status: accepted by Cho on 2026-10-07, all as recommended except B2, where Cho
 chose to include option (B) as well. Follows design v1, D3 (b‴).
 

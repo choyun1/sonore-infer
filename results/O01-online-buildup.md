@@ -1,5 +1,7 @@
 # O01. Buildup of streaming, batch and online
 
+<!-- nav: Buildup, batch and online -->
+
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.

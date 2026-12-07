@@ -1,5 +1,7 @@
 # Source and room inference: design document
 
+<!-- nav: Source and room; group: Source and room -->
+
 Status: **accepted by Cho on 2026-10-10** (R1 to R8 as recommended; see §7). Written 2026-10-10; R1 updated the same day for sonore's `gaussian_spectrogram`. AI-assisted (Claude), from
 HANDOFF-source-reverb.md, the 2017-18 archive, McDermott, Wrobleski & Oxenham
 (2011) and the evaluation of the same date. No library code until Cho accepts

@@ -1,5 +1,7 @@
 # Relative pitch from Shepard tones — design
 
+<!-- nav: Shepard tones; group: Relative pitch -->
+
 Status: **accepted by Cho on 2026-10-18** (P1 to P9 as recommended; see
 §6). Written 2026-10-15; P8's cost updated 2026-10-18 for the speed-ups
 (S1); P1, P2 and P9 revised the same day after Cho's questions. AI-assisted (Claude),

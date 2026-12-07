@@ -1,5 +1,7 @@
 # P02. Octave against minor-third spacing
 
+<!-- nav: Octave or minor third -->
+
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.

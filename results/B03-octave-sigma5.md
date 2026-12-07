@@ -1,5 +1,7 @@
 # B03. Octave with the likelihood SD at 5 dB
 
+<!-- nav: Likelihood SD 5 dB -->
+
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.

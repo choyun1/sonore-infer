@@ -1,5 +1,7 @@
 # C03. Search over scene structures
 
+<!-- nav: Search over structures -->
+
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.

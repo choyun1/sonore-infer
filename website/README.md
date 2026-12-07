@@ -13,8 +13,21 @@ links, adds the navigation and runs [MkDocs](https://www.mkdocs.org/):
 | Code | the main `README.md` |
 
 A new results page or design document appears on the site with no change
-here: the navigation lists the folders' Markdown files, titled by their
-first heading. Links to files that are not on the site (code, tools,
+here. The menu groups the pages by direction:
+
+- **Results** by the letter of the experiment ID (`RESULT_GROUPS` in
+  `build.py`: A mistuned harmonic, B two notes, and so on), in ID order.
+- **Design** by the group each document names, in the order of the table
+  in `docs/README.md`.
+
+Each page's menu title comes from a line under its first heading that
+GitHub and the site do not show, an HTML comment:
+
+    <!-- nav: Gammatone cochleagram -->                   results page: shown as "A01 Gammatone cochleagram"
+    <!-- nav: Listener noise; group: Relative pitch -->   design document: its short name and its group
+
+A page without the line is titled by its first heading; a design document
+without a group goes under "Other". Links to files that are not on the site (code, tools,
 tests) go to the file on GitHub. Mathematics is written as `$...$` and
 `$$...$$`, which GitHub renders too; on the site MathJax renders it.
 Two things that GitHub accepts break a formula on the site, where it then

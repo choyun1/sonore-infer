@@ -1,5 +1,7 @@
 # P13. Mistuned harmonic, two notes and ABA with the 30 Hz floor or the threshold of hearing alone
 
+<!-- nav: Floor or threshold alone -->
+
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.

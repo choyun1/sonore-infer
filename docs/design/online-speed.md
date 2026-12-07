@@ -1,5 +1,7 @@
 # Faster online inference — design
 
+<!-- nav: Faster online inference; group: Online and order effects -->
+
 Status: **accepted by Cho, 2026-10-15** (all six recommendations, S1 to
 S6). §7 keeps the questions as they were asked. Cho chose on 2026-10-15
 to do the speed-ups before the order-effects runs ([order-effects.md](order-effects.md), parked), since

@@ -1,5 +1,7 @@
 # P10. Mistuned harmonic, two notes and ABA with a hearing threshold and spectral dominance
 
+<!-- nav: Earlier results, hearing options -->
+
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.

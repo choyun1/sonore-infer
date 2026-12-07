@@ -1,5 +1,7 @@
 # Online inference — design
 
+<!-- nav: Online inference; group: Online and order effects -->
+
 Status: **accepted by Cho on 2026-10-13** (O1 to O9 as recommended; see §11).
 Written 2026-10-12; O9 and the later items in §8 added the same day at Cho's
 request.

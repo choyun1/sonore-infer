@@ -1,5 +1,7 @@
 # Timing in the likelihood — design
 
+<!-- nav: Correlogram term; group: Timing in the likelihood -->
+
 Status: **accepted by Cho on 2026-12-01** (T1 to T7 as recommended; see §7).
 Drafted 2026-11-05; T2 (A2) and the explanation in T5 added 2026-12-01.
 Nothing is built or run beyond the probe in §3. Follows the "Timing in
