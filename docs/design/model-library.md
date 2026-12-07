@@ -703,3 +703,17 @@ changes a source's log prior.
 used only by `compare_mistuned_harmonic.py` (A01 to A04), still read
 the module constants. `Scene.sample` takes `priors`; `search` and
 `online` build their sources with the default priors.
+
+## 8. Step 4: methods.md as the base model, then one section per option, 2026-12-07
+
+methods.md §1 now describes only the default model, with every option
+off; each of the nine options has its own section in a new §2 (what it
+changes, its `Model` field and flag, which experiments used it, its
+register entry). Inference, readout and the source-and-room model
+moved from §2, §3 and §4 to §3, §4 and §5. Three more changes, from the
+review of 2026-12-07: the introduction names experiments N and T; every
+fixed value in "The model at a glance" says whether it was hand-set or
+fitted to recordings (model-testing G1); and the register of parts
+(model-testing G12) moved from model-testing.md into methods.md. No
+definition changed; Table A.2's kernel priors and the threshold of
+hearing are now written out as numbers and a formula.

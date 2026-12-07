@@ -437,7 +437,7 @@ def render(diagram: Diagram) -> str:
 
 
 def overview_model() -> Diagram:
-    """§1 to §3 of methods.md in outline: each circle bundles quantities of ``default_model``."""
+    """§1 of methods.md in outline: each circle bundles quantities of ``default_model``."""
     n = Node
     nodes = [
         n("n", "n", 290, 60, name="sources", name_side="right"),
@@ -492,7 +492,7 @@ def overview_model() -> Diagram:
 
 
 def default_model() -> Diagram:
-    """§1 to §3 of methods.md: harmonic sources and whistles heard through a cochleagram."""
+    """§1 of methods.md: harmonic sources and whistles heard through a cochleagram."""
     n = Node
     nodes = [
         # fixed settings and the given duration
@@ -591,7 +591,7 @@ def default_model() -> Diagram:
 
 
 def source_room_model() -> Diagram:
-    """§4 of methods.md: a random spectrogram heard through a room."""
+    """§5 of methods.md: a random spectrogram heard through a room."""
     n = Node
     nodes = [
         n("psi0", "*ψ_0", 240, 60, "fixed", "prior ranges", name_side="above"),

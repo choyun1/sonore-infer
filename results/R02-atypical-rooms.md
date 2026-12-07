@@ -40,7 +40,7 @@ impulse response by Schroeder T20 × 3 (median over bands).
 
 ## Model
 
-The source-and-room model of [methods.md §4](../docs/methods.md#4-the-source-and-room-model), which lists every quantity, its distribution and a dependency diagram. It shares nothing with the default model of §1 to §3 except the ERB scale. No options.
+The source-and-room model of [methods.md §5](../docs/methods.md#5-the-source-and-room-model), which lists every quantity, its distribution and a dependency diagram. It shares nothing with the default model of §1 to §4 except the ERB scale. No options.
 
 ## Results
 
