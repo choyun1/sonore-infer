@@ -106,3 +106,14 @@ def test_the_two_notes_tool_and_the_recipe_share_one_hypotheses():
     finally:
         sys.path.pop(0)
     assert compare_two_notes.hypotheses is b04.hypotheses
+
+
+def test_a08_is_four_conditions_at_seven_mistunings_and_a_job_returns_both_hypotheses():
+    recipe = recipes.get("A08")
+    assert recipe.model == Model.default()
+    assert len(recipe.jobs()) == 4 * 7 * 10
+    quick = dataclasses.replace(recipe.quick(), inference=TINY)
+    stream = io.StringIO()
+    values = quick.run_job(quick, quick.jobs()[0], stream)
+    assert {name.split(".")[0] for name in values} == {"one", "two"}
+    assert stream.getvalue().startswith("f0 200 Hz, harmonic 3 mistuned; 2 Adam steps")

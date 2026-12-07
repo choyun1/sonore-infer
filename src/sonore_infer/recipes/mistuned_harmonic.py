@@ -1,0 +1,319 @@
+"""Mistuned harmonic: one source, or a harmonic plus a whistle (milestone (a), docs/design/milestone-a.md),
+and recipe A08.
+
+The stimulus is a harmonic complex at ``f0`` with one harmonic mistuned by a percentage of ``f0``.
+Two hypotheses are fitted from fixed starts: one harmonic source, or the harmonic source plus a
+whistle at the mistuned frequency (started with the harmonic 30 dB down and the whistle at
+60 dB, and 6 dB down with the whistle at 50 dB). :func:`run` prints one row per mistuning with
+both evidence estimates and the log odds of two sources over one (positive favors two).
+``tools/bass/scene_mistuned_harmonic.py`` is its command line.
+
+With the sparse-spectrum option, each start with the mistuned harmonic 30 dB down gets a twin
+with it marked absent, the one-source hypothesis gets such a start too, and each start is scored
+on its own (:mod:`sonore_infer.modes`). With a correlogram term (design timing-likelihood, T2
+and T5), each start is first fitted on the cochleagram alone and the fit with both terms
+continues from there (T7); ``two_source_start="direct"`` skips that for the
+harmonic-plus-whistle starts.
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+from collections.abc import Callable, Sequence
+from typing import IO, Any
+
+import torch
+
+from sonore_infer.correlogram import WithCorrelogram
+from sonore_infer.erb import erb_to_freq
+from sonore_infer.fit import fit as fit_params
+from sonore_infer.model import Model
+from sonore_infer.modes import evaluate_modes, mode_lines, with_sparse_starts
+from sonore_infer.recipes import Inference, Job, Recipe, source_options
+from sonore_infer.scene import Scene, SceneTiming, evaluate
+from sonore_infer.stimuli import mistuned_harmonic as mh
+
+TIMING = SceneTiming(fs=mh.FS, total_duration=mh.DURATION + 2 * mh.PADDING, ramp=mh.RAMP)
+
+
+def status(prefix: str) -> Callable[[str], None]:
+    """A ``report`` for ``evaluate`` that writes progress to stderr."""
+    return lambda message: print(f"status: {prefix}: {message}", file=sys.stderr, flush=True)
+
+
+def variational_columns(r1: Any, r2: Any) -> str:
+    v1, v2 = r1.variational, r2.variational
+    return (
+        f"  {v1.elbo:10.1f}  {v1.importance:11.1f}  {v1.effective_sample_size:7.0f}"
+        f"  {v2.elbo:10.1f}  {v2.importance:11.1f}  {v2.effective_sample_size:7.0f}"
+        f"  {r2.log_posterior_elbo - r1.log_posterior_elbo:13.1f}"
+        f"  {r2.log_posterior_variational - r1.log_posterior_variational:14.1f}"
+    )
+
+
+def fit_lines(name: str, scene: Scene, result: Any, harmonic: int) -> list[str]:
+    """One line per start of ``result``: log likelihood, log joint, and the whistle's frequency and level."""
+    lines = []
+    for index, start in enumerate(result.fits or [result.fit]):
+        params = start.params
+        log_joint = start.log_likelihood + float(scene.log_prior(params))
+        text = f"         fit {name} start {index}: log likelihood {start.log_likelihood:.1f}"
+        text += f", log joint {log_joint:.1f}"
+        h = params["h0.spectrum_db"][harmonic - 1]
+        text += f", mistuned harmonic {float(h):.1f} dB"
+        if "w0.freq_mean" in params:
+            freq = float(erb_to_freq(params["w0.freq_mean"]))
+            text += f", whistle {freq:.1f} Hz at {float(params['w0.level_mean']):.1f} dB"
+        lines.append(text)
+    return lines
+
+
+def warm_start(
+    scene: Scene, init: dict, observed: Any, cochleagram: Any, settings: Any, report: Callable[[str], None]
+) -> dict:
+    """Fit ``init`` on the cochleagram alone, as the start of the fit with
+    both terms (design timing-likelihood T7). ``settings`` has ``steps`` and ``tolerance``
+    (an :class:`~sonore_infer.recipes.Inference`, or a tool's parsed arguments)."""
+    limit = (
+        f"up to {settings.steps} steps, stopping at a rise under {settings.tolerance}"
+        if settings.tolerance
+        else f"{settings.steps} steps"
+    )
+    report(f"warm start on the cochleagram alone (Adam, {limit})")
+    return fit_params(
+        scene.render,
+        init,
+        observed,
+        cochleagram,
+        learning_rates=scene.learning_rates(),
+        steps=settings.steps,
+        log_prior=scene.log_prior,
+        patience=1000 if settings.tolerance else None,
+        tolerance=settings.tolerance if settings.tolerance else 1.0,
+    ).params
+
+
+def run(
+    f0: float,
+    number: int,
+    percents: Sequence[float],
+    model: Model,
+    inference: Inference,
+    seed: int,
+    out: IO[str] | None = None,
+    two_source_start: str = "warm",
+    report_fits: bool = False,
+) -> dict[float, tuple[Any, Any]]:
+    """Fit both hypotheses at each mistuning of harmonic ``number`` of ``f0`` and write the header
+    and one row per mistuning to ``out`` (default standard output). Return the results (one
+    source, two sources) by percent."""
+    stream = sys.stdout if out is None else out
+
+    def emit(*values: Any, flush: bool = False) -> None:
+        print(*values, file=stream, flush=True)
+
+    results: dict[float, tuple[Any, Any]] = {}
+    dtype = torch.float64
+    cochleagram = model.observation()
+    timing_term = cochleagram.correlogram if isinstance(cochleagram, WithCorrelogram) else None
+    level_cochleagram = cochleagram.cochleagram if isinstance(cochleagram, WithCorrelogram) else cochleagram
+    harmonic = model.harmonic_source("h0", len(mh.harmonic_numbers(f0)))
+    whistle = model.whistle_source("w0")
+    one = Scene((harmonic,), TIMING)
+    two = Scene((harmonic, whistle), TIMING)
+    timing: dict[str, Any] = dict(onset=mh.PADDING, duration=mh.DURATION, dtype=dtype)
+    emit(
+        f"f0 {f0:g} Hz, harmonic {number} mistuned; "
+        f"{inference.steps} Adam steps"
+        + (
+            f" at most, stopping at a rise under {inference.tolerance} over 1000"
+            if inference.tolerance
+            else ""
+        )
+        + f", {inference.samples} samples, seed {seed}, "
+        + ("fft-bass-gain" if model.ear.filters == "fft" else "gammatone")
+        + " cochleagram, cosine phases, whistle timing inferred, trajectories, "
+        "harmonic timing inferred (through sonore_infer.scene)"
+        + (", GP sigma and lengthscale inferred" if model.harmonic.infer_kernel else "")
+        + source_options(model)
+        + (", threshold floor" if model.ear.threshold_floor else "")
+        + (", dominance" if model.noise.dominance else "")
+        + (
+            f", {model.noise.correlogram} correlogram term, sigma_r {model.noise.sigma_r:g}"
+            f" (lags to {timing_term.max_lag * 1000:g} ms every {timing_term.lag_step} samples)"
+            if timing_term
+            else ""
+        )
+        + (", two-source fits started directly" if two_source_start == "direct" else "")
+    )
+    emit(
+        f"log prior of structure: one source {one.structure_log_prior():.2f}, "
+        f"two sources {two.structure_log_prior():.2f}"
+    )
+    emit(
+        "percent  logZ1_laplace  logZ1_is  ess1  logZ2_laplace  logZ2_is  ess2"
+        "  log_odds_laplace  log_odds_is  seconds"
+        + (
+            "  logZ1_elbo  logZ1_vi_is  ess1_vi  logZ2_elbo  logZ2_vi_is  ess2_vi"
+            "  log_odds_elbo  log_odds_vi_is"
+            if inference.variational_steps
+            else ""
+        )
+    )
+    for percent in percents:
+        start = time.perf_counter()
+        sound = mh.mistuned_harmonic_stimulus(f0, number, percent)
+        waveform = torch.tensor(sound.data[:, 0], dtype=dtype)
+        observed = cochleagram(waveform)
+        sigma = model.likelihood_sd(cochleagram, observed, waveform.shape[-1])
+        base = harmonic.initial(TIMING, f0=f0, level_db=mh.COMPONENT_LEVEL_DB, **timing)
+        mistuned_freq = number * f0 + f0 * percent / 100
+        inits = []
+        for drop_db, whistle_db in [(30.0, 60.0), (6.0, 50.0)]:
+            spectrum = base["h0.spectrum_db"].clone()
+            spectrum[number - 1] -= drop_db
+            inits.append(
+                base
+                | {"h0.spectrum_db": spectrum}
+                | whistle.initial(TIMING, freq=mistuned_freq, level_db=whistle_db, **timing)
+            )
+        one_inits = [base]
+        if model.harmonic.sparse_spectrum:
+            dropped = base["h0.spectrum_db"].clone()
+            dropped[number - 1] -= 30.0
+            one_inits = with_sparse_starts(one, [base, base | {"h0.spectrum_db": dropped}])
+            inits = with_sparse_starts(two, inits)
+        fit: Callable[..., Any] = evaluate_modes if model.harmonic.sparse_spectrum else evaluate
+        if timing_term:
+            level_observed = level_cochleagram(waveform)
+            one_inits = [
+                warm_start(
+                    one,
+                    init,
+                    level_observed,
+                    level_cochleagram,
+                    inference,
+                    status(f"{percent:g}%, one source"),
+                )
+                for init in one_inits
+            ]
+            inits = (
+                inits
+                if two_source_start == "direct"
+                else [
+                    warm_start(
+                        two,
+                        init,
+                        level_observed,
+                        level_cochleagram,
+                        inference,
+                        status(f"{percent:g}%, harmonic plus whistle"),
+                    )
+                    for init in inits
+                ]
+            )
+        generator = torch.Generator().manual_seed(seed)
+        r1 = fit(
+            one,
+            one_inits,
+            observed,
+            cochleagram,
+            steps=inference.steps,
+            n_samples=inference.samples,
+            generator=generator,
+            variational_steps=inference.variational_steps,
+            tolerance=inference.tolerance,
+            sigma=sigma,
+            report=status(f"{percent:g}%, one source"),
+        )
+        r2 = fit(
+            two,
+            inits,
+            observed,
+            cochleagram,
+            steps=inference.steps,
+            n_samples=inference.samples,
+            generator=generator,
+            variational_steps=inference.variational_steps,
+            tolerance=inference.tolerance,
+            sigma=sigma,
+            report=status(f"{percent:g}%, harmonic plus whistle"),
+        )
+        e1, e2 = r1.evidence, r2.evidence
+        odds_laplace = r2.log_posterior_laplace - r1.log_posterior_laplace
+        odds_is = r2.log_posterior_importance - r1.log_posterior_importance
+        emit(
+            f"{percent:7g}  {e1.laplace:13.1f}  {e1.importance:8.1f}  {e1.effective_sample_size:4.0f}"
+            f"  {e2.laplace:13.1f}  {e2.importance:8.1f}  {e2.effective_sample_size:4.0f}"
+            f"  {odds_laplace:16.1f}  {odds_is:11.1f}  {time.perf_counter() - start:7.1f}"
+            + (variational_columns(r1, r2) if inference.variational_steps else ""),
+            flush=True,
+        )
+        if model.harmonic.sparse_spectrum:
+            for name, result in [("one source", r1), ("two sources", r2)]:
+                emit(f"         {name}:")
+                emit("\n".join(mode_lines(result, "           ")))
+        if report_fits:
+            emit("\n".join(fit_lines("one", one, r1, number) + fit_lines("two", two, r2, number)), flush=True)
+        if e1.floored_eigenvalues or e2.floored_eigenvalues:
+            emit(
+                "         note: floored Hessian eigenvalues"
+                f" H1 {e1.floored_eigenvalues}, H2 {e2.floored_eigenvalues}"
+            )
+        results[percent] = (r1, r2)
+    return results
+
+
+def values(results: dict[float, tuple[Any, Any]]) -> dict[str, float | int]:
+    """Every number of the fits, at full precision, named ``<hypothesis>.<quantity>`` with
+    hypothesis ``one`` or ``two`` (no run times); for one mistuning."""
+    ((r1, r2),) = results.values()
+    out: dict[str, float | int] = {}
+    for hypothesis, result in (("one", r1), ("two", r2)):
+        e = result.evidence
+        out[f"{hypothesis}.structure"] = float(result.structure_log_prior)
+        for quantity in ("laplace", "importance", "effective_sample_size", "log_joint_at_mode"):
+            out[f"{hypothesis}.{quantity}"] = float(getattr(e, quantity))
+        out[f"{hypothesis}.floored_eigenvalues"] = int(e.floored_eigenvalues)
+        if result.variational:
+            v = result.variational
+            out[f"{hypothesis}.elbo"] = float(v.elbo)
+            out[f"{hypothesis}.vi_importance"] = float(v.importance)
+            out[f"{hypothesis}.vi_effective_sample_size"] = float(v.effective_sample_size)
+    return out
+
+
+# milestone (a)'s four conditions (f0 [Hz], mistuned harmonic) at 0 to 30% in steps of 5, as in A07
+# and A08 (tools/run_seeds.py)
+CONDITIONS: tuple[dict[str, Any], ...] = tuple(
+    {"f0": f0, "harmonic": number, "percent": percent}
+    for f0, number in ((100.0, 1), (200.0, 2), (200.0, 3), (400.0, 3))
+    for percent in (0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0)
+)
+
+
+def job_name(condition: dict[str, Any], seed: int) -> str:
+    return f"{condition['f0']:g}Hz-h{condition['harmonic']}-p{condition['percent']:g}-seed{seed}"
+
+
+def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
+    c = job.condition
+    results = run(c["f0"], c["harmonic"], [c["percent"]], recipe.model, recipe.inference, job.seed, out)
+    return values(results)
+
+
+A08 = Recipe(
+    id="A08",
+    title="Mistuned harmonic over seeds, on the default model",
+    conditions=CONDITIONS,
+    model=Model.default(),
+    inference=Inference(steps=15000, tolerance=0.5, samples=128, variational_steps=2000),
+    seeds=tuple(range(10)),
+    run_job=run_job,
+    job_name=job_name,
+    quick_conditions=(
+        {"f0": 200.0, "harmonic": 3, "percent": 10.0},
+        {"f0": 100.0, "harmonic": 1, "percent": 25.0},
+    ),
+)
