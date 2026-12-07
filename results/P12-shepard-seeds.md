@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** done, seeds 0 to 2 on Cho's PC.
+**Status:** (page first committed 2026-11-03) done, seeds 0 to 2 on Cho's PC.
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
 Fig. 3 and §IV.
 **Code:** `tools/relative_pitch/pair.py --seeds`,
@@ -17,7 +17,7 @@ decision P27.
 
 ## Question
 
-Every Shepard page so far is one seed. Do [P09](P09-shepard-listener-noise.md)'s
+Every Shepard page so far is one [seed](README.md#seed). Do [P09](P09-shepard-listener-noise.md)'s
 listener fit with both hearing options and [P11](P11-group-iii-interval-noise.md)'s
 interval noise hold on other seeds? This page is
 [reference test 6](README.md#reference-tests).
@@ -40,15 +40,15 @@ harmonic hypotheses only, from all three readings of the first tone. That
 is 459 fits in 510 files; the other 51 files have no hypothesis above the
 floor. Seeds 0, 1 and 2 were run on Cho's PC, 6 at a time with one thread
 each [measured, `run_seeds.py`, 2026-11-01 to 2026-11-03, about 28 h of
-running]. The seed is used only by the importance sampling and the
-variational fit, so each hypothesis's mode was fitted once and then
+running]. The seed is used only by the [importance sampling](README.md#importance-sampling) and the
+[variational](README.md#variational) fit, so each hypothesis's mode was fitted once and then
 sampled once per seed. Seed 0 is rerun on the PC so that the machine's
 effect can be told apart from the seeds'. P09's own run is seed 0 on the
 cloud.
 
 Outputs are in `results/data/P09/seeds/` (`s0`, `s1`, `s2`, logs in
 `logs/`). `mean/` holds the seed average from `average_seeds.py`: per
-hypothesis, the log of the mean over seeds of the exponentiated evidence,
+hypothesis, the log of the mean over seeds of the exponentiated [evidence](README.md#evidence),
 which is what pooling the seeds' importance samples with equal weight
 gives. `average.txt` lists each pair's log odds on each seed, and
 `fit_s0.txt` to `fit_mean.txt` hold the listener fits. Five jobs were
@@ -70,7 +70,7 @@ Everything else as the default.
 **Seed noise in the log odds.** The log odds L of up against down on
 one pair vary across the three seeds by a median of 2.7 to 3.7 at each
 number of steps, and by at most 9.6 [measured, `average.txt`]. The modes
-and the Laplace values are the same on every seed. Seed 0 on the PC
+and the [Laplace](README.md#laplace) values are the same on every seed. Seed 0 on the PC
 against the cloud: modes within 0.1, Laplace within 0.4.
 
 **The listener fit**, model (A) with β and λ per group, and P11's interval
@@ -128,3 +128,28 @@ pairs and prior draws in [P03's](P03-shepard-pairs.md#listen).
 - **Not checked:** more seeds (decision P27 (B), about 45 h for five);
   more samples per seed, which would shrink the noise without more seeds;
   P03 and P08 without the options.
+
+## Reproduce
+
+Written on 2026-12-07 from the tools' docstrings and the data folders'
+layout; not rerun.
+
+```
+# the fits: every file of results/data/P09/options/all/ on seeds 0 to 2 (about 28 h, 6 jobs at a time)
+python tools/relative_pitch/run_seeds.py --seeds 0 1 2 --jobs 6 --out results/data/P09/seeds
+# the seed average (mean/)
+python tools/relative_pitch/average_seeds.py results/data/P09/seeds/s0 results/data/P09/seeds/s1 \
+    results/data/P09/seeds/s2 --out results/data/P09/seeds/mean
+# the listener fits (fit_s0.txt to fit_s2.txt, fit_mean.txt), and P11's interval noise on each
+python tools/relative_pitch/listener_noise.py results/data/P09/seeds/s0/*.txt > fit_s0.txt
+python tools/relative_pitch/listener_noise.py results/data/P09/seeds/s0/*.txt --interval-noise
+```
+
+The same two fit commands with `s1`, `s2` and `mean` in place of `s0`.
+
+## Open
+
+- More seeds (decision P27 (B), about 45 h for five) or more importance
+  samples per seed, to shrink the seed noise of about 3 per pair.
+- The early crossover, which holds on every seed.
+- Reference test 6 on today's default model (without the hearing options).

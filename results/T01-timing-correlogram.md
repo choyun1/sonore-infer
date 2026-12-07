@@ -20,7 +20,7 @@ Shared background: [how the experiments work](README.md#how-the-experiments-work
 The cochleagram keeps no timing. If the likelihood also compares a
 correlogram (the per-channel autocorrelation of the half-wave rectified
 gammatone output), does the model hear a mistuned harmonic as separate
-at listeners' thresholds, about 1–5% of f0? And is the gain from timing,
+at listeners' [thresholds](README.md#threshold), about 1–5% of f0? And is the gain from timing,
 or only from finer frequency, which the linear (unrectified) correlogram
 also carries (T3)?
 
@@ -44,8 +44,8 @@ also carries (T3)?
   at 1, 2, 3, 5 and 10%.
 - Fits with a correlogram term: a warm start on the cochleagram alone,
   then both terms, Adam up to 6000 steps, stopping at a rise under 0.5 over
-  1000 (`--tolerance 0.5 --steps 6000`). Evidence by Laplace and
-  importance sampling (128). One job per mistuning, 8 at a time, on
+  1000 (`--tolerance 0.5 --steps 6000`). Evidence by [Laplace](README.md#laplace) and
+  [importance sampling](README.md#importance-sampling) (128). One job per mistuning, 8 at a time, on
   Cho's PC (1.0–2.8 h each).
 - Listeners: Fig. 7D (left), read by pixel off the log axis, 3 or 4
   listeners per condition (values in `tools/results_plots.py`,
@@ -62,7 +62,7 @@ Everything else as the default.
 
 ## Results
 
-Thresholds, % of f0, Eqn 2 on the Laplace log odds. Rows with a floored
+Thresholds, % of f0, Eqn 2 on the Laplace [log odds](README.md#log-odds). Rows with a floored
 Hessian eigenvalue are **kept** here (`--keep-floored`), unlike the other
 pages: 29 of the 80 held-out rows have one, mostly in the two-source fit
 at the larger mistunings, where the sign is not in doubt. Importance
@@ -136,7 +136,7 @@ preferred, as it should be at 0%. The 1% value is repeated for comparison.
 - **The log odds are not monotonic in mistuning.** In 15 of the 17
   condition and term pairs with both rows, the 1% row prefers one source
   more strongly than the 0% row, by 13 to 56 (the two exceptions are 400 Hz
-  harmonic 1 with either term). The log evidence of two sources
+  harmonic 1 with either term). The log [evidence](README.md#evidence) of two sources
   (logZ2) drops more from 0 to 1% than that of one source (logZ1): at
   100 Hz harmonic 1, rectified, logZ1 falls by 19 and logZ2 by 56.
   Two explanations were possible: (a) the Laplace estimate's width term
@@ -180,7 +180,7 @@ printed (`--report-fits`). Outputs in [`data/T01/dip-check/`](data/T01/dip-check
 
 ### Check of the Laplace width term (2026-12-06)
 
-The variational evidence (as in [A07](A07-variational-evidence.md)): a
+The [variational](README.md#variational) evidence (as in [A07](A07-variational-evidence.md)): a
 Gaussian fitted to each hypothesis's posterior by maximizing the ELBO
 (500 Adam steps, 10 draws a step), then importance sampling from that
 Gaussian (256 draws, "VI-IS"). Its width is fitted to the posterior, not
@@ -256,7 +256,7 @@ listeners 2.2%). The hypotheses are A01's (**one source**: a harmonic tone;
 **harmonic plus whistle**: the same tone plus a whistle, a sinusoid), with
 today's default sources (trajectories, timing inferred, 30 Hz floor).
 Each is fitted exactly as on this page with
-`tools/bass/scene_mistuned_harmonic.py`'s starts and seed 0: with the
+`tools/bass/scene_mistuned_harmonic.py`'s starts and [seed](README.md#seed) 0: with the
 rectified correlogram term at σ_r 4, a warm start on the cochleagram
 alone, then both terms, Adam up to 6000 steps stopping at a rise under 0.5
 over 1000; the baseline (cochleagram alone) with 300 Adam steps. The
@@ -281,7 +281,7 @@ same priors, and the correlogram term changes only the likelihood.
 #### 1%, rectified correlogram term (σ_r 4)
 
 Log posterior odds of harmonic plus whistle over one source: −40.4
-(Laplace), −174.6 (importance sampling, unreliable here: effective sample
+(Laplace), −174.6 (importance sampling, [unreliable](README.md#unreliable) here: effective sample
 size 1); the model favors one source, as listeners would at 1%.
 
 | Sound | Cochleagram | Listen |

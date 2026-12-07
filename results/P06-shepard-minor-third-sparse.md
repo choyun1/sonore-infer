@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** first pass, one seed, tones 1 and 4.
+**Status:** (page first committed 2026-10-20) first pass, one seed, tones 1 and 4.
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964) §V.
 **Code:** as [P05](P05-shepard-one-tone-sparse.md), with `--minor-third`.
 Design: [relative pitch prior](../docs/design/relative-pitch-prior.md),
@@ -57,7 +57,7 @@ Log posteriors shifted by 4329.7, as on P01. All values in
 | 4 | 95.8 Hz | −98.9 | −4.5 (80.6 Hz) | −113.7 (ELBO) | −420.8 (ELBO) |
 
 Importance sampling failed (−inf) for both chords, so they are compared by
-the ELBO, a lower bound. Their better mode is the one with every harmonic
+the [ELBO](README.md#variational), a lower bound. Their better mode is the one with every harmonic
 present at the start; the other is about 90 lower.
 
 For every single reading from about 46 Hz up, the better mode is the one
@@ -99,9 +99,9 @@ The stimuli are [P02's](P02-shepard-minor-third.md#listen): tones 1 to 10 with m
 
 ### Fits, tone 1
 
-Tone 1's best reading and the chord of four harmonic sources (one per component of an octave, Shepard's listeners' percept for this complex), each fitted exactly as on this page (`tools/relative_pitch/one_tone.py --minor-third --sparse-spectrum`, with `--chord`, 30 Hz floor). Each harmonic hypothesis has two starts, each fitted and scored on its own. The best reading's two starts reproduce the modes in `data/P06/combined.txt` to the printed digit. The chord's first start was scored in a job that was then stopped during the second (log posterior −302.3, as in `combined.txt`), so the second start was run again on its own and is the one rendered; it reproduces its −206.8 (the ELBO, since importance sampling failed, as there). The best reading took 4 min per start and the chord about 35 min per start on one thread of the cloud machine. The 23 whistles are not fitted here: they lose by 453.
+Tone 1's best reading and the chord of four harmonic sources (one per component of an octave, Shepard's listeners' percept for this complex), each fitted exactly as on this page (`tools/relative_pitch/one_tone.py --minor-third --sparse-spectrum`, with `--chord`, 30 Hz floor). Each harmonic hypothesis has two starts, each fitted and scored on its own. The best reading's two starts reproduce the modes in `data/P06/combined.txt` to the printed digit. The chord's first start was scored in a job that was then stopped during the second (log posterior −302.3, as in `combined.txt`), so the second start was run again on its own and is the one rendered; it reproduces its −206.8 (the ELBO, since [importance sampling](README.md#importance-sampling) failed, as there). The best reading took 4 min per start and the chord about 35 min per start on one thread of the cloud machine. The 23 whistles are not fitted here: they lose by 453.
 
-There are two posterior draws per hypothesis: two of the variational evidence's 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
+There are two posterior draws per hypothesis: two of the variational [evidence](README.md#evidence)'s 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
 
 #### One harmonic source at 92.5 Hz
 
@@ -127,7 +127,7 @@ Four harmonic sources started at 32.7, 38.9, 46.3 and 55.0 Hz, each taking one o
 
 ### Prior draws
 
-Twelve scenes drawn from the prior of each hypothesis above, with tone 1's sources, seeds 0 to 11, not chosen. Could not be rendered: one harmonic source at 92.5 Hz seed 9; a chord of four harmonic sources seeds 2 and 9. The first three of each are given as sounds; turn-downs to avoid clipping are noted.
+Twelve scenes drawn from the prior of each hypothesis above, with tone 1's sources, [seeds](README.md#seed) 0 to 11, not chosen. Could not be rendered: one harmonic source at 92.5 Hz seed 9; a chord of four harmonic sources seeds 2 and 9. The first three of each are given as sounds; turn-downs to avoid clipping are noted.
 
 One harmonic source at 92.5 Hz:
 

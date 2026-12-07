@@ -27,7 +27,7 @@ One source plays in one room. From the single sound that results, can the
 model infer the source's spectrotemporal statistics and the room's RT60?
 This page is
 experiment (a), recovery, from the design (decision R7): sounds the model could have
-made, 10 seeds × RT60 in {0.2, 0.4, 0.8} s × three source settings. Success
+made, 10 [seeds](README.md#seed) × RT60 in {0.2, 0.4, 0.8} s × three source settings. Success
 is the truth falling in the 90% posterior interval in about 90% of runs,
 per parameter. Experiment (b) is [R02](R02-atypical-rooms.md).
 
@@ -115,7 +115,7 @@ statistics (band correlation 8.78 ERB, time correlation 154 ms, sd
   added.
 - **Posterior draws**: two scenes, each an RT60 point picked with
   probability proportional to its posterior mass, with cell levels drawn
-  from the Laplace Gaussian at that point (the proposal of this page's
+  from the [Laplace](README.md#laplace) Gaussian at that point (the proposal of this page's
   importance check), rendered on a new carrier in a new room.
 
 A new carrier and a new room are drawn because the model describes only
@@ -206,7 +206,7 @@ and `tools/samples/listen_tables.py R01` for the tables. 0.5 MB in all.
 - The source's time correlation reads long at twice the sigma: 1.7 to 1.8
   times the truth (median per cell), and coverage 56%. The coarse-fast
   setting's level sd reads 0.8 to 0.95 times the truth.
-- Laplace could not be checked by importance sampling at 1,599
+- Laplace could not be checked by [importance sampling](README.md#importance-sampling) at 1,599
   dimensions: importance sampling minus Laplace at the best RT60 has median
   −3.5 nats (range −96.6 to 5.6), with a median effective sample size of
   1.9 of 128.

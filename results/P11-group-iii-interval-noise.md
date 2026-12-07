@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** first pass; seed 0 (cloud) above, rechecked on seeds 0 to 2 (PC) and their average below; no new fits of its own.
+**Status:** (page first committed 2026-11-02) first pass; seed 0 (cloud) above, rechecked on seeds 0 to 2 (PC) and their average below; no new fits of its own.
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
 Fig. 3 and §IV.
 **Code:** `tools/relative_pitch/listener_noise.py --interval-noise`.
@@ -27,8 +27,9 @@ the scene model, describe it, and does the model help?
 
 ## Setup
 
-As the design. A pair k steps clockwise is heard as k + ε steps, with ε
-Gaussian of SD s steps, wrapped on the circle of 10 steps. Two versions,
+As the design. A pair $k$ steps clockwise is heard as $k + \varepsilon$
+steps, with $\varepsilon \sim \mathcal{N}(0, s^2)$, wrapped on the circle of
+10 steps; $s$ is the interval noise, in steps (one step is 1.2 semitones). Two versions,
 both fitted per group by maximum binomial likelihood with P09's trial
 counts (260 per step for Group I, 140 for Group III [estimate, listeners ×
 10 pairs]), so only differences between log likelihoods mean anything:
@@ -38,19 +39,20 @@ counts (260 per step for Group I, 140 for Group III [estimate, listeners ×
 - **Interval noise on the model**: the heard interval moves each pair
   along the model's own L against steps from the same starting tone
   (linear between whole steps; L = 0 at 0 and 10 steps, where the tones
-  are the same, an assumption), then P09's λ/2 + (1 − λ) · logistic(β · L).
+  are the same, an assumption), then P09's readout,
+  $P(\text{up}) = \lambda/2 + (1 - \lambda) / (1 + e^{-\beta L})$.
   Three parameters; s = 0 is P09's fit (A).
 
 L is P09's last section: all 90 pairs with the threshold floor and
 dominance options, three readings of the first tone, harmonic hypotheses,
-seed 0. The fits are on grids (s from 0 to 4 steps in 0.05), with leave
+[seed](README.md#seed) 0. The fits are on grids (s from 0 to 4 steps in 0.05), with leave
 one step out and Shepard's adjacent pairs as in P09.
 
 ## Model
 
 How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
-- The model's log odds L are P09's last section: sparse harmonic spectra, the 30 Hz floor, the threshold floor and dominance.
+- The model's [log odds](README.md#log-odds) L are P09's last section: sparse harmonic spectra, the 30 Hz floor, the threshold floor and dominance.
 - A readout on top of the model: interval noise of SD s steps, then P09's listener-noise readout; this is a readout, not a change to the model.
 
 Everything else as the default.
@@ -128,7 +130,7 @@ spectral dominance, whose fits of pair 4 to 7 are in
   an appreciable fraction of the population [Shepard §IV]. The noise sits outside the scene model, as a stage that
   holds or compares the two pitches; this page does not say where in the
   listener it arises.
-- **The rise is modest evidence.** It is 2.5 standard errors under
+- **The rise is modest [evidence](README.md#evidence).** It is 2.5 standard errors under
   independence, less in truth, and the fitted curve still falls short at 9
   steps (0.32 against 0.40). The dip and the rise together are what the
   fit rests on.

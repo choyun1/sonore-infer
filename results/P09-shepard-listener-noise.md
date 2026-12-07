@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** first pass, one seed.
+**Status:** (page first committed 2026-10-28) first pass, one seed.
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
 Fig. 3 and §IV.
 **Code:** `tools/relative_pitch/listener_noise.py`,
@@ -18,7 +18,7 @@ decisions P15 to P18 and the guards against overfitting under P16.
 
 On [P03](P03-shepard-pairs.md) and [P08](P08-shepard-pairs-octave-check.md)
 the model answers up or down with near certainty, while Shepard's listeners
-are graded. If each group's answers are the model's log odds passed through
+are graded. If each group's answers are the model's [log odds](README.md#log-odds) passed through
 some noise, how much noise does each group need, does the model then
 describe the groups better than a curve that ignores it, and does the noise
 read as a noisier internal representation (Shepard's larger difference
@@ -29,8 +29,15 @@ limen, §V)?
 As the design. For each pair, L is the model's log odds of up against down
 over all its hypotheses (P08's three readings at 3 to 5 steps, P03's four
 hypotheses elsewhere). A group judges up with probability
-λ/2 + (1 − λ) · logistic(β · L); the predicted fraction at each number of
-steps is the mean over its 10 pairs. β and λ are fitted per group by
+
+$$
+P(\text{up}) = \frac{\lambda}{2} + (1 - \lambda)\,\frac{1}{1 + e^{-\beta L}},
+$$
+
+where $\beta$ (decision noise: how strongly the answer follows $L$) and
+$\lambda$ (the lapse rate: the fraction of trials answered at random) are
+fitted per group. The predicted fraction at each number of steps is the
+mean of $P(\text{up})$ over its 10 pairs. β and λ are fitted per group by
 maximum binomial likelihood on a grid, to Fig. 3's fractions read by eye,
 with 260 trials per step for Group I and 140 for Group III [estimate, 26
 or 14 listeners × 10 pairs]. The likelihood values below share these
@@ -38,7 +45,7 @@ counts, so only differences between them mean anything.
 
 The check of decision P18 refitted six pairs (one at 3, 4 and 6 steps,
 three at 5) with all their hypotheses at the likelihood SD that Group I's β
-implies, 10/√β = 25.4 dB: 38 fits, one seed, cloud CPU, 510 to 1435 s
+implies, 10/√β = 25.4 dB: 38 fits, one [seed](README.md#seed), cloud CPU, 510 to 1435 s
 each; 3 importance estimates failed and their ELBOs stand in.
 
 ## Model
@@ -75,8 +82,9 @@ All from `data/P09/fit.txt`, made by
 | (C) no lapse | 0.024 | 0 | −792.4 | 0.68 | 0.62 | 0.59 | 0.54 | 0.49 | 0.37 | 0.29 | 0.24 | 0.18 |
 | Baseline | | 0.515 | **−740.1** | 0.74 | 0.74 | 0.74 | 0.73 | 0.52 | 0.27 | 0.26 | 0.26 | 0.26 |
 
-The baseline ignores the model: λ/2 + (1 − λ) · logistic(a − b · steps),
-three parameters. (B), one β for both groups (0.172) and a λ each (0.045
+The baseline ignores the model:
+$P(\text{up}) = \lambda/2 + (1 - \lambda) / (1 + e^{-(a - b k)})$, with $k$ the
+number of steps clockwise, three parameters ($a$, $b$, $\lambda$). (B), one β for both groups (0.172) and a λ each (0.045
 and 0.485), has a total log likelihood of −1501.2, against −1493.0 for (A).
 
 **Leave one step out**, summed held-out log likelihood: Group I, model (A)
@@ -134,7 +142,7 @@ Measured with `tools/relative_pitch/decompose.py` (outputs in
 from the 52 to 104 Hz reading, refitted to their modes with P03's settings,
 which give the same log joint at the mode as P03, for example −9758.2 for
 1 → 3 up). Each mode's log joint is split into the likelihood of each
-tone and the four prior terms. "Everything else" is P03's ELBO difference
+tone and the four prior terms. "Everything else" is P03's [ELBO](README.md#variational) difference
 minus the likelihood difference at the mode: the priors and the Occam
 factor together. Up minus down:
 
@@ -290,7 +298,7 @@ fitted exactly as in `data/P09/options/all/` (`tools/relative_pitch/pair.py
 -1` for the octave-down reading; seed 0), and all three reproduce those
 files to the printed digit. The octave-up readings in that folder are not
 rendered here. Each fit took 8 to 15 min on one thread of the cloud
-machine. Posterior draws are two of the variational evidence's 256
+machine. Posterior draws are two of the variational [evidence](README.md#evidence)'s 256
 importance draws, picked by weight; the weights' effective sample size was
 1.0 to 2.0, and for each hypothesis both picks are the same draw. Prior
 draws are on [P03](P03-shepard-pairs.md#listen): the options change the

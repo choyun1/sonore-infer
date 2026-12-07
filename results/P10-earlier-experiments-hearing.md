@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** first pass, one seed, 2 mistuning conditions, 2 intervals, 3
+**Status:** (page first committed 2026-10-30) first pass, one seed, 2 mistuning conditions, 2 intervals, 3
 ABA stimuli.
 **Paper target:** Fig. 7D (mistuned harmonic); Fig. 8D (ABA); none for two
 notes (closest §3.1.2).
@@ -47,7 +47,7 @@ flat 20 dB floor only below 67 Hz (73 dB at 20 Hz, 25 at 51 Hz)
 [measured, `Cochleagram.channel_floor_db`]. Dominance sets each channel's
 likelihood SD to 10 dB / √w(f), with w 0.48 at 100 Hz, 0.76 at 200 Hz, 1
 at 700 Hz and 0.83 at 2 kHz [Terhardt Eq. 12, computed]. Variational
-evidence with 2000 steps, seed 0. sonore 0.8.0 (the stimuli are
+[evidence](README.md#evidence) with 2000 steps, [seed](README.md#seed) 0. sonore 0.8.0 (the stimuli are
 bit-identical in 0.10.0, measured in PR #89). Cloud CPU, 4 jobs at a
 time, one thread each: 26 to 40 min per mistuning level and per ABA
 hypothesis, 5 to 16 min per two-note hypothesis.
@@ -70,7 +70,7 @@ Everything else as the default.
 
 *Log odds of two sources over one by variational importance: P07's baseline and P07, then with the threshold of hearing and dominance (both), and dominance alone (100/1 only). Drawn by `tools/results_plots.py`.*
 
-Eqn 2 thresholds (%), variational importance estimate
+Eqn 2 thresholds (%), [variational](README.md#variational) importance estimate
 (`data/P10/thresholds.txt`; dominance only, run after the rest at Cho's
 request, `data/P10/thresholds_dominance_only.txt` from
 `data/P10/dominance_only/`; P07's from `data/P07/thresholds.txt`):
@@ -143,8 +143,8 @@ Each is fitted exactly as on this page (`tools/bass/scene_mistuned_harmonic.py
 reached two modes, and the one with the higher variational log posterior
 is rendered (one source: −10702.2 against −10703.5; harmonic plus whistle:
 −10687.6 against −10699.5). The rerun reproduces
-`data/P10/mistuned/f0-200_h2_p15.txt` to the printed digit: log odds 9.8
-(Laplace) and 14.3 (variational importance), so the model favors harmonic
+`data/P10/mistuned/f0-200_h2_p15.txt` to the printed digit: [log odds](README.md#log-odds) 9.8
+([Laplace](README.md#laplace)) and 14.3 (variational importance), so the model favors harmonic
 plus whistle, as with P07's options alone (16.6). The run took 29 min on
 one thread of the cloud machine.
 

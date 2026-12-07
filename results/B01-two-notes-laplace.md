@@ -36,14 +36,14 @@ how does that depend on the interval and on onset asynchrony?
   source plus a whistle for each upper component that is not a harmonic of
   200 Hz (8 at the tritones, 4 at the fifth, none at the octave).
 - A05's full model (FFT cochleagram with BASS's gain, trajectories, all timing
-  inferred). 3000 Adam steps per fit; Laplace and importance-sampling evidence.
+  inferred). 3000 Adam steps per fit; [Laplace](README.md#laplace) and importance-sampling [evidence](README.md#evidence).
 
 ## Model
 
 How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
-- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' [log odds](README.md#log-odds) against one are 0.69 lower than they would be now.
 - $K$: every harmonic up to 2400 Hz.
 
 Everything else as the default.
@@ -91,7 +91,7 @@ together. The hypotheses are this page's, keeping for **one note** only the
 start that wins here (200 Hz for the octave, 100 Hz for the fifth); **two
 notes** is two harmonic sources, and **note plus whistles** (fifth only) a
 200 Hz harmonic source plus one whistle at each upper component that is not
-a harmonic of 200 Hz. Each is fitted as on this page (3000 Adam steps, seed
+a harmonic of 200 Hz. Each is fitted as on this page (3000 Adam steps, [seed](README.md#seed)
 0), with `--steps 3000 --variational-steps 0`. **Posterior draws** are two
 of the importance-sampling evidence's 128 draws from the Laplace Gaussian at
 the mode, picked with probability proportional to their weights; the

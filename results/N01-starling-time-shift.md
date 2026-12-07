@@ -24,7 +24,7 @@ between A and B, which they read as the birds hearing A and B in separate
 streams, where timing across streams is harder to judge. Before changing
 anything for the bird, what does the C02 model, with its human front end
 and the paper's priors, make of the birds' stimuli? This experiment asks
-only that; N02 swaps in a starling front end and N03 maps the log odds to
+only that; N02 swaps in a starling front end and N03 maps the [log odds](README.md#log-odds) to
 the birds' task (decision N7).
 
 ## Setup
@@ -42,7 +42,7 @@ all timing inferred, each GP's sigma and lengthscale inferred, the
 human-ERB FFT cochleagram with BASS's gain. Both hypotheses are fitted
 until the best log joint rises by less than 0.5 over 1000 Adam steps (at
 most 15 000): the one-stream fits took 1165 to 8374 steps, the two-stream
-fits 1222 to 1225. Variational evidence with 2000 steps, seed 0. All 18
+fits 1222 to 1225. Variational [evidence](README.md#evidence) with 2000 steps, [seed](README.md#seed) 0. All 18
 fits on Cho's PC, five at a time; each took 1272 to 2230 s
 (`seconds` column in `data/N01/fits/`).
 
@@ -60,7 +60,7 @@ Everything else as the default.
 
 ## Results
 
-Log odds of two streams over one, variational importance estimate
+Log odds of two streams over one, [variational](README.md#variational) importance estimate
 (`data/N01/map.txt`; positive favors two streams):
 
 | Semitones \ A frequency | 500 Hz | 1000 Hz | 2000 Hz |
@@ -69,7 +69,7 @@ Log odds of two streams over one, variational importance estimate
 | 6 | 50.5 | 76.0 | 98.9 |
 | 12 | 61.7 | 76.2 | 78.5 |
 
-The ELBO and Laplace estimates give the same signs everywhere. The ELBO is
+The ELBO and [Laplace](README.md#laplace) estimates give the same signs everywhere. The ELBO is
 within 9.1 of this table in every cell; Laplace is within 12.6 at 0 and 6
 semitones and 24 to 28 higher at 12 semitones (`data/N01/map.txt`).
 

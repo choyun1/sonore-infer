@@ -240,12 +240,12 @@ At 6 st every gap now tracks the first sequence within 7, with no
 Gap × Time interaction, as Cusack et al.'s listeners. At 4 st the 5 s gap
 tracks it within 5, but after 1 and 2 s the curve runs 7 to 14 below at
 2 s and 14 to 24 above at 3 and 4 s. The check below traces this to the
-optimiser, not the rule.
+optimizer, not the rule.
 The rule does nothing for Beauvois & Meddis (design E13): the inducer adds
 nothing to the decision, so the test is heard as the test alone, and
 their inducer effect stays out of reach.
 
-### Checked: the 4 st stray is the optimiser (2026-11-05)
+### Checked: the 4 st stray is the optimizer (2026-11-05)
 
 After the 1 and 2 s gaps, the one-stream restart fit stops for two
 evidence steps at a point that is not a maximum: one Hessian eigenvalue is

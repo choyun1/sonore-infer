@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** first pass, one seed, the 30 pairs 3 to 5 steps apart.
+**Status:** (page first committed 2026-10-28) first pass, one seed, the 30 pairs 3 to 5 steps apart.
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
 Fig. 3.
 **Code:** `tools/relative_pitch/pair.py` (with `--octave -1` and
@@ -42,7 +42,7 @@ where P03's answers were close or varied with the starting tone:
 - P(up) is the posterior mass over all of a pair's hypotheses: P03's four
   plus these.
 
-90 fits, one seed, cloud CPU, 4 at a time, 404 to 1635 s each; no
+90 fits, one [seed](README.md#seed), cloud CPU, 4 at a time, 404 to 1635 s each; no
 importance estimate failed and no fit's shift changed sign.
 
 ## Model
@@ -120,12 +120,12 @@ step as down, and the reading an octave lower, 47.9 Hz, hears it as up and
 scores best. Each hypothesis is one harmonic source with two events, fitted
 exactly as on this page and P03 (`tools/relative_pitch/pair.py
 --sparse-spectrum --floor 30`, with `--octave -1` for the octave-down
-reading; Adam to convergence, 2000 variational steps, seed 0). All three
+reading; Adam to convergence, 2000 [variational](README.md#variational) steps, seed 0). All three
 reproduce `data/P03/4-7*.txt` and `data/P08/4-7-octave-1-harmonic-up.txt`
 to the printed digit. Each fit took 8 to 14 min on one thread of the cloud
 machine.
 
-Posterior draws are two of the variational evidence's 256 importance
+Posterior draws are two of the variational [evidence](README.md#evidence)'s 256 importance
 draws, picked with probability proportional to their weights. The weights'
 effective sample size (1 / Σ w², how many equally weighted draws they are
 worth) was 1.0 to 3.4 of 256, and for each hypothesis both picks are the

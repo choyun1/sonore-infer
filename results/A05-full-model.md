@@ -31,14 +31,14 @@ As A04, plus:
 How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
-- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' [log odds](README.md#log-odds) against one are 0.69 lower than they would be now.
 
 Everything else as the default.
 
 ## Results
 
 Thresholds, % of f0 (`data/A05/thresholds.txt`). 48 of 225 rows left out
-(a fit stopped at a point that was not a peak, so the Laplace estimate is
+(a fit stopped at a point that was not a peak, so the [Laplace](README.md#laplace) estimate is
 not valid there).
 
 | f0 (Hz) | Harmonic | Paper's model (by eye) | A04 | A05, Laplace | A05, importance sampling | Levels used |
@@ -54,7 +54,7 @@ not valid there).
 | 400 | 3 | about 13 | 12.5 | 13.0 | 12.4 | 19 |
 
 The scene module of PR #15 reproduces all 225 rows identically as printed
-(both evidence estimates, both effective sample sizes, both log odds).
+(both [evidence](README.md#evidence) estimates, both effective sample sizes, both log odds).
 
 ## Plots
 
@@ -148,7 +148,7 @@ Log posterior odds of two sources over one, Laplace estimate: 117.0 (the model f
 #### Prior draws
 
 Twelve scenes drawn from the prior of each hypothesis, in the stimulus's
-0.5 s window, seeds 0 to 11, none chosen or left out except seed 9, which
+0.5 s window, [seeds](README.md#seed) 0 to 11, none chosen or left out except seed 9, which
 could not be rendered: its f0 put the 12th harmonic above the Nyquist
 frequency, where the harmonic spectrum's prior is undefined. The same seed
 draws the same harmonic source in both hypotheses, so each harmonic plus
@@ -187,7 +187,7 @@ The two gaps narrow but do not close: 100 Hz harmonic 1 is 26.6% against
 about 45, and 200 Hz harmonic 2 is 15.7% against about 20. 200 Hz harmonic 3
 moves past the paper's (24.8 against about 21). The 400 Hz harmonic 2 value
 rests on 9 of 25 levels. A06 shows that the 200 Hz harmonic 2 gap comes from
-the threshold rule, and 100 Hz harmonic 1 from the model.
+the [threshold](README.md#threshold) rule, and 100 Hz harmonic 1 from the model.
 
 ## Reproduce
 

@@ -22,7 +22,7 @@ source?
 
 ## Setup
 
-As B02 (300 Adam steps, variational evidence with 2000 steps, one seed),
+As B02 (300 Adam steps, [variational](README.md#variational) [evidence](README.md#evidence) with 2000 steps, one [seed](README.md#seed)),
 with the likelihood SD at 5 dB instead of 10 dB, for the octave at all 8
 asynchronies and the 4 one-note controls.
 
@@ -31,7 +31,7 @@ asynchronies and the 4 one-note controls.
 How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
-- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' [log odds](README.md#log-odds) against one are 0.69 lower than they would be now.
 - Likelihood SD $\sigma_y$ = 5 dB, not 10 dB.
 - $K$: every harmonic up to 2400 Hz.
 
@@ -76,7 +76,7 @@ draws, picked with probability proportional to their weights (effective
 sample size 1.2 to 11.6).
 
 The refit reproduces `data/B03/octave_0.txt` and `octave_0.24.txt`: log odds
-of two notes over one, Laplace 22.8 and 36.8 against 22.2 and 35.2, and
+of two notes over one, [Laplace](README.md#laplace) 22.8 and 36.8 against 22.2 and 35.2, and
 variational −63.9 and −8.6 against −65.0 and −8.2 (the structure prior now
 counts the labelings of two sources, 0.69 more for two notes). The
 estimates disagree in sign here, as on the page: the Laplace estimate
@@ -135,7 +135,7 @@ and `tools/samples/listen_tables.py B03`.
 - Looking inside single fits (`decompose.txt`, `channels.txt`): one source
   misfits by about 1 dB RMS over the cochleagram at 0 ms as at 240 ms. At
   240 ms it follows about half the 6 dB step with its level trajectory. At
-  0 ms its misfit comes from the spectrum prior, which penalises the
+  0 ms its misfit comes from the spectrum prior, which penalizes the
   alternating +6 dB even harmonics. These are readings of one fit each.
 
 ## Reproduce

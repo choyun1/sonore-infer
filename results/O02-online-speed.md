@@ -17,7 +17,7 @@
 
 O01's online runs took about 1,000 s of computing per second of sound per
 hypothesis. Do the speed-ups of the design make them faster without
-changing the answer? Decision S6's rule: the online log odds stay within 3
+changing the answer? Decision S6's rule: the online [log odds](README.md#log-odds) stay within 3
 of O01's at every triplet, at 8 and then 4 semitones.
 
 ## Setup
@@ -25,12 +25,12 @@ of O01's at every triplet, at 8 and then 4 semitones.
 O01's reference case: App. C.11's ABA sequence of 6 triplets, 8 or 4
 semitones, lag 1 s, 50 ms windows, each window fitted until it gains less
 than 1 over 50 Adam steps (at most 2000), events entering after 20 ms of
-their tone. One seed, the cloud CPU (4 threads), as O01.
+their tone. One [seed](README.md#seed), the cloud CPU (4 threads), as O01.
 
 - **S1**: each event rendered over its own span instead of the whole sound
   so far. The waveform and gradients equal the old ones to rounding, which
   a test checks (`tests/test_sources_and_fit.py`); it is on by default.
-- **S2**: the fit still every 50 ms, the Laplace evidence only every 0.5 s
+- **S2**: the fit still every 50 ms, the [Laplace](README.md#laplace) [evidence](README.md#evidence) only every 0.5 s
   and at each triplet's end (`--evidence-every 0.5`), opt-in when these runs were made and
   the default of `online_buildup.py` since 2026-10-16.
 - **S3**: each window fitted by L-BFGS instead of Adam, in two forms, both
