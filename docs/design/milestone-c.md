@@ -35,13 +35,13 @@ search from detected events and residuals, as the paper's rounds and beam
 (C9); and variational evidence for the final decision (C10).
 
 **What came of it.** On ABA streaming
-([C02](../../results/C02-aba-streaming.md), a reference test the model
+([C02](../../results/scene-grammar.md#c02), a reference test the model
 passes), the model hears one stream at 1 semitone and two from 3 up,
 where the paper's model hears two only from about 6. Inferring the kernel
 parameters left the mistuned-harmonic gap and the octave unchanged
 ([C01](../../results/two-notes.md#c01)); C02 ran with them
 inferred, and in today's default model they are fixed, with inference an
-option. The search ([C03](../../results/C03-search.md)) finds
+option. The search ([C03](../../results/scene-grammar.md#c03)) finds
 the same structure as the hand-written hypotheses on all 7 stimuli tried,
 once given five f0 starts. Buildup of streaming became the online work
 ([online.md](online.md), [O01](../../results/O01-online-buildup.md)). The

@@ -36,7 +36,7 @@ P07's runs repeated with both options added, and C02's ABA runs at 1, 3 and
 - **Mistuned harmonic** (100 Hz harmonic 1, 200 Hz harmonic 2, 0 to 30% in
   steps of 5) and **two notes** (octave and just fifth at 0 ms): as P07,
   with sparse spectra and a 30 Hz floor. P07's own runs are the comparison.
-- **ABA**: as [C02](C02-aba-streaming.md), kernels inferred, one stream run
+- **ABA**: as [C02](scene-grammar.md#c02), kernels inferred, one stream run
   to the stopping rule, two streams 300 steps. The hypotheses are whistles
   only, so the sparse spectrum and the f0 floor do not apply, and C02's runs
   are the comparison.
