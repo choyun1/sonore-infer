@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** all 90 ordered pairs, one seed.
+**Status:** (page first committed 2026-10-25) all 90 ordered pairs, one seed.
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
 Fig. 3.
 **Code:** `src/sonore_infer/stimuli/shepard.py`,
@@ -53,12 +53,12 @@ Shepard does not report)?
   at its fitted mode, from the mean f0 (for whistles, the mean whistle
   frequency) over the second tone minus that over the first, in ERB number.
   P(up) is the posterior mass of the hypotheses whose fitted shift is
-  upward: variational importance estimate plus structure prior, the ELBO
-  where importance sampling fails (40 of 360 fits). No fit's shift changed
+  upward: [variational](README.md#variational) importance estimate plus structure prior, the ELBO
+  where [importance sampling](README.md#importance-sampling) fails (40 of 360 fits). No fit's shift changed
   sign from its start.
 
 Model as P05: FFT cochleagram with BASS's gain, fixed kernels, likelihood SD
-10 dB; sonore 0.8.0. One seed. Cloud CPU (4-core Xeon, 2.1 GHz), 4 fits at
+10 dB; sonore 0.8.0. One [seed](README.md#seed). Cloud CPU (4-core Xeon, 2.1 GHz), 4 fits at
 a time; 360 fits took 398 to 1463 s each, about 17 hours in all, in
 2-hour chunks. Tone 1's pairs were run with all four hypotheses per file
 (`1-k.txt`), the rest one family per file (`i-k-family.txt`, from pair.py's
@@ -135,7 +135,7 @@ or below 77.8 Hz; the fitted f0s are in each row), and **whistles up** and
 **whistles down** (one whistle per component of the first tone, each
 moving to the nearest component above or below). Each is fitted exactly as
 on this page (until the log joint rises by less than 0.5 over 1000 Adam
-steps, variational evidence with 2000 steps, seed 0) and its best fit
+steps, variational [evidence](README.md#evidence) with 2000 steps, seed 0) and its best fit
 rendered; a whistle hypothesis's 5 or 6 whistles are not written one by
 one. **Posterior draws** are two of the variational evidence's 256
 importance draws, picked with probability proportional to their weights.

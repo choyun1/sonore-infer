@@ -15,9 +15,9 @@ first on main at `73da5f7`.
 Shared background: [how the experiments work](README.md#how-the-experiments-work).
 
 
-Milestone (b) needed a more robust evidence estimate than Laplace (see B01).
-Before using it there: does variational evidence, as the paper estimates
-it, change milestone (a)'s thresholds?
+Milestone (b) needed a more robust [evidence](README.md#evidence) estimate than [Laplace](README.md#laplace) (see B01).
+Before using it there: does [variational](README.md#variational) evidence, as the paper estimates
+it, change milestone (a)'s [thresholds](README.md#threshold)?
 
 ## Setup
 
@@ -31,7 +31,7 @@ sampling from it. Four conditions at the paper's 7 levels.
 How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
-- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' [log odds](README.md#log-odds) against one are 0.69 lower than they would be now.
 
 Everything else as the default.
 
@@ -47,13 +47,13 @@ condition.
 | 200 Hz, harmonic 3 | about 21 | 25 | 30 |
 | 400 Hz, harmonic 3 | about 13 | 15 | 20 |
 
-The four estimates are Laplace, importance sampling from Laplace, the ELBO,
+The four estimates are Laplace, [importance sampling](README.md#importance-sampling) from Laplace, the ELBO,
 and importance sampling from the variational fit (the four log-odds
 columns of each output in [`data/A07/`](data/A07/)). All 7 levels are used,
 including 3 rows where a Laplace Hessian was floored. The Eqn 2 values are
 `sonore_infer.thresholds` applied to those four columns (checked again
 for this page). The BASS-rule values come from a local script in the
-project's files that re-implements BASS's rule, so it is not committed.
+project's files that re-implements [BASS's rule](README.md#bass-rule), so it is not committed.
 `tools/bass/mistuning_thresholds.py` does not read the extra columns and drops
 floored rows, so it is not used here.
 
@@ -79,7 +79,7 @@ the condition with the largest gap to the paper (A07's threshold 25%, the
 paper's model about 45%), on two sides of A07's threshold. The hypotheses
 are A05's, **one source** (a harmonic tone with 12 harmonics) and
 **harmonic plus whistle**, fitted as on this page (300 Adam steps, then the
-variational fit with 2000 steps, seed 0). **Posterior draws** are two of
+variational fit with 2000 steps, [seed](README.md#seed) 0). **Posterior draws** are two of
 the variational evidence's 256 importance draws, picked with probability
 proportional to their weights: this page's evidence estimate, so its draws
 come from the variational fit rather than from the Laplace Gaussian as on
@@ -175,7 +175,8 @@ manifest are in [`sounds/A07/`](sounds/A07/).
 ## What it says
 
 The variational estimates give the same thresholds as Laplace here, so the
-switch made for (b) does not move (a)'s results. The log odds differ most
+switch to variational evidence made for milestone (b) (two notes) does not
+move milestone (a)'s results. The log odds differ most
 where Laplace was invalid or large (200 Hz harmonic 3 at 50%: importance
 sampling from Laplace +22578, from the variational fit +59).
 

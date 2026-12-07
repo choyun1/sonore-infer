@@ -17,7 +17,7 @@ Shared background: [how the experiments work](README.md#how-the-experiments-work
 BASS's FFT cochleagram divides magnitudes by the FFT length and does not
 calibrate each channel. Run through BASS's own code, a 60 dB tone reads
 about 47 dB at 100 Hz and about 56 dB at 3 kHz, closer to the 20 dB floor at
-low frequencies. Does matching that change the thresholds?
+low frequencies. Does matching that change the [thresholds](README.md#threshold)?
 
 ## Setup
 
@@ -31,7 +31,7 @@ How the model differs from the default (every quantity, its distribution and the
 - Frequency and level constant over the sound (no trajectories).
 - The harmonic source's onset and duration given (the stimulus's), not inferred.
 - The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
-- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' [log odds](README.md#log-odds) against one are 0.69 lower than they would be now.
 
 Everything else as the default.
 
@@ -71,19 +71,19 @@ website each link has a player.
 The stimuli are those of [A05](A05-full-model.md)'s Listen section: f0
 200 Hz with harmonic 1 mistuned by 0, 8 and 20% of f0, so the five
 mistuned-harmonic pages can be compared on the same sounds. This
-experiment's threshold there is 7.6% (Laplace; A05's is
+experiment's threshold there is 7.6% ([Laplace](README.md#laplace); A05's is
 8.2%). The hypotheses are this page's: **one source** (a harmonic tone with
 12 harmonics, one f0 and one level for the whole sound) and **harmonic plus
 whistle** (the same tone plus a whistle, a sinusoid with one frequency and
 one level), with the whistle's timing inferred (its onset and duration are unknowns with the paper's prior). Each is fitted
 exactly as on this page (300 Adam steps, the two starts for harmonic plus
-whistle, seed 0) with `tools/bass/compare_mistuned_harmonic.py`'s model,
+whistle, [seed](README.md#seed) 0) with `tools/bass/compare_mistuned_harmonic.py`'s model,
 and the log odds below reproduce `data/A04/` to the printed digit.
 
 - **Best fit**: the scene at the posterior mode, rendered; for harmonic plus
   whistle, each source alone too. These sources hold their frequency and
   level for the whole sound, unlike A05's.
-- **Posterior draws**: two of the importance-sampling evidence's 128 draws
+- **Posterior draws**: two of the importance-sampling [evidence](README.md#evidence)'s 128 draws
   (from the Laplace Gaussian at the mode), picked with probability
   proportional to their weights. The weights' effective sample size (1 /
   Σ w², how many equally weighted draws they are worth) was
@@ -93,7 +93,7 @@ and the log odds below reproduce `data/A04/` to the printed digit.
 
 #### 200 Hz, harmonic 1 mistuned by 0% (in tune)
 
-Log posterior odds of two sources over one: −18.7 (Laplace), −18.1 (importance sampling); the model favors one source.
+Log posterior odds of two sources over one: −18.7 (Laplace), −18.1 ([importance sampling](README.md#importance-sampling)); the model favors one source.
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |

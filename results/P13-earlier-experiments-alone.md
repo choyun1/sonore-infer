@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** first pass, one seed, 2 mistuning conditions, 2 intervals, 3
+**Status:** (page first committed 2026-11-05) first pass, one seed, 2 mistuning conditions, 2 intervals, 3
 ABA stimuli (threshold only).
 **Paper target:** Fig. 7D (mistuned harmonic); Fig. 8D (ABA); none for two
 notes (closest §3.1.2).
@@ -41,7 +41,7 @@ repeated twice, once with each option added:
   `compare_aba.py` has no `--floor` flag, and every ABA tone is 400 Hz or
   higher.
 
-Variational evidence with 2000 steps, seed 0, sonore 0.10.0. The baseline
+Variational [evidence](README.md#evidence) with 2000 steps, [seed](README.md#seed) 0, sonore 0.10.0. The baseline
 used 0.8.0, whose stimuli are bit-identical (PR #89). Cloud CPU, 4 jobs at a
 time with one thread each, 52 jobs in 2.9 h. Each job took 9 to 14 min per
 mistuning level, 4.5 to 10 min per two-note hypothesis, and 31 to 45 min per
@@ -65,7 +65,7 @@ Everything else as the default.
 
 ### Mistuned harmonic
 
-Log odds of two sources over one, Laplace estimate / variational importance
+Log odds of two sources over one, [Laplace](README.md#laplace) estimate / [variational](README.md#variational) importance
 estimate (`data/P13/*/mistuned/`, baseline `data/P07/baseline-0.8.0/`):
 
 | Mistuning (%) | 0 | 5 | 10 | 15 | 20 | 25 | 30 |
@@ -122,7 +122,7 @@ compression: the same samples as a WAV file, about a tenth of the size) at
 model's level differences. On the project website each link has a player.
 
 The stimulus is f0 100 Hz with harmonic 1 mistuned by 10% of f0, where the
-threshold of hearing alone moves the Laplace log odds by 10.2 (−26.4 in
+threshold of hearing alone moves the Laplace [log odds](README.md#log-odds) by 10.2 (−26.4 in
 the baseline, −16.2 with it). The hypotheses (**one source** and **harmonic
 plus whistle**) have the threshold of hearing alone, with the paper's
 87.5 Hz floor and dense spectra, as on this page. Each is fitted exactly

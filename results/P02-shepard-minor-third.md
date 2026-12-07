@@ -7,7 +7,7 @@
 > checked carefully. Numbers, methods and interpretations may change.
 
 **Rerun** with sparse spectra and a 30 Hz floor: [P06](P06-shepard-minor-third-sparse.md).
-**Status:** first pass, one seed, tones 1 and 4; search on tone 1.
+**Status:** (page first committed 2026-10-18) first pass, one seed, tones 1 and 4; search on tone 1.
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964) §V.
 **Code:** as [P01](P01-shepard-one-tone.md), with `--minor-third`.
 Design: [relative pitch](../docs/design/relative-pitch.md), decisions P3,
@@ -34,7 +34,7 @@ first run (`data/P02/step1_harmonics.txt`, `step1_whistles.txt`). The
 search ran on tone 1.
 
 Log posteriors are shifted by 4329.7, as on P01. Importance sampling failed
-(−inf) for every 17-whistle fit, so the whistles are compared by the ELBO,
+(−inf) for every 17-whistle fit, so the whistles are compared by the [ELBO](README.md#variational),
 a lower bound.
 
 ## Model
@@ -54,7 +54,7 @@ Everything else as the default.
 
 At tone 1 the whistles fit 727 better at their modes (log joint) than
 the best harmonic reading, but their 850 parameters lose about
-960 in the Laplace volume term and 52.5 in the structure prior
+960 in the [Laplace](README.md#laplace) volume term and 52.5 in the structure prior
 (`data/P02/step1_*.txt`). The Laplace estimates give the same margins
 within 15.
 
@@ -89,7 +89,7 @@ Tones 1 to 10 with minor-third spacing (4 components per octave), each 0.225 s.
 
 Tone 1's best harmonic reading, fitted exactly as on this page (`tools/relative_pitch/one_tone.py --minor-third --paper-floor`). The rerun gives a variational importance estimate of −4428.9 against −4428.4 in `data/P02/step1_harmonics.txt` (ELBO and Laplace the same to the printed digit; the importance estimate rests on about 2 effective draws). The 17 whistles are not fitted here: their importance estimate failed on this page and they lose by about 270. The fit took 4 min on one thread of the cloud machine.
 
-There are two posterior draws per hypothesis: two of the variational evidence's 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
+There are two posterior draws per hypothesis: two of the variational [evidence](README.md#evidence)'s 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
 
 #### One harmonic source at 92.5 Hz
 
@@ -103,7 +103,7 @@ The best reading: one harmonic tone at 92.5 Hz, which the model hears for the mi
 
 ### Prior draws
 
-Twelve scenes drawn from the prior of each hypothesis above, with tone 1's sources, seeds 0 to 11, not chosen. Could not be rendered: one harmonic source at 92.5 Hz seed 9. The first three of each are given as sounds; turn-downs to avoid clipping are noted.
+Twelve scenes drawn from the prior of each hypothesis above, with tone 1's sources, [seeds](README.md#seed) 0 to 11, not chosen. Could not be rendered: one harmonic source at 92.5 Hz seed 9. The first three of each are given as sounds; turn-downs to avoid clipping are noted.
 
 One harmonic source at 92.5 Hz:
 
@@ -128,7 +128,7 @@ Made by `tools/samples/shepard_tone_samples.py --minor-third --paper-floor` (`--
   90 Hz puts harmonics in most of the cochleagram channels the dense
   minor-third components excite, and the harmonic spectrum prior
   (σ 11.8 dB, ℓ 4.7 ERB) lets it shape them under the envelope cheaply. An octave-only complex leaves most of a harmonic
-  tone's harmonics absent, which that prior penalises, so whistles compete.
+  tone's harmonics absent, which that prior penalizes, so whistles compete.
   Each whistle adds its own parameters and source prior, so 17 whistles
   lose.
 - **This bears on decision P3.** Decision P3 (A) kept the spectrum prior

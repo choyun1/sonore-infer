@@ -46,13 +46,13 @@ used.
   merge two events, remove an event; up to 8 moves from the best two.
 - **Evidence** (decision C10). Each hypothesis is fitted to its mode (Adam,
   up to 15000 steps, stopping when the log joint rises by less than 0.5 over
-  1000 steps) and screened by its Laplace log posterior. A Laplace that
+  1000 steps) and screened by its [Laplace](README.md#laplace) log posterior. A Laplace that
   fails (covariance not positive definite) leaves the hypothesis out. The
-  5 best get 2000 variational steps and are ranked by the variational
+  5 best get 2000 [variational](README.md#variational) steps and are ranked by the variational
   importance estimate, as in [B02](B02-two-notes-variational.md).
 
 Model as B02: FFT cochleagram, fixed kernels, likelihood SD 10 dB. One
-seed. The (b) stimuli ran with one thread each on the cloud CPU; the ABA
+[seed](README.md#seed). The (b) stimuli ran with one thread each on the cloud CPU; the ABA
 stimuli ran on Cho's PC (CPU), three at once with two threads each.
 
 ## Model
@@ -67,7 +67,7 @@ Everything else as the default.
 
 Log posteriors on this page are shifted by a constant so they read as
 misfit plus prior. The likelihood scores each cochleagram bin with a Gaussian
-of SD 10 dB, and its normalising term costs log(10·√(2π)) = 3.222 nats per
+of SD 10 dB, and its normalizing term costs log(10·√(2π)) = 3.222 nats per
 bin even for a perfect fit: 9896.5 for a 0.5 s (b) stimulus (64 channels ×
 48 time windows) and 63502.7 for an ABA sequence (64 × 308). That term is added
 back here. It is the same for every hypothesis of a stimulus, so it cancels in
@@ -147,7 +147,7 @@ not help either: from exactly 200 and 300 Hz it gives −123.2
 (`data/C03/fifth_starts/f0_sensitivity.txt`). The comb was dropped.
 
 So the two-note posterior has several modes within about 1% of the notes'
-f0s, and the evidence, estimated around one mode, depends on which mode the
+f0s, and the [evidence](README.md#evidence), estimated around one mode, depends on which mode the
 fit reaches, by up to 15. B02's −115 comes from a fit started at the true
 f0s, which the model would not have.
 

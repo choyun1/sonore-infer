@@ -7,7 +7,7 @@
 > checked carefully. Numbers, methods and interpretations may change.
 
 **Rerun** with sparse spectra and a 30 Hz floor: [P05](P05-shepard-one-tone-sparse.md).
-**Status:** first pass, one seed, all 10 tones; search on tone 1.
+**Status:** (page first committed 2026-10-18) first pass, one seed, all 10 tones; search on tone 1.
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964) §I.
 **Code:** `src/sonore_infer/stimuli/shepard.py`,
 `tools/relative_pitch/one_tone.py`, `tools/relative_pitch/search_tone.py`.
@@ -49,17 +49,17 @@ change first (decision P3). This page is
   every hypothesis. A first pass that started readings below the floor
   gave −inf for them.
 - **Evidence.** Adam to convergence (up to 15000 steps, stop when the log
-  joint rises by less than 0.5 over 1000 steps), then 2000 variational
+  joint rises by less than 0.5 over 1000 steps), then 2000 [variational](README.md#variational)
   steps and 128 importance samples; ranked by the variational importance
   estimate plus the structure prior, as in
-  [B02](B02-two-notes-variational.md). Where importance sampling failed
+  [B02](B02-two-notes-variational.md). Where [importance sampling](README.md#importance-sampling) failed
   (−inf), the ELBO is used and marked.
 - **Search.** The C03 search (`tools/grammar/search_scene.py`, unchanged,
   wrapped to build Shepard tones) on tone 1, as a check that the
   enumerated set is not missing a better structure.
 
 Model as B02: FFT cochleagram with BASS's gain, fixed kernels, likelihood SD
-10 dB. One seed. Cloud CPU (4-core Xeon, 2.1 GHz); several runs shared it,
+10 dB. One [seed](README.md#seed). Cloud CPU (4-core Xeon, 2.1 GHz); several runs shared it,
 so the times are rough.
 
 ## Model
@@ -76,7 +76,7 @@ Everything else as the default.
 
 *Left: the best one-harmonic reading's log posterior minus the whistles' (variational importance plus structure prior; the ELBO where importance failed). Right: that reading's f0. P05's line is the same with sparse spectra and a 30 Hz floor. Drawn by `tools/results_plots.py`.*
 
-Log posteriors are shifted by the likelihood's normalising term, 4329.7
+Log posteriors are shifted by the likelihood's normalizing term, 4329.7
 for a 0.225 s tone (64 channels × 21 windows × 3.222), as on
 [C03](C03-search.md); raw outputs in `data/P01/` are not shifted.
 
@@ -95,7 +95,7 @@ for a 0.225 s tone (64 channels × 21 windows × 3.222), as on
 
 The effective sample size of the importance estimate is 1 to 4 for every
 best reading and every whistle set, and the ELBO differs from it by up to
-10, so margins under about 10 are not resolved. The Laplace estimates
+10, so margins under about 10 are not resolved. The [Laplace](README.md#laplace) estimates
 agree in sign at 8 of 10 tones (`data/P01/step*.txt`).
 
 **Search on tone 1** (`data/P01/search_step1.txt`, 17 hypotheses, 29 min).
@@ -133,7 +133,7 @@ Shepard's tones 1 to 10 with octave spacing, each 0.225 s (125 ms tone, 50 ms of
 
 Tone 1's best harmonic reading and its whistles, fitted exactly as on this page (`tools/relative_pitch/one_tone.py --paper-floor`: Adam to convergence, 2000 variational steps, seed 0). Both reproduce `data/P01/step1.txt` to the printed digit. Each fit took about 3 min on one thread of the cloud machine.
 
-There are two posterior draws per hypothesis: two of the variational evidence's 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
+There are two posterior draws per hypothesis: two of the variational [evidence](README.md#evidence)'s 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
 
 #### One harmonic source at 155.6 Hz
 

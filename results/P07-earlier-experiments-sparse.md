@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** first pass, one seed, 2 mistuning conditions and 2 intervals.
+**Status:** (page first committed 2026-10-24) first pass, one seed, 2 mistuning conditions and 2 intervals.
 **Paper target:** Fig. 7D (mistuned harmonic); none for two notes (closest
 §3.1.2).
 **Code:** `tools/bass/scene_mistuned_harmonic.py`,
@@ -30,7 +30,7 @@ earlier results:
   ([A07](A07-variational-evidence.md); "Against the paper" in the
   [index](README.md#against-the-paper)). A sparse spectrum makes "a tone with
   that harmonic missing, plus a whistle" cheaper, which should lower the
-  thresholds (design, P14).
+  [thresholds](README.md#threshold) (design, P14).
 - **Two simultaneous notes**, the octave and the just fifth with no
   asynchrony ([B02](B02-two-notes-variational.md)).
 
@@ -46,15 +46,15 @@ every source given the options of P05:
   For two notes, `one@100` starts with the harmonics of 100 Hz that the
   stimulus lacks 30 dB down, so it gets a sparse twin; `one@200`, `one@300`,
   `one@400` and `two` have no missing harmonics in their starts.
-- Each start is fitted and scored on its own, and a hypothesis's evidence
+- Each start is fitted and scored on its own, and a hypothesis's [evidence](README.md#evidence)
   is the log-sum-exp over its distinct modes (`sparse_options.py`; the raw
   outputs list each mode). Where a mode's importance estimate fails, its
-  ELBO stands in.
+  [ELBO](README.md#variational) stands in.
 
 Model as B02: FFT cochleagram with BASS's gain, fixed kernels, likelihood SD
 10 dB. sonore 0.8.0 (A07 and B02 used 0.6.0). The same 23 fits without the
 options were rerun on sonore 0.8.0 as a baseline (`data/P07/baseline-0.8.0/`,
-same commands without `--sparse-spectrum --floor 30`). One seed. Cloud CPU, 4 jobs at a
+same commands without `--sparse-spectrum --floor 30`). One [seed](README.md#seed). Cloud CPU, 4 jobs at a
 time: 28 to 37 min per mistuning level, 5 to 17 min per two-note hypothesis.
 
 ## Model
@@ -84,7 +84,7 @@ from the same tool on its converged outputs, `thresholds_A7.txt`):
 | 100 Hz, harmonic 1 | 27.4 / 25.2 | 27.4 / 25.4 | 22.1 / 22.4 |
 | 200 Hz, harmonic 2 | 17.5 / 12.5 | 17.5 / 12.5 | 12.5 / 12.5 |
 
-Log odds of two sources over one, variational (importance sampling from the
+Log odds of two sources over one, variational ([importance sampling](README.md#importance-sampling) from the
 variational fit):
 
 | Mistuning (%) | 0 | 5 | 10 | 15 | 20 | 25 | 30 |
@@ -129,7 +129,7 @@ model's level differences. On the project website each link has a player.
 
 The stimulus is f0 200 Hz with harmonic 2 mistuned by 15% of f0, one of
 this page's two conditions, where the baseline's two estimates disagree in
-sign (−12.1 Laplace, 5.1 variational importance, `data/P07/baseline-0.8.0/`). The
+sign (−12.1 [Laplace](README.md#laplace), 5.1 variational importance, `data/P07/baseline-0.8.0/`). The
 hypotheses (**one source**: a harmonic tone; **harmonic plus whistle**: the
 same tone plus a whistle) have this page's options: sparse harmonic spectra
 and a 30 Hz floor. Each is fitted exactly as on this page
@@ -139,7 +139,7 @@ sparse spectra each start is fitted and scored on its own; each hypothesis
 reached two modes, and the one with the higher variational log posterior
 is rendered (one source: −10007.8 against −10008.4; harmonic plus whistle:
 −9990.7 against −10000.9). The rerun reproduces
-`data/P07/mistuned/f0-200_h2_p15.txt` to the printed digit: log odds of
+`data/P07/mistuned/f0-200_h2_p15.txt` to the printed digit: [log odds](README.md#log-odds) of
 harmonic plus whistle over one source 9.4 (Laplace) and 16.6 (variational
 importance), so the model favors harmonic plus whistle. The run took
 29 min on one thread of the cloud machine.

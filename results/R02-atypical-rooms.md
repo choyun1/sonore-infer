@@ -34,7 +34,7 @@ The default source (sonore's `gaussian_spectrogram` defaults, 400 ms) in a
   **reduced**;
 - and the normal exponential room as the control.
 
-5 seeds × RT60 {0.4, 0.8} s × 7 rooms × floors of 60, 40 and 20 dB below
+5 [seeds](README.md#seed) × RT60 {0.4, 0.8} s × 7 rooms × floors of 60, 40 and 20 dB below
 the peak = 210 inferences, at the measured sigma (3.6 dB). The source and
 room noise are shared across rooms within a seed, so each room hears the
 same source. For comparison, each room's RT60 is also measured from its
@@ -96,7 +96,7 @@ below the peak). The fits are rendered in the model's own rooms
 best fit is the model's reading of the atypical room: listen for whether
 it sounds like the same room. **The source alone (dry)** is the fitted
 source without any room. **Posterior draws** are two scenes, each an RT60
-point picked by posterior mass with cell levels drawn from the Laplace
+point picked by posterior mass with cell levels drawn from the [Laplace](README.md#laplace)
 Gaussian there, rendered on a new carrier in a new room.
 
 The posterior RT60 quantiles (5, 50 and 95%) reproduce

@@ -17,13 +17,13 @@ PR [#20](https://github.com/choyun1/sonore-infer/pull/20). Design: [milestone (b
 Shared background: [how the experiments work](README.md#how-the-experiments-work).
 
 
-B01's question, with an evidence estimate that does not depend on reaching
+B01's question, with an [evidence](README.md#evidence) estimate that does not depend on reaching
 a true peak, and with longer octave asynchronies (120, 160, 240 ms).
 
 ## Setup
 
-As B01, but 300 Adam steps then a variational fit (2000 steps), as in A07.
-The main estimate is importance sampling from the variational fit; the ELBO
+As B01, but 300 Adam steps then a [variational](README.md#variational) fit (2000 steps), as in A07.
+The main estimate is [importance sampling](README.md#importance-sampling) from the variational fit; the ELBO
 is reported as a check.
 
 ## Model
@@ -31,7 +31,7 @@ is reported as a check.
 How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
-- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' [log odds](README.md#log-odds) against one are 0.69 lower than they would be now.
 - $K$: every harmonic up to 2400 Hz.
 
 Everything else as the default.
@@ -57,7 +57,7 @@ Harmonic plus whistles vs one: −57.0 to −125.3 at the tritones; +0.1 to
 +10.5 at the just fifth (ELBO −3.1 to +8.9), where two harmonic sources beat
 whistles by 50 to 59.
 
-Asynchrony thresholds by Eqn 2: 0 ms for both tritones and the fifth; none
+Asynchrony [thresholds](README.md#threshold) by Eqn 2: 0 ms for both tritones and the fifth; none
 within 240 ms for the octave (Eqn 2 returns the largest asynchrony).
 
 ## Plots
@@ -68,7 +68,7 @@ within 240 ms for the octave (Eqn 2 returns the largest asynchrony).
 
 ## Listen
 
-This page has no sounds of its own: [B04](B04-two-notes-seeds.md)'s seed 0
+This page has no sounds of its own: [B04](B04-two-notes-seeds.md)'s [seed](README.md#seed) 0
 is this page's run (`compare_two_notes.py --variational-steps 2000 --seed
 0`), so [B04's Listen section](B04-two-notes-seeds.md#listen) has this
 page's fits: the octave with both notes together and with the upper note
@@ -82,7 +82,7 @@ importance draws, and prior draws.
   included.
 - Octave: one source at every asynchrony up to 240 ms, by 22 to 34. The odds
   rise slowly with asynchrony.
-- Controls: one source, including 200 and 400 Hz, where B01's Laplace
+- Controls: one source, including 200 and 400 Hz, where B01's [Laplace](README.md#laplace)
   estimate had favored two.
 - At the fifth, whistles are about as good as one source; two notes are far
   ahead of both.

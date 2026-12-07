@@ -17,12 +17,12 @@ Shared background: [how the experiments work](README.md#how-the-experiments-work
 
 
 A05 leaves two gaps: 100 Hz harmonic 1 and 200 Hz harmonic 2. Which come from
-our model, and which from how the paper turned evidence into a threshold?
+our model, and which from how the paper turned [evidence](README.md#evidence) into a [threshold](README.md#threshold)?
 
 ## Setup
 
-- BASS's `full_enumerative` configuration (8000 variational steps per
-  hypothesis), seed 0, one job at a time on an RTX 2070 SUPER; all 42 jobs
+- BASS's `full_enumerative` configuration (8000 [variational](README.md#variational) steps per
+  hypothesis), [seed](README.md#seed) 0, one job at a time on an RTX 2070 SUPER; all 42 jobs
   finished (about 23 h).
 - Stimuli: 100 Hz harmonic 1 and 200 Hz harmonic 2, the paper's 7 mistuning
   levels; hypotheses h, hw and hwq (harmonic; harmonic plus whistle; harmonic
@@ -46,7 +46,7 @@ ELBO). Ours is A05's full model on the same 7 levels.
 | 100 Hz, harmonic 1 | about 45 | 40 | 39.6 | 30 | 25.0 |
 | 200 Hz, harmonic 2 | about 20 | 20 | 14.8 | 20 | 15.0 |
 
-Ours by BASS's rule on all 9 conditions, 7 levels:
+Ours by [BASS's rule](README.md#bass-rule) on all 9 conditions, 7 levels:
 `data/A06/ours_bass_rule.txt`.
 
 ## Plots
@@ -78,7 +78,7 @@ rule: that one is a real difference between the models.
 ## How the numbers were made
 
 The ELBOs are BASS's `metrics.json` outputs. The Eqn 2 values apply
-`sonore_infer.thresholds` to the log odds. The BASS-rule values come
+`sonore_infer.thresholds` to the [log odds](README.md#log-odds). The BASS-rule values come
 from a local script in the project's files that re-implements BASS's
 analysis rule; it is not committed, for the license reason above.
 

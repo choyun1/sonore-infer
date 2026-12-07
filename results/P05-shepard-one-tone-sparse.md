@@ -6,7 +6,7 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-**Status:** first pass, one seed, all 10 tones.
+**Status:** (page first committed 2026-10-20) first pass, one seed, all 10 tones.
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964) §I.
 **Code:** `src/sonore_infer/stimuli/shepard.py`,
 `tools/relative_pitch/one_tone.py`, `tools/relative_pitch/combine_starts.py`.
@@ -40,14 +40,14 @@ As [P01](P01-shepard-one-tone.md), except:
 - **Two starts per harmonic source.** One puts the spectrum GP through the
   stimulus's levels with the harmonics the stimulus lacks marked absent;
   the other has every harmonic present, as on P01. They reach different
-  modes, so each mode gets its own evidence estimate, and a hypothesis's
+  modes, so each mode gets its own [evidence](README.md#evidence) estimate, and a hypothesis's
   log posterior is the log-sum-exp of its distinct modes
   (`combine_starts.py`; modes whose log joints agree within 1 count once).
   Keeping only the mode with the higher log joint, as a first pass did,
   lost up to 60 (tone 1, `harmonic@38.9`).
 
 Model as B02: FFT cochleagram with BASS's gain, fixed kernels, likelihood SD
-10 dB; sonore 0.6.0. One seed. Cloud CPU (4-core Xeon, 2.1 GHz), 4 fits at
+10 dB; sonore 0.6.0. One [seed](README.md#seed). Cloud CPU (4-core Xeon, 2.1 GHz), 4 fits at
 a time; 130 fits took 189 to 922 s each.
 
 ## Model
@@ -125,7 +125,7 @@ The stimuli are [P01's](P01-shepard-one-tone.md#listen): tones 1 to 10 with octa
 
 Tone 1's best reading, the best tone plus a whistle, and the whistles, each fitted exactly as on this page (`tools/relative_pitch/one_tone.py --sparse-spectrum`, with `--mixed` for the tone plus whistle, 30 Hz floor). With sparse spectra each harmonic hypothesis has two starts, each fitted and scored on its own; both starts' log posteriors reproduce the modes in `data/P05/combined.txt` to the printed digit. Each fit took 3 to 5 min on one thread of the cloud machine.
 
-There are two posterior draws per hypothesis: two of the variational evidence's 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
+There are two posterior draws per hypothesis: two of the [variational](README.md#variational) evidence's 256 importance draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) is given with each hypothesis; where it is near 1, both picks are often the same draw.
 
 #### One harmonic source at 77.8 Hz
 

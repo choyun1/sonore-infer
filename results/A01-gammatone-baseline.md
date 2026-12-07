@@ -16,7 +16,7 @@ Shared background: [how the experiments work](README.md#how-the-experiments-work
 
 
 Does a re-implementation built only from the paper show a mistuned-harmonic
-effect, and at what thresholds?
+effect, and at what [thresholds](README.md#threshold)?
 
 ## Setup
 
@@ -27,7 +27,7 @@ effect, and at what thresholds?
 - Cochleagram: 64 true half-ERB gammatone channels, 20–9423 Hz, 20 dB floor.
 - Priors from the paper; GP hyperparameters fixed at the medians of
   Table A.2. Whistle timing given (equal to the stimulus's).
-- Evidence by Laplace and by importance sampling from it (128 samples).
+- Evidence by [Laplace](README.md#laplace) and by [importance sampling](README.md#importance-sampling) from it (128 samples).
 - Mistuning: the paper's 7 levels (0–50%), plus a 1% grid inside each crossing.
 
 ## Model
@@ -38,14 +38,14 @@ How the model differs from the default (every quantity, its distribution and the
 - Frequency and level constant over the sound (no trajectories).
 - The harmonic source's and the whistle's onset and duration given (the stimulus's), not inferred.
 - The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
-- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' log odds against one are 0.69 lower than they would be now.
+- The structure prior without the $n!$ labelings (added 2026-10-11): two sources' [log odds](README.md#log-odds) against one are 0.69 lower than they would be now.
 
 Everything else as the default.
 
 ## Results
 
-Thresholds, % of f0 (`data/A01/thresholds.txt`). 1 row left out (unreliable
-evidence estimate).
+Thresholds, % of f0 (`data/A01/thresholds.txt`). 1 row left out ([unreliable](README.md#unreliable)
+[evidence](README.md#evidence) estimate).
 
 | f0 (Hz) | Harmonic | Paper's model (by eye) | Ours, Laplace | Ours, importance sampling | Levels used |
 | --- | --- | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ experiment's threshold there is 3.5% (Laplace; A05's is
 whistle** (the same tone plus a whistle, a sinusoid with one frequency and
 one level), with the whistle's timing given (the stimulus's). Each is fitted
 exactly as on this page (300 Adam steps, the two starts for harmonic plus
-whistle, seed 0) with `tools/bass/compare_mistuned_harmonic.py`'s model,
+whistle, [seed](README.md#seed) 0) with `tools/bass/compare_mistuned_harmonic.py`'s model,
 and the log odds below reproduce `data/A01/coarse/f0-200_h1.txt` to the printed digit at 0 and 20% (A01 did not run 8% at this condition).
 
 - **Best fit**: the scene at the posterior mode, rendered; for harmonic plus

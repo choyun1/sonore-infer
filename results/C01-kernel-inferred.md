@@ -17,7 +17,7 @@ Design: [milestone (c)](../docs/design/milestone-c.md), decision C3.
 
 Shared background: [how the experiments work](README.md#how-the-experiments-work).
 
-Two results stand out against expectations: 100 Hz h1's threshold is 25%
+Two results stand out against expectations: 100 Hz h1's [threshold](README.md#threshold) is 25%
 where the paper's model has about 45% ([A07](A07-variational-evidence.md),
 [A08](A08-ten-seeds.md)), and the octave stays one source up to 240 ms
 ([B02](B02-two-notes-variational.md)). Does inferring each Gaussian
@@ -28,7 +28,7 @@ process's sigma and lengthscale, as the paper does, change either?
 A07's model for 100 Hz h1 at the paper's 7 mistunings, and B02's octave at
 its 8 asynchronies (one@200 against two), with each Gaussian process's
 sigma and lengthscale added as latents with the paper's priors. Variational
-evidence with 2000 steps, one seed. The structure prior counts n!
+[evidence](README.md#evidence) with 2000 steps, one [seed](README.md#seed). The structure prior counts n!
 labellings (milestone (c) step 1), which adds 0.69 to two sources' log
 odds against A07 and B02.
 
@@ -43,15 +43,15 @@ Everything else as the default.
 
 ## Results
 
-Log odds of two sources over one, variational importance estimate (`data/C01/`):
+Log odds of two sources over one, [variational](README.md#variational) importance estimate (`data/C01/`):
 
 | Mistuning (%) | 0 | 5 | 10 | 20 | 30 | 40 | 50 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Kernel fixed (A07) | −21.7 | −12.1 | −13.9 | −12.8 | 9.9 | 19.6 | 24.5 |
 | Kernel inferred | −18.6 | −13.7 | −18.7 | −5.3 | 11.6 | 24.6 | 27.3 |
 
-Threshold, kernel inferred: 25% by Eqn 2 with every estimate (Laplace,
-ELBO, both importance estimates), and 30% by BASS's rule, the same as with
+Threshold, kernel inferred: 25% by Eqn 2 with every estimate ([Laplace](README.md#laplace),
+ELBO, both importance estimates), and 30% by [BASS's rule](README.md#bass-rule), the same as with
 the kernel fixed (`data/C01/thresholds.txt`).
 
 | Octave asynchrony (ms) | 0 | 10 | 20 | 40 | 80 | 120 | 160 | 240 |
@@ -89,7 +89,7 @@ variational evidence's 256 importance draws, picked with probability
 proportional to their weights; the weights' effective sample size (1 /
 Σ w²) was 1.1 to 23.7, so the two picks are often the same draw.
 
-Refit against `data/C01/`: the mistuned harmonic's Laplace log odds match
+Refit against `data/C01/`: the mistuned harmonic's Laplace [log odds](README.md#log-odds) match
 (−21.5, −11.0 and 8.3 against −21.4, −11.0 and 8.3) and its variational log
 odds are within 2.8 (−17.4, −8.1 and 9.2 against −18.6, −5.3 and 11.6). At
 the octave, 0 ms gives variational −44.5 against −44.2 (Laplace −63.0
@@ -202,7 +202,10 @@ hypothesis) and `tools/samples/listen_tables.py C01`.
 
 ## What it says
 
-- Inferring sigma and lengthscale does not close the 100 Hz h1 gap.
+- Inferring each Gaussian process's σ and ℓ (how far, and over what time
+  scale, a source's f0 and level wander) does not close the gap at
+  [100 Hz h1](README.md#condition): the threshold stays at 25% by Eqn 2,
+  against about 45% for the paper's model and 1–5% for listeners.
 - The octave stays one source at every asynchrony. With the kernel
   inferred it leans further toward one source at 0 to 40 ms, by 5 to 12,
   and is about the same from 80 ms on. Seed SDs at the octave are 1.1 to
