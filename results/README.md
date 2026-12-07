@@ -92,6 +92,50 @@ code from the paper and read BASS's code only to check details. BASS has no
 license, so none of its code is in this repository; we ran it only locally,
 as a check (A06).
 
+### Terms
+
+Terms used on the results pages, each defined in full in
+[methods.md](../docs/methods.md). A page links a term here the first time
+it uses it.
+
+- <a id="evidence"></a>**Evidence** (marginal likelihood) of a hypothesis
+  $H$: the probability of the observed cochleagram under $H$, averaged
+  over all of $H$'s unknowns, $Z_H = p(\mathbf{y} \mid H)$. Higher means
+  $H$ explains the sound better, after its Occam penalty.
+- <a id="log-odds"></a>**Log odds** of hypothesis $H_1$ over $H_0$: the
+  natural log of their posterior odds,
+  $\log Z_{H_1} - \log Z_{H_0} + \log p(H_1) - \log p(H_0)$
+  ([methods.md §4.1](../docs/methods.md#41-posterior-over-hypotheses)).
+  Each page says which two hypotheses; above zero favors $H_1$. A log
+  odds of 2.2 is odds of 9 to 1, of 4.6 odds of 100 to 1.
+- <a id="laplace"></a>**Laplace estimate** of the evidence: a Gaussian
+  fitted at the posterior mode from its curvature (the Hessian)
+  ([methods.md §3.2](../docs/methods.md#32-laplace-estimate)).
+  <a id="unreliable"></a>It is marked **unreliable**, and left out, when
+  the mode is not a true peak (an eigenvalue of the Hessian had to be
+  floored).
+- <a id="importance-sampling"></a>**Importance sampling** estimate: the
+  evidence averaged over draws from a Gaussian proposal (the Laplace
+  Gaussian, or the variational fit), each weighted by how much more
+  probable the draw is under the posterior than under the proposal
+  ([methods.md §3.3](../docs/methods.md#33-importance-sampling)).
+- <a id="variational"></a>**Variational estimate** and **ELBO**: a Gaussian
+  fitted to the posterior by maximizing the evidence lower bound (ELBO),
+  which is never above the log evidence; the variational importance
+  estimate uses that Gaussian as the proposal
+  ([methods.md §3.4](../docs/methods.md#34-variational-estimate)).
+- <a id="threshold"></a>**Threshold** (Eqn 2): see "Thresholds" below; in
+  % of f0 for mistuning. "n.m." (not measurable) means one source wins
+  over the whole range run. <a id="bass-rule"></a>**BASS's rule** is the
+  threshold rule in BASS's analysis code, which snaps the threshold to a
+  level run or the midpoint between two levels
+  ([A06](A06-bass-own-code.md)).
+- <a id="condition"></a>**100 Hz h1** (and so on): the mistuned-harmonic
+  condition with f0 100 Hz and harmonic 1 mistuned.
+- <a id="seed"></a>**Seed**: the random seed of a run. It sets the draws
+  of the evidence estimates (and, where a page says so, starting points);
+  the posterior-mode fits themselves are deterministic.
+
 ### The common setup
 
 What every experiment here shares unless its page says otherwise:
@@ -115,8 +159,19 @@ What every experiment here shares unless its page says otherwise:
   fit, as the paper does (App. B), and importance sampling from it. A
   Laplace estimate is left out where the fit has no true peak (the Hessian
   had to be floored).
-- **Thresholds.** Eqn 2 as we read it: lowest level plus the area under
-  p(one source). Where noted, also the rule in BASS's analysis code.
+- **Thresholds.** Eqn 2 as we read it: the lowest stimulus value run plus
+  the area under the posterior probability of one source, over the range
+  run ([methods.md §4.2](../docs/methods.md#42-thresholds)):
+
+  $$
+  \tau = v_{\min} + \int_{v_{\min}}^{v_{\max}} p(\text{one source} \mid \mathbf{y}(v))\, dv,
+  $$
+
+  where $v$ is the stimulus parameter swept (mistuning in % of f0, or
+  onset asynchrony in ms) and $\mathbf{y}(v)$ the cochleagram of the
+  stimulus at $v$. When one source wins everywhere, $\tau = v_{\max}$,
+  reported as not measurable ("n.m."). Where noted, also the rule in
+  BASS's analysis code.
 
 ### The groups
 
@@ -163,6 +218,28 @@ What every experiment here shares unless its page says otherwise:
   fine frequency but no timing, on the mistuned harmonic against listeners
   (T01).
 
+## Reference tests
+
+Nine of these results are the model's **reference tests**
+([model-testing.md, decision G2](../docs/design/model-testing.md#3-the-reference-tests-g2-g3)):
+each has listener data and a pass rule written before any rerun, and all
+nine are rerun after every change to the model (design G3: a change is
+kept only if no pass becomes a miss). "Today" is model-testing.md's
+reading of the result as it stands; it is to be rechecked on the default
+model when the tests become recipes (design model-library K3).
+
+| # | Result | Pass rule (in short) | Today |
+| --- | --- | --- | --- |
+| 1 | Mistuned harmonic, 9 conditions ([A08](A08-ten-seeds.md)) | Thresholds in listeners' rank order (Spearman), and 100 Hz harmonic 1 within 2x of listeners' 1–5% | **Miss** (100 Hz harmonic 1 at 25%) |
+| 2 | ABA streaming ([C02](C02-aba-streaming.md)) | One stream at 1 semitone, two from 6 up | Pass |
+| 3 | Buildup of streaming ([O01](O01-online-buildup.md)) | Log odds rise over the first seconds at 4 and 8 semitones | Pass |
+| 4 | Reset after silence ([O03](O03-order-effects.md)) | After 1 s of silence, the log odds start again from where a fresh sequence starts | **Miss** for the model; pass only with E12's reset rule (an option) |
+| 5 | ABA at 0 semitones stays one stream (no page yet) | Log odds negative after 60 triplets (about 19 s) | **Projected miss** (an estimate from the timing prior alone) |
+| 6 | Shepard pairs ([P12](P12-shepard-seeds.md)) | P(up) at 5 steps within 0.1 of Group I's 0.53, and at most half of the 90 pairs at exactly 0 or 1 | **Miss** (0.40–0.43, most pairs 0 or 1) |
+| 7 | Two notes ([B04](B04-two-notes-seeds.md)) | Two notes for the fifth and tritones starting together, one for the octave | Pass (a sanity check: no graded listener data) |
+| 8 | One Shepard tone ([P01](P01-shepard-one-tone.md)) | One harmonic source preferred over separate whistles | **Miss** (whistles win at 7 of 10 tones) |
+| 9 | Starlings' time-shift task ([N03](N03-starling-task.md)) | 6-semitone threshold within 2x of the birds' 14 ms | **Miss** (46 ms) |
+
 ## Experiments
 
 | ID | Experiment | Paper target | Status | Result in one line |
@@ -181,12 +258,12 @@ What every experiment here shares unless its page says otherwise:
 | [B04](B04-two-notes-seeds.md) | B02 over seeds (5 on close cases, then 10 on all) | none | done | Every sign unchanged; seed SD 1–5 |
 | [C01](C01-kernel-inferred.md) | GP sigma and lengthscale inferred (100/1 and octave) | Fig. 7D, Table A.2 | done | 100/1 still 25%; octave still one source |
 | [C02](C02-aba-streaming.md) | ABA sequences, one stream or two (30 stimuli) | Fig. 8D, App. C.10 | map done; seeds 0–4 on the 2 cells under 10 | One stream at 1 semitone, two from 3 up (paper: from about 6) |
-| [C03](C03-search.md) | Search over structures from detected events | App. B.2 | first pass on 4 (b) and 3 ABA stimuli; five f0 starts added | Same structure as enumerated on 7 of 7 with five f0 starts; with one start the fifth at 0 ms gave note + whistle |
+| [C03](C03-search.md) | Search over structures from detected events | App. B.2 | first pass on 4 (b) and 3 ABA stimuli; five f0 starts added | Same structure as enumeration on 7 of 7 stimuli with five f0 starts; with one start, the just fifth at 0 ms came out as a note and a whistle |
 | [N01](N01-starling-time-shift.md) | Starlings' ABA stimuli (Itatani & Klump 2014), human front end, A at 0.5, 1 and 2 kHz | none (Itatani & Klump 2014, Fig. 1B) | first pass, seed 0; a baseline, not a prediction | One stream at 0 semitones, two at 6 and 12 at every A (margins 23 or more), as expected; the log odds do not rise consistently from 6 to 12 as the birds' thresholds do |
-| [N03](N03-starling-task.md) | Starlings' time-shift task (Itatani & Klump 2014): a regular background, then a delayed B tone, scored online by the rhythm prior | none (Itatani & Klump 2014, Fig. 1B) | first pass, online check on 6 stimuli | The fits match the closed form; the model fails against the birds: with 7 s of history the 6-semitone threshold is about 46 ms (birds about 14), with a whole session it falls below the 0-semitone one |
+| [N03](N03-starling-task.md) | Starlings' time-shift task (Itatani & Klump 2014): a regular background, then a delayed B tone, scored online by the rhythm prior | none (Itatani & Klump 2014, Fig. 1B) | first pass, online check on 6 stimuli | With 7 s of history, the model's delay threshold at 6 semitones is about 46 ms against the birds' 14 ms (a miss); the online fits match the closed form |
 | [O01](O01-online-buildup.md) | Buildup of streaming, batch and online | Fig. 8F, App. C.11 | first pass, sweeps | Converged batch odds rise with triplets; online with per-window convergence reproduces them in one pass; the lag, not the window, sets the slope |
-| [O02](O02-online-speed.md) | Faster online inference | none (cost; checked against O01) | S1, S2, S4 checked; S3 dropped; S5 measured; stopping-rule sweep run | Rendering each event over its span changes no answer; with the evidence every 0.5 s, odds stay within 1.2 of O01 in a seventh of the time; L-BFGS, plain or paired with Adam, fails online; shorter look-backs save little, 100 ms windows a sixth; summarizing the past (S4) changes no answer and saves more as the sound grows |
-| [O03](O03-order-effects.md) | Reset of streaming after silence (Beauvois & Meddis 1997; Cusack et al. 2004, Exp. 3), online | none (listening studies) | first pass, one run each; Cusack 10 s gaps not run | Both wrong: the test alone already gives two streams, the inducer acts the wrong way at 0 s and does not decay; after a gap the leak carries the lean over, and the per-source rhythm prior pushes the next triplet towards one stream, more after longer gaps, where listeners reset fully after 1 s; E8 confirmed the rhythm prior as the cause; with the reset rule of E12 (decision emptied and sources ended after 0.5 s of silence) the second sequence builds up as from scratch at 6 st; at 4 st after 1–2 s only once the one-stream fit is given more Adam steps (it stalled at a non-maximum), then 5–9 below a fresh sequence |
+| [O02](O02-online-speed.md) | Faster online inference | none (cost; checked against O01) | S1, S2, S4 checked; S3 dropped; S5 measured; stopping-rule sweep run | Rendering each event over its span (S1) and the evidence every 0.5 s (S2) keep the log odds within 1.2 of O01 in a seventh of the time, and summarizing the past (S4) changes no answer; L-BFGS (S3) failed online and was dropped |
+| [O03](O03-order-effects.md) | Reset of streaming after silence (Beauvois & Meddis 1997; Cusack et al. 2004, Exp. 3), online | none (listening studies) | first pass, one run each; Cusack 10 s gaps not run | Without a reset, both studies come out wrong, because the rhythm prior carries the lean of the first sequence across the silence; with E12's reset rule (decision and sources cleared after 0.5 s of silence) the second sequence builds up as a fresh one does at 6 semitones, and at 4 semitones within 3.5 of a fresh one once both are fitted with 6000 Adam steps |
 | [P01](P01-shepard-one-tone.md) | One Shepard tone alone: one tone or whistles, which octave | none (Shepard 1964 §I) | first pass, one seed | Whistles win by 9–20 at 7 of 10 tones, within noise at the other 3; the octave read is set by the 87.5 Hz f0 prior floor; search finds a tone plus a whistle better still |
 | [P02](P02-shepard-minor-third.md) | Octave against minor-third spacing | none (Shepard 1964 §V) | first pass, one seed, 2 tones | Minor-third complex heard as one low tone by about 270: Shepard's contrast backwards |
 | [P03](P03-shepard-pairs.md) | All 90 pairs of Shepard tones: P(up) against steps clockwise and by starting tone, sparse spectra and a 30 Hz floor | none (Shepard 1964 Fig. 3) | first pass, one seed | Shorter way round at 1–2 and 6–9 steps; crossover early on average (P(up) 0.24 at 5 steps vs listeners 0.53) and moves with the starting tone (after 2 to 5 steps); P(up) 0 or 1 in 81 of 90 pairs |
@@ -194,14 +271,14 @@ What every experiment here shares unless its page says otherwise:
 | [P06](P06-shepard-minor-third-sparse.md) | P02 with sparse harmonic spectra and a 30 Hz floor | none (Shepard 1964 §V) | first pass, one seed, 2 tones | Minor-third complex still one low tone, about 100 ahead of a chord of four tones |
 | [P07](P07-earlier-experiments-sparse.md) | Mistuned harmonic (100/1, 200/2) and two notes (octave, fifth at 0 ms) with sparse spectra and a 30 Hz floor | Fig. 7D; none for two notes | first pass, one seed | Thresholds 25 to 22% (100/1), 12.5% unchanged (200/2); the just fifth flips to one tone at 100 Hz, by 12.7; octave unchanged |
 | [P08](P08-shepard-pairs-octave-check.md) | P03's 30 pairs 3–5 steps apart with the first tone also heard an octave down or up | none (Shepard 1964 Fig. 3) | first pass, one seed | P03's starting-tone effect at 3–4 steps came from the single reading: every tone now goes up at 1–4 steps; the half octave still varies by starting tone (up from tones 5–7); mean P(up) at 5 steps 0.37 vs listeners 0.53 |
-| [P09](P09-shepard-listener-noise.md) | Decision noise and lapse on the model's log odds, fitted to Shepard's Groups I and III, with guards against overfitting | none (Shepard 1964 Fig. 3, §IV) | first pass, one seed | For Group I a curve in steps alone beats the model by 46 (64 held out): the model's crossover is too sharp, because up or down is decided mostly by faint energy in the lowest channels (20 to 51 Hz); Group III is mostly guessing; the noise does not read as a likelihood SD (refits at 25.4 dB) |
+| [P09](P09-shepard-listener-noise.md) | Decision noise and lapse on the model's log odds, fitted to Shepard's Groups I and III, with guards against overfitting | none (Shepard 1964 Fig. 3, §IV) | first pass, one seed | For Group I, a curve in steps alone fits better than the model's log odds with decision noise (by 46 in log likelihood, 64 held out): the model's crossover is too sharp, set by faint energy in the lowest channels (20 to 51 Hz); Group III is mostly guessing |
 | [P10](P10-earlier-experiments-hearing.md) | P07's mistuned harmonic and two notes, and ABA at 1, 3 and 6 semitones, with a hearing threshold and spectral dominance | Fig. 7D, Fig. 8D; none for two notes | first pass, one seed | ABA, two notes and 200/2 unchanged (within 5.4); at 100/1 two sources are never preferred up to 30% (P07: 22.4%), further from listeners; dominance alone does the same |
-| [P11](P11-group-iii-interval-noise.md) | Group III's errors at small steps (and its rise at 9 steps) as noise on the heard interval, after the scene model | none (Shepard 1964 Fig. 3, §IV) | first pass, seed 0, rechecked on seeds 0 to 2 (P12) | Interval noise of SD 1.95 steps (about 2.3 semitones), with no model, describes Group III best (−736.8, held out −738.3, against P09's −745.1 and −749.7) and gives the dip at 1 step and a rise at 9 (0.32 vs 0.40); on the model's log odds it overfits; Group I has no such noise |
+| [P11](P11-group-iii-interval-noise.md) | Group III's errors at small steps (and its rise at 9 steps) as noise on the heard interval, after the scene model | none (Shepard 1964 Fig. 3, §IV) | first pass, seed 0, rechecked on seeds 0 to 2 (P12) | Noise on the heard interval, SD 1.95 steps (about 2.3 semitones) and no scene model, fits Group III best (held-out log likelihood −738.3 against P09's −749.7) and gives its dip at 1 step and rise at 9; Group I has no such noise |
 | [P12](P12-shepard-seeds.md) | P09's 90 pairs with both options, on seeds 0 to 2 (PC), and P09's and P11's fits again | none (Shepard 1964 Fig. 3, §IV) | done, three seeds | Log odds vary by about 3 per pair across seeds (up to 9.6); Group I's model fit is 13 to 26 behind the curve in steps (P09's seed: 12), crossover early on every seed (0.40 to 0.43 at 5 steps); Group III and P11's finding unchanged |
 | [P13](P13-earlier-experiments-alone.md) | P07's mistuned harmonic and two notes, and ABA at 1, 3 and 6 semitones, with the 30 Hz floor or the threshold of hearing alone | Fig. 7D, Fig. 8D; none for two notes | first pass, one seed | The 30 Hz floor changes nothing (same modes; Laplace within 0.1); the threshold of hearing changes only 100/1, where two sources are never preferred up to 30%, as with dominance |
 | [R01](R01-source-and-room.md) | Source and room (RT60) from one sound | none in this paper | done | RT60 within 3%; 90% intervals cover 66% (overconfident) |
 | [R02](R02-atypical-rooms.md) | Atypical rooms, exponential room model | none in this paper | done | Biased like T20 × 3; time-reversed rooms do not fit |
-| [T01](T01-timing-correlogram.md) | Mistuned harmonic with a correlogram term (rectified, and linear control), σ_r fitted at 200/1 | none (listeners of Fig. 7D) | first pass, one seed; P06 not run | Both terms bring the held-out 200 and 400 Hz conditions to 1–4% (listeners 1.3–1.9%; cochleagram alone 4–13%); 100 Hz h2/h3 still 7.5% or more (listeners 2–3%); rectified and linear about the same, so the gain is not shown to be timing; in-tune control: one source preferred except in 4 unreliable fits, and the log odds dip from 0 to 1%, caused by the Laplace width term, not by failed fits; variational evidence on 4 conditions keeps every sign but one floored in-tune row (which becomes one source) |
+| [T01](T01-timing-correlogram.md) | Mistuned harmonic with a correlogram term (rectified, and linear control), σ_r fitted at 200/1 | none (listeners of Fig. 7D) | first pass, one seed; P06 not run | Both correlogram terms bring the held-out 200 and 400 Hz thresholds to 1–4% of f0 (listeners 1.3–1.9%; cochleagram alone 4–13%) but not 100 Hz harmonics 2 and 3 (7.5% or more against 2–3%); the linear control does as well, so the gain is not shown to come from timing, and variational evidence on 4 conditions keeps every sign but one unreliable in-tune row |
 
 ## Planned
 
@@ -215,35 +292,15 @@ document with its decisions for Cho before any run.
   (assimilation where listeners show contrast), once Snyder et al. (2008)
   can be obtained. Later: attention as a gate on what is integrated
   (E7 (D)), tested on Carlyon et al. (2001), Experiment 1.
-- **Relative pitch from Shepard tones** (design accepted 2026-10-18,
-  decisions P1 to P9: [relative-pitch.md](../docs/design/relative-pitch.md)).
-  Whether the model hears the direction of a step between octave-complex
-  tones as Shepard's (1964) listeners did. P01 and P02 done (above), then
-  rerun as P05 and P06 with the options of
-  [relative-pitch-prior.md](../docs/design/relative-pitch-prior.md)
-  (decisions P10 to P14, accepted 2026-10-18), and checked on earlier
-  experiments as P07. All 90 pairs done as P03 (with the options), and
-  P03's close pairs rechecked with octave-shifted readings as P08, which
-  answers P04 on one seed, and listener noise fitted to Shepard's groups
-  as P09 ([relative-pitch-listeners.md](../docs/design/relative-pitch-listeners.md),
-  decisions P15 to P18). P09 traces the too-sharp crossover to faint
-  energy in the lowest cochleagram channels; on 8 pairs, a threshold of
-  hearing and spectral dominance (design relative-pitch-dominance, P19 to
-  P21) move the crossover to between 5 and 6 steps, and on all 90 pairs
-  they bring the Group I fit to within 12 of the curve in steps alone
-  (from 46); on three seeds it is 13 to 26 behind (P12). Checked on earlier experiments as P10: no change on ABA,
-  two notes or 200/2, but at 100 Hz harmonic 1 the mistuned fundamental
-  is no longer heard as separate up to 30%. Next: the remaining early
-  crossover, which holds on every seed (P12). The options stay off by
-  default (decision P13, 2026-11-05): sparse spectra turn the just fifth
-  into one tone where most listeners hear two (P07), and dominance and the
-  threshold of hearing each widen the 100/1 gap (P10, P13). The 30 Hz floor
-  alone changes nothing checked (P13), and is the default since 2026-11-06
-  ([relative-pitch-prior.md §4](../docs/design/relative-pitch-prior.md#4-chos-answers)). Group III's rise at 9 steps is the other side of
-  a dip at the smallest step, described as noise on the heard interval
-  outside the scene model (P11; design
-  [relative-pitch-group-iii.md](../docs/design/relative-pitch-group-iii.md),
-  decisions P24 to P26, accepted 2026-11-02).
+- **Relative pitch from Shepard tones** (design
+  [relative-pitch.md](../docs/design/relative-pitch.md) and its five
+  follow-ups, decisions P1 to P27; done as P01 to P13). Next: the
+  crossover of P(up) that comes too early, P(up) 0.40 to 0.43 at 5 steps
+  on every seed against Group I's 0.53 ([P12](P12-shepard-seeds.md);
+  reference test 6). The sparse-spectra, threshold-of-hearing and
+  dominance options stay off by default (decision P13, 2026-11-05): each
+  makes an earlier result worse (P07, P10, P13). The 30 Hz floor is the
+  default since 2026-11-06.
 - **ABA margins against graded listener data.** C02's log odds are far
   larger than the paper's (up to +217); whether that matters is deferred
   until graded listener data are compared (the "Against the paper"
@@ -268,6 +325,20 @@ document with its decisions for Cho before any run.
     mistuned-harmonic gap of A05 to A08 (whether it is related is not
     checked); co-modulation masking release at the original 50 Hz cutoff;
     interaural time differences.
+
+- **Priors from natural sound: the corpus pilot** (design accepted
+  2026-12-05, decisions G4 to G11 and G13:
+  [sound-statistics.md](../docs/design/sound-statistics.md)). Measure the
+  prior on event timing (how long a source's events and rests are, and how
+  regular) from four corpora (speech, music, everyday sounds, birdsong),
+  fitted on half of each and tested on the other half, then rerun the
+  reference tests with it. Next after that (G13): the number of sources
+  and how long each lasts.
+- **Reference tests as recipes** (design accepted 2026-12-05, decisions
+  K1 to K10: [model-library.md](../docs/design/model-library.md), §3
+  steps 5 and 6). Each of the nine reference tests above becomes a recipe
+  that reruns it on the default model and checks its pass rule, starting
+  with B04.
 
 ## Against the paper
 
