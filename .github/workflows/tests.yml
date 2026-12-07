@@ -37,6 +37,10 @@ jobs:
   # which numbers a job gives fails; differences in value are printed.
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        recipe: [A08, B04, C02]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -44,4 +48,4 @@ jobs:
           python-version: "3.14"
           cache: pip
       - run: python -m pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: python -m sonore_infer verify B04 --quick --jobs 2
+      - run: python -m sonore_infer verify ${{ matrix.recipe }} --quick --jobs 2

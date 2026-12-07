@@ -785,3 +785,38 @@ when B04's "Today" column is written. `tools/run_seeds.py` still runs the
 other experiments until they become recipes (K8). A launcher script for
 the PC is left until the first full run there.
 
+## 10. Step 6, first part: A08 and C02 as recipes, 2026-12-07
+
+Two more reference tests are recipes, made the same way as B04 (§9):
+the experiment's code moved from its tool into the package, the tool keeps
+its flags and calls it, and the tool's output is unchanged.
+
+| Recipe | Code | Stimuli | Seeds | Jobs |
+|---|---|---|---|---|
+| A08 | `recipes/mistuned_harmonic.py` (was `tools/bass/scene_mistuned_harmonic.py`) | 100 Hz harmonic 1, 200 Hz harmonics 2 and 3, 400 Hz harmonic 3, each mistuned by 0 to 30% in steps of 5 | 0 to 9 | 280 |
+| C02 | `recipes/aba.py` (was `tools/grammar/compare_aba.py`) | the paper's grid: 1, 3, 6, 9 and 12 st by onset-to-onset intervals of 67 to 150 ms | 0 | 30 |
+
+Both use `Model.default()` and the same inference settings as B04 (at
+most 15000 Adam steps, stopping at a rise under 0.5 over 1000; 128
+importance samples; 2000 variational steps). So, unlike the stored pages,
+A08's frequency floor is 30 Hz rather than 87.5 Hz, and C02's kernels are
+fixed at the medians rather than inferred: these runs give the "Today"
+column of model-testing §3 on the default configuration (G12).
+
+**Check.** The 22 jobs of §6 (which include five runs of the
+mistuned-harmonic tool and three of the ABA tools) give byte-identical
+output, without the record lines, on this branch and on `main` at
+`baeeaa5`, and a short starling (time-shift) run of `compare_aba.py`
+gives the same numbers as on `main`.
+
+**Quick versions** (stored in `results/data/<id>/quick/`, from the cloud):
+A08 at 200 Hz harmonic 3, 10% and 100 Hz harmonic 1, 25% (about 2 minutes
+on two cores); C02 at 1 and 6 st, 100 ms (about 11 minutes, since each
+fit has 650 to 1280 parameters). CI runs `verify` on each of A08, B04 and
+C02 as separate jobs.
+
+**Next.** The online tests (O01 buildup, O03 reset, identical tones at
+60 triplets) need their own inference settings (window, lag, Adam steps
+per window, evidence times), so `Recipe` will take an online settings
+value as well as `Inference`. P12, P01 and N03 follow.
+

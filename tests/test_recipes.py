@@ -117,3 +117,14 @@ def test_a08_is_four_conditions_at_seven_mistunings_and_a_job_returns_both_hypot
     values = quick.run_job(quick, quick.jobs()[0], stream)
     assert {name.split(".")[0] for name in values} == {"one", "two"}
     assert stream.getvalue().startswith("f0 200 Hz, harmonic 3 mistuned; 2 Adam steps")
+
+
+def test_c02_is_the_papers_grid_and_a_job_returns_both_streams():
+    recipe = recipes.get("C02")
+    assert recipe.model == Model.default()
+    assert len(recipe.jobs()) == 5 * 6
+    quick = dataclasses.replace(recipe.quick(), inference=TINY)
+    stream = io.StringIO()
+    values = quick.run_job(quick, quick.jobs()[0], stream)
+    assert {name.split(".")[0] for name in values} == {"one", "two"}
+    assert "log odds two vs one" in stream.getvalue()
