@@ -138,7 +138,7 @@ favors one source. The run took 8 min on one thread of the cloud machine.
 - **Posterior draws**: two of the variational evidence's 256 importance
   draws, picked with probability proportional to their weights. The weights' effective sample size was 1.1 for one source and 1.7 for harmonic plus whistle; for each, both picks are the same draw.
 
-Prior draws are on [A05](A05-full-model.md#listen): the threshold changes the likelihood, not the prior (A05's draws use the 30 Hz floor, this page's fits 87.5 Hz).
+Prior draws are on [A05](mistuned-harmonic.md#listen): the threshold changes the likelihood, not the prior (A05's draws use the 30 Hz floor, this page's fits 87.5 Hz).
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |

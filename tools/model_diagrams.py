@@ -56,6 +56,15 @@ text { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", "Times
 .head { fill: var(--text) }
 .head-count { fill: var(--muted) }
 .head-computed { fill: var(--background); stroke: var(--text); stroke-width: 1.3; stroke-linejoin: miter }
+:root { --mark: #c2410c } @media (prefers-color-scheme: dark) { :root { --mark: #fb923c } }
+.omitted { opacity: 0.22 }
+.ring { fill: none; stroke: var(--mark); stroke-width: 3.5 }
+.badge { fill: var(--mark) }
+.badge-text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px;
+  font-weight: 700; fill: var(--background) }
+.added .node, .added .edge { stroke: var(--mark) } .added .head { fill: var(--mark) }
+.added .name { fill: var(--mark) } .added .dot { fill: var(--mark) }
+.note { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; fill: var(--text) }
 """
 
 RADIUS = 24  # of a node's circle
@@ -74,6 +83,8 @@ class Node:
     name: str = ""  # a word or two under the node (beside a fixed dot)
     radius: float = RADIUS
     name_side: str = "below"  # for a fixed dot: left, right, above or below
+    mark: str = ""  # in a variant: "changed", "added" or "omitted"
+    badge: str = ""  # in a variant: the number of the note that explains the mark
 
     @property
     def size(self) -> float:
@@ -120,6 +131,8 @@ class Diagram:
     divider: tuple[float, float, str, str] | None = None
     groups: list[Group] = field(default_factory=list)  # tinted areas, drawn first
     key_groups: list[tuple[str, str]] = field(default_factory=list)  # key rows for the tints: (tone, text)
+    notes: list[str] = field(default_factory=list)  # a variant's numbered notes, shown in place of the key
+    notes_at: tuple[float, float] | None = None  # top left corner of the notes box
 
 
 # ---------------------------------------------------------------- labels
@@ -301,7 +314,51 @@ def text_boxes(node: Node) -> list[tuple[float, float, float, float, str, str, s
     return boxes
 
 
-def node_svg(node: Node) -> str:
+def badge_place(diagram: Diagram, node: Node) -> tuple[float, float]:
+    """The first corner of ``node`` where its badge clears every text, node and edge."""
+    nodes = {other.key: other for other in diagram.nodes}
+    reach = node.size + 7
+    for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, -1.35), (-1.35, 0), (1.35, 0)):
+        x, y = node.x + dx * reach, node.y + dy * reach
+        box = (x - 10, y - 10, x + 10, y + 10)
+        texts = [b for other in diagram.nodes for b in text_boxes(other)]
+        if any(
+            b[0] < box[2] + 2 and box[0] < b[2] + 2 and b[1] < box[3] + 2 and box[1] < b[3] + 2 for b in texts
+        ):
+            continue
+        others = (other for other in diagram.nodes if other is not node)
+        if any(math.hypot(other.x - x, other.y - y) < other.size + 12 for other in others):
+            continue
+        if any(
+            distance_to_segment(x, y, nodes[a].x, nodes[a].y, nodes[b].x, nodes[b].y) < 12
+            for a, b in diagram.edges
+        ):
+            continue
+        return x, y
+    return node.x - reach, node.y - reach
+
+
+def node_svg(node: Node, badge_at: tuple[float, float] | None = None) -> str:
+    """A node, with a variant's ring and numbered badge or grayed out (see ``variant``)."""
+    body = plain_node_svg(node)
+    if node.mark == "omitted":
+        body = f'<g class="omitted">{body}</g>'
+    if node.mark == "added":
+        body = f'<g class="added">{body}</g>'
+    if node.mark == "changed":
+        size = node.size + 5
+        body = f'<circle class="ring" cx="{node.x}" cy="{node.y}" r="{size}"/>' + body
+    if node.badge:
+        bx, by = badge_at or (node.x - node.size - 6, node.y - node.size - 6)
+        body += (
+            f'<circle class="badge" cx="{bx:.1f}" cy="{by:.1f}" r="10"/>'
+            f'<text class="badge-text" x="{bx:.1f}" y="{by + 4.5:.1f}" '
+            f'text-anchor="middle">{node.badge}</text>'
+        )
+    return body
+
+
+def plain_node_svg(node: Node) -> str:
     parts = []
     if node.kind == "fixed":
         parts.append(f'<circle class="dot" cx="{node.x}" cy="{node.y}" r="{DOT}"/>')
@@ -432,15 +489,133 @@ def render(diagram: Diagram) -> str:
     for start, end in diagram.edges:
         a, b = nodes[start], nodes[end]
         head = "head-computed" if b.kind == "computed" else "head"  # input to a formula, or to a distribution
-        parts.append(arrow(a.x, a.y, b.x, b.y, a.size + 2, b.size + 2, head=head))
+        line = arrow(a.x, a.y, b.x, b.y, a.size + 2, b.size + 2, head=head)
+        if "omitted" in (a.mark, b.mark):
+            line = f'<g class="omitted">{line}</g>'
+        elif "added" in (a.mark, b.mark):
+            line = f'<g class="added">{line}</g>'
+        parts.append(line)
     for key, _, (px, py) in diagram.counts:
         a = nodes[key]
         parts.append(arrow(a.x, a.y, px, py, a.size + 2, 1, css="count", head="head-count"))
-    parts += [node_svg(node) for node in diagram.nodes]
+    parts += [node_svg(node, badge_place(diagram, node) if node.badge else None) for node in diagram.nodes]
     if diagram.key:
         parts.append(key_svg(*diagram.key, diagram.key_groups, key_height(diagram)))
+    if diagram.notes and diagram.notes_at:
+        parts.append(notes_svg(*diagram.notes_at, diagram.notes))
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
+
+
+NOTE_WIDTH, NOTE_ROW = 350, 21
+
+
+def wrap(text: str, width: int) -> list[str]:
+    lines, line = [], ""
+    for word in text.split():
+        if line and len(line) + 1 + len(word) > width:
+            lines.append(line)
+            line = word
+        else:
+            line = f"{line} {word}".strip()
+    return lines + [line]
+
+
+def notes_svg(x: float, y: float, notes: list[str]) -> str:
+    """A variant's numbered notes in a box with its top left corner at (x, y)."""
+    rows = []
+    for number, note in enumerate(notes, 1):
+        for index, line in enumerate(wrap(note, 40)):
+            rows.append((str(number) if index == 0 else "", line))
+    height = 16 + NOTE_ROW * len(rows)
+    parts = [f'<rect class="plate" x="{x}" y="{y}" width="{NOTE_WIDTH}" height="{height}" rx="6"/>']
+    for row, (number, line) in enumerate(rows):
+        cy = y + 20 + row * NOTE_ROW
+        if number:
+            parts.append(f'<circle class="badge" cx="{x + 20}" cy="{cy - 5}" r="10"/>')
+            parts.append(
+                f'<text class="badge-text" x="{x + 20}" y="{cy - 0.5}" text-anchor="middle">{number}</text>'
+            )
+        parts.append(f'<text class="note" x="{x + 40}" y="{cy}">{escape(line)}</text>')
+    return "".join(parts)
+
+
+@dataclass
+class Change:
+    """One difference of an experiment's model from the default: what it says, and where it shows.
+
+    ``changed`` nodes get a ring, ``omitted`` ones are grayed out with their
+    arrows; the first node listed carries the note's number.
+    """
+
+    note: str
+    changed: tuple[str, ...] = ()
+    omitted: tuple[str, ...] = ()
+
+
+def variant(title: str, changes: list[Change], added: list[Node] = (), added_edges=()) -> Diagram:
+    """The default model with one experiment's changes marked, the numbered notes in place of the key."""
+    diagram = default_model()
+    for node in added:
+        node.mark = "added"
+    diagram.nodes += list(added)
+    diagram.edges += list(added_edges)
+    nodes = {node.key: node for node in diagram.nodes}
+    for number, change in enumerate(changes, 1):
+        for key in change.changed:
+            if nodes[key].mark != "added":
+                nodes[key].mark = "changed"
+        for key in change.omitted:
+            nodes[key].mark = "omitted"
+        first = (change.changed + change.omitted)[0]
+        nodes[first].badge = str(number)
+    diagram.title = title
+    diagram.key, diagram.key_groups = None, []
+    diagram.notes, diagram.notes_at = [change.note for change in changes], (690, 690)
+    return diagram
+
+
+# Each experiment's differences from the default model, as on its results page's "Model" section.
+EAR_GAMMATONE = Change("Ear: gammatone cochleagram, not BASS's FFT one", changed=("y",))
+EAR_CALIBRATED = Change("Ear: FFT cochleagram with each channel calibrated, not BASS's gain", changed=("y",))
+NO_TRAJECTORIES = Change(
+    "No trajectories: frequency and level constant over the sound",
+    omitted=("delta", "eta", "gpf", "gpa"),
+)
+TIMING_GIVEN = Change(
+    "Every event's onset and duration given (the stimulus's), not inferred",
+    omitted=("d", "r", "a1", "NGd", "NGr", "ng"),
+)
+HARMONIC_TIMING_GIVEN = Change(
+    "The harmonic source's onset and duration given; the whistle's inferred", changed=("d", "a1")
+)
+FLOOR = Change("Mean frequency floored at 87.5 Hz (BASS's), not 30 Hz", changed=("phibar",))
+NO_LABELINGS = Change("Structure prior without the n! labelings (two sources 0.69 lower)", changed=("n",))
+KERNEL_INFERRED = Change("Each GP's σ and ℓ inferred per source, Table A.2's priors", changed=("gpf", "gpa"))
+CORRELOGRAM = Change(
+    "Added: a correlogram term, its own noise SD σ_r (4 rectified, 8 linear)", changed=("yr",)
+)
+
+EXPERIMENT_CHANGES = {
+    "A01": [EAR_GAMMATONE, NO_TRAJECTORIES, TIMING_GIVEN, FLOOR, NO_LABELINGS],
+    "A02": [EAR_CALIBRATED, NO_TRAJECTORIES, TIMING_GIVEN, FLOOR, NO_LABELINGS],
+    "A03": [EAR_CALIBRATED, NO_TRAJECTORIES, HARMONIC_TIMING_GIVEN, FLOOR, NO_LABELINGS],
+    "A04": [NO_TRAJECTORIES, HARMONIC_TIMING_GIVEN, FLOOR, NO_LABELINGS],
+    "A05": [FLOOR, NO_LABELINGS],
+    "A08": [FLOOR],
+    "C01": [FLOOR, KERNEL_INFERRED],
+}
+
+
+def experiment_model(experiment: str) -> Diagram:
+    title = f"{experiment}: the model, with its differences from the default marked"
+    if experiment == "T01":
+        added = [
+            Node("yr", "r_{cℓm}", 770, 885, "observed", "correlogram", name_side="below"),
+            Node("sr", "σ_r", 960, 885, "fixed", "noise SD", name_side="above"),
+        ]
+        return variant(title, [EAR_GAMMATONE, CORRELOGRAM], added, [("x", "yr"), ("sr", "yr")])
+    return variant(title, EXPERIMENT_CHANGES[experiment])
 
 
 # ---------------------------------------------------------------- the models
@@ -641,6 +816,10 @@ DIAGRAMS = {
 }
 
 
+# each experiment's model, beside the results plots (tools/results_plots.py draws those in plots/)
+MODEL_PLOTS = os.path.join(os.path.dirname(OUT), os.pardir, "results", "plots", "models")
+
+
 def main() -> None:
     problems = []
     os.makedirs(OUT, exist_ok=True)
@@ -650,6 +829,14 @@ def main() -> None:
         with open(os.path.join(OUT, file_name), "w", encoding="utf-8") as file:
             file.write(render(diagram))
         print(f"wrote docs/figures/{file_name}")
+    for experiment in [*EXPERIMENT_CHANGES, "T01"]:
+        diagram = experiment_model(experiment)
+        problems += overlaps(diagram)
+        file_name = f"{experiment}.svg"
+        os.makedirs(MODEL_PLOTS, exist_ok=True)
+        with open(os.path.join(MODEL_PLOTS, file_name), "w", encoding="utf-8") as file:
+            file.write(render(diagram))
+        print(f"wrote results/plots/models/{file_name}")
     for problem in problems:
         print("overlap:", problem, file=sys.stderr)
     sys.exit(1 if problems else 0)

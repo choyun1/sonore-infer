@@ -27,7 +27,7 @@ earlier results:
 
 - **The mistuned harmonic**, at the two conditions that differ from the
   paper: 100 Hz harmonic 1 and 200 Hz harmonic 2
-  ([A07](A07-variational-evidence.md); "Against the paper" in the
+  ([A07](mistuned-harmonic.md#a07); "Against the paper" in the
   [index](README.md#against-the-paper)). A sparse spectrum makes "a tone with
   that harmonic missing, plus a whistle" cheaper, which should lower the
   [thresholds](README.md#threshold) (design, P14).
@@ -36,7 +36,7 @@ earlier results:
 
 ## Setup
 
-As [A07](A07-variational-evidence.md)'s converged runs (0 to 30% in steps of
+As [A07](mistuned-harmonic.md#a07)'s converged runs (0 to 30% in steps of
 5) and [B02](B02-two-notes-variational.md)'s converged runs at 0 ms, with
 every source given the options of P05:
 
@@ -149,7 +149,7 @@ importance), so the model favors harmonic plus whistle. The run took
 - **Posterior draws**: two of the variational evidence's 256 importance
   draws, picked with probability proportional to their weights. The weights' effective sample size (1 / Σ w², how many equally weighted draws they are worth) was 4.3 for one source and 11.9 for harmonic plus whistle, whose two picks are the same draw.
 
-Prior draws: the dense-spectrum hypotheses' are on [A05](A05-full-model.md#listen), and draws of a sparse harmonic source's prior on [P05](P05-shepard-one-tone-sparse.md#listen).
+Prior draws: the dense-spectrum hypotheses' are on [A05](mistuned-harmonic.md#listen), and draws of a sparse harmonic source's prior on [P05](P05-shepard-one-tone-sparse.md#listen).
 
 | Sound | Cochleagram | Listen |
 | --- | --- | --- |

@@ -22,7 +22,7 @@ repository root, for example `python tools/grammar/compare_aba.py`.
 | `rhythm/` | Candidate timing (rhythm) priors scored in closed form |
 | `corpora/` | Lists of the recordings for the corpus pilot (sound-statistics G4 to G11); no audio |
 | `samples/` | Sounds and cochleagram pictures for the results pages' Listen sections and the design documents' Stimuli sections |
-| (top level) | `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md), which serve several directions |
+| (top level) | `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md, and each experiment's model with its differences from the default marked, in `results/plots/models/<ID>.svg`), which serve several directions |
 
 In sonore's terms (its docs/design/philosophy.md), the scripts that import
 `sonore_infer` measure what this package does; none of them is an
