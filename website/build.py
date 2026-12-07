@@ -97,6 +97,9 @@ def title(path: Path) -> str:
 # a line <!-- nav: Short name --> or <!-- nav: Short name; group: Group --> in a page
 NAV_COMMENT = re.compile(r"^<!--\s*nav:\s*(.*?)\s*-->\s*$", re.MULTILINE)
 
+# a results page whose experiment moved into a page for its phenomenon: <!-- moved: page.md#id -->
+MOVED = re.compile(r"^<!--\s*moved:", re.MULTILINE)
+
 # results groups, by the letter of the experiment ID, in menu order
 RESULT_GROUPS = {
     "A": "Mistuned harmonic",
@@ -188,7 +191,15 @@ def nav(on_site: set[str]) -> list:
     def design_group(page: str) -> str:
         return nav_line(REPO / page)[1] or OTHER
 
-    results = grouped(pages("results", natural_key), result_group, list(RESULT_GROUPS.values()))
+    # a page for one phenomenon (no ID in its name) is listed on its own, before the groups; a page
+    # that moved into one (a line <!-- moved: ... -->) stays on the site for old links, off the menu
+    on_menu = [
+        page for page in pages("results", natural_key) if not MOVED.search((REPO / page).read_text("utf-8"))
+    ]
+    merged = [page for page in on_menu if not re.match(r"^[A-Z]\d+-", posixpath.basename(page))]
+    by_id = [page for page in on_menu if page not in merged]
+    results = [{menu_title(REPO / page): site_path(page)} for page in merged]
+    results += grouped(by_id, result_group, list(RESULT_GROUPS.values()))
     design = grouped(pages("docs/design", design_key), design_group, DESIGN_GROUPS)
     return [
         {"Overview": "index.md"},

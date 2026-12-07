@@ -5,7 +5,7 @@
 Status: **accepted by Cho on 2026-12-04** (V1 to V9 as recommended; see
 the last section). Decisions are numbered
 V1 to V9 (V9 added the same day at Cho's request). A pilot built as recommended is on the
-[A05 page](../../results/A05-full-model.md#listen); nothing else is built.
+[A05 page](../../results/mistuned-harmonic.md#listen) (now part of the mistuned-harmonic page); nothing else is built.
 AI-assisted (Claude); code as of `8c3f772`.
 
 This is the document rewritten on 2026-12-07 to the

@@ -33,8 +33,8 @@ of sound and conditioned on at least one, used the same way everywhere
 (D8).
 
 **What came of it.** Milestone (a), the mistuned harmonic, became
-[A01](../../results/A01-gammatone-baseline.md) to
-[A08](../../results/A08-ten-seeds.md): 7 of the 9 conditions are near
+[A01](../../results/mistuned-harmonic.md#a01) to
+[A08](../../results/mistuned-harmonic.md#a08): 7 of the 9 conditions are near
 the paper's thresholds; at 200 Hz harmonic 2 the remaining difference came
 from how the threshold is read off (A06); and at 100 Hz harmonic 1 the
 model stays below the paper (26.6% against about 45%), a gap that is not

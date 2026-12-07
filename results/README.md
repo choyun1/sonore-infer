@@ -4,8 +4,12 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-Each experiment has an ID and its own page. A page states what the
-experiment asks, which part of Cusimano, Hewitt & McDermott (2024),
+Each experiment has an ID. The experiments on one phenomenon are being
+gathered onto one page for that phenomenon, each experiment a section with
+its ID as anchor; so far [Mistuned harmonic](mistuned-harmonic.md) (A01 to
+A08 and T01). The old page of a gathered experiment stays as a short page
+that links to its section. The other experiments still have a page each.
+For each experiment the page states what it asks, which part of Cusimano, Hewitt & McDermott (2024),
 *Listening with generative models* (Cognition 253, 105874, CC BY 4.0), it is
 compared with, the paper's values as we read them, ours, the code and
 command that made them, and what is still open.
@@ -16,8 +20,9 @@ Conventions on every page:
   [writing rule](../docs/README.md#writing-rule-every-claim-says-what-it-means)
   sets out: it defines its quantities, names what was compared with what
   and by which test, and says what the result means for this project.
-- **Model.** Every page has a Model section listing how its model
-  differs from the default: options turned on, settings changed, and
+- **Model.** Every experiment says how its model differs from the
+  default (on a page per phenomenon, as the default model's diagram with
+  the differences marked): options turned on, settings changed, and
   defaults that changed since the run. Every quantity of the default, its
   distribution and a dependency diagram are in
   [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance).
@@ -129,7 +134,7 @@ it uses it.
   over the whole range run. <a id="bass-rule"></a>**BASS's rule** is the
   threshold rule in BASS's analysis code, which snaps the threshold to a
   level run or the midpoint between two levels
-  ([A06](A06-bass-own-code.md)).
+  ([A06](mistuned-harmonic.md#a06)).
 - <a id="condition"></a>**100 Hz h1** (and so on): the mistuned-harmonic
   condition with f0 100 Hz and harmonic 1 mistuned.
 - <a id="seed"></a>**Seed**: the random seed of a run. It sets the draws
@@ -180,8 +185,10 @@ What every experiment here shares unless its page says otherwise:
   with harmonic 1, 2 or 3 mistuned by 0 to 50% of f0. Hypotheses: one
   harmonic source, or a harmonic source plus a whistle at the mistuned
   component. A01 to A05 add BASS's details one at a time, to find what makes
-  the thresholds match. A06 runs BASS itself, and A07 checks the evidence
-  method.
+  the thresholds match. A06 runs BASS itself, A07 checks the evidence
+  method, and A08 repeats A07 over ten seeds. All of them, with T01, are on
+  one page, [Mistuned harmonic](mistuned-harmonic.md), with every step's
+  thresholds in one table and one plot.
 - **B, two simultaneous notes (milestone (b)).** Not in the paper. A
   200 Hz note with a second note a tritone, a just fifth or an octave
   above, starting 0 to 240 ms later. Hypotheses: one harmonic source, two,
@@ -216,7 +223,7 @@ What every experiment here shares unless its page says otherwise:
 - **T, timing in the likelihood.** Not in the paper. A correlogram term
   added to the cochleagram's likelihood, and a linear control that carries
   fine frequency but no timing, on the mistuned harmonic against listeners
-  (T01).
+  (T01, on the [Mistuned harmonic](mistuned-harmonic.md#t01) page).
 
 ## Reference tests
 
@@ -230,7 +237,7 @@ model when the tests become recipes (design model-library K3).
 
 | # | Result | Pass rule (in short) | Today |
 | --- | --- | --- | --- |
-| 1 | Mistuned harmonic, 9 conditions ([A08](A08-ten-seeds.md)) | Thresholds in listeners' rank order (Spearman), and 100 Hz harmonic 1 within 2x of listeners' 1–5% | **Miss** (100 Hz harmonic 1 at 25%) |
+| 1 | Mistuned harmonic, 9 conditions ([A08](mistuned-harmonic.md#a08)) | Thresholds in listeners' rank order (Spearman), and 100 Hz harmonic 1 within 2x of listeners' 1–5% | **Miss** (100 Hz harmonic 1 at 25%) |
 | 2 | ABA streaming ([C02](C02-aba-streaming.md)) | One stream at 1 semitone, two from 6 up | Pass |
 | 3 | Buildup of streaming ([O01](O01-online-buildup.md)) | Log odds rise over the first seconds at 4 and 8 semitones | Pass |
 | 4 | Reset after silence ([O03](O03-order-effects.md)) | After 1 s of silence, the log odds start again from where a fresh sequence starts | **Miss** for the model; pass only with E12's reset rule (an option) |
@@ -244,14 +251,14 @@ model when the tests become recipes (design model-library K3).
 
 | ID | Experiment | Paper target | Status | Result in one line |
 | --- | --- | --- | --- | --- |
-| [A01](A01-gammatone-baseline.md) | Mistuned harmonic, gammatone cochleagram | Fig. 7D, App. C.6 | done | Thresholds 2.5–15.4%, below the paper's model |
-| [A02](A02-fft-cochleagram.md) | + BASS's FFT cochleagram | Fig. 7D | done | Most of the gap closes; 100 Hz h2/h3 near 40% |
-| [A03](A03-whistle-timing.md) | + whistle onset and duration inferred | Fig. 7D | done | 7 of 9 conditions near the paper; 100/1 and 200/2 still low |
-| [A04](A04-bass-gain.md) | + BASS's uncalibrated channel gain | Fig. 7D | done | 100/1 rises from 15.0 to 23.5% |
-| [A05](A05-full-model.md) | + f0 and level trajectories, harmonic timing (full model) | Fig. 7D | done | 100/1 26.6% (paper about 45), 200/2 15.7% (about 20) |
-| [A06](A06-bass-own-code.md) | BASS's own code on two conditions | Fig. 7D | done | 200/2 gap was the threshold rule; 100/1 is a model gap |
-| [A07](A07-variational-evidence.md) | Variational evidence on the full model | Fig. 7D, App. B | done | Same thresholds as Laplace on 4 conditions |
-| [A08](A08-ten-seeds.md) | A07 over ten seeds | Fig. 7D | done | No threshold changes; 100/1 gap is not seed noise |
+| [A01](mistuned-harmonic.md#a01) | Mistuned harmonic, gammatone cochleagram | Fig. 7D, App. C.6 | done | Thresholds 2.5–15.4%, below the paper's model |
+| [A02](mistuned-harmonic.md#a02) | + BASS's FFT cochleagram | Fig. 7D | done | Most of the gap closes; 100 Hz h2/h3 near 40% |
+| [A03](mistuned-harmonic.md#a03) | + whistle onset and duration inferred | Fig. 7D | done | 7 of 9 conditions near the paper; 100/1 and 200/2 still low |
+| [A04](mistuned-harmonic.md#a04) | + BASS's uncalibrated channel gain | Fig. 7D | done | 100/1 rises from 15.0 to 23.5% |
+| [A05](mistuned-harmonic.md#a05) | + f0 and level trajectories, harmonic timing (full model) | Fig. 7D | done | 100/1 26.6% (paper about 45), 200/2 15.7% (about 20) |
+| [A06](mistuned-harmonic.md#a06) | BASS's own code on two conditions | Fig. 7D | done | 200/2 gap was the threshold rule; 100/1 is a model gap |
+| [A07](mistuned-harmonic.md#a07) | Variational evidence on the full model | Fig. 7D, App. B | done | Same thresholds as Laplace on 4 conditions |
+| [A08](mistuned-harmonic.md#a08) | A07 over ten seeds | Fig. 7D | done | No threshold changes; 100/1 gap is not seed noise |
 | [B01](B01-two-notes-laplace.md) | Two simultaneous notes, Laplace evidence | none (closest: §3.1.2) | superseded by B02 | Octave margins within Laplace's own noise |
 | [B02](B02-two-notes-variational.md) | Two simultaneous notes, variational evidence | none (closest: §3.1.2) | done | Tritones and fifth: two notes; octave: one, up to 240 ms |
 | [B03](B03-octave-sigma5.md) | Octave with likelihood SD 5 dB | none | done | Still one source up to 240 ms; odds rise faster |
@@ -278,7 +285,7 @@ model when the tests become recipes (design model-library K3).
 | [P13](P13-earlier-experiments-alone.md) | P07's mistuned harmonic and two notes, and ABA at 1, 3 and 6 semitones, with the 30 Hz floor or the threshold of hearing alone | Fig. 7D, Fig. 8D; none for two notes | first pass, one seed | The 30 Hz floor changes nothing (same modes; Laplace within 0.1); the threshold of hearing changes only 100/1, where two sources are never preferred up to 30%, as with dominance |
 | [R01](R01-source-and-room.md) | Source and room (RT60) from one sound | none in this paper | done | RT60 within 3%; 90% intervals cover 66% (overconfident) |
 | [R02](R02-atypical-rooms.md) | Atypical rooms, exponential room model | none in this paper | done | Biased like T20 × 3; time-reversed rooms do not fit |
-| [T01](T01-timing-correlogram.md) | Mistuned harmonic with a correlogram term (rectified, and linear control), σ_r fitted at 200/1 | none (listeners of Fig. 7D) | first pass, one seed; P06 not run | Both correlogram terms bring the held-out 200 and 400 Hz thresholds to 1–4% of f0 (listeners 1.3–1.9%; cochleagram alone 4–13%) but not 100 Hz harmonics 2 and 3 (7.5% or more against 2–3%); the linear control does as well, so the gain is not shown to come from timing, and variational evidence on 4 conditions keeps every sign but one unreliable in-tune row |
+| [T01](mistuned-harmonic.md#t01) | Mistuned harmonic with a correlogram term (rectified, and linear control), σ_r fitted at 200/1 | none (listeners of Fig. 7D) | first pass, one seed; P06 not run | Both correlogram terms bring the held-out 200 and 400 Hz thresholds to 1–4% of f0 (listeners 1.3–1.9%; cochleagram alone 4–13%) but not 100 Hz harmonics 2 and 3 (7.5% or more against 2–3%); the linear control does as well, so the gain is not shown to come from timing, and variational evidence on 4 conditions keeps every sign but one unreliable in-tune row |
 
 ## Planned
 
@@ -308,7 +315,7 @@ document with its decisions for Cho before any run.
 - **Timing in the likelihood** (Cho, 2026-10-18; design accepted
   2026-12-01, decisions T1 to T7:
   [timing-likelihood.md](../docs/design/timing-likelihood.md)). First
-  pass on the mistuned harmonic done as [T01](T01-timing-correlogram.md);
+  pass on the mistuned harmonic done as [T01](mistuned-harmonic.md#t01);
   next: P06's minor-third complex and P05 as a no-harm check. The likelihood compares
   BASS's cochleagram: 64 half-ERB channels from a magnitude spectrum,
   25 ms windows every 10 ms. It keeps no phase, so no phase locking,
@@ -347,16 +354,16 @@ which differences we chose not to chase. Our code, seeds and machines
 differ from the paper's, and BASS's code cannot be copied, so matching the
 paper is not a goal in itself; listeners are the reference. A difference
 is chased only if it is larger than seed and machine noise (seed SD 1–5 in
-[B04](B04-two-notes-seeds.md) and [A08](A08-ten-seeds.md), a few more between
+[B04](B04-two-notes-seeds.md) and [A08](mistuned-harmonic.md#a08), a few more between
 machines) and either suggests our own inference is not doing what we claim,
 or changes how the model compares with listeners.
 
 | Comparison | Paper | Ours | Status |
 | --- | --- | --- | --- |
-| Mistuned harmonic thresholds, 8 of 9 conditions (Fig. 7D) | by eye | within one grid step ([A05](A05-full-model.md)–[A08](A08-ten-seeds.md)) | **matches** |
-| Mistuned harmonic, 100 Hz harmonic 1 | about 45% (BASS's code, one seed: 40%) | 25% Eqn 2, 30% BASS's rule ([A08](A08-ten-seeds.md), [C01](C01-kernel-inferred.md)) | **differs, not chased**: listeners are about 1–5%, closer to ours; the cause is in BASS's code, which we cannot copy. With spectral dominance or the threshold of hearing (P19/P20 options, off by default), each alone, two sources are never preferred up to 30% ([P10](P10-earlier-experiments-hearing.md), [P13](P13-earlier-experiments-alone.md)), further from listeners |
-| Threshold rule (Eqn 2) | Eqn 2 as printed; BASS's analysis code uses another rule ([A06](A06-bass-own-code.md)) | both reported | **differs by method**; both kept on every page |
-| Evidence method | variational, 250 steps per hypothesis then full fits for the top 5 | Laplace and variational importance ([A07](A07-variational-evidence.md)) | **differs by method**; A07 found the same thresholds by both |
+| Mistuned harmonic thresholds, 8 of 9 conditions (Fig. 7D) | by eye | within one grid step ([A05](mistuned-harmonic.md#a05)–[A08](mistuned-harmonic.md#a08)) | **matches** |
+| Mistuned harmonic, 100 Hz harmonic 1 | about 45% (BASS's code, one seed: 40%) | 25% Eqn 2, 30% BASS's rule ([A08](mistuned-harmonic.md#a08), [C01](C01-kernel-inferred.md)) | **differs, not chased**: listeners are about 1–5%, closer to ours; the cause is in BASS's code, which we cannot copy. With spectral dominance or the threshold of hearing (P19/P20 options, off by default), each alone, two sources are never preferred up to 30% ([P10](P10-earlier-experiments-hearing.md), [P13](P13-earlier-experiments-alone.md)), further from listeners |
+| Threshold rule (Eqn 2) | Eqn 2 as printed; BASS's analysis code uses another rule ([A06](mistuned-harmonic.md#a06)) | both reported | **differs by method**; both kept on every page |
+| Evidence method | variational, 250 steps per hypothesis then full fits for the top 5 | Laplace and variational importance ([A07](mistuned-harmonic.md#a07)) | **differs by method**; A07 found the same thresholds by both |
 | Gaussian-process sigma and lengthscale inferred (Table A.2) | inferred per sound | inferred in C01 and C02, fixed at Table A.2's medians elsewhere | **matches where inferred**; Table A.2's quartiles imply an f0 lengthscale bound of 0.01 s, not the 0.1 s printed ([C01](C01-kernel-inferred.md)) |
 | ABA streaming, sign at 1 and 6–12 semitones (Fig. 8D) | one stream at 1, two from about 6 | the same ([C02](C02-aba-streaming.md)) | **matches** |
 | ABA streaming, 3 semitones | slightly one stream (about −5) | two streams (+8 to +13, seeds 0–4) | **differs, not chased**: listeners are near the two-stream boundary there, so neither sign is evidence |
@@ -370,39 +377,8 @@ fitted each hypothesis with 300 Adam steps, which in C02 left the one-stream
 fit far from its mode. Rerun with fits to convergence (2026-10-15), every
 sign and every threshold on the shared grid is unchanged, except 400 Hz
 harmonic 3's variational threshold (15.0 to 12.8%); see
-[A07](A07-variational-evidence.md#fits-run-to-convergence-2026-10-15) and
+[A07](mistuned-harmonic.md#a07) and
 [B02](B02-two-notes-variational.md#fits-run-to-convergence-2026-10-15).
-
-## Milestone (a) at a glance
-
-![Milestone (a) thresholds by experiment](plots/milestone-a-thresholds.svg)
-
-*Each dot is one experiment's threshold (Eqn 2, Laplace); darker is later in the sequence. Not measurable (n.m.) is drawn at 50. The diamonds are the paper's model, read by eye. Drawn by `tools/results_plots.py`.*
-
-Mistuned-harmonic thresholds (% of f0, Eqn 2, Laplace estimate). Each column
-adds one change to the one before. "n.m." is not measurable below 50%, as
-the paper reports it.
-
-| f0 (Hz) | Harmonic | Paper's model (Fig. 7D, by eye) | A01 | A02 | A03 | A04 | A05 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | 1 | about 45 | 6.7 | 12.2 | 15.0 | 23.5 | 26.6 |
-| 100 | 2 | n.m. | 10.1 | 39.5 | n.m. | n.m. | n.m. |
-| 100 | 3 | n.m. | 15.4 | 41.6 | n.m. | n.m. | n.m. |
-| 200 | 1 | about 10 | 3.5 | 5.6 | 7.4 | 7.6 | 8.2 |
-| 200 | 2 | about 20 | 7.4 | 11.1 | 13.5 | 13.6 | 15.7 |
-| 200 | 3 | about 21 | 11.1 | 17.8 | 22.8 | 22.1 | 24.8 |
-| 400 | 1 | about 5 | 2.5 | 2.6 | 3.6 | 4.5 | 4.0 |
-| 400 | 2 | about 10 | 5.1 | 6.5 | 7.9 | 7.7 | 6.8 |
-| 400 | 3 | about 13 | 7.1 | 9.5 | 12.9 | 12.5 | 13.0 |
-
-Each column is the `threshold_laplace` column of that experiment's
-`thresholds.txt`, made by `tools/bass/mistuning_thresholds.py` from the committed
-outputs. Rows whose evidence estimate was unreliable are left out first;
-each page says how many.
-
-Listeners in Moore, Glasberg & Peters (1986), shown in Fig. 7D (left), are
-at about 1–5% of f0 (by eye), below every model column here and below the
-paper's model.
 
 ## Design documents
 

@@ -13,7 +13,7 @@
 `tools/run_seeds.py`, PRs [#30](https://github.com/choyun1/sonore-infer/pull/30)
 and [#33](https://github.com/choyun1/sonore-infer/pull/33); the n!
 structure prior, PR [#31](https://github.com/choyun1/sonore-infer/pull/31).
-The same ten-seed run covers milestone (a) in [A08](A08-ten-seeds.md).
+The same ten-seed run covers milestone (a) in [A08](mistuned-harmonic.md#a08).
 
 ## Question
 

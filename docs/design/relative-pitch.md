@@ -343,7 +343,7 @@ since decision P3 (the spectrum prior) may change.**
 ### P8. Scale and seeds
 
 One seed throughout at first. Experiment P03 starts with one starting tone
-(9 pairs), then all 90, then 10 seeds as in [A08](../../results/A08-ten-seeds.md) and [B04](../../results/B04-two-notes-seeds.md). Cost before S1: about
+(9 pairs), then all 90, then 10 seeds as in [A08](../../results/mistuned-harmonic.md#a08) and [B04](../../results/B04-two-notes-seeds.md). Cost before S1: about
 4 min per hypothesis for a 0.5 s stimulus on one thread [estimate, from C3's
 control: 5 hypotheses in 20 min], so about 7 min for a 0.875 s pair
 [estimate, scaled by length]. S1 (each event rendered over its own span,

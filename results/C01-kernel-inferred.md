@@ -18,8 +18,8 @@ Design: [milestone (c)](../docs/design/milestone-c.md), decision C3.
 Shared background: [how the experiments work](README.md#how-the-experiments-work).
 
 Two results stand out against expectations: 100 Hz h1's [threshold](README.md#threshold) is 25%
-where the paper's model has about 45% ([A07](A07-variational-evidence.md),
-[A08](A08-ten-seeds.md)), and the octave stays one source up to 240 ms
+where the paper's model has about 45% ([A07](mistuned-harmonic.md#a07),
+[A08](mistuned-harmonic.md#a08)), and the octave stays one source up to 240 ms
 ([B02](B02-two-notes-variational.md)). Does inferring each Gaussian
 process's sigma and lengthscale, as the paper does, change either?
 
@@ -76,7 +76,7 @@ at 20 kHz at one fixed gain, so loudness differences are the model's level
 differences. On the project website each link has a player.
 
 The stimuli are this page's two cases, at the points
-[A07](A07-variational-evidence.md#listen) and [B04](B04-two-notes-seeds.md#listen)
+[A07](mistuned-harmonic.md#the-gap-at-1001-a07) (fits at 30% only) and [B04](B04-two-notes-seeds.md#listen)
 show with fixed kernels, so each pair of pages can be compared on the same
 sounds: 100 Hz with harmonic 1 mistuned by 0, 20 and 30% of f0, and the
 octave with the upper note 0 and 240 ms late. Every source here also infers
