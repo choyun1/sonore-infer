@@ -193,7 +193,7 @@ fit; the ELBO is reported as a check. The model is B01's (same diagram).
   B03 tests that.
 
 **Fits run to convergence (2026-10-15).** The fits above stop after 300
-Adam steps. In [C02](C02-aba-streaming.md) that left an ABA fit far from its
+Adam steps. In [C02](scene-grammar.md#c02) that left an ABA fit far from its
 mode, so all 27 stimuli were rerun with each fit continuing until its log
 joint rose by less than 0.5 over 1000 steps (at most 15000), seed 0
 (`data/B02/converged/`, summary in `data/B02/converged/summary.txt`;

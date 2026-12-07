@@ -404,7 +404,7 @@ variational fit +59). The importance samples stay small (mostly 1 to 8
 effective samples of 128).
 
 **Fits run to convergence (2026-10-15).** The fits above stop after 300
-Adam steps. In [C02](C02-aba-streaming.md) that left an ABA fit far from its
+Adam steps. In [C02](scene-grammar.md#c02) that left an ABA fit far from its
 mode, so the same conditions were rerun with each fit continuing until its
 log joint rose by less than 0.5 over 1000 steps (at most 15000), seed 0, on
 a 0–30% grid in steps of 5 (`data/A07/converged/`, `tools/run_seeds.py

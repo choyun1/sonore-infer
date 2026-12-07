@@ -329,7 +329,7 @@ Odds here are [log odds](README.md#log-odds) of two streams over one.
   shorter than the kernel's lengthscale can fail badly when the past is
   weakly observed (`tests/test_online.py`).
 - Milestone (c)'s ABA map was first run with 300 steps too. The map now
-  on [C02](C02-aba-streaming.md) runs the one-stream fits to convergence;
+  on [C02](scene-grammar.md#c02) runs the one-stream fits to convergence;
   C02's "Fit steps" section gives the 300-step values (at 6 semitones and
   100 ms, +48 with 300 steps against +97 converged).
 - As [reference test 3](README.md#reference-tests) this is a **pass**:

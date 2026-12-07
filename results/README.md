@@ -7,7 +7,8 @@
 Each experiment has an ID. The experiments on one phenomenon are being
 gathered onto one page for that phenomenon, each experiment a section with
 its ID as anchor; so far [Mistuned harmonic](mistuned-harmonic.md) (A01 to
-A08 and T01) and [Two notes](two-notes.md) (B01 to B04 and C01). The old page of a gathered experiment stays as a short page
+A08 and T01), [Two notes](two-notes.md) (B01 to B04 and C01) and
+[Scene grammar](scene-grammar.md) (C02 and C03). The old page of a gathered experiment stays as a short page
 that links to its section. The other experiments still have a page each.
 For each experiment the page states what it asks, which part of Cusimano, Hewitt & McDermott (2024),
 *Listening with generative models* (Cognition 253, 105874, CC BY 4.0), it is
@@ -205,7 +206,9 @@ What every experiment here shares unless its page says otherwise:
   paper's full grammar (several events per source, inferred
   Gaussian-process hyperparameters) and is rerun on A and B, then on the
   paper's further experiments, starting with ABA streaming. C01 (inferred
-  Gaussian-process settings) is on the [Two notes](two-notes.md#c01) page.
+  Gaussian-process settings) is on the [Two notes](two-notes.md#c01) page;
+  C02 (ABA streaming) and C03 (search over structures) are on one page,
+  [Scene grammar](scene-grammar.md).
 - **O, online inference.** The same scene model, with the evidence
   accumulated window by window as the sound arrives, as a listener hears
   it. O01 checks it against batch fits on the buildup of streaming
@@ -239,7 +242,7 @@ model when the tests become recipes (design model-library K3).
 | # | Result | Pass rule (in short) | Today |
 | --- | --- | --- | --- |
 | 1 | Mistuned harmonic, 9 conditions ([A08](mistuned-harmonic.md#a08)) | Thresholds in listeners' rank order (Spearman), and 100 Hz harmonic 1 within 2x of listeners' 1–5% | **Miss** (100 Hz harmonic 1 at 25%) |
-| 2 | ABA streaming ([C02](C02-aba-streaming.md)) | One stream at 1 semitone, two from 6 up | Pass |
+| 2 | ABA streaming ([C02](scene-grammar.md#c02)) | One stream at 1 semitone, two from 6 up | Pass |
 | 3 | Buildup of streaming ([O01](O01-online-buildup.md)) | Log odds rise over the first seconds at 4 and 8 semitones | Pass |
 | 4 | Reset after silence ([O03](O03-order-effects.md)) | After 1 s of silence, the log odds start again from where a fresh sequence starts | **Miss** for the model; pass only with E12's reset rule (an option) |
 | 5 | ABA at 0 semitones stays one stream (no page yet) | Log odds negative after 60 triplets (about 19 s) | **Projected miss** (an estimate from the timing prior alone) |
@@ -265,8 +268,8 @@ model when the tests become recipes (design model-library K3).
 | [B03](two-notes.md#b03) | Octave with likelihood SD 5 dB | none | done | Still one source up to 240 ms; odds rise faster |
 | [B04](two-notes.md#b04) | B02 over seeds (5 on close cases, then 10 on all) | none | done | Every sign unchanged; seed SD 1–5 |
 | [C01](two-notes.md#c01) | GP sigma and lengthscale inferred (100/1 and octave) | Fig. 7D, Table A.2 | done | 100/1 still 25%; octave still one source |
-| [C02](C02-aba-streaming.md) | ABA sequences, one stream or two (30 stimuli) | Fig. 8D, App. C.10 | map done; seeds 0–4 on the 2 cells under 10 | One stream at 1 semitone, two from 3 up (paper: from about 6) |
-| [C03](C03-search.md) | Search over structures from detected events | App. B.2 | first pass on 4 (b) and 3 ABA stimuli; five f0 starts added | Same structure as enumeration on 7 of 7 stimuli with five f0 starts; with one start, the just fifth at 0 ms came out as a note and a whistle |
+| [C02](scene-grammar.md#c02) | ABA sequences, one stream or two (30 stimuli) | Fig. 8D, App. C.10 | map done; seeds 0–4 on the 2 cells under 10 | One stream at 1 semitone, two from 3 up (paper: from about 6) |
+| [C03](scene-grammar.md#c03) | Search over structures from detected events | App. B.2 | first pass on 4 (b) and 3 ABA stimuli; five f0 starts added | Same structure as enumeration on 7 of 7 stimuli with five f0 starts; with one start, the just fifth at 0 ms came out as a note and a whistle |
 | [N01](N01-starling-time-shift.md) | Starlings' ABA stimuli (Itatani & Klump 2014), human front end, A at 0.5, 1 and 2 kHz | none (Itatani & Klump 2014, Fig. 1B) | first pass, seed 0; a baseline, not a prediction | One stream at 0 semitones, two at 6 and 12 at every A (margins 23 or more), as expected; the log odds do not rise consistently from 6 to 12 as the birds' thresholds do |
 | [N03](N03-starling-task.md) | Starlings' time-shift task (Itatani & Klump 2014): a regular background, then a delayed B tone, scored online by the rhythm prior | none (Itatani & Klump 2014, Fig. 1B) | first pass, online check on 6 stimuli | With 7 s of history, the model's delay threshold at 6 semitones is about 46 ms against the birds' 14 ms (a miss); the online fits match the closed form |
 | [O01](O01-online-buildup.md) | Buildup of streaming, batch and online | Fig. 8F, App. C.11 | first pass, sweeps | Converged batch odds rise with triplets; online with per-window convergence reproduces them in one pass; the lag, not the window, sets the slope |
@@ -366,11 +369,11 @@ or changes how the model compares with listeners.
 | Threshold rule (Eqn 2) | Eqn 2 as printed; BASS's analysis code uses another rule ([A06](mistuned-harmonic.md#a06)) | both reported | **differs by method**; both kept on every page |
 | Evidence method | variational, 250 steps per hypothesis then full fits for the top 5 | Laplace and variational importance ([A07](mistuned-harmonic.md#a07)) | **differs by method**; A07 found the same thresholds by both |
 | Gaussian-process sigma and lengthscale inferred (Table A.2) | inferred per sound | inferred in C01 and C02, fixed at Table A.2's medians elsewhere | **matches where inferred**; Table A.2's quartiles imply an f0 lengthscale bound of 0.01 s, not the 0.1 s printed ([C01](two-notes.md#c01)) |
-| ABA streaming, sign at 1 and 6–12 semitones (Fig. 8D) | one stream at 1, two from about 6 | the same ([C02](C02-aba-streaming.md)) | **matches** |
+| ABA streaming, sign at 1 and 6–12 semitones (Fig. 8D) | one stream at 1, two from about 6 | the same ([C02](scene-grammar.md#c02)) | **matches** |
 | ABA streaming, 3 semitones | slightly one stream (about −5) | two streams (+8 to +13, seeds 0–4) | **differs, not chased**: listeners are near the two-stream boundary there, so neither sign is evidence |
 | ABA streaming, size of the log odds and its fall with slower rates | changes little across intervals (its color scale stops at ±20) | up to +217, falling with slower rates | **differs, deferred**: matters only once graded listener data are compared |
 | Buildup of streaming (Fig. 8F) | odds rise with triplets | see [O01](O01-online-buildup.md) | see that page |
-| Search over structures (App. B.2) | learned proposals, no per-stimulus results reported | hand-built detector ([C03](C03-search.md)) | **not applicable**: no paper numbers to compare; the test is against our own enumeration |
+| Search over structures (App. B.2) | learned proposals, no per-stimulus results reported | hand-built detector ([C03](scene-grammar.md#c03)) | **not applicable**: no paper numbers to compare; the test is against our own enumeration |
 | Two simultaneous notes (B), source and room (R), order effects (O03) | not in the paper | | **not applicable** |
 
 One check is of our own inference, not of the paper: milestones (a) and (b)
@@ -401,4 +404,4 @@ says where each one is now.
 | `results/two_notes/seeds/` | [B04](two-notes.md#b04) |
 | `source-reverb/results/recovery_summary.txt` | [`data/R01/recovery_summary.txt`](data/R01/recovery_summary.txt) |
 | `source-reverb/results/atypical_rooms_summary.txt` | [`data/R02/atypical_rooms_summary.txt`](data/R02/atypical_rooms_summary.txt) |
-| `results/aba/raw/` | [C02](C02-aba-streaming.md), [`data/C02/`](data/C02/) |
+| `results/aba/raw/` | [C02](scene-grammar.md#c02), [`data/C02/`](data/C02/) |

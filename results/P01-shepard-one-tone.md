@@ -78,7 +78,7 @@ Everything else as the default.
 
 Log posteriors are shifted by the likelihood's normalizing term, 4329.7
 for a 0.225 s tone (64 channels × 21 windows × 3.222), as on
-[C03](C03-search.md); raw outputs in `data/P01/` are not shifted.
+[C03](scene-grammar.md#c03); raw outputs in `data/P01/` are not shifted.
 
 | Tone | Best harmonic reading (start) | Its log posterior | Next octave up, relative | Whistles | Whistles, relative to the best harmonic |
 | --- | --- | --- | --- | --- | --- |

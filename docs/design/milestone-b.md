@@ -69,7 +69,7 @@ What Cho accepted on 2026-10-07. The options and reasons are in §2.
 |---|---|---|
 | B1. Stimuli | Four intervals (tritone with different spectra, tritone, just fifth, octave) at onset asynchronies of 0 to 80 ms, plus four single-note controls | As accepted; the octave extended to 120, 160 and 240 ms on B02 |
 | B2. Hypotheses | Three: one harmonic source, two, and one plus whistles. Cho added the whistles to the recommended two | Whistles lose to two notes at the tritones; at the fifth they are about as good as one source |
-| B3. Starting points | The true parameters plus the known alternatives (100 Hz at the fifth, octave errors) | As accepted; the search over structures later checked them ([C03](../../results/C03-search.md)) |
+| B3. Starting points | The true parameters plus the known alternatives (100 Hz at the fifth, octave errors) | As accepted; the search over structures later checked them ([C03](../../results/scene-grammar.md#c03)) |
 | B4. Scene code | A general scene in the package (`scene.py`); tools only build stimuli and hypotheses | `scene.py`, which reproduced milestone (a) exactly |
 | B5. Success | Log odds and asynchrony thresholds per interval, by both rules from (a); no comparison with listeners | Thresholds 0 ms for the tritones and the fifth; none within 240 ms for the octave |
 | B6. BASS on the same stimuli | Not in this milestone | Not run |

@@ -34,7 +34,7 @@ tones with 5 ms raised-cosine ramps, a tone slot every 80 ms (A B A
 silence), 65 dB with no level rove (the birds' ±3 dB rove is left out),
 B 0, 6 or 12 semitones above A. A at 0.5, 1 and 2 kHz, so every tone stays
 below 5 kHz, where the starling audiogram is still well below 65 dB
-(decision N4). Otherwise as [C02](C02-aba-streaming.md): four triplets in
+(decision N4). Otherwise as [C02](scene-grammar.md#c02): four triplets in
 3.1 s starting 50 ms in, the same two hypotheses (one whistle with all 12
 tones, 652 parameters; one whistle for the A tones and one for the B
 tones, 1280), each started from the stimulus's own tones, trajectories and
@@ -118,7 +118,7 @@ one): −26.2 at 0 semitones (map −24.5), 75.7 at 6 (map 76.0) and 81.4 at 12
 (map 76.2). The one-stream fits stopped after 1166, 6213 and 7496 steps
 (the page's range is 1165 to 8374). The 12-semitone value is 5.2 higher,
 within the spread of these variational estimates between runs on
-different machines seen on [C02](C02-aba-streaming.md#listen) and
+different machines seen on [C02](scene-grammar.md#listen) and
 [B04](two-notes.md#listen); every sign is the same. All numbers
 are in the manifests in [`sounds/N01/`](sounds/N01/).
 

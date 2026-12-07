@@ -28,7 +28,7 @@ the listener expects scenes to contain). Can the same model, given another
 species' hearing, reproduce that species' behavior in a scene-analysis
 task? The first case is the European starling hearing ABA sequences,
 where the project already has the human version
-([C02](../../results/C02-aba-streaming.md)) and the birds have
+([C02](../../results/scene-grammar.md#c02)) and the birds have
 behavioral data.
 
 **What was decided.** Broaden the project's aim to auditory perception
