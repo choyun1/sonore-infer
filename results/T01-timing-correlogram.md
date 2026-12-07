@@ -174,8 +174,56 @@ printed (`--report-fits`). Outputs in [`data/T01/dip-check/`](data/T01/dip-check
   difference in width terms), and the width term comes from the Laplace
   Hessian alone. Where that Hessian is floored (29 of 80 held-out rows),
   importance sampling disagrees with it. So the 1–4% thresholds are only as
-  accurate as the Laplace width term, which has not been checked against an
-  estimate that does not use the Hessian.
+  accurate as the Laplace width term, checked next.
+
+### Check of the Laplace width term (2026-12-06)
+
+The variational evidence (as in [A07](A07-variational-evidence.md)): a
+Gaussian fitted to each hypothesis's posterior by maximizing the ELBO
+(500 Adam steps, 10 draws a step), then importance sampling from that
+Gaussian (256 draws, "VI-IS"). Its width is fitted to the posterior, not
+read off the Laplace Hessian, so it checks the Laplace width term. Run on 4
+condition and term pairs at 0, 1 and 3%, on main at `8bb44fb`, with the
+same fits as above. Outputs in [`data/T01/variational/`](data/T01/variational).
+
+Log odds of two sources over one (negative: one source preferred):
+
+| Condition, term | Estimate | 0% | 1% | 3% |
+| --- | --- | --- | --- | --- |
+| 100 Hz h1, rectified | Laplace | −8.3 | −45.1* | −28.5* |
+| | VI-IS | −10.9 | −32.5 | −37.6 |
+| | ELBO | −12.6 | −22.7 | −35.9 |
+| 200 Hz h2, rectified | Laplace | +2.5* | −19.8 | +47.9* |
+| | VI-IS | −6.6 | −17.4 | +26.5 |
+| | ELBO | −11.8 | −19.0 | +24.6 |
+| 200 Hz h2, linear | Laplace | −4.7 | −20.2 | +18.2 |
+| | VI-IS | −10.0 | −17.8 | +18.6 |
+| | ELBO | −12.4 | −19.3 | +17.5 |
+| 400 Hz h3, linear | Laplace | −4.1 | −38.9 | +79.9 |
+| | VI-IS | −8.5 | −24.8 | +72.6 |
+| | ELBO | −10.2 | −26.8 | +64.7 |
+
+\* floored Hessian eigenvalue in the Laplace estimate.
+
+- **Every sign is the same** under Laplace and VI-IS, except the in-tune
+  row at 200 Hz harmonic 2, rectified, whose Laplace estimate is floored:
+  +2.5 (two sources) becomes −6.6 (one source). So none of the 4 in-tune
+  rows checked prefers two sources under VI-IS, and at 1 and 3% every sign is
+  Laplace's, so where each condition's log odds turns positive does not
+  move.
+- **Where the Hessian is not floored, the two differ by 0.4 to 7.3**,
+  except 400 Hz harmonic 3 at 1% (Laplace −38.9, VI-IS −24.8). **Where it
+  is floored, they differ by 9.1 to 21.4** (100/1 at 1%: −45.1 against
+  −32.5; 200/2 rectified at 3%: +47.9 against +26.5), in both directions.
+- **The dip from 0 to 1% is real but smaller**: VI-IS falls from 0 to 1%
+  in every condition (by 7.8 to 21.6), so a 1% mistuning makes the model
+  prefer one source more strongly than no mistuning; Laplace overstates
+  the fall by 7.7 to 18.5.
+- The two-source VI-IS rests on few effective samples (1 to 15 of 256);
+  the ELBO, a lower bound that does not use them, gives the same signs.
+- **Rule for later runs:** Laplace is kept as the estimate; a row whose
+  Laplace estimate has a floored Hessian eigenvalue is rerun with the
+  variational evidence, which replaces it.
 
 ## Plots
 
@@ -321,7 +369,8 @@ Raw outputs: [`data/T01/baseline/`](data/T01/baseline) (step 2),
 [`data/T01/sweep/`](data/T01/sweep) (step 3) and
 [`data/T01/heldout/`](data/T01/heldout) (step 4) and
 [`data/T01/in-tune/`](data/T01/in-tune) (the 0% control) and
-[`data/T01/dip-check/`](data/T01/dip-check) (the check of the dip), transcribed from the PC's
+[`data/T01/dip-check/`](data/T01/dip-check) (the check of the dip) and
+[`data/T01/variational/`](data/T01/variational) (the variational check), transcribed from the PC's
 outputs, one file per condition and term with the mistunings merged.
 
 ## Open
@@ -334,9 +383,7 @@ outputs, one file per condition and term with the mistunings merged.
   the rectified term (22 of 40 rows) than the linear (7 of 40). Variational
   evidence was not run (too slow here).
 - One seed, a coarse grid, and listener values read off a figure.
-- The thresholds rest on the Laplace width term (Check of the dip, above).
-  An evidence estimate that does not use the Hessian (variational, as in
-  [A07](A07-variational-evidence.md), at reduced cost) on a few conditions
-  would check it.
+- The variational check covered 4 of the 17 condition and term pairs at
+  0, 1 and 3%. The other floored rows (29 of 80 held out) were not rerun.
 - Not yet run: P06's minor-third complex and P05's single Shepard tone as
   a no-harm check (§5 step 4; T6 needs a sine start phase in the renderer).
