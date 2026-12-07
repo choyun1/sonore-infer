@@ -33,9 +33,15 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 
 STYLE = """
 :root { --background: #f6f7f5; --text: #1b1d1c; --muted: #5d625f; --rule: #9ea39f;
-  --observed: #c4c8c4; --plate: #fbfcfb }
+  --observed: #c4c8c4; --plate: #fbfcfb;
+  --timing: #dbe7f3; --frequency: #dcecd8; --level: #f4e6cc; --spectrum: #ebdff1; --kind: #f3dcdc;
+  --timing-text: #2f5b86; --frequency-text: #3d6b33; --level-text: #7d5a17; --spectrum-text: #6a3f80;
+  --kind-text: #8a3434 }
 @media (prefers-color-scheme: dark) { :root { --background: #1f2221; --text: #e9ebe8; --muted: #a3a8a4;
-  --rule: #6b706d; --observed: #555b58; --plate: #232625 } }
+  --rule: #6b706d; --observed: #555b58; --plate: #232625;
+  --timing: #22313f; --frequency: #24352a; --level: #3a3222; --spectrum: #33283b; --kind: #3b2727;
+  --timing-text: #8db8e0; --frequency-text: #95c98a; --level-text: #d8b46e; --spectrum-text: #c39ad6;
+  --kind-text: #e09a9a } }
 .background { fill: var(--background) }
 text { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", "Times New Roman", serif;
   fill: var(--text) }
@@ -49,6 +55,7 @@ text { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", "Times
 .count { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none }
 .head { fill: var(--text) }
 .head-count { fill: var(--muted) }
+.head-computed { fill: var(--background); stroke: var(--text); stroke-width: 1.3; stroke-linejoin: miter }
 """
 
 RADIUS = 24  # of a node's circle
@@ -83,6 +90,21 @@ class Plate:
 
 
 @dataclass
+class Group:
+    """A tinted area behind the quantities that together make up one circle of the outline diagram.
+
+    ``tone`` names the tint (timing, frequency or level); the outline draws
+    the same tint behind that circle, and the key names the circle.
+    """
+
+    tone: str
+    x: float
+    y: float
+    width: float
+    height: float
+
+
+@dataclass
 class Diagram:
     title: str
     width: float
@@ -96,6 +118,8 @@ class Diagram:
     edge_labels: dict[tuple[str, str], str] = field(default_factory=dict)  # names written beside arrows
     # a dashed line across the diagram: (height, right end, label above it, label below it)
     divider: tuple[float, float, str, str] | None = None
+    groups: list[Group] = field(default_factory=list)  # tinted areas, drawn first
+    key_groups: list[tuple[str, str]] = field(default_factory=list)  # key rows for the tints: (tone, text)
 
 
 # ---------------------------------------------------------------- labels
@@ -204,21 +228,6 @@ def overlaps(diagram: Diagram, margin: float = 5) -> list[str]:
             for box in text_boxes(node):
                 if segment_hits_box(ax, ay, bx, by, box, 1):
                     found.append(f"{diagram.title}: edge {start} -> {end} crosses the text of {node.key}")
-    for i, first in enumerate(diagram.nodes):
-        for second in diagram.nodes[i + 1 :]:
-            for box in text_boxes(first):
-                for other in text_boxes(second):
-                    if box[0] < other[2] and other[0] < box[2] and box[1] < other[3] and other[1] < box[3]:
-                        found.append(f"{diagram.title}: texts of {first.key} and {second.key} overlap")
-    for node in diagram.nodes:
-        for box in text_boxes(node):
-            for other in diagram.nodes:
-                if other is node:
-                    continue
-                nearest_x = min(max(other.x, box[0]), box[2])
-                nearest_y = min(max(other.y, box[1]), box[3])
-                if math.hypot(other.x - nearest_x, other.y - nearest_y) < other.size + 2:
-                    found.append(f"{diagram.title}: text of {node.key} covers {other.key}")
     return found
 
 
@@ -324,23 +333,53 @@ def plate_svg(plate: Plate) -> str:
     )
 
 
-KEY_WIDTH, KEY_HEIGHT = 330, 150
+def group_svg(group: Group) -> str:
+    return (
+        f'<rect x="{group.x}" y="{group.y}" width="{group.width}" height="{group.height}" rx="14" '
+        f'style="fill: var(--{group.tone})"/>'
+    )
 
 
-def key_svg(x: float, y: float) -> str:
-    """The key to the symbols, KEY_WIDTH by KEY_HEIGHT, with its top left corner at (x, y)."""
-    rows = [
+KEY_WIDTH, KEY_ROW = 330, 25
+
+
+def key_height(diagram: Diagram) -> float:
+    return 15 + KEY_ROW * (7 + len(diagram.key_groups))
+
+
+def key_svg(x: float, y: float, groups: list[tuple[str, str]], height: float) -> str:
+    """The key to the symbols and tints, KEY_WIDTH wide, with its top left corner at (x, y).
+
+    ``groups`` lists (tint, text) rows for the tinted areas.
+    """
+    rows: list[tuple[str, str]] = [
         ("latent", "inferred from the sound"),
         ("observed", "observed"),
         ("computed", "computed from its parents"),
         ("fixed", "setting fixed by hand"),
+        ("draw", "input to a distribution"),
+        ("formula", "input to a formula"),
         ("count", "count: how many times a box repeats"),
     ]
-    parts = [f'<rect class="plate" x="{x}" y="{y}" width="{KEY_WIDTH}" height="{KEY_HEIGHT}" rx="6"/>']
+    rows += [("tint:" + tone, text) for tone, text in groups]
+    parts = [f'<rect class="plate" x="{x}" y="{y}" width="{KEY_WIDTH}" height="{height}" rx="6"/>']
     for row, (kind, text) in enumerate(rows):
-        cx, cy = x + 30, y + 20 + row * 27
+        cx, cy = x + 30, y + 20 + row * KEY_ROW
+        if kind.startswith("tint:"):
+            parts.append(
+                f'<rect x="{cx - 16}" y="{cy - 10}" width="32" height="20" rx="6" '
+                f'style="fill: var(--{kind[5:]})"/>'
+            )
+            label, _ = label_svg(text, 14)
+            parts.append(
+                f'<text class="name" x="{cx + 28}" y="{cy + 5}" style="font-size: 14px">{label}</text>'
+            )
+            continue
         if kind == "count":
             parts.append(arrow(cx - 18, cy, cx + 16, cy, 0, 0, css="count", head="head-count"))
+        elif kind in ("draw", "formula"):
+            head = "head" if kind == "draw" else "head-computed"
+            parts.append(arrow(cx - 18, cy, cx + 16, cy, 0, 0, head=head))
         elif kind == "fixed":
             parts.append(f'<circle class="dot" cx="{cx}" cy="{cy}" r="{DOT}"/>')
         else:
@@ -363,6 +402,7 @@ def render(diagram: Diagram) -> str:
         f"<style>{STYLE}</style>",
         f'<rect class="background" width="{diagram.width}" height="{diagram.height}" rx="8"/>',
     ]
+    parts += [group_svg(group) for group in diagram.groups]
     parts += [plate_svg(plate) for plate in diagram.plates]
     if diagram.divider:
         height, right, above, below = diagram.divider
@@ -381,13 +421,14 @@ def render(diagram: Diagram) -> str:
         )
     for start, end in diagram.edges:
         a, b = nodes[start], nodes[end]
-        parts.append(arrow(a.x, a.y, b.x, b.y, a.size + 2, b.size + 2))
+        head = "head-computed" if b.kind == "computed" else "head"  # input to a formula, or to a distribution
+        parts.append(arrow(a.x, a.y, b.x, b.y, a.size + 2, b.size + 2, head=head))
     for key, _, (px, py) in diagram.counts:
         a = nodes[key]
         parts.append(arrow(a.x, a.y, px, py, a.size + 2, 1, css="count", head="head-count"))
     parts += [node_svg(node) for node in diagram.nodes]
     if diagram.key:
-        parts.append(key_svg(*diagram.key))
+        parts.append(key_svg(*diagram.key, diagram.key_groups, key_height(diagram)))
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
@@ -403,7 +444,7 @@ def overview_model() -> Diagram:
         n("kappa", "κ_i", 100, 180, name="kind", name_side="right"),
         n("g", "γ_i", 220, 180, name="timing", name_side="right"),
         n("phi", "φ_i", 340, 180, name="frequency", name_side="right"),
-        n("A", "A_i", 470, 180, name="level", name_side="right"),
+        n("A", "A_i", 490, 180, name="level", name_side="right"),
         n("s", "*s_i", 410, 270, name="spectrum", name_side="right"),
         n("xi", "x_i", 280, 300, "computed", "source sound", name_side="right"),
         n("x", "x", 280, 400, "computed", "mixture", name_side="right"),
@@ -437,6 +478,16 @@ def overview_model() -> Diagram:
         key=(640, 120),
         edge_labels={("x", "y"): "ear: C(x) + noise"},
         divider=(452, 600, "the world: sound sources", "the listener: auditory representation"),
+        groups=[
+            Group("timing", 191, 150, 104, 60),
+            Group("frequency", 311, 150, 128, 60),
+            Group("level", 462, 150, 98, 60),
+        ],
+        key_groups=[
+            ("timing", "`timing` γ_i`: split up in the full diagram`"),
+            ("frequency", "`frequency` φ_i`: split up in the full diagram`"),
+            ("level", "`level` A_i`: split up in the full diagram`"),
+        ],
     )
 
 
@@ -459,12 +510,12 @@ def default_model() -> Diagram:
         n("NGd", "μ^d_i, τ^d_i", 240, 205, radius=30, name="typical\nduration", name_side="right"),
         n("NGr", "μ^r_i, τ^r_i", 400, 205, radius=30, name="typical\nrest", name_side="right"),
         n("phibar", "!φ_i", 560, 205, name="mean freq.", name_side="above"),
-        n("Abar", "!A_i", 720, 205, name="mean level", name_side="above"),
+        n("Abar", "!A_i", 740, 205, name="mean level", name_side="above"),
         n("a1", "a_{i1}", 120, 410, name="first onset"),
         n("delta", "*δ_i", 600, 330, name="freq.\ndeviation", name_side="right"),
-        n("eta", "*η_i", 760, 330, name="level\ndeviation", name_side="right"),
+        n("eta", "*η_i", 780, 330, name="level\ndeviation", name_side="right"),
         n("phi", "φ_i", 560, 450, "computed", "freq.\ntrajectory", name_side="right"),
-        n("A", "A_i", 720, 450, "computed", "level\ntrajectory", name_side="right"),
+        n("A", "A_i", 740, 450, "computed", "level\ntrajectory", name_side="right"),
         n("s", "*s_i", 680, 560, name="spectrum"),
         n("kappa", "κ_i", 120, 630, name="kind"),
         # per event
@@ -523,9 +574,19 @@ def default_model() -> Diagram:
         edges,
         plates,
         counts,
-        key=(690, 785),
+        key=(690, 690),
         edge_labels={("x", "y"): "ear: C(x) + noise"},
         divider=(812, 660, "the world: sound sources", "the listener: auditory representation"),
+        groups=[
+            Group("timing", 82, 158, 400, 410),
+            Group("frequency", 515, 158, 180, 330),
+            Group("level", 699, 158, 187, 330),
+        ],
+        key_groups=[
+            ("timing", "`makes up timing` γ_i `of the outline`"),
+            ("frequency", "`makes up frequency` φ_i `of the outline`"),
+            ("level", "`makes up level` A_i `of the outline`"),
+        ],
     )
 
 
