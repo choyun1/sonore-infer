@@ -35,12 +35,11 @@ import sparse_options
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import Cochleagram, FFTCochleagram
-from sonore_infer.correlogram import Correlogram, WithCorrelogram
+from sonore_infer.correlogram import WithCorrelogram
 from sonore_infer.erb import erb_to_freq
 from sonore_infer.fit import fit as fit_params
-from sonore_infer.hearing import dominance_sigma
-from sonore_infer.scene import Harmonic, Scene, SceneTiming, Whistle, evaluate
+from sonore_infer.model import Model
+from sonore_infer.scene import Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import mistuned_harmonic as mh
 
 TIMING = SceneTiming(fs=mh.FS, total_duration=mh.DURATION + 2 * mh.PADDING, ramp=mh.RAMP)
@@ -162,30 +161,24 @@ def main():
         "--sigma-r", type=float, default=1.0, help="SD of the correlogram term (design timing-likelihood T5)"
     )
     args = parser.parse_args()
-    provenance.record_run()
-    dtype = torch.float64
-    level_cochleagram = (FFTCochleagram if args.cochleagram == "fft" else Cochleagram)(
-        threshold_floor=args.threshold_floor
-    )
-    sigma_db = dominance_sigma(level_cochleagram.cfs) if args.dominance else 10.0
     if args.correlogram != "none" and (args.sparse_spectrum or args.dominance):
         parser.error("--correlogram is not combined with --sparse-spectrum or --dominance")
-    if args.correlogram == "none":
-        cochleagram, timing_term = level_cochleagram, None
-    else:
-        timing_term = Correlogram(
-            Cochleagram(threshold_floor=args.threshold_floor),
-            measure="yin" if args.correlogram == "yin" else "autocorrelation",
-            rectify=args.correlogram != "linear",
+    model = (
+        Model.default()
+        .changed(
+            ear=dict(filters=args.cochleagram, threshold_floor=args.threshold_floor),
+            noise=dict(dominance=args.dominance, correlogram=args.correlogram, sigma_r=args.sigma_r),
+            sources=dict(infer_kernel=args.infer_kernel),
         )
-        cochleagram = WithCorrelogram(level_cochleagram, timing_term, sigma_r=args.sigma_r)
-    harmonic = Harmonic(
-        "h0",
-        len(mh.harmonic_numbers(args.f0)),
-        infer_kernel=args.infer_kernel,
-        **sparse_options.harmonic_options(args),
+        .changed(**sparse_options.model_options(args))
     )
-    whistle = Whistle("w0", infer_kernel=args.infer_kernel, **sparse_options.whistle_options(args))
+    provenance.record_run(model=model)
+    dtype = torch.float64
+    cochleagram = model.observation()
+    timing_term = cochleagram.correlogram if isinstance(cochleagram, WithCorrelogram) else None
+    level_cochleagram = cochleagram.cochleagram if isinstance(cochleagram, WithCorrelogram) else cochleagram
+    harmonic = model.harmonic_source("h0", len(mh.harmonic_numbers(args.f0)))
+    whistle = model.whistle_source("w0")
     one = Scene((harmonic,), TIMING)
     two = Scene((harmonic, whistle), TIMING)
     timing = dict(onset=mh.PADDING, duration=mh.DURATION, dtype=dtype)
@@ -228,7 +221,7 @@ def main():
         sound = mh.mistuned_harmonic_stimulus(args.f0, args.harmonic, percent)
         waveform = torch.tensor(sound.data[:, 0], dtype=dtype)
         observed = cochleagram(waveform)
-        sigma = cochleagram.sigma(observed, waveform.shape[-1]) if timing_term else sigma_db
+        sigma = model.likelihood_sd(cochleagram, observed, waveform.shape[-1])
         base = harmonic.initial(TIMING, f0=args.f0, level_db=mh.COMPONENT_LEVEL_DB, **timing)
         mistuned_freq = args.harmonic * args.f0 + args.f0 * percent / 100
         inits = []

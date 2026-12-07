@@ -25,8 +25,9 @@ import time
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import Cochleagram, gaussian_log_likelihood
+from sonore_infer.cochleagram import gaussian_log_likelihood
 from sonore_infer.fit import fit
+from sonore_infer.model import Model
 from sonore_infer.sources import harmonic_tone, whistle
 from sonore_infer.stimuli import mistuned_harmonic as mh
 
@@ -55,9 +56,10 @@ def main():
     parser.add_argument("--steps", type=int, default=300)
     parser.add_argument("--percents", type=float, nargs="+", default=list(mh.MISTUNING_PERCENTS))
     args = parser.parse_args()
-    provenance.record_run()
+    model = Model.default().changed(ear=dict(filters="gammatone"))
+    provenance.record_run(model=model)
     dtype = torch.float32
-    cochleagram = Cochleagram()
+    cochleagram = model.observation()
     n_harmonics = len(mh.harmonic_numbers(args.f0))
     log_f0 = torch.tensor(math.log(args.f0), dtype=dtype)
     print(f"f0 {args.f0:g} Hz, harmonic {args.harmonic} mistuned, {args.steps} Adam steps per fit, {dtype}")

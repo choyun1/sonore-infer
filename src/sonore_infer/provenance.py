@@ -34,6 +34,7 @@ import sys
 import time
 from importlib import metadata
 from pathlib import Path
+from typing import Any
 
 RUN_PREFIX = "# run: "
 END_PREFIX = "# end: "
@@ -77,9 +78,9 @@ def _version(name: str) -> str | None:
         return None
 
 
-def run_record(argv: list[str] | None = None) -> dict:
+def run_record(argv: list[str] | None = None, model: Any = None) -> dict:
     """Everything :func:`record_run` prints on its ``# run:`` line, for the command ``argv``
-    (default ``sys.argv``)."""
+    (default ``sys.argv``) and, if given, ``model`` (a :class:`~sonore_infer.model.Model`)."""
     import torch
 
     package = Path(__file__).resolve().parent
@@ -89,7 +90,7 @@ def run_record(argv: list[str] | None = None) -> dict:
     command = list(sys.argv if argv is None else argv)
     if command:
         command[0] = Path(command[0]).name
-    return {
+    record = {
         "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "command": command,
         "commit": _git(["rev-parse", "HEAD"], package),
@@ -103,6 +104,9 @@ def run_record(argv: list[str] | None = None) -> dict:
         "torch_threads": torch.get_num_threads(),
         "environment": {name: os.environ.get(name) for name in THREAD_VARIABLES},
     }
+    if model is not None:
+        record["model"] = model.as_dict()
+    return record
 
 
 def run_line(record: dict) -> str:
@@ -116,7 +120,7 @@ def end_line(start: float) -> str:
     return END_PREFIX + json.dumps({"finished": finished, "seconds": round(time.time() - start, 1)})
 
 
-def record_run(argv: list[str] | None = None) -> dict:
+def record_run(argv: list[str] | None = None, model: Any = None) -> dict:
     """Print the ``# run:`` line to standard output now, and the ``# end:`` line when the process
     exits; return the record.
 
@@ -124,7 +128,7 @@ def record_run(argv: list[str] | None = None) -> dict:
     anything. A tool that writes its results to files of its own instead
     writes :func:`run_line` and :func:`end_line` into each.
     """
-    record = run_record(argv)
+    record = run_record(argv, model)
     start = time.time()
     print(run_line(record), flush=True)
 

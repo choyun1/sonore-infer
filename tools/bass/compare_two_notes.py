@@ -39,9 +39,8 @@ import sparse_options
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import FFTCochleagram
-from sonore_infer.hearing import dominance_sigma
-from sonore_infer.scene import Harmonic, Scene, SceneTiming, Whistle, evaluate
+from sonore_infer.model import Model
+from sonore_infer.scene import Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import two_notes as tn
 
 TIMING = SceneTiming(fs=tn.FS, total_duration=tn.DURATION + 2 * tn.PADDING, ramp=tn.RAMP)
@@ -84,19 +83,17 @@ def harmonic_start(source, f0, onset, duration, levels):
     )
 
 
-def hypotheses(condition, infer_kernel=False, harmonic_options=None, whistle_options=None):
-    """(label, scene, starts) for every hypothesis fitted to this stimulus; with
-    ``infer_kernel``, the sources infer their GPs' sigma and lengthscale; the
-    options are passed to every harmonic source and whistle."""
-    harmonic_options = harmonic_options or {}
-    whistle_options = whistle_options or {}
+def hypotheses(condition, model=None):
+    """(label, scene, starts) for every hypothesis fitted to this stimulus, with the sources of
+    ``model`` (a ``Model``; default ``Model.default()``)."""
+    model = model or Model.default()
     levels = components(condition)
     note_list = notes(condition)
     lower_f0, _, lower_onset, lower_duration = note_list[0]
     out = []
     one_f0s = sorted({f0 for f0, *_ in note_list} | {100.0}, reverse=True)
     for f0 in one_f0s:
-        source = Harmonic("h0", len(tn.harmonic_numbers(f0)), infer_kernel=infer_kernel, **harmonic_options)
+        source = model.harmonic_source("h0", len(tn.harmonic_numbers(f0)))
         start = harmonic_start(source, f0, lower_onset, lower_duration, levels)
         out.append((f"one@{f0:g}", Scene((source,), TIMING), [start]))
     if len(note_list) == 1:
@@ -106,20 +103,16 @@ def hypotheses(condition, infer_kernel=False, harmonic_options=None, whistle_opt
         split = {
             freq: (half[freq] if round(freq / lower_f0) % 2 == 0 else level) for freq, level in levels.items()
         }
-        lower = Harmonic(
-            "h0", len(tn.harmonic_numbers(lower_f0)), infer_kernel=infer_kernel, **harmonic_options
-        )
-        upper = Harmonic(
-            "h1", len(tn.harmonic_numbers(2 * lower_f0)), infer_kernel=infer_kernel, **harmonic_options
-        )
+        lower = model.harmonic_source("h0", len(tn.harmonic_numbers(lower_f0)))
+        upper = model.harmonic_source("h1", len(tn.harmonic_numbers(2 * lower_f0)))
         start = harmonic_start(lower, lower_f0, lower_onset, lower_duration, split) | harmonic_start(
             upper, 2 * lower_f0, lower_onset, lower_duration, half
         )
         out.append(("two", Scene((lower, upper), TIMING), [start]))
         return out
     upper_f0, falling, upper_onset, upper_duration = note_list[1]
-    lower = Harmonic("h0", len(tn.harmonic_numbers(lower_f0)), infer_kernel=infer_kernel, **harmonic_options)
-    upper = Harmonic("h1", len(tn.harmonic_numbers(upper_f0)), infer_kernel=infer_kernel, **harmonic_options)
+    lower = model.harmonic_source("h0", len(tn.harmonic_numbers(lower_f0)))
+    upper = model.harmonic_source("h1", len(tn.harmonic_numbers(upper_f0)))
     upper_levels = dict(
         zip(
             [round(n * upper_f0, 2) for n in tn.harmonic_numbers(upper_f0)],
@@ -134,10 +127,7 @@ def hypotheses(condition, infer_kernel=False, harmonic_options=None, whistle_opt
     out.append(("two", Scene((lower, upper), TIMING), [start]))
     unshared = tn.unshared_upper_harmonics(condition["interval"])
     if len(unshared):
-        whistles = [
-            Whistle(f"w{index}", infer_kernel=infer_kernel, **whistle_options)
-            for index in range(len(unshared))
-        ]
+        whistles = [model.whistle_source(f"w{index}") for index in range(len(unshared))]
         start = harmonic_start(lower, lower_f0, lower_onset, lower_duration, levels)
         for whistle, number in zip(whistles, unshared, strict=True):
             freq = number * upper_f0
@@ -214,15 +204,24 @@ def main():
         help="likelihood SD per channel by spectral dominance (design relative-pitch-dominance P20)",
     )
     args = parser.parse_args()
-    provenance.record_run()
+    model = (
+        Model.default()
+        .changed(
+            ear=dict(threshold_floor=args.threshold_floor),
+            noise=dict(sigma_db=args.sigma, dominance=args.dominance),
+            sources=dict(infer_kernel=args.infer_kernel),
+        )
+        .changed(**sparse_options.model_options(args))
+    )
+    provenance.record_run(model=model)
     if args.controls is not None:
         conditions = [{"interval": "control", "f0": float(f0)} for f0 in (args.controls or tn.CONTROL_F0S)]
     elif args.interval:
         conditions = [{"interval": args.interval, "asynchrony": a} for a in args.asynchronies]
     else:
         parser.error("give --interval or --controls")
-    cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)
-    sigma = dominance_sigma(cochleagram.cfs, args.sigma) if args.dominance else args.sigma
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
     print(
         f"{args.steps} Adam steps"
         + (f" at most, stopping at a rise under {args.tolerance} over 1000" if args.tolerance else "")
@@ -245,12 +244,7 @@ def main():
             sound = tn.two_notes_stimulus(condition["interval"], condition["asynchrony"])
         observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=DTYPE))
         results = {}
-        for hypothesis, scene, starts in hypotheses(
-            condition,
-            args.infer_kernel,
-            sparse_options.harmonic_options(args),
-            sparse_options.whistle_options(args),
-        ):
+        for hypothesis, scene, starts in hypotheses(condition, model):
             if args.only and hypothesis not in args.only:
                 continue
             begin = time.perf_counter()

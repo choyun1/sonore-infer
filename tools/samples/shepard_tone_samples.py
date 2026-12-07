@@ -38,6 +38,7 @@ sys.path.insert(0, str(TOOLS / "relative_pitch"))
 import one_tone  # noqa: E402
 
 from sonore_infer.cochleagram import FFTCochleagram  # noqa: E402
+from sonore_infer.model import Model  # noqa: E402
 from sonore_infer.scene import FREQUENCY_FLOOR_HZ, evaluate  # noqa: E402
 from sonore_infer.stimuli import shepard as sh  # noqa: E402
 
@@ -82,10 +83,13 @@ def main():
         return
     floor = None if args.paper_floor else FREQUENCY_FLOOR_HZ
     lowest = floor or one_tone.PRIOR_LOW_HZ
+    model = Model.default().changed(
+        sources=dict(frequency_floor_hz=floor), harmonic=dict(sparse_spectrum=args.sparse_spectrum)
+    )
     found = {
         label: (scene, starts)
         for label, scene, starts in one_tone.hypotheses(
-            args.step, per_octave, lowest, 1300.0, 30.0, floor, args.sparse_spectrum, args.mixed, args.chord
+            args.step, per_octave, lowest, 1300.0, 30.0, model, args.mixed, args.chord
         )
         if label in args.only
     }

@@ -43,6 +43,7 @@ import pair  # noqa: E402
 
 from sonore_infer.cochleagram import FFTCochleagram  # noqa: E402
 from sonore_infer.hearing import dominance_sigma  # noqa: E402
+from sonore_infer.model import Model  # noqa: E402
 from sonore_infer.scene import evaluate  # noqa: E402
 from sonore_infer.stimuli import shepard as sh  # noqa: E402
 
@@ -52,8 +53,11 @@ FLOOR_HZ, WHISTLE_FLOOR_DB = 30.0, 30.0
 
 
 def hypotheses(first, second, octave=0):
+    model = Model.default().changed(
+        sources=dict(frequency_floor_hz=FLOOR_HZ), harmonic=dict(sparse_spectrum=True)
+    )
     return pair.hypotheses(
-        first, second, None, True, FLOOR_HZ, WHISTLE_FLOOR_DB, octave=octave, harmonic_only=octave != 0
+        first, second, None, model, WHISTLE_FLOOR_DB, octave=octave, harmonic_only=octave != 0
     )
 
 

@@ -35,9 +35,8 @@ sys.path.insert(0, str(TOOLS / "bass"))
 import scene_mistuned_harmonic as smh  # noqa: E402
 import sparse_options  # noqa: E402
 
-from sonore_infer.cochleagram import FFTCochleagram  # noqa: E402
-from sonore_infer.hearing import dominance_sigma  # noqa: E402
-from sonore_infer.scene import Harmonic, Scene, Whistle, evaluate  # noqa: E402
+from sonore_infer.model import Model  # noqa: E402
+from sonore_infer.scene import Scene, evaluate  # noqa: E402
 from sonore_infer.stimuli import mistuned_harmonic as mh  # noqa: E402
 
 LOW_DB, HIGH_DB = 20.0, 80.0  # the cochleagram's floor, and 20 dB above a 60 dB component
@@ -55,11 +54,16 @@ def main():
     parser.add_argument("--posterior-draws", type=int, default=2)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)
-    sigma = dominance_sigma(cochleagram.cfs) if args.dominance else 10.0
+    model = (
+        Model.default()
+        .changed(ear=dict(threshold_floor=args.threshold_floor), noise=dict(dominance=args.dominance))
+        .changed(**sparse_options.model_options(args))
+    )
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
     listening = Listening(args.out, cochleagram, int(mh.FS), LOW_DB, HIGH_DB)
-    harmonic = Harmonic("h0", len(mh.harmonic_numbers(args.f0)), **sparse_options.harmonic_options(args))
-    whistle = Whistle("w0", **sparse_options.whistle_options(args))
+    harmonic = model.harmonic_source("h0", len(mh.harmonic_numbers(args.f0)))
+    whistle = model.whistle_source("w0")
     hypotheses = {"one": Scene((harmonic,), smh.TIMING), "two": Scene((harmonic, whistle), smh.TIMING)}
     timing = dict(onset=mh.PADDING, duration=mh.DURATION, dtype=DTYPE)
     start = time.perf_counter()

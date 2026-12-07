@@ -50,7 +50,7 @@ import time
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import FFTCochleagram
+from sonore_infer.model import Model
 from sonore_infer.online import Tone, WhistleSpec, leaky_log_odds, run_online
 from sonore_infer.stimuli import reset
 from sonore_infer.stimuli.levels import FS
@@ -130,7 +130,9 @@ def main():
         "--first-duration", type=float, default=None, help="s; shortens the first part, for timing runs"
     )
     args = parser.parse_args()
-    provenance.record_run()
+    # online.py builds its whistles and likelihood with the default model's settings
+    model = Model.default()
+    provenance.record_run(model=model)
     started = time.perf_counter()
     silence = None if args.silence == "none" else float(args.silence)
     if args.study == "bm":
@@ -179,7 +181,7 @@ def main():
         + " fft-bass-gain cochleagram"
     )
     print("window: hypothesis  end  n_free  term  total  structure  floored  log_joint  seconds  steps")
-    cochleagram = FFTCochleagram()
+    cochleagram = model.observation()
     runs = {}
     for name, spec in specs.items():
 

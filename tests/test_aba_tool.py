@@ -6,6 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from sonore_infer.model import Model
+
+INFERRED = Model.default().changed(sources=dict(infer_kernel=True))
 PATH = Path(__file__).parent.parent / "tools" / "grammar" / "compare_aba.py"
 
 
@@ -20,7 +23,8 @@ def compare_aba():
 def starts(compare_aba, **tones):
     interval = tones.pop("interval")
     return {
-        label: (scene, start[0]) for label, scene, start in compare_aba.hypotheses(6, interval, True, **tones)
+        label: (scene, start[0])
+        for label, scene, start in compare_aba.hypotheses(6, interval, INFERRED, **tones)
     }
 
 

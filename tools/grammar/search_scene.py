@@ -19,8 +19,8 @@ import sys
 import torch
 
 from sonore_infer import provenance
-from sonore_infer.cochleagram import FFTCochleagram
 from sonore_infer.erb import erb_to_freq
+from sonore_infer.model import Model
 from sonore_infer.search import build, describe, search
 from sonore_infer.stimuli import bistability as ab
 from sonore_infer.stimuli import two_notes as tn
@@ -70,21 +70,24 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--threads", type=int, default=0, help="torch CPU threads (0: torch's default)")
     args = parser.parse_args()
-    provenance.record_run()
+    model = Model.default().changed(sources=dict(infer_kernel=args.infer_kernel))
+    provenance.record_run(model=model)
     if args.threads:
         torch.set_num_threads(args.threads)
     waveform, ramp = stimulus(args.stimulus)
     generator = torch.Generator().manual_seed(args.seed)
+    cochleagram = model.observation()
     result = search(
         waveform,
-        FFTCochleagram(),
+        cochleagram,
         ramp,
+        sigma=model.likelihood_sd(cochleagram),
         steps=args.steps,
         tolerance=args.tolerance or None,
         keep=args.keep,
         max_cleanup=args.max_cleanup,
         variational_steps=args.variational_steps,
-        infer_kernel=args.infer_kernel,
+        infer_kernel=model.harmonic.infer_kernel,
         f0_scales=tuple(args.f0_scales),
         generator=generator,
         report=lambda message: print(f"status: {message}", file=sys.stderr, flush=True),

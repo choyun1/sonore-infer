@@ -210,7 +210,11 @@ drawn by adding or removing nodes and arrows in that script.
 
 Each option changes one row above, is off by default, and was added by
 this project unless marked. The experiment pages that use one say so in
-their Model section.
+their Model section. In code, each option is a field of
+`sonore_infer.model.Model`, grouped by what it acts on (`model.ear`,
+`model.noise`, `model.harmonic`, `model.whistle`); `Model.default()` has
+every option off, and `tests/test_model.py` checks that every field
+names a row of this table (design model-library K2).
 
 | Option | What changes | §  | Used by |
 |---|---|---|---|
