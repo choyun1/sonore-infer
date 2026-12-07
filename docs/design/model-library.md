@@ -864,3 +864,36 @@ condition has not been run online with this budget, and the cost per
 window grows with the length of the sound (O03 §Cost), so it may take a
 day or more.
 
+## 12. Step 6, third part: P01, P12 and N03, 2026-12-07
+
+The last three reference tests are recipes, so all nine are: reference
+test 7 is B04, tests 1 and 2 are A08 and C02, tests 3 and 5 are O01, test
+4 is O03, and tests 6, 8 and 9 are below.
+
+| Recipe | Code | Stimuli | Jobs |
+|---|---|---|---|
+| P01 | `recipes/shepard_tone.py` (was `tools/relative_pitch/one_tone.py`) | each of the 10 octave-spaced Shepard tones; hypotheses: one harmonic source started at each component up to 1300 Hz, and one whistle per component (decision P4) | 10 |
+| P12 | `recipes/shepard_pair.py` (was `tools/relative_pitch/pair.py`) | the 90 ordered pairs of the 10 tones, harmonic up and down, from the first tone's component between 52 and 104 Hz and an octave either side; each mode scored at seeds 0, 1 and 2 (P27), so a job writes three blocks, one per seed | 270 |
+| N03 | `recipes/time_shift.py` (was `tools/other_species/time_shift_online.py`) | Itatani & Klump's task online: A at 1000 Hz, 0 and 6 st, 22 background triplets and a target whose B is 0, 16 or 36 ms late; one hypothesis per job, as N03 ran | 12 |
+
+All three use `Model.default()`. For P12 that differs from the stored page,
+which used sparse spectra, the threshold of hearing and dominance; for P01
+it differs in the frequency floor (30 Hz rather than 87.5 Hz). N03 used the
+default model already, with E7's online budget, which is the recipe's.
+
+**Check.** The onetone, pair, pair_plain and timeshift jobs of §6 give
+byte-identical output on this branch and on `main`. A `pair.py --seeds 0 1`
+run gives the same rows as on `main`, where it then crashed after the last
+row: since the run record was added (§3 step 2), the end line was given
+the hypothesis loop's start values instead of the start time. That is
+fixed here.
+
+**Quick versions.** P01: tone 1 with readings up to 50 Hz (one harmonic
+reading and the whistles). P12: pair 1 to 6 from the middle reading,
+seeds 0 and 1. N03: two triplets at 6 st, the target 36 ms late, hypothesis
+two, 250 ms windows and 30 steps per window. All stored and verified in CI.
+
+**What is left of step 6.** Running the recipes in full on Cho's PC, and
+an analysis function per recipe that turns the outputs into the page's
+table and the pass or miss of its reference test.
+

@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe: [A08, B04, C02, O01, O03]
+        recipe: [A08, B04, C02, O01, O03, P01, P12, N03]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
