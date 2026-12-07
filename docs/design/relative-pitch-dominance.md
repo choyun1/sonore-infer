@@ -1,5 +1,7 @@
 # Relative pitch: hearing threshold and spectral dominance — design
 
+<!-- nav: Threshold and dominance; group: Relative pitch -->
+
 Status: **accepted by Cho on 2026-10-28** (P19 to P21 as recommended; see §4).
 Follows [P09](../../results/P09-shepard-listener-noise.md), which traced
 the model's too-sharp crossover on Shepard pairs to the lowest

@@ -94,30 +94,107 @@ def title(path: Path) -> str:
     return path.stem
 
 
+# a line <!-- nav: Short name --> or <!-- nav: Short name; group: Group --> in a page
+NAV_COMMENT = re.compile(r"^<!--\s*nav:\s*(.*?)\s*-->\s*$", re.MULTILINE)
+
+# results groups, by the letter of the experiment ID, in menu order
+RESULT_GROUPS = {
+    "A": "Mistuned harmonic",
+    "B": "Two notes",
+    "C": "Scene grammar and ABA",
+    "O": "Online and order effects",
+    "P": "Relative pitch",
+    "R": "Source and room",
+    "T": "Timing in the likelihood",
+    "N": "Other species",
+}
+
+# design groups, in menu order; a document names its group in its nav line
+DESIGN_GROUPS = [
+    "Model and testing",
+    "Reproducing the paper",
+    "Scene grammar",
+    "Online and order effects",
+    "Relative pitch",
+    "Source and room",
+    "Timing in the likelihood",
+    "Other species",
+]
+
+OTHER = "Other"
+
+
+def nav_line(path: Path) -> tuple[str | None, str | None]:
+    """The short name and the group from the page's ``<!-- nav: ... -->`` line, if it has one.
+
+    The line is an HTML comment, so GitHub and the site do not show it."""
+    match = NAV_COMMENT.search(path.read_text(encoding="utf-8"))
+    if not match:
+        return None, None
+    name, _, rest = match.group(1).partition(";")
+    group = rest.split(":", 1)[1].strip() if rest.strip().startswith("group:") else None
+    return name.strip() or None, group
+
+
+def menu_title(path: Path) -> str:
+    """The page's title in the menu: its ID and short name for a results page
+    (``A01 Gammatone cochleagram``), its short name for a design document, or
+    its first heading when it has no nav line."""
+    name, _ = nav_line(path)
+    if name is None:
+        return title(path)
+    experiment = re.match(r"^([A-Z]\d+)-", path.name)
+    return f"{experiment.group(1)} {name}" if experiment else name
+
+
 def natural_key(path: str) -> list:
     """Sort key that orders numbers by value, so P2 comes before P10."""
     return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", path)]
 
 
+def design_key(path: str) -> tuple[int, str]:
+    """Sort key for design documents: the order in which docs/README.md's table lists them
+    (by direction, earliest first), then any it does not list, by name."""
+    index = (REPO / "docs" / "README.md").read_text(encoding="utf-8")
+    name = posixpath.basename(path)
+    position = index.find(f"](design/{name})")
+    return (position if position >= 0 else len(index), name)
+
+
+def grouped(pages: list[str], group_of, order: list[str]) -> list[dict]:
+    """``pages`` as menu sections, one per group in ``order``, then any other group, then "Other"."""
+    groups: dict[str, list[dict[str, str]]] = {}
+    for page in pages:
+        groups.setdefault(group_of(page), []).append({menu_title(REPO / page): site_path(page)})
+    names = [g for g in order if g in groups] + sorted(g for g in groups if g not in order and g != OTHER)
+    names += [OTHER] if OTHER in groups else []
+    return [{name: groups[name]} for name in names]
+
+
 def nav(on_site: set[str]) -> list:
-    """The navigation: home, methods, results, design, code."""
+    """The navigation: home, methods, results and design (each grouped by direction), code."""
 
-    def entries(folder: str) -> list[dict[str, str]]:
-        pages = sorted(
-            (
-                p
-                for p in on_site
-                if posixpath.dirname(p) == folder and p.endswith(".md") and not p.endswith("README.md")
-            ),
-            key=natural_key,
+    def pages(folder: str, key) -> list[str]:
+        found = (
+            p
+            for p in on_site
+            if posixpath.dirname(p) == folder and p.endswith(".md") and not p.endswith("README.md")
         )
-        return [{title(REPO / p): site_path(p)} for p in pages]
+        return sorted(found, key=key)
 
+    def result_group(page: str) -> str:
+        return RESULT_GROUPS.get(posixpath.basename(page)[:1], OTHER)
+
+    def design_group(page: str) -> str:
+        return nav_line(REPO / page)[1] or OTHER
+
+    results = grouped(pages("results", natural_key), result_group, list(RESULT_GROUPS.values()))
+    design = grouped(pages("docs/design", design_key), design_group, DESIGN_GROUPS)
     return [
         {"Overview": "index.md"},
         {"Methods": "docs/methods.md"},
-        {"Results": [{"All experiments": "results/README.md"}, *entries("results")]},
-        {"Design": [{"All design documents": "docs/README.md"}, *entries("docs/design")]},
+        {"Results": [{"All experiments": "results/README.md"}, *results]},
+        {"Design": [{"All design documents": "docs/README.md"}, *design]},
         {"Code": "code.md"},
     ]
 

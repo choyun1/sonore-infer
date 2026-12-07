@@ -1,5 +1,7 @@
 # Other species: design document
 
+<!-- nav: Starlings; group: Other species -->
+
 Status: **N1 to N8 accepted by Cho on 2026-12-01** (§8); N9 to N12 (§9)
 accepted on 2026-12-02. Written 2026-11-30. AI-assisted
 (Claude), from a conversation with Cho on the same date, the repository at

@@ -1,5 +1,7 @@
 # Relative pitch: Group III's errors at small steps — design
 
+<!-- nav: Group III's errors; group: Relative pitch -->
+
 Status: **accepted by Cho on 2026-11-02** (P24 to P26 as recommended; see §4). Other seeds
 for the Shepard pairs are a separate design (decision P27, Cho's split of
 2026-11-02).

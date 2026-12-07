@@ -1,5 +1,7 @@
 # Order effects in streaming — design
 
+<!-- nav: Order effects; group: Online and order effects -->
+
 Status: **E1–E7 accepted by Cho, 2026-10-28.** Drafted 2026-10-15; E7
 added 2026-10-17 and checked against Carlyon et al. (2001) 2026-10-18. On
 2026-10-28, after reading Beauvois & Meddis (1997) and Cusack et al. (2004)

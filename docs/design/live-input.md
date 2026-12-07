@@ -1,5 +1,7 @@
 # Live input: what sonore 0.10.0's streams give this project
 
+<!-- nav: Live input; group: Online and order effects -->
+
 Status: **accepted by Cho, 2026-10-29** (all three recommendations, L1 to
 L3), written with the move from sonore 0.8.0 to 0.10.0 (PR #89).
 

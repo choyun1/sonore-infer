@@ -1,5 +1,7 @@
 # Sounds and spectrograms on the results pages — design
 
+<!-- nav: Sounds on the pages; group: Model and testing -->
+
 Status: **accepted by Cho on 2026-12-04** (V1 to V9 as recommended; see
 the last section). Decisions are numbered
 V1 to V9 (V9 added the same day at Cho's request). A pilot built as recommended is on the

@@ -1,5 +1,7 @@
 # What real time would take: a note after the online buildup runs
 
+<!-- nav: What real time would take; group: Online and order effects -->
+
 Status: **note for Cho, 2026-10-15** (step 4 of [online inference](online.md),
 the input to the next design). No decisions are asked here; §5 lists the
 ones the next design would ask.

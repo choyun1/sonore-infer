@@ -1,5 +1,7 @@
 # P05. One Shepard tone, sparse spectra and a 30 Hz floor
 
+<!-- nav: One tone, sparse spectra -->
+
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.

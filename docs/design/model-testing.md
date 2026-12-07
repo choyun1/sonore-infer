@@ -1,5 +1,7 @@
 # Testing and changing the model — design
 
+<!-- nav: Testing and changing the model; group: Model and testing -->
+
 Status: **accepted by Cho on 2026-12-04** (G1, G2, G3 and G12, each as
 recommended; see §5). Written 2026-12-03 and 2026-12-04 at Cho's request.
 Split out of the design note on priors from natural sound statistics,

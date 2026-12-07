@@ -1,5 +1,7 @@
 # Priors from natural sound statistics — design
 
+<!-- nav: Priors from natural sound; group: Model and testing -->
+
 Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that

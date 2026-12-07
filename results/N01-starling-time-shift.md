@@ -1,5 +1,7 @@
 # N01. Starlings' ABA stimuli, human front end
 
+<!-- nav: Starling stimuli, human ear -->
+
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.

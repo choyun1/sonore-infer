@@ -1,5 +1,7 @@
 # BASS code check against design-v1.md
 
+<!-- nav: BASS code check; group: Reproducing the paper -->
+
 Checked 2026-10-04 against https://github.com/mcusi/bass at commit `48e3755`
 ("Update README.md"), cloned from this environment (github.com was reachable).
 The repository has no LICENSE file, so only short excerpts are quoted below and

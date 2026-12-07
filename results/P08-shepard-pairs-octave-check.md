@@ -1,5 +1,7 @@
 # P08. Shepard pairs: the first tone heard an octave down or up
 
+<!-- nav: Pairs, octave check -->
+
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.

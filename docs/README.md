@@ -11,6 +11,11 @@ the middle) as a FLAC file and a cochleagram, made with
 `tools/samples/preview_stimulus.py`, and the experiment is not run until Cho
 has listened to them and said they are right
 ([listening-samples V9](design/listening-samples.md#v9-listening-before-a-run)).
+Under its title, each document has a line such as
+`<!-- nav: Listener noise; group: Relative pitch -->`, hidden on GitHub
+and on the site, which gives its short name and group in the website's
+menu ([website/README.md](../website/README.md)); a results page has the
+same line with its short name only.
 
 [overview.md](overview.md) says what the project is for and how it is
 built, and [methods.md](methods.md) defines the models and the inference

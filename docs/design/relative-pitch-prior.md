@@ -1,5 +1,7 @@
 # Relative pitch: sparse harmonic spectra and the f0 floor — design
 
+<!-- nav: Sparse spectra and f0 floor; group: Relative pitch -->
+
 Status: **accepted by Cho on 2026-10-18** (P10 to P14 as recommended; see §4).
 Written 2026-10-18. Follows experiments P01 and P02
 (`results/P01-shepard-one-tone.md`, `results/P02-shepard-minor-third.md`)

@@ -1,5 +1,7 @@
 # Order effects: why the model resets wrongly after silence — design
 
+<!-- nav: Reset after silence; group: Online and order effects -->
+
 Status: **E8–E11 accepted by Cho, 2026-11-02**, as recommended. E8's run
 then showed the rhythm prior is the model's only push towards a reset, so
 Cho dropped E9 the same day and asked for E10 to be designed: §6, decisions

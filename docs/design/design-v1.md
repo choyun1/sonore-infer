@@ -1,5 +1,7 @@
 # sonore-infer: design document, version 1
 
+<!-- nav: Design v1 and milestone (a); group: Reproducing the paper -->
+
 Status: **accepted by Cho on 2026-10-05** (D1 to D8 as recommended; see §5 for
 the answers to D3 and D6).
 Written 2026-10-04. AI-assisted (Claude), from HANDOFF.md, bass-vs-sonore.md and

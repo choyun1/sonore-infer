@@ -1,5 +1,7 @@
 # Relative pitch: listener noise against Shepard's groups — design
 
+<!-- nav: Listener noise; group: Relative pitch -->
+
 Status: **accepted by Cho on 2026-10-28** (P15 to P18 as recommended; see §5).
 Written 2026-10-28. Carries out decision P9 (B) of
 [relative-pitch.md](relative-pitch.md), "experience as noise, fitted per
