@@ -6,16 +6,75 @@ Status: **N1 to N8 accepted by Cho on 2026-12-01** (§8); N9 to N12 (§9)
 accepted on 2026-12-02. Written 2026-11-30. AI-assisted
 (Claude), from a conversation with Cho on the same date, the repository at
 9e00cfc, and a first literature search. No library code, tools or runs until
-Cho accepts this. **Since then** (2026-12-07): run as
-[N01](../../results/N01-starling-time-shift.md) and
-[N03](../../results/N03-starling-task.md) (N02 not run); N03 is reference
-test 9 of [model-testing.md](model-testing.md). The papers in §5 have not been read in full: every claim
+Cho accepts this. The papers in §5 have not been read in full: every claim
 about their methods or numbers is marked **[to read]** and is to be checked
 against the paper before anything rests on it. Updated 2026-12-01: Itatani &
 Klump (2014) read (§5.1); MacDougall-Shackleton et al. (1998), Dooling et
 al. (1986), Bee et al. (2010) and Dolležal et al. (2012) read (§5.2 to
 §5.5). Bee & Micheyl (2008) read (§5.6). Still unread: Langemann et al. (1995),
 Buus et al. (1995) and the Springer chapter.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/other-species.md).
+
+## In short
+
+**The problem.** Nothing in the model requires the listener to be human:
+it is a front end (what the ear passes on), a likelihood, and priors (what
+the listener expects scenes to contain). Can the same model, given another
+species' hearing, reproduce that species' behavior in a scene-analysis
+task? The first case is the European starling hearing ABA sequences,
+where the project already has the human version
+([C02](../../results/C02-aba-streaming.md)) and the birds have
+behavioral data.
+
+**What was decided.** Broaden the project's aim to auditory perception
+tested on humans and other species (N1). Start with starlings and
+Itatani & Klump's (2014) time-shift task, in which birds detect a delay of
+the B tone in an ABA sequence and their thresholds rise with the
+frequency difference, read as a sign of streaming (N2). Run the human
+front end first, then a starling one (N3); no threshold of hearing at
+first (N4); the paper's priors unchanged (N5); model the birds' own task
+(N6); three experiments, N01 to N03 (N7); and the birds' data as the
+reference (N8). For N03, the decision variable is an ideal observer's log
+likelihood ratio of "B delayed" against "no delay", which in closed form
+is the drop in the rhythm prior (N9); one criterion set from the birds'
+0-semitone threshold (N10); checked online on short stretches (N11), with
+the whole session's rhythm history counted (N12).
+
+**What came of it.** [N01](../../results/N01-starling-time-shift.md), a
+baseline with the human front end, hears one stream at 0 semitones and
+two at 6 and 12, but its log odds do not rise from 6 to 12 as the birds'
+thresholds do. [N03](../../results/N03-starling-task.md), the task model,
+gives a delay threshold of about 46 ms at 6 semitones against the birds'
+14 ms, a miss recorded as a finding; it is reference test 9 of
+[model-testing.md](model-testing.md). The online fits match the closed
+form. The starling front end (N02) has not been run.
+
+## Terms
+
+- **ABA streaming**, **one stream, two streams**: as in
+  [order-effects.md, Terms](order-effects.md#terms).
+- **Time-shift task**: the birds hear a regular ABA– background, and at
+  some point a B tone comes late; they peck (a Go response) when they
+  detect it. The **delay threshold** is the delay detected on a set
+  fraction of trials. If A and B tones form two streams, a B delay is
+  harder to hear against the A tones, so thresholds rise with the
+  frequency difference.
+- **Front end**: the part of the model that turns sound into what the
+  likelihood compares (here a cochleagram, human or starling).
+- **Audiogram**: the threshold of hearing against frequency.
+- **Log likelihood ratio**: log p(sound | B delayed) − log p(sound | no
+  delay); an ideal observer answers Go when it exceeds a criterion.
+- **Rhythm prior**: as in [order-effects.md, Terms](order-effects.md#terms);
+  its **drop** is how much less probable a delayed B tone makes the
+  rests of its source.
+- **Closed form**: a formula evaluated directly, without fitting.
+- **Criterion**: the value of the decision variable above which the
+  model answers Go.
 
 **How numbers and claims are marked.**
 
@@ -43,20 +102,20 @@ reasons are in §4; Cho's answers, with what each leaves open, are in §8.
 N9 to N12, the detail of N6 (A) for N03, are in §9, accepted by Cho on
 2026-12-02 as recommended.
 
-| Decision | Recommended | Accepted |
-|---|---|---|
-| N1. Aim and naming | Broaden the README's aim from human perception to auditory perception tested on humans and other species; the direction is "Other species", decisions N, experiments N01... | Accepted 2026-12-01 |
-| N2. First species and data | European starling, ABA streaming, compared with the bird's behavioral data; read the papers before choosing which data set leads | Accepted 2026-12-01: Itatani & Klump (2014) leads |
-| N3. Front end | Run the human cochleagram first, then a starling one; the difference between the two is itself a result | Accepted 2026-12-01: (C) |
-| N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve | Accepted 2026-12-01 |
-| N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time | Accepted 2026-12-01: (C) |
-| N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 | Accepted 2026-12-01: (C) |
-| N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data | Accepted 2026-12-01 |
-| N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 | Accepted 2026-12-01 |
-| N9. N03's decision variable | An ideal observer for the task: the log likelihood ratio of "B delayed" to "sham" under the whole model, mixed over structures; in closed form it is the rhythm prior's drop | Accepted 2026-12-02 (§9) |
-| N10. From that variable to Go responses | One criterion, set from the birds' 0-semitone threshold alone; 6 and 12 semitones predicted | Accepted 2026-12-02 (§9) |
-| N11. How the model hears the session | Online, as the sound arrives (O01's machinery), on short stretches to check the closed form; the closed form for the whole session | Accepted 2026-12-02 (§9) |
-| N12. How much rhythm history counts | All of it, as the model is now: the whole session's background | Accepted 2026-12-02 (§9) |
+| Decision | Recommended | Accepted | What came of it |
+|---|---|---|---|
+| N1. Aim and naming | Broaden the README's aim from human perception to auditory perception tested on humans and other species; the direction is "Other species", decisions N, experiments N01... | Accepted 2026-12-01 | README aim broadened (PR #110) |
+| N2. First species and data | European starling, ABA streaming, compared with the bird's behavioral data; read the papers before choosing which data set leads | Accepted 2026-12-01: Itatani & Klump (2014) leads | Itatani & Klump (2014) leads |
+| N3. Front end | Run the human cochleagram first, then a starling one; the difference between the two is itself a result | Accepted 2026-12-01: (C) | N01 with the human front end; the starling front end (N02) not run |
+| N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve | Accepted 2026-12-01 | Off throughout |
+| N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time | Accepted 2026-12-01: (C) | Unchanged throughout |
+| N6. From log odds to the bird's task | Model the birds' own task where it can be done; otherwise decision noise and lapse on the log odds, as in P09 | Accepted 2026-12-01: (C) | The task model, N03 |
+| N7. Experiments | N01 human front end on the birds' stimuli; N02 starling front end; N03 the task model against the birds' data | Accepted 2026-12-01 | N01 and N03 run; N02 not run |
+| N8. What counts as agreement | The birds' data are the reference, as listeners are elsewhere; the same seed rules as C02 and B04 | Accepted 2026-12-01 | N03 is a miss against the birds (46 ms against 14 at 6 semitones) |
+| N9. N03's decision variable | An ideal observer for the task: the log likelihood ratio of "B delayed" to "sham" under the whole model, mixed over structures; in closed form it is the rhythm prior's drop | Accepted 2026-12-02 (§9) | Used on N03 |
+| N10. From that variable to Go responses | One criterion, set from the birds' 0-semitone threshold alone; 6 and 12 semitones predicted | Accepted 2026-12-02 (§9) | Used on N03; 6 and 12 semitones predicted |
+| N11. How the model hears the session | Online, as the sound arrives (O01's machinery), on short stretches to check the closed form; the closed form for the whole session | Accepted 2026-12-02 (§9) | The online fits match the closed form on 6 stimuli |
+| N12. How much rhythm history counts | All of it, as the model is now: the whole session's background | Accepted 2026-12-02 (§9) | 7 s of history on N03 |
 
 ---
 
