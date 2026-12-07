@@ -10,7 +10,7 @@ This page holds every experiment on the mistuned harmonic: A01 to A08
 (2026-10-05 to 2026-10-12), which rebuild the paper's model, and T01
 (2026-12-03 to 2026-12-06), which adds timing to the likelihood. Each
 experiment keeps its ID as a section ([A01](#a01) to [A08](#a08),
-[T01](#t01)), and its old page now points here. [C01](C01-kernel-inferred.md)
+[T01](#t01)), and its old page now points here. [C01](two-notes.md#c01)
 also ran 100 Hz harmonic 1 with the Gaussian-process hyperparameters
 inferred; its result is summarized [below](#c01), and its page stays because
 it also covers the octave of the two-notes experiments.
@@ -373,7 +373,7 @@ suggests its own.
 `73da5f7`.
 
 **Question.** The two-notes experiments needed a more robust evidence
-estimate than Laplace ([B01](B01-two-notes-laplace.md)). Does variational
+estimate than Laplace ([B01](two-notes.md#b01)). Does variational
 evidence, as the paper estimates it (App. B), change these thresholds?
 
 **Setup.** A05's model through the scene module, plus a variational fit: a
@@ -440,7 +440,7 @@ python tools/bass/scene_mistuned_harmonic.py --f0 100 --harmonic 1 --variational
 [#30](https://github.com/choyun1/sonore-infer/pull/30) and
 [#33](https://github.com/choyun1/sonore-infer/pull/33); its comment on the
 grid fixed in PR [#36](https://github.com/choyun1/sonore-infer/pull/36). The
-same run covers the two notes in [B04](B04-two-notes-seeds.md).
+same run covers the two notes in [B04](two-notes.md#b04).
 
 **Question.** A07's thresholds come from one [seed](README.md#seed). Do ten
 seeds change them, and is the gap at 100/1 (25% against about 45% in the
@@ -508,7 +508,7 @@ and its full run has not been made yet.
 
 **Open.** The same seed and code on two machines differ by more than the
 seed noise in a few cells (200/3 at 10%, 400/3 at 5% and 20%, where the
-variational log odds move by 1 to 7); see [B04](B04-two-notes-seeds.md).
+variational log odds move by 1 to 7); see [B04](two-notes.md#b04).
 The determinism measurement of design model-library K4 (PR #138) found the
 same: reruns on one machine are bit-identical, reruns on two machines are
 not, and the difference grows where a Hessian eigenvalue is floored or the
@@ -518,8 +518,8 @@ importance sample is small. Mistunings above 30% were not rerun.
 
 ## C01. Gaussian-process σ and ℓ inferred (100/1)
 
-**Done** 2026-10-11, on [its own page](C01-kernel-inferred.md), which also
-covers the octave.
+**Done** 2026-10-11. Its full section, with the octave, is on the
+[Two notes](two-notes.md#c01) page.
 
 **Question.** The paper infers each Gaussian process's σ (how far a
 source's f0 and level wander) and ℓ (over what time scale) per sound; A01

@@ -441,15 +441,6 @@ def asynchrony_panel(series, title, y_range, y_ticks, asynchronies=ASYNCHRONIES,
     return panel
 
 
-def two_notes(experiment, estimate, asynchronies):
-    odds = summary_odds(experiment, estimate)
-    series = [(odds.get(key, []), color, name, None) for key, name, color in INTERVALS]
-    panel = asynchrony_panel(series, "", (-40, 90), [-40, -20, 0, 20, 40, 60, 80], asynchronies, height=260)
-    panel.text(panel.x(len(asynchronies) - 1) - 4, panel.y(0) - 5, "above: two sources", anchor="end")
-    legend = [(color, name, "line") for _, name, color in INTERVALS]
-    return figure([panel], f"{experiment}: log odds of two notes over one", legend)
-
-
 def octave_odds(paths, estimate="variational"):
     fits, floored = two_notes_summary.read(sorted(paths))
     table = two_notes_summary.odds(fits, floored, estimate)
@@ -458,24 +449,6 @@ def octave_odds(paths, estimate="variational"):
         for stimulus, values in table.items()
         if stimulus.startswith("octave") and "two" in values
     )
-
-
-def octave_sigma5():
-    sd10 = octave_odds(glob.glob(data("B02", "octave*.txt")))
-    sd5 = octave_odds(glob.glob(data("B03", "octave_*.txt")))
-    sd5_elbo = octave_odds(glob.glob(data("B03", "octave_*.txt")), "elbo")
-    series = [
-        (sd10, "s1", "SD 10 dB (B02)", None),
-        (sd5, "s2", "SD 5 dB", None),
-        (sd5_elbo, "s3", "SD 5 dB, ELBO", None),
-    ]
-    panel = asynchrony_panel(series, "Octave", (-90, 10), [-80, -60, -40, -20, 0])
-    legend = [
-        ("s1", "likelihood SD 10 dB (B02), variational", "line"),
-        ("s2", "SD 5 dB, variational", "line"),
-        ("s3", "SD 5 dB, ELBO", "line"),
-    ]
-    return figure([panel], "B03: octave log odds by likelihood SD", legend)
 
 
 def two_notes_seeds():
@@ -496,44 +469,25 @@ def two_notes_seeds():
     return figure([panel], "B04: log odds over ten seeds", legend)
 
 
-def kernel_inferred():
-    inferred = numeric_rows(data("C01", "f0-100_h1.txt"))
-    fixed = numeric_rows(data("A07", "f0-100_h1.txt"))
-    mistuned = Panel(380, 230, (0, 50), (-30, 30), left=46)
-    mistuned.axes(
-        [0, 10, 20, 30, 40, 50],
-        [-30, -15, 0, 15, 30],
-        x_label="mistuning (% of f0)",
-        y_label="log odds, two vs one",
-        title="100 Hz, harmonic 1",
+def two_notes_octave():
+    """The octave's log odds of two notes over one at every step of the two-notes work."""
+    with open(data("A08", "summary.txt"), encoding="utf-8") as file:
+        text = file.read().split("== (b)")[1]
+    pattern = r"^octave (\d+) ms\s+variational\s+two\s+(-?[\d.]+) ±\s+([\d.]+)"
+    seeds = sorted(
+        (float(a), float(mean), float(sd)) for a, mean, sd in re.findall(pattern, text, re.MULTILINE)
     )
-    mistuned.horizontal(0)
-    mistuned.vertical(PAPER[(100, 1)], "s5", dash=True)
-    mistuned.line(
-        [(float(row[0]), float(row[17])) for row in fixed], "s1", tip=lambda x, y: f"fixed {x:g}%: {y:+.1f}"
-    )
-    mistuned.line(
-        [(float(row[0]), float(row[-1])) for row in inferred],
-        "s2",
-        tip=lambda x, y: f"inferred {x:g}%: {y:+.1f}",
-    )
-    octave = asynchrony_panel(
-        [
-            (octave_odds(glob.glob(data("B02", "octave*.txt"))), "s1", "kernel fixed (B02)", None),
-            (octave_odds(glob.glob(data("C01", "octave_*.txt"))), "s2", "kernel inferred", None),
-        ],
-        "Octave",
-        (-50, 5),
-        [-40, -20, 0],
-        width=380,
-        height=230,
-    )
-    legend = [
-        ("s1", "kernel fixed (A07, B02)", "line"),
-        ("s2", "kernel inferred", "line"),
-        ("s5", "paper's 100/1 threshold (by eye)", "dash"),
+    series = [
+        (summary_odds("B01", "laplace")["octave"], "s5", "B01, Laplace (3000 steps)", None),
+        (octave_odds(glob.glob(data("B02", "octave*.txt"))), "s1", "B02, variational", None),
+        (octave_odds(glob.glob(data("B03", "octave_*.txt"))), "s2", "B03, likelihood SD 5 dB", None),
+        ([(a, mean) for a, mean, _ in seeds], "s3", "B04, mean of 10 seeds ± SD", seeds),
+        (octave_odds(glob.glob(data("C01", "octave_*.txt"))), "s4", "C01, GP kernel inferred", None),
     ]
-    return figure([mistuned, octave], "C01: log odds with the GP kernel fixed and inferred", legend)
+    panel = asynchrony_panel(series, "", (-70, 10), [-60, -40, -20, 0], height=260)
+    panel.text(panel.x(len(ASYNCHRONIES) - 1) - 4, panel.y(0) - 5, "above: two notes", anchor="end")
+    legend = [(color, name, "line") for _, color, name, _ in series]
+    return figure([panel], "Octave: log odds of two notes over one, every step", legend)
 
 
 ABA_SEMITONES = (1, 3, 6, 9, 12)
@@ -1755,11 +1709,8 @@ PLOTS = {
     "A06-bass-own-code": bass_own_code,
     "A07-variational-evidence": variational_evidence,
     "A08-ten-seeds": ten_seeds,
-    "B01-two-notes-laplace": lambda: two_notes("B01", "laplace", [0, 10, 20, 40, 80]),
-    "B02-two-notes-variational": lambda: two_notes("B02", "variational", ASYNCHRONIES),
-    "B03-octave-sigma5": octave_sigma5,
     "B04-two-notes-seeds": two_notes_seeds,
-    "C01-kernel-inferred": kernel_inferred,
+    "two-notes-octave": two_notes_octave,
     "C02-aba-streaming": aba_streaming,
     "N01-starling-time-shift": starling_time_shift,
     "N03-task-variable": n03_task,

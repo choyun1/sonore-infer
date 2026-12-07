@@ -39,7 +39,7 @@ search from detected events and residuals, as the paper's rounds and beam
 passes), the model hears one stream at 1 semitone and two from 3 up,
 where the paper's model hears two only from about 6. Inferring the kernel
 parameters left the mistuned-harmonic gap and the octave unchanged
-([C01](../../results/C01-kernel-inferred.md)); C02 ran with them
+([C01](../../results/two-notes.md#c01)); C02 ran with them
 inferred, and in today's default model they are fixed, with inference an
 option. The search ([C03](../../results/C03-search.md)) finds
 the same structure as the hand-written hypotheses on all 7 stimuli tried,
@@ -222,7 +222,7 @@ reproduce exactly.
 - The (b) octave is a second test case for (B). At SD 5 and 10 dB it stays
   one source, and one source follows about half of the upper note's late
   6 dB step through its level trajectory [measured:
-  results/two_notes/sigma5/README.md at the time, now [B03](../../results/B03-octave-sigma5.md)]. A shorter level-GP ℓ would make that
+  results/two_notes/sigma5/README.md at the time, now [B03](../../results/two-notes.md#b03)]. A shorter level-GP ℓ would make that
   cheaper, so inferring ℓ should push the octave further toward one source.
   That is the (b) thread's reading and has not been run.
 - (D), because it is exact, removes two latents per pair, and is what the

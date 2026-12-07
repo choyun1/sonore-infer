@@ -52,7 +52,7 @@ change first (decision P3). This page is
   joint rises by less than 0.5 over 1000 steps), then 2000 [variational](README.md#variational)
   steps and 128 importance samples; ranked by the variational importance
   estimate plus the structure prior, as in
-  [B02](B02-two-notes-variational.md). Where [importance sampling](README.md#importance-sampling) failed
+  [B02](two-notes.md#b02). Where [importance sampling](README.md#importance-sampling) failed
   (−inf), the ELBO is used and marked.
 - **Search.** The C03 search (`tools/grammar/search_scene.py`, unchanged,
   wrapped to build Shepard tones) on tone 1, as a check that the

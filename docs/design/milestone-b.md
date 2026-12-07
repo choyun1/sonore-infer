@@ -28,12 +28,12 @@ thresholds as the measure, with no comparison with listeners (B5); and
 BASS not run on these stimuli (B6).
 
 **What came of it.** With variational evidence
-([B02](../../results/B02-two-notes-variational.md)), the model hears two
+([B02](../../results/two-notes.md#b02)), the model hears two
 notes for both tritones and the just fifth even when they start together,
 and one source for the octave at every asynchrony up to 240 ms; the
 controls are one source. The octave never reached two sources, so the
 expected threshold for it was not found. Over 10 seeds every sign holds
-([B04](../../results/B04-two-notes-seeds.md), a reference test the model
+([B04](../../results/two-notes.md#b04), a reference test the model
 passes as a sanity check: there are no graded listener data). The scene
 module (B4) became `src/sonore_infer/scene.py`, used by every later
 experiment.

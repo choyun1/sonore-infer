@@ -298,7 +298,7 @@ to see whether the answer depends on it.** 50 ms sits inside the 10–100 ms
 range you suggested and gives each 125 ms tone slot two to three updates.
 The number of Adam steps per window is the other knob: fix it on one
 stimulus as the smallest number for which the online curve stays within
-the reference's seed spread (SD 2–5 in milestone (b), [B04](../../results/B04-two-notes-seeds.md)) at
+the reference's seed spread (SD 2–5 in milestone (b), [B04](../../results/two-notes.md#b04)) at
 the triplet boundaries, then report the time per window. That time divided
 by the window length is the measured real-time factor.
 

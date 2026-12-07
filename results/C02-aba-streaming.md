@@ -38,7 +38,7 @@ onsets and durations, as the paper did:
 - **two streams:** one whistle with the 8 A tones, one with the 4 B tones
   (1280 parameters).
 
-Full model as in [C01](C01-kernel-inferred.md): trajectories, all timing
+Full model as in [C01](two-notes.md#c01): trajectories, all timing
 inferred, each GP's sigma and lengthscale inferred.
 [Variational](README.md#variational) evidence with 2000 steps,
 [seed](README.md#seed) 0. The one-stream fits run until the best log joint

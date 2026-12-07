@@ -49,7 +49,7 @@ used.
   1000 steps) and screened by its [Laplace](README.md#laplace) log posterior. A Laplace that
   fails (covariance not positive definite) leaves the hypothesis out. The
   5 best get 2000 [variational](README.md#variational) steps and are ranked by the variational
-  importance estimate, as in [B02](B02-two-notes-variational.md).
+  importance estimate, as in [B02](two-notes.md#b02).
 
 Model as B02: FFT cochleagram, fixed kernels, likelihood SD 10 dB. One
 [seed](README.md#seed). The (b) stimuli ran with one thread each on the cloud CPU; the ABA
@@ -192,7 +192,7 @@ not touch.
 
 Sounds and cochleagrams as set out in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)
-(decisions V1 to V7), made as on [B04](B04-two-notes-seeds.md#listen):
+(decisions V1 to V7), made as on [B04](two-notes.md#listen):
 BASS's FFT cochleagram, 64 channels from 20 to 9423 Hz, 25 ms windows every
 10 ms, from dark purple at the 20 dB floor to yellow at 80 dB; 16-bit FLAC
 files at 20 kHz at one fixed gain. On the project website each link has a
@@ -221,7 +221,7 @@ tritone's three-note finalist with a 254 Hz note (5.5 lower), and within
 fifth's top two are −10012.4 and −10017.0 (variational, raw, not
 shifted as in the table above) against −10014.0 and −10022.3. Prior draws
 are not repeated here: the search's sources have the priors of
-[B04](B04-two-notes-seeds.md#prior-draws) and
+[B04](two-notes.md#prior-draws) and
 [C02](C02-aba-streaming.md#prior-draws). All numbers are in the manifests
 in [`sounds/C03/`](sounds/C03/).
 

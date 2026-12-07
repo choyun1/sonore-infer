@@ -1,0 +1,590 @@
+# Two notes
+
+<!-- nav: Two notes -->
+
+> **Under review.** This is a working record, not reviewed
+> results. The work was done with AI assistance (Claude) and has not yet been
+> checked carefully. Numbers, methods and interpretations may change.
+
+This page holds every experiment on two simultaneous notes: B01 to B04
+(2026-10-07 to 2026-10-12) and C01's octave (2026-10-11), which inferred
+the Gaussian-process settings. Each experiment keeps its ID as a section
+([B01](#b01) to [B04](#b04), [C01](#c01)), and its old page now points
+here. B04 is [reference test 7](README.md#reference-tests).
+
+## In short
+
+- **The question.** A 200 Hz note sounds together with a second note a
+  tritone, a just fifth or an octave above, which starts 0 to 240 ms later.
+  Does the model hear two notes or one, and how much onset asynchrony does
+  it need? The paper has no two-note experiment (its closest are the
+  simultaneous-grouping illusions of §3.1.2 and Fig. 7, with different
+  stimuli), and no listener study with graded judgments of these stimuli
+  was found, so no values are compared.
+- **The answer.** The tritones and the just fifth are heard as two notes at
+  every asynchrony, synchronous included. The octave is heard as one note
+  at every asynchrony up to 240 ms: its [log odds](README.md#log-odds) of
+  two notes over one rise slowly with asynchrony (by about 11 from 0 to
+  240 ms over ten seeds) but stay below zero. The design expected the
+  octave to become two notes with enough asynchrony (milestone (b),
+  decision B5); up to 240 ms it did not.
+- **What did not change it.** Variational evidence instead of Laplace
+  ([B02](#b02)), a likelihood SD of 5 dB instead of 10 ([B03](#b03)), ten
+  seeds ([B04](#b04)) and inferred Gaussian-process settings ([C01](#c01))
+  all leave the octave at one note up to 240 ms.
+- **As reference test 7, a pass.** The pass rule asks for two notes for the
+  just fifth and the tritones starting together and one note for the
+  octave. It checks that the model is sensible, not that it matches
+  listener data.
+
+![Octave: log odds of two notes over one, every step](plots/two-notes-octave.svg)
+
+*The octave's log odds of two notes over the best one-note fit at each
+asynchrony, for every experiment on this page; below zero favors one note.
+B01 is the Laplace estimate (not valid at 20 ms, where its fit had no true
+peak); the others are the variational importance estimate; B04 is the
+mean over ten seeds ± 1 SD. Drawn by `tools/results_plots.py` from
+[`data/`](data/).*
+
+## Setup shared by every step
+
+- **Stimuli** (`sonore_infer.stimuli.two_notes`): lower note 200 Hz, 400 ms.
+  Upper note at a tritone (282.8 Hz) with a falling spectrum (−6 dB per
+  octave of harmonic number), a tritone with flat spectra, a just fifth
+  (300 Hz) or an octave (400 Hz). Every harmonic up to 2400 Hz at 60 dB;
+  components that coincide add in phase. The upper note starts 0, 10, 20,
+  40 or 80 ms late (the octave also 120, 160 and 240 ms) and ends with the
+  lower one. Four controls play one note alone (200, 282.8, 300 and 400 Hz).
+- **Hypotheses.** One note: one harmonic source, fitted from three starts
+  (200 Hz, the upper f0, and 100 Hz), keeping the best. Two notes: two
+  harmonic sources, started at the two notes. Note plus whistles: a 200 Hz
+  harmonic source plus one whistle at each upper component that is not a
+  harmonic of 200 Hz (8 at the tritones, 4 at the fifth, none at the
+  octave). For the controls, two notes means the note split into two
+  sources an octave apart.
+- **Model.** A05's full model (FFT cochleagram with BASS's gain,
+  trajectories, all timing inferred), with every harmonic up to 2400 Hz.
+  Each section's diagram marks how its model differs from today's default.
+- **Numbers.** Log posterior odds of each alternative over the best
+  one-note fit; positive favors the alternative. The asynchrony
+  [threshold](README.md#threshold) is Eqn 2 over asynchrony instead of
+  mistuning; when one note wins everywhere it returns the largest
+  asynchrony run.
+
+## Two notes at every step
+
+Two notes over one note, by interval and asynchrony of the upper note (ms).
+The tritones and the fifth were run to 80 ms:
+
+| Interval | Step | 0 | 10 | 20 | 40 | 80 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tritone, different spectra | B01 (Laplace) | 36.2 | 46.9* | 40.4 | 60.5* | 58.7* |
+| | B02 | 44.0 | 39.2 | 49.9 | 57.0 | 48.4 |
+| | B04 (10 seeds) | 41.6 ± 2.7 | 43.1 ± 3.1 | 49.9 ± 2.2 | 56.0 ± 2.6 | 53.2 ± 1.8 |
+| Tritone | B01 (Laplace) | 26.9 | 31.4 | 32.7 | 40.0 | 52.6 |
+| | B02 | 31.1 | 35.7 | 45.2 | 48.4 | 56.4 |
+| | B04 (10 seeds) | 34.3 ± 2.7 | 40.0 ± 2.5 | 40.9 ± 2.3 | 48.0 ± 2.3 | 58.1 ± 1.9 |
+| Just fifth | B01 (Laplace) | 70.2 | 70.6 | 75.9 | 84.0 | 77.3 |
+| | B02 | 56.0 | 58.6 | 61.9 | 66.1 | 54.4 |
+| | B04 (10 seeds) | 69.3 ± 2.3 | 59.3 ± 1.7 | 62.5 ± 2.5 | 67.0 ± 2.0 | 59.1 ± 1.6 |
+
+The octave, to 240 ms (B01 only to 80 ms):
+
+| Step | 0 | 10 | 20 | 40 | 80 | 120 | 160 | 240 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B01 (Laplace) | −4.9 | −6.6 | −15.7* | −7.4 | −5.7 | | | |
+| B02 | −33.6 | −33.1 | −28.3 | −27.0 | −26.3 | −23.4 | −25.4 | −21.9 |
+| B03 (SD 5 dB) | −65.0 | −57.5 | −54.7 | −45.2 | −20.2 | −12.6 | −12.3 | −8.2 |
+| B04 (10 seeds) | −32.1 ± 4.6 | −30.8 ± 1.1 | −29.8 ± 1.4 | −27.4 ± 1.7 | −25.6 ± 2.1 | −24.5 ± 1.3 | −22.7 ± 2.6 | −20.9 ± 1.9 |
+| C01 (kernel inferred) | −44.3 | −38.7 | −40.4 | −32.0 | −25.1 | −21.9 | −26.1 | −23.5 |
+
+B02 to C01: [variational](README.md#variational) importance estimate. \*
+B01's value rests on a fit with no true peak (floored Hessian), where
+[Laplace](README.md#laplace) is not valid. B04 is mean ± SD over ten seeds
+on Cho's PC, with the n! structure prior, which adds 0.69 to two notes' log
+odds against B01 to B03.
+
+Controls (one note split into two sources an octave apart, against one):
+
+| Step | 200 Hz | 282.8 Hz | 300 Hz | 400 Hz |
+| --- | --- | --- | --- | --- |
+| B01 (Laplace) | −14.1 | −1.5* | −19.7 | +7.6* |
+| B02 | −19.5 | −17.2 | −19.8 | −26.2 |
+| B03 (SD 5 dB) | −25.6 | −19.0 | −21.7 | −19.5 |
+| B04 (10 seeds) | −20.4 ± 2.4 | −17.9 ± 1.5 | −19.8 ± 1.6 | −29.4 ± 2.2 |
+
+Note plus whistles against one note: at the tritones it loses (B02 −57.0
+to −125.3; B04 means −56 to −109); at the just fifth it about ties or wins
+narrowly (B02 +0.1 to +10.5; B04 +6.1 to +16.5), but two notes beat it by
+47 to 59 in every run.
+
+![B04: log odds over ten seeds](plots/B04-two-notes-seeds.svg)
+
+*Mean log odds over ten seeds (Cho's PC, variational estimate) ± 1 SD,
+from [`data/A08/summary.txt`](data/A08/summary.txt): two notes against the
+best one note, and for the fifth also note plus whistles.*
+
+<a id="b01"></a>
+
+## B01. Laplace evidence (first pass, superseded)
+
+**Done** 2026-10-07, **superseded by [B02](#b02)**. **Code:** stimuli PR
+[#16](https://github.com/choyun1/sonore-infer/pull/16), scene module PR
+[#15](https://github.com/choyun1/sonore-infer/pull/15),
+`tools/bass/compare_two_notes.py` (on main since PR
+[#23](https://github.com/choyun1/sonore-infer/pull/23), `121aab4`).
+Design: [milestone (b)](../docs/design/milestone-b.md).
+
+**Setup.** The shared setup with 3000 Adam steps per fit; Laplace and
+importance-sampling evidence. Asynchronies 0 to 80 ms.
+
+![B01: the model, with its differences from the default marked](plots/models/B01.svg)
+
+**Result.** The tritones and the fifth come out as two notes at every
+asynchrony. The octave comes out as one note up to 80 ms, but by margins (5
+to 16) no larger than the Laplace estimate's own movement between 300 and
+3000 steps (up to about 15 for the same start). Many fits had no true peak
+even after 3000 steps; the cause found was a rugged likelihood in the f0
+trajectory. This is why B02 switched to variational evidence (Cho's
+choice, 2026-10-10). The fifth's note plus whistles (−8.7 to +21.5) rests on
+fits with no true peak in all but one case.
+
+**Reproduce.**
+
+```
+python tools/bass/compare_two_notes.py --interval octave --steps 3000 > octave.txt
+python tools/bass/compare_two_notes.py --controls --steps 3000 > controls.txt
+python tools/bass/two_notes_summary.py results/data/B01/*.txt
+```
+
+Raw outputs: [`data/B01/`](data/B01/). The 300-step pass is in the
+project's files, not here.
+
+<a id="b02"></a>
+
+## B02. Variational evidence
+
+**Done** 2026-10-10. **Code:** `tools/bass/compare_two_notes.py
+--variational-steps`, PR [#23](https://github.com/choyun1/sonore-infer/pull/23)
+(`121aab4`), using the variational evidence of PR
+[#20](https://github.com/choyun1/sonore-infer/pull/20).
+
+**Question.** B01's question, with an evidence estimate that does not
+depend on reaching a true peak, and with longer octave asynchronies (120,
+160, 240 ms).
+
+**Setup.** 300 Adam steps, then a variational fit (2000 steps), as in
+[A07](mistuned-harmonic.md#a07). The main estimate is
+[importance sampling](README.md#importance-sampling) from the variational
+fit; the ELBO is reported as a check. The model is B01's (same diagram).
+
+**Result.**
+
+- Tritones and the just fifth: two notes at every asynchrony; the Eqn 2
+  asynchrony threshold is 0 ms. Octave: one note at every asynchrony up to
+  240 ms, by 22 to 34; the odds rise slowly with asynchrony.
+- Controls: one note, including 200 and 400 Hz, where B01's Laplace
+  estimate had favored two.
+- At the octave, two notes fit better at their mode (log joint about −9906
+  against −9919 to −9926 for one note), but not by enough to pay for the
+  second source's parameters. One note's fit hardly worsens with
+  asynchrony; my reading, not tested, is that with the likelihood's 10 dB
+  noise (BASS's value) the late +6 dB on the shared harmonics costs little.
+  B03 tests that.
+
+**Fits run to convergence (2026-10-15).** The fits above stop after 300
+Adam steps. In [C02](C02-aba-streaming.md) that left an ABA fit far from its
+mode, so all 27 stimuli were rerun with each fit continuing until its log
+joint rose by less than 0.5 over 1000 steps (at most 15000), seed 0
+(`data/B02/converged/`, summary in `data/B02/converged/summary.txt`;
+`tools/run_seeds.py --seeds 0 --tolerance 0.5`, commit c3a2968). Every sign
+and every Eqn 2 threshold is unchanged. Most variational log odds move by
+less than 4, within seed noise. The larger moves: the 400 Hz control −26.2
+to −12.1 (still one note); note plus whistles at the tritones up by 4 to
+13, most of it the structure prior's new count of labelings (decision C6),
+not the fits; the fifth's whistles at 10 ms 0.1 to 7.7, still 47 to 52
+behind two notes.
+
+**Reproduce.**
+
+```
+python tools/bass/compare_two_notes.py --interval octave --variational-steps 2000 \
+    --only one@400 one@200 one@100 two > octave.txt
+python tools/bass/compare_two_notes.py --interval octave --asynchronies 0.12 0.16 0.24 \
+    --variational-steps 2000 --only one@400 one@200 one@100 two > octave_long.txt
+python tools/bass/compare_two_notes.py --interval just_fifth --variational-steps 2000 --only whistles > just_fifth_whistles.txt
+python tools/bass/two_notes_summary.py results/data/B02/*.txt
+```
+
+Raw outputs: [`data/B02/`](data/B02/).
+
+**Open.** Two-source ELBOs were still rising slowly at 2000 steps (1 to 2
+more by 4000 steps at the octave, 20 ms), so the octave's margin may be a
+few units smaller. Importance sampling's effective sample size is 1 to 6 of
+256 for most fits. BASS was not run on these stimuli (decision B6 of
+[milestone (b)](../docs/design/milestone-b.md)).
+
+<a id="b03"></a>
+
+## B03. Octave with the likelihood SD at 5 dB
+
+**Done** 2026-10-10. **Code:** `tools/bass/compare_two_notes.py --sigma`,
+PR [#24](https://github.com/choyun1/sonore-infer/pull/24) (`2ee4996`).
+
+**Question.** Is the octave one note because the likelihood's 10 dB SD
+(BASS's value) makes the upper note's late +6 dB on the shared harmonics
+cheap to explain with one source?
+
+**Setup.** As B02 with the likelihood SD at 5 dB, for the octave at all 8
+asynchronies and the 4 controls.
+
+![B03: the model, with its differences from the default marked](plots/models/B03.svg)
+
+**Result.** Octave log odds, variational estimate with the ELBO in
+brackets (`data/B03/`): −65.0 (−80.0), −57.5 (−73.5), −54.7 (−70.7), −45.2
+(−72.4), −20.2 (−44.2), −12.6 (−36.7), −12.3 (−26.5) and −8.2 (−17.2) at 0
+to 240 ms.
+
+- At 5 dB the octave is still one note at every asynchrony up to 240 ms.
+  The odds rise faster with asynchrony than at 10 dB (by 57 against 12 over
+  0 to 240 ms) but do not cross zero.
+- Halving the SD raises both sides of the trade. Two notes fit better at
+  the mode by about 51 to 65 (13 to 20 at 10 dB), but the cost of the
+  second source's parameters grows too: from mode to evidence two notes
+  lose about 145 to 200 and one note about 85 to 89 (at 10 dB, 87 to 103
+  and 53 to 55). So the 10 dB SD alone does not explain the octave.
+- Inside single fits (`decompose.txt`, `channels.txt`): one note misfits by
+  about 1 dB RMS over the cochleagram at 0 ms as at 240 ms. At 240 ms it
+  follows about half the 6 dB step with its level trajectory. At 0 ms its
+  misfit comes from the spectrum prior, which penalizes the alternating
+  +6 dB even harmonics. These are readings of one fit each.
+
+**Reproduce.**
+
+```
+for a in 0 0.01 0.02 0.04 0.08 0.12 0.16 0.24; do
+  python tools/bass/compare_two_notes.py --variational-steps 2000 --sigma 5 \
+      --interval octave --asynchronies $a > octave_$a.txt
+done
+python tools/bass/compare_two_notes.py --variational-steps 2000 --sigma 5 --controls > controls.txt
+python tools/bass/two_notes_summary.py results/data/B03/octave_*.txt results/data/B03/controls.txt
+```
+
+The decomposition scripts (`decompose.py`, `channels.py`) are local, in
+the project files next to the raw outputs; their outputs are in
+`data/B03/`.
+
+**Open.** One seed; effective sample sizes 1 to 7 of 256, so the ELBO is
+the safer guide; it agrees in sign everywhere.
+
+<a id="b04"></a>
+
+## B04. Ten seeds (reference test 7)
+
+**Done** 2026-10-12. **Code:** `--seed` in `tools/bass/compare_two_notes.py`,
+PR [#28](https://github.com/choyun1/sonore-infer/pull/28) (`5e840c2`);
+`tools/run_seeds.py`, PRs [#30](https://github.com/choyun1/sonore-infer/pull/30)
+and [#33](https://github.com/choyun1/sonore-infer/pull/33); the n!
+structure prior, PR [#31](https://github.com/choyun1/sonore-infer/pull/31).
+The same ten-seed run covers the mistuned harmonic in
+[A08](mistuned-harmonic.md#a08).
+
+**Question.** B02 used one [seed](README.md#seed). How much do its log
+odds move with the seed, and does any conclusion change?
+
+**Setup.** The Adam fits start from fixed points and are deterministic, so
+the seed changes only the sampling in the evidence estimates: the spread is
+the estimates' own noise for the same mode.
+
+1. **Close cases, 5 seeds (2026-10-11).** The octave at 0 and 240 ms (two
+   notes against one@200) and the fifth's note plus whistles at 10 and
+   80 ms, seeds 1 to 4 in the container; seed 0 is B02. Without the n!
+   labelings in the structure prior.
+2. **All stimuli, 10 seeds (2026-10-12).** Every B02 stimulus and control,
+   seeds 0 to 9, all on Cho's PC with `tools/run_seeds.py`, with the n!
+   structure prior (which adds 0.69 to two notes' log odds and 3.2 to 10.6
+   to the whistles' against B02).
+
+![B04: the model, with its differences from the default marked](plots/models/B04.svg)
+
+**Result.** The ten-seed means are in the table [above](#two-notes-at-every-step)
+(`data/A08/summary.txt`, with the ELBO and min-max). Five seeds on the
+close cases (`data/B04/`, seed 0 from `data/B02/`): octave 0 ms −34.4 ±
+2.6, octave 240 ms −22.0 ± 2.1; fifth whistles at 10 ms 4.1 ± 4.6 (ELBO
+−1.2 ± 1.6), at 80 ms 2.3 ± 3.6 (ELBO 0.2 ± 0.6).
+
+- Every sign is the same as with one seed. The octave rises by about 11
+  over 0 to 240 ms without crossing zero.
+- Two notes' log odds move by an SD of 1.1 to 4.6 between seeds, small next
+  to margins of 20 or more.
+- The fifth's whistles beat one note by 6 to 17 with ten seeds (a tie in
+  the five-seed container run), but two notes beat the whistles by 50 to
+  55 either way.
+- The machine matters for a few stimuli. Same seed, same code, Cho's PC
+  against the container: most cells agree within about 1, but the fifth at
+  0 ms differs by 10 (56.0 against 66.1) and the octave at 0 ms by 5. The
+  mode is the same, the Hessian comes out differently, and the variational
+  fit starts from Laplace-whitened coordinates. So runs from different
+  machines are not pooled here. The determinism measurement of design
+  model-library K4 (PR #138) found the same: reruns on one machine are
+  bit-identical, on two machines they are not.
+- As [reference test 7](README.md#reference-tests) this is a **pass**.
+
+**Reproduce.** The October run:
+
+```
+python tools/run_seeds.py --out seeds_out --seeds 0 1 2 3 4 5 6 7 8 9
+python tools/bass/compare_two_notes.py --seed 1 --variational-steps 2000 \
+    --interval octave --asynchronies 0 0.24 --only one@200 two > octave_seed1.txt
+python tools/bass/compare_two_notes.py --seed 1 --variational-steps 2000 \
+    --interval just_fifth --asynchronies 0.01 0.08 --only one@100 one@200 whistles > fifth_seed1.txt
+```
+
+`data/A08/summary.txt` is made by a local averaging script (`average.py`, in
+the project files with the 550 raw outputs, 2.2 MB), not committed because
+it also computes BASS's threshold rule. The same experiment is now the
+recipe B04 (`python -m sonore_infer run B04`, `verify B04 --quick`), which
+runs 27 stimuli × seeds 0 to 9 on today's default model with fits to
+convergence; it is not the October run.
+
+**Open.** Two-source fits start at the truth. Importance sampling's
+effective sample sizes stay low (mostly 1 to 10 of 256).
+
+<a id="c01"></a>
+
+## C01. Gaussian-process σ and ℓ inferred
+
+**Done** 2026-10-11. **Code:** `--infer-kernel`, milestone (c) step 3, PR
+[#34](https://github.com/choyun1/sonore-infer/pull/34) (`53dcba2`). Design:
+[milestone (c)](../docs/design/milestone-c.md), decision C3.
+
+**Question.** The paper infers each Gaussian process's σ (how far a
+source's f0 and level wander) and ℓ (over what time scale) per sound
+(Table A.2); B01 to B04 fix them at the table's medians. Does inferring
+them change the octave, or 100 Hz harmonic 1's threshold in the mistuned
+harmonic (25% against about 45% for the paper's model)?
+
+**Setup.** B02's octave at its 8 asynchronies (one@200 against two notes),
+and [A07](mistuned-harmonic.md#a07)'s model for 100 Hz harmonic 1 at the
+paper's 7 mistunings, with each Gaussian process's σ and ℓ added as latents
+with the paper's priors. Variational evidence with 2000 steps, one seed.
+The structure prior counts the n! labelings (milestone (c) step 1), which
+adds 0.69 to two sources' log odds against A07 and B02.
+
+![C01: the model, with its differences from the default marked](plots/models/C01.svg)
+
+**Result.** The octave is in the table [above](#two-notes-at-every-step).
+The mistuned harmonic (log odds of two sources over one, variational
+importance estimate, `data/C01/`):
+
+| Mistuning (%) | 0 | 5 | 10 | 20 | 30 | 40 | 50 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kernel fixed (A07) | −21.7 | −12.1 | −13.9 | −12.8 | 9.9 | 19.6 | 24.5 |
+| Kernel inferred | −18.6 | −13.7 | −18.7 | −5.3 | 11.6 | 24.6 | 27.3 |
+
+- The mistuned harmonic's threshold stays at 25% by Eqn 2 with every
+  estimate, and 30% by [BASS's rule](README.md#bass-rule), the same as
+  with the kernel fixed (`data/C01/thresholds.txt`).
+- The octave stays one note at every asynchrony. With the kernel inferred
+  it leans further toward one note at 0 to 40 ms, by 5 to 12, and is about
+  the same from 80 ms on. Seed SDs at the octave are 1.1 to 4.6 (B04), so
+  the shift at 0 to 40 ms is likely real but small next to the margins.
+
+**Reproduce.**
+
+```
+python tools/bass/scene_mistuned_harmonic.py --f0 100 --harmonic 1 --percents 30 \
+    --infer-kernel --variational-steps 2000 > a_30.txt      # one mistuning per job
+python tools/bass/compare_two_notes.py --interval octave --asynchronies 0.24 \
+    --only one@200 two --infer-kernel --variational-steps 2000 > octave_0.24.txt
+python tools/bass/two_notes_summary.py results/data/C01/octave_*.txt
+```
+
+`thresholds.txt` is made by a local script that also computes BASS's rule
+(not committed, as in A06). Eqn 2 alone can be checked with
+`sonore_infer.thresholds` on the log odds above.
+
+**Open.** One seed; one@200 was the only one-note start fitted for the
+octave (it was the best start at every asynchrony with the kernel fixed).
+Two-source octave fits have floored Hessian eigenvalues at several
+asynchronies, so the Laplace-based importance estimates there are
+useless; the variational estimates agree with the ELBO within 11.
+
+## Listen
+
+Sounds and cochleagrams as set out in
+[docs/design/listening-samples.md](../docs/design/listening-samples.md)
+(decisions V1 to V9). Each cochleagram is the model's own time-frequency
+picture of the sound (BASS's FFT cochleagram: 64 channels from 20 to
+9423 Hz, 25 ms windows every 10 ms), the representation the likelihood
+compares, colored from dark purple at the 20 dB floor (invisible to the
+model) to yellow at 80 dB, the same on every picture. Every sound is a
+16-bit FLAC file (lossless) at 20 kHz, at one fixed gain for all files, so
+loudness differences are the model's level differences. On the project
+website each link has a player.
+
+- **Best fit**: the scene at the posterior mode, rendered; with each source
+  alone where there are several.
+- **Posterior draws**: two of the variational evidence's 256 importance
+  draws, picked with probability proportional to their weights. The
+  weights' effective sample size (1 / Σ w², how many equally weighted draws
+  they are worth) was 1.8 to 7.5 in B04, so the two picks are sometimes the
+  same draw; then only one is listed.
+- **Prior draws**: scenes from the prior of each hypothesis, not
+  conditioned on any stimulus.
+
+### B04 (the default run): octave and just fifth
+
+Three stimuli: the octave with both notes together and with the upper note
+240 ms late, where the model favors one note at every asynchrony, and the
+just fifth with both together, where it favors two. Of B02's three
+one-note starts only the one that wins is fitted (200 Hz for the octave,
+100 Hz for the fifth, whose components are all harmonics of 100 Hz). Each
+is fitted exactly as in B02 and B04's seed 0 (`compare_two_notes.py
+--variational-steps 2000 --seed 0`). The refits' log odds against B04's
+ten-seed means (variational importance estimate plus structure prior):
+octave 0 ms, two notes −28.6 against −32.1 ± 4.6; octave 240 ms, −18.9
+against −20.9 ± 1.9; fifth 0 ms, two notes 66.2 against 69.3 ± 2.3, and
+note plus whistles 21.0 against 14.4 ± 1.6. The last is 4 SD above the mean
+because this run's variational estimate for one note on the fifth is 9.8
+below B02's seed-0 value for the same fit (−10075.7 against −10065.9), while
+its Laplace estimate is within 0.9; the two runs differ only in machine, and
+the variational estimate rests on an effective sample size of 3.4. The
+sounds are those of the same fitted modes either way (all numbers in the
+manifests in [`sounds/B04/`](sounds/B04/)).
+
+#### Octave, both notes together (0 ms)
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave 0 ms | ![octave-0-stimulus](sounds/B04/octave-0-stimulus.svg) | [octave-0-stimulus.flac](sounds/B04/octave-0-stimulus.flac) |
+| Best fit, one note (start at 200 Hz) | ![octave-0-one200-fit](sounds/B04/octave-0-one200-fit.svg) | [octave-0-one200-fit.flac](sounds/B04/octave-0-one200-fit.flac) |
+| Posterior draw 1, one note (start at 200 Hz) | ![octave-0-one200-posterior-0](sounds/B04/octave-0-one200-posterior-0.svg) | [octave-0-one200-posterior-0.flac](sounds/B04/octave-0-one200-posterior-0.flac) |
+| Best fit, two notes | ![octave-0-two-fit](sounds/B04/octave-0-two-fit.svg) | [octave-0-two-fit.flac](sounds/B04/octave-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-0-two-fit-h0](sounds/B04/octave-0-two-fit-h0.svg) | [octave-0-two-fit-h0.flac](sounds/B04/octave-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-0-two-fit-h1](sounds/B04/octave-0-two-fit-h1.svg) | [octave-0-two-fit-h1.flac](sounds/B04/octave-0-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-0-two-posterior-0](sounds/B04/octave-0-two-posterior-0.svg) | [octave-0-two-posterior-0.flac](sounds/B04/octave-0-two-posterior-0.flac) |
+
+#### Octave, upper note 240 ms late
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave 240 ms | ![octave-240-stimulus](sounds/B04/octave-240-stimulus.svg) | [octave-240-stimulus.flac](sounds/B04/octave-240-stimulus.flac) |
+| Best fit, one note (start at 200 Hz) | ![octave-240-one200-fit](sounds/B04/octave-240-one200-fit.svg) | [octave-240-one200-fit.flac](sounds/B04/octave-240-one200-fit.flac) |
+| Posterior draw 1, one note (start at 200 Hz) | ![octave-240-one200-posterior-0](sounds/B04/octave-240-one200-posterior-0.svg) | [octave-240-one200-posterior-0.flac](sounds/B04/octave-240-one200-posterior-0.flac) |
+| Posterior draw 2, one note (start at 200 Hz) | ![octave-240-one200-posterior-1](sounds/B04/octave-240-one200-posterior-1.svg) | [octave-240-one200-posterior-1.flac](sounds/B04/octave-240-one200-posterior-1.flac) |
+| Best fit, two notes | ![octave-240-two-fit](sounds/B04/octave-240-two-fit.svg) | [octave-240-two-fit.flac](sounds/B04/octave-240-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-240-two-fit-h0](sounds/B04/octave-240-two-fit-h0.svg) | [octave-240-two-fit-h0.flac](sounds/B04/octave-240-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-240-two-fit-h1](sounds/B04/octave-240-two-fit-h1.svg) | [octave-240-two-fit-h1.flac](sounds/B04/octave-240-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![octave-240-two-posterior-0](sounds/B04/octave-240-two-posterior-0.svg) | [octave-240-two-posterior-0.flac](sounds/B04/octave-240-two-posterior-0.flac) |
+
+#### Just fifth, both notes together (0 ms)
+
+The note plus whistles hypothesis puts a whistle (a frequency-modulated
+sinusoid) at each upper-note component that is not a harmonic of 200 Hz:
+300, 900, 1500 and 2100 Hz.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, just_fifth 0 ms | ![fifth-0-stimulus](sounds/B04/fifth-0-stimulus.svg) | [fifth-0-stimulus.flac](sounds/B04/fifth-0-stimulus.flac) |
+| Best fit, one note (start at 100 Hz) | ![fifth-0-one100-fit](sounds/B04/fifth-0-one100-fit.svg) | [fifth-0-one100-fit.flac](sounds/B04/fifth-0-one100-fit.flac) |
+| Posterior draw 1, one note (start at 100 Hz) | ![fifth-0-one100-posterior-0](sounds/B04/fifth-0-one100-posterior-0.svg) | [fifth-0-one100-posterior-0.flac](sounds/B04/fifth-0-one100-posterior-0.flac) |
+| Posterior draw 2, one note (start at 100 Hz) | ![fifth-0-one100-posterior-1](sounds/B04/fifth-0-one100-posterior-1.svg) | [fifth-0-one100-posterior-1.flac](sounds/B04/fifth-0-one100-posterior-1.flac) |
+| Best fit, two notes | ![fifth-0-two-fit](sounds/B04/fifth-0-two-fit.svg) | [fifth-0-two-fit.flac](sounds/B04/fifth-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![fifth-0-two-fit-h0](sounds/B04/fifth-0-two-fit-h0.svg) | [fifth-0-two-fit-h0.flac](sounds/B04/fifth-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![fifth-0-two-fit-h1](sounds/B04/fifth-0-two-fit-h1.svg) | [fifth-0-two-fit-h1.flac](sounds/B04/fifth-0-two-fit-h1.flac) |
+| Posterior draw 1, two notes | ![fifth-0-two-posterior-0](sounds/B04/fifth-0-two-posterior-0.svg) | [fifth-0-two-posterior-0.flac](sounds/B04/fifth-0-two-posterior-0.flac) |
+| Posterior draw 2, two notes | ![fifth-0-two-posterior-1](sounds/B04/fifth-0-two-posterior-1.svg) | [fifth-0-two-posterior-1.flac](sounds/B04/fifth-0-two-posterior-1.flac) |
+| Best fit, note plus whistles | ![fifth-0-whistles-fit](sounds/B04/fifth-0-whistles-fit.svg) | [fifth-0-whistles-fit.flac](sounds/B04/fifth-0-whistles-fit.flac) |
+| Best fit, note plus whistles: the 200 Hz note (h0) alone | ![fifth-0-whistles-fit-h0](sounds/B04/fifth-0-whistles-fit-h0.svg) | [fifth-0-whistles-fit-h0.flac](sounds/B04/fifth-0-whistles-fit-h0.flac) |
+| Best fit, note plus whistles: whistle w0 alone | ![fifth-0-whistles-fit-w0](sounds/B04/fifth-0-whistles-fit-w0.svg) | [fifth-0-whistles-fit-w0.flac](sounds/B04/fifth-0-whistles-fit-w0.flac) |
+| Best fit, note plus whistles: whistle w1 alone | ![fifth-0-whistles-fit-w1](sounds/B04/fifth-0-whistles-fit-w1.svg) | [fifth-0-whistles-fit-w1.flac](sounds/B04/fifth-0-whistles-fit-w1.flac) |
+| Best fit, note plus whistles: whistle w2 alone | ![fifth-0-whistles-fit-w2](sounds/B04/fifth-0-whistles-fit-w2.svg) | [fifth-0-whistles-fit-w2.flac](sounds/B04/fifth-0-whistles-fit-w2.flac) |
+| Best fit, note plus whistles: whistle w3 alone | ![fifth-0-whistles-fit-w3](sounds/B04/fifth-0-whistles-fit-w3.svg) | [fifth-0-whistles-fit-w3.flac](sounds/B04/fifth-0-whistles-fit-w3.flac) |
+| Posterior draw 1, note plus whistles | ![fifth-0-whistles-posterior-0](sounds/B04/fifth-0-whistles-posterior-0.svg) | [fifth-0-whistles-posterior-0.flac](sounds/B04/fifth-0-whistles-posterior-0.flac) |
+| Posterior draw 2, note plus whistles | ![fifth-0-whistles-posterior-1](sounds/B04/fifth-0-whistles-posterior-1.svg) | [fifth-0-whistles-posterior-1.flac](sounds/B04/fifth-0-whistles-posterior-1.flac) |
+
+### The octave with the likelihood SD at 5 dB (B03)
+
+The same two octave stimuli, one note (started at 200 Hz) and two notes,
+fitted as in B03 (`--sigma 5`, seed 0). The refit reproduces
+`data/B03/octave_0.txt` and `octave_0.24.txt`: log odds of two notes over
+one, Laplace 22.8 and 36.8 against 22.2 and 35.2, and variational −63.9 and
+−8.6 against −65.0 and −8.2. The two estimates disagree in sign here: the
+Laplace estimate favors two notes and the variational estimate one, so the
+sounds show the fitted modes of both hypotheses rather than a single
+answer.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave, upper note 0 ms late | ![octave-0-stimulus](sounds/B03/octave-0-stimulus.svg) | [octave-0-stimulus.flac](sounds/B03/octave-0-stimulus.flac) |
+| Best fit, one note (started at 200 Hz) | ![octave-0-one200-fit](sounds/B03/octave-0-one200-fit.svg) | [octave-0-one200-fit.flac](sounds/B03/octave-0-one200-fit.flac) |
+| Best fit, two notes | ![octave-0-two-fit](sounds/B03/octave-0-two-fit.svg) | [octave-0-two-fit.flac](sounds/B03/octave-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-0-two-fit-h0](sounds/B03/octave-0-two-fit-h0.svg) | [octave-0-two-fit-h0.flac](sounds/B03/octave-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-0-two-fit-h1](sounds/B03/octave-0-two-fit-h1.svg) | [octave-0-two-fit-h1.flac](sounds/B03/octave-0-two-fit-h1.flac) |
+| Stimulus, octave, upper note 240 ms late | ![octave-240-stimulus](sounds/B03/octave-240-stimulus.svg) | [octave-240-stimulus.flac](sounds/B03/octave-240-stimulus.flac) |
+| Best fit, one note (started at 200 Hz) | ![octave-240-one200-fit](sounds/B03/octave-240-one200-fit.svg) | [octave-240-one200-fit.flac](sounds/B03/octave-240-one200-fit.flac) |
+| Best fit, two notes | ![octave-240-two-fit](sounds/B03/octave-240-two-fit.svg) | [octave-240-two-fit.flac](sounds/B03/octave-240-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-240-two-fit-h0](sounds/B03/octave-240-two-fit-h0.svg) | [octave-240-two-fit-h0.flac](sounds/B03/octave-240-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-240-two-fit-h1](sounds/B03/octave-240-two-fit-h1.svg) | [octave-240-two-fit-h1.flac](sounds/B03/octave-240-two-fit-h1.flac) |
+
+### The octave with the Gaussian-process settings inferred (C01)
+
+The same two octave stimuli, fitted as in C01 (`--infer-kernel`, seed 0).
+At 0 ms the refit's variational log odds are −44.5 against C01's −44.2. At
+240 ms the variational estimate is −30.2 against −23.5, the same sign, but
+this run's two-note fit ended at a point whose Laplace estimate is not
+valid (+64.0, with a failed importance estimate), as at several of C01's
+own points. The variational estimate favors one note in both runs.
+
+| Sound | Cochleagram | Listen |
+| --- | --- | --- |
+| Stimulus, octave, upper note 0 ms late | ![octave-0-stimulus](sounds/C01/octave-0-stimulus.svg) | [octave-0-stimulus.flac](sounds/C01/octave-0-stimulus.flac) |
+| Best fit, one note | ![octave-0-one200-fit](sounds/C01/octave-0-one200-fit.svg) | [octave-0-one200-fit.flac](sounds/C01/octave-0-one200-fit.flac) |
+| Best fit, two notes | ![octave-0-two-fit](sounds/C01/octave-0-two-fit.svg) | [octave-0-two-fit.flac](sounds/C01/octave-0-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-0-two-fit-h0](sounds/C01/octave-0-two-fit-h0.svg) | [octave-0-two-fit-h0.flac](sounds/C01/octave-0-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-0-two-fit-h1](sounds/C01/octave-0-two-fit-h1.svg) | [octave-0-two-fit-h1.flac](sounds/C01/octave-0-two-fit-h1.flac) |
+| Stimulus, octave, upper note 240 ms late | ![octave-240-stimulus](sounds/C01/octave-240-stimulus.svg) | [octave-240-stimulus.flac](sounds/C01/octave-240-stimulus.flac) |
+| Best fit, one note | ![octave-240-one200-fit](sounds/C01/octave-240-one200-fit.svg) | [octave-240-one200-fit.flac](sounds/C01/octave-240-one200-fit.flac) |
+| Best fit, two notes | ![octave-240-two-fit](sounds/C01/octave-240-two-fit.svg) | [octave-240-two-fit.flac](sounds/C01/octave-240-two-fit.flac) |
+| Best fit, two notes: the lower note (h0) alone | ![octave-240-two-fit-h0](sounds/C01/octave-240-two-fit-h0.svg) | [octave-240-two-fit-h0.flac](sounds/C01/octave-240-two-fit-h0.flac) |
+| Best fit, two notes: the upper note (h1) alone | ![octave-240-two-fit-h1](sounds/C01/octave-240-two-fit-h1.svg) | [octave-240-two-fit-h1.flac](sounds/C01/octave-240-two-fit-h1.flac) |
+
+### Prior draws
+
+Twelve scenes drawn from the prior of each hypothesis, in the stimulus's
+0.5 s window, seeds 0 to 11, not chosen. Seed 9 could not be rendered in any
+hypothesis (its f0 puts the top harmonic above the 10 kHz Nyquist
+frequency, where the harmonic spectrum's prior is undefined). Seed 2 was
+turned down 45.7 dB to fit full scale (its harmonic source's level is
+drawn at 115 dB), and seed 0 of note plus whistles 12.5 dB (its fourth
+whistle's level is drawn at 111 dB). The same seed draws the same first
+harmonic source in every hypothesis. B01 to B03 have the same priors; C01
+also draws each Gaussian process's σ and ℓ.
+
+One note (12 harmonics, as the 200 Hz start):
+
+![prior draws, one note](sounds/B04/prior-one-sheet.svg)
+
+Two notes:
+
+![prior draws, two notes](sounds/B04/prior-two-sheet.svg)
+
+Note plus four whistles:
+
+![prior draws, note plus whistles](sounds/B04/prior-whistles-sheet.svg)
+
+| Prior draw | One note | Two notes | Note plus whistles |
+| --- | --- | --- | --- |
+| Seed 0 | [prior-one-0.flac](sounds/B04/prior-one-0.flac) | [prior-two-0.flac](sounds/B04/prior-two-0.flac) | [prior-whistles-0.flac](sounds/B04/prior-whistles-0.flac) (turned down 12.5 dB) |
+| Seed 1 | [prior-one-1.flac](sounds/B04/prior-one-1.flac) | [prior-two-1.flac](sounds/B04/prior-two-1.flac) | [prior-whistles-1.flac](sounds/B04/prior-whistles-1.flac) |
+| Seed 2 (turned down 45.7 dB) | [prior-one-2.flac](sounds/B04/prior-one-2.flac) | [prior-two-2.flac](sounds/B04/prior-two-2.flac) | [prior-whistles-2.flac](sounds/B04/prior-whistles-2.flac) |
+
+### How the sounds were made
+
+`tools/samples/two_notes_samples.py` (`--priors`, then one process per
+stimulus, `--stimulus octave-0`, `octave-240`, `fifth-0`; 6 to 14 min per
+hypothesis on one thread of a cloud machine), with `--sigma 5 --out
+results/sounds/B03` for B03 and `--infer-kernel --out results/sounds/C01`
+for C01. The scripts write more files than this page uses; only the files
+linked here are kept in `sounds/`, with each folder's manifests.
