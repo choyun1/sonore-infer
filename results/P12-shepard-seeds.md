@@ -19,7 +19,19 @@ decision P27.
 
 Every Shepard page so far is one seed. Do [P09](P09-shepard-listener-noise.md)'s
 listener fit with both hearing options and [P11](P11-group-iii-interval-noise.md)'s
-interval noise hold on other seeds?
+interval noise hold on other seeds? This page is
+[reference test 6](README.md#reference-tests).
+
+Terms, as on P09: P(up) is the probability that the step from the first
+tone to the second is heard as going up; the listener fit passes the
+model's [log odds](README.md#log-odds) $L$ of up over down through decision
+noise and a lapse, P(up) $= \lambda/2 + (1-\lambda)\,\mathrm{logistic}(\beta L)$,
+with $\beta$ (how strongly the answer follows $L$) and $\lambda$ (the
+fraction of trials answered at random) fitted per listener group. Fits are
+compared by their binomial log likelihood of Shepard's counts (higher is
+better; "behind" means lower), in the fit and held out (P09, decision P16).
+The **curve in steps alone** is the same readout on the number of steps
+between the tones instead of the model's log odds.
 
 ## What was run
 
@@ -85,14 +97,22 @@ pairs and prior draws in [P03's](P03-shepard-pairs.md#listen).
 
 ## What it says
 
-- **P09's Group I gap was at the lucky end.** On the cloud seed the model
-  was 12 behind the curve in steps alone (15 held out). Across the three PC
+- **P09's seed gave the smallest Group I gap of the four runs.** On the
+  cloud seed the model was 12 behind the curve in steps alone in log
+  likelihood (15 held out). Across the three PC
   seeds it is 13 to 26 behind (17 to 34 held out), and 20 (26) on the seed
   average. So the seed moves the fit by up to 14. That is less than the
   options' gain of 34 (P09 before the options: −750.6), so the gain holds,
   but the gap that remains is about 20, not 12.
 - **The early crossover holds on every seed**: 0.40 to 0.43 at 5 steps,
   against Shepard's 0.53.
+- As [reference test 6](README.md#reference-tests) this is a **miss**:
+  the pass rule asks for P(up) at 5 steps within 0.1 of 0.53 (here 0.10
+  to 0.13 below, at or past the limit) and at most half of the 90 pairs at exactly 0 or 1 (most
+  pairs are, as model-testing.md reads it). These runs have the
+  threshold-of-hearing and dominance options on, which the default model
+  does not (decision P13); the test is still to be rerun on the default
+  model (design model-library K3).
 - **The machine matters less than the seed.** Seed 0 gives −716.5 on the
   cloud and −717.1 on the PC. Seeds 1 and 2 on the same PC give −720.7
   and −730.5.

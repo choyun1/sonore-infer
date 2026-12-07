@@ -22,7 +22,8 @@ How does the unchanged model hear one Shepard tone: as one harmonic tone
 (and at which octave), as a set of whistles, or as a mix? Shepard's
 listeners hear one tone, not a chord [Shepard §I]. This decides what the
 pair experiments (P03, P04) compare, and whether the spectrum prior has to
-change first (decision P3).
+change first (decision P3). This page is
+[reference test 8](README.md#reference-tests).
 
 ## Setup
 
@@ -182,14 +183,15 @@ Made by `tools/samples/shepard_tone_samples.py --paper-floor` (`--stimuli`, `--p
 
 - **The octave the model hears is set by the prior floor, not by
   Shepard's envelope.** The best reading is always the lowest component
-  above 87.5 Hz, 50 to 140 ahead of the next octave up. It climbs from
+  above 87.5 Hz, 50 to 140 ahead of the next octave up in log posterior
+  (natural log; the [log odds](README.md#log-odds) of the two readings). It climbs from
   89 Hz at tone 3 to 167 Hz at tone 2 and then drops an octave. Its log
   posterior is best at tones 3 to 5 and worst at tones 1 and 2. Probably
   (inferred, not tested) because at tones 1 and 2 a 53 dB component sits
   just below the floor, unexplained, while at tones 3 to 5 the strongest
   unexplained one is an octave lower and 5 to 7 dB weaker.
-- **One harmonic tone is not clearly preferred.** Whistles win by 9 to 20
-  at 7 of 10 tones, and the two are within the estimates' noise at tones 3
+- **One harmonic tone is not clearly preferred.** Whistles (one whistle
+  per component) win by 9 to 20 in log odds at 7 of 10 tones, and the two are within the estimates' noise at tones 3
   to 5. Shepard's listeners hear one tone at every step.
 - **The search finds a better mix than either.** On tone 1, a tone at
   310 Hz plus a whistle at 111 Hz beats both enumerated hypotheses by about
@@ -199,9 +201,16 @@ Made by `tools/samples/shepard_tone_samples.py --paper-floor` (`--stimuli`, `--p
   hypothesis about equally on a tone, so it does not change the rankings
   within a tone, but it changes which octave is read and makes tones
   differ from each other. A pair experiment (P03) would inherit this.
-- **Not checked:** other seeds, other tones in the search, and whether a
-  lower prior floor or a sparse-spectrum prior (decision P3 (B)) changes
-  the picture.
+- **Not checked here:** other seeds and other tones in the search. A lower
+  prior floor (30 Hz) and a sparse-spectrum prior (decision P3 (B))
+  together were run as [P05](P05-shepard-one-tone-sparse.md): one tone
+  then wins at all 10 tones. The 30 Hz floor alone, which is the default
+  since 2026-11-06, has not been run on one Shepard tone.
+- As [reference test 8](README.md#reference-tests) this is a **miss**:
+  the pass rule asks for one harmonic source preferred over separate
+  whistles, as Shepard's listeners hear one tone, and here whistles win at
+  7 of 10 tones. The test is still to be rerun on today's default model
+  (30 Hz floor, no sparse spectra; design model-library K3).
 
 ## Reproduce
 

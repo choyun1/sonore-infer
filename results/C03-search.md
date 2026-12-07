@@ -75,7 +75,7 @@ every comparison; the raw outputs in `data/` are not shifted.
 
 Log posterior of the best structure, variational importance estimate
 (`data/C03/`), against B02's enumerative values (`data/B02/`: `vi_importance` plus
-`structure`). B02 predates the n! labelling count (decision C6), which adds
+`structure`). B02 predates the n! labeling count (decision C6), which adds
 0.69 to the search's two-source values:
 
 | Stimulus | Search's best | Its log posterior | Enumerative winner | Its log posterior | Same structure? | Fitted | Time (min) |

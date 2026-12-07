@@ -14,7 +14,7 @@ is [R02](R02-atypical-rooms.md).
 its §4.3 names reverberation as one of the aspects of sound generation a
 model of scenes should include, citing Traer & McDermott (2016). A
 comparison with Traer & McDermott's listeners is optional and, if done, will
-be labelled a comparison, not a validation. Design:
+be labeled a comparison, not a validation. Design:
 [source and room](../docs/design/source-reverb.md) (decisions R1–R8, accepted by Cho
 2026-10-10).
 

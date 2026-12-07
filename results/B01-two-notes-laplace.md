@@ -50,7 +50,7 @@ Everything else as the default.
 
 ## Results
 
-Log posterior odds over the best one-source fit; positive favours the
+Log posterior odds over the best one-source fit; positive favors the
 alternative (`data/B01/summary.txt`, Laplace). `*` marks a value resting
 on a fit with no true peak (floored Hessian), where Laplace is not valid.
 

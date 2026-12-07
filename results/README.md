@@ -79,7 +79,7 @@ hypothesis explains the sound, averaged over its unknowns. Extra sources
 fit better but cost prior probability, so the evidence includes an Occam
 penalty. The **log posterior odds** of two sources over one is the
 difference of the two log evidences plus the log prior of each structure.
-Positive favours two sources.
+Positive favors two sources.
 
 Sweeping a stimulus parameter (mistuning, onset asynchrony) gives a curve
 of odds, and the paper's Eqn 2 turns that curve into a **threshold**: the

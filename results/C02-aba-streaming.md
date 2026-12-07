@@ -19,7 +19,8 @@ The first test of the scene grammar. An ABA sequence (A, B, A, silence,
 repeated) is heard as one galloping stream when the tones are close in
 frequency and as two isochronous streams when they are far apart and fast
 (Van Noorden, 1975). Does the model's evidence for two streams over one
-follow that pattern across the paper's 30 stimuli?
+follow that pattern across the paper's 30 stimuli? This page is
+[reference test 2](README.md#reference-tests).
 
 ## Setup
 
@@ -38,8 +39,9 @@ onsets and durations, as the paper did:
   (1280 parameters).
 
 Full model as in [C01](C01-kernel-inferred.md): trajectories, all timing
-inferred, each GP's sigma and lengthscale inferred. Variational evidence
-with 2000 steps, seed 0. The one-stream fits run until the best log joint
+inferred, each GP's sigma and lengthscale inferred.
+[Variational](README.md#variational) evidence with 2000 steps,
+[seed](README.md#seed) 0. The one-stream fits run until the best log joint
 rises by less than 0.5 over 1000 Adam steps (1162 to 9532 steps). The
 two-stream fits ran 300 steps, which is enough for them: on all 30 stimuli
 they gain 0.2 from 300 to 1000 steps (see "Fit steps" below). All runs on
@@ -56,8 +58,8 @@ Everything else as the default.
 
 ## Results
 
-Log odds of two streams over one, variational importance estimate
-(`data/C02/map.txt`; positive favours two streams):
+[Log odds](README.md#log-odds) of two streams over one, variational
+importance estimate (`data/C02/map.txt`; positive favors two streams):
 
 | Semitones \ interval (ms) | 67 | 83 | 100 | 117 | 134 | 150 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -67,7 +69,7 @@ Log odds of two streams over one, variational importance estimate
 | 9 | 216.9 | 66.6 | 48.1 | 41.0 | 34.1 | 33.9 |
 | 12 | 136.1 | 83.9 | 62.4 | 50.3 | 42.7 | 39.0 |
 
-The ELBO and Laplace estimates give the same signs everywhere. The ELBO
+The ELBO and [Laplace](README.md#laplace) estimates give the same signs everywhere. The ELBO
 is within 6.4 of this table in every cell; Laplace is within 7.1 at 1 and 3
 semitones and up to 30 higher at 6 to 12 semitones (`data/C02/map.txt`).
 
@@ -211,11 +213,18 @@ C02` for the tables. 0.7 MB in all.
   streams by 8 to 13, where the paper's model is slightly negative and
   listeners are below or near Van Noorden's two-stream boundary (about 3 to
   4 semitones).
-- Faster sequences favour two streams more at 6 to 12 semitones (6
+- Faster sequences favor two streams more at 6 to 12 semitones (6
   semitones drops from about 95 at 67–117 ms to 18–26 at 134–150 ms).
   The paper's model map changes little across intervals.
 - Our margins away from the boundary are much larger than the paper's
   color scale shows. The paper averages 10 runs; this is one seed.
+- As [reference test 2](README.md#reference-tests) this is a **pass**:
+  the pass rule asks for negative log odds at 1 semitone and positive from
+  6 semitones up, at every interval, and all 24 of those cells have the
+  right sign. 3 semitones is not scored, because listeners are near the
+  boundary there. Whether the size of the log odds matches listeners is
+  not tested, because the listener data compared (Van Noorden, 1975, as
+  shown in paper Fig. 8D) are a boundary, not graded judgments.
 
 ## Fit steps
 

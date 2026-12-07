@@ -19,8 +19,10 @@ The same ten-seed run covers milestone (a) in [A08](A08-ten-seeds.md).
 
 Shared background: [how the experiments work](README.md#how-the-experiments-work).
 
-B02 used one seed. How much do its log odds move with the seed, and does
-any conclusion change?
+B02 used one [seed](README.md#seed). How much do its
+[log odds](README.md#log-odds) (of two notes, or of one note plus
+whistles, over one harmonic source) move with the seed, and does any
+conclusion change? This page is [reference test 7](README.md#reference-tests).
 
 ## Setup
 
@@ -219,7 +221,15 @@ per hypothesis on one thread of the cloud machine) and
   at 0 ms differs by 10 (56.0 against 66.1) and the octave at 0 ms by 5.
   The mode is the same, the Hessian comes out differently, and the
   variational fit starts from Laplace-whitened coordinates. So runs from
-  different machines are not pooled here.
+  different machines are not pooled here. The determinism measurement
+  of design model-library K4 (PR #138) found the same on this stimulus:
+  reruns on one machine are bit-identical, on two machines they are not.
+- As [reference test 7](README.md#reference-tests) this is a **pass**:
+  the pass rule asks for two notes for the just fifth and the tritones
+  starting together and one source for the octave, as above. It is a
+  check that the model is sensible, not a comparison with listener data:
+  no listener study with graded judgments of these stimuli was found
+  (B01).
 
 ## Reproduce
 

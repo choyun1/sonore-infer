@@ -61,7 +61,7 @@ Everything else as the default.
 ## Results
 
 Log odds of two streams over one, variational importance estimate
-(`data/N01/map.txt`; positive favours two streams):
+(`data/N01/map.txt`; positive favors two streams):
 
 | Semitones \ A frequency | 500 Hz | 1000 Hz | 2000 Hz |
 | --- | --- | --- | --- |

@@ -43,7 +43,7 @@ N9 to N12, the detail of N6 (A) for N03, are in §9, accepted by Cho on
 | Decision | Recommended | Accepted |
 |---|---|---|
 | N1. Aim and naming | Broaden the README's aim from human perception to auditory perception tested on humans and other species; the direction is "Other species", decisions N, experiments N01... | Accepted 2026-12-01 |
-| N2. First species and data | European starling, ABA streaming, compared with the bird's behavioural data; read the papers before choosing which data set leads | Accepted 2026-12-01: Itatani & Klump (2014) leads |
+| N2. First species and data | European starling, ABA streaming, compared with the bird's behavioral data; read the papers before choosing which data set leads | Accepted 2026-12-01: Itatani & Klump (2014) leads |
 | N3. Front end | Run the human cochleagram first, then a starling one; the difference between the two is itself a result | Accepted 2026-12-01: (C) |
 | N4. Threshold of hearing | Off at first, as now (P13); a starling audiogram as a later option, never Terhardt's human curve | Accepted 2026-12-01 |
 | N5. Priors | The paper's priors unchanged at first; species priors only after N01 and N02, one change at a time | Accepted 2026-12-01: (C) |
@@ -66,14 +66,14 @@ observer expects scenes to contain). Changing those is how the same engine
 would model another species.
 
 This direction asks whether the model, given another species' hearing,
-reproduces that species' behaviour in a scene-analysis task. The first case
+reproduces that species' behavior in a scene-analysis task. The first case
 is the European starling hearing ABA sequences, because:
 
 - the project already has the human version, with full maps of log odds
   across frequency separation and tempo [C02] and the buildup over time
   [O01];
 - starlings are the songbird in which ABA streaming has been studied, both
-  behaviourally [MS98; IK14] and in the forebrain [B10; IK14];
+  behaviorally [MS98; IK14] and in the forebrain [B10; IK14];
 - starling frequency and temporal resolution are said to be similar to
   humans' (Dolležal et al. 2012, citing Klump, Langemann & Gleich 2000,
   which is not in hand) [DBK12 Introduction], so the human cochleagram is a
@@ -111,7 +111,7 @@ pitch direction).
 - **Rhythm prior** [O03]: each source's log rests between events share one
   mean and precision, integrated out (`priors.NormalGammaMarginal`). O03
   found it drives the model's response to timing changes. This matters for
-  N6: the starling's behavioural measure (as found by search) is detecting a
+  N6: the starling's behavioral measure (as found by search) is detecting a
   shift in the B tone's timing, which is a rhythm question.
 - **ABA hypotheses** [C02]: one stream (one whistle source with every tone
   as an event) against two (one whistle with the A tones, one with the B
@@ -264,7 +264,7 @@ detect a target [IK14 Methods]. Something must connect the two.
 - **N02.** N01 with the starling front end (N3 (B)).
 - **N03.** N6's mapping against the birds' data, on N01 and N02.
 - Later, each with its own decisions: species priors (N5 (B)); buildup
-  online (the forebrain buildup study, §5, is neural, so a behavioural
+  online (the forebrain buildup study, §5, is neural, so a behavioral
   data set would be needed first); a second species.
 
 ### N8. What counts as agreement
@@ -401,7 +401,7 @@ From the PDF Cho supplied on 2026-12-01.
 ### 5.4 Reading notes: Bee et al. (2010)
 
 From the author manuscript Cho supplied on 2026-12-01. Neural only; no
-behaviour.
+behavior.
 
 - **Method** [Materials and methods]: four awake starlings, 46 multi-unit
   sites in field L2; ABA- triplets with A at the site's CF, B 0 to 12
@@ -415,7 +415,7 @@ behaviour.
 - **For this design**: in 2010 it was "presently unknown whether starlings
   (or any other nonhuman animals) experience the perceptual build-up"
   [Introduction]. A buildup experiment (N7, later) still needs a
-  behavioural data set; this paper is not one.
+  behavioral data set; this paper is not one.
 
 ### 5.5 Reading notes: Dolležal et al. (2012)
 
@@ -426,7 +426,7 @@ Dolležal, Beutelmann & Klump, PLoS One 2012).
 - It is a **human** study: ABA- sequences of amplitude-modulated tones
   (carriers 1 and 4 kHz), listeners reporting one or two streams,
   compared with Itatani & Klump's (2009) starling forebrain recordings
-  [Abstract]. It has no starling behaviour, so it is not a second starling
+  [Abstract]. It has no starling behavior, so it is not a second starling
   stimulus set, as §5's first version said.
 - Its use here is the claim that starling and human temporal and spectral
   resolution are similar, which it takes from Klump, Langemann & Gleich
@@ -439,7 +439,7 @@ data.
 
 - **Animal streaming data it lists** [section "Integrating and segregating
   sequential sounds", subsection on non-human animals]: starlings
-  (MacDougall-Shackleton et al. 1998, behaviour; Bee & Klump 2004, 2005,
+  (MacDougall-Shackleton et al. 1998, behavior; Bee & Klump 2004, 2005,
   field L2), goldfish (Fay 1998, 2000, classical conditioning), Japanese
   macaques (Izumi 2001, interleaved melodies), and suggestive work in a
   katydid and in frogs. These are the candidates for a second species
