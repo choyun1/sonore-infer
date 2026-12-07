@@ -1,0 +1,16 @@
+f0 400 Hz, harmonic 3 mistuned; 6000 Adam steps at most, stopping at a rise under 0.5 over 1000, 128 samples, seed 0, gammatone cochleagram, cosine phases, whistle timing inferred, trajectories, harmonic timing inferred (through sonore_infer.scene), frequency floor 30 Hz, linear correlogram term, sigma_r 8 (lags to 35 ms every 5 samples), variational evidence 500 steps
+# transcribed from the PC run timing/step3c (main at 8bb44fb, 2026-12-06/07), --report-fits
+log prior of structure: one source -2.05, two sources -4.54
+percent  logZ1_laplace  logZ1_is  ess1  logZ2_laplace  logZ2_is  ess2  log_odds_laplace  log_odds_is  seconds  logZ1_elbo  logZ1_vi_is  ess1_vi  logZ2_elbo  logZ2_vi_is  ess2_vi  log_odds_elbo  log_odds_vi_is
+      0     -1308785.1  -1308789.5    28     -1308786.8  -1308804.7     1              -4.1        -17.7  14639.5  -1308789.5   -1308789.1      107  -1308797.2   -1308795.0        5          -10.2            -8.5
+         fit one start 0: log likelihood -1308657.7, log joint -1308664.6, mistuned harmonic 0.0 dB
+         fit two start 0: log likelihood -1308554.5, log joint -1308458.1, mistuned harmonic -0.1 dB, whistle 1200.3 Hz at 10.4 dB
+         fit two start 1: log likelihood -1308554.5, log joint -1308458.1, mistuned harmonic -0.0 dB, whistle 1200.3 Hz at 1.8 dB
+      1     -1308809.4  -1308813.5    29     -1308845.8  -1308842.5     2             -38.9        -31.5  15999.6  -1308813.7   -1308812.9       86  -1308838.0   -1308835.2       15          -26.8           -24.8
+         fit one start 0: log likelihood -1308681.8, log joint -1308688.7, mistuned harmonic -0.1 dB
+         fit two start 0: log likelihood -1308578.2, log joint -1308481.9, mistuned harmonic -0.3 dB, whistle 1210.2 Hz at 32.9 dB
+         fit two start 1: log likelihood -1308576.2, log joint -1308480.2, mistuned harmonic -0.9 dB, whistle 1202.2 Hz at 50.2 dB
+      3     -1308951.0  -1308956.4    10     -1308868.7  -1308876.8     1              79.9         77.1  16352.7  -1308956.4   -1308955.7       76  -1308889.2   -1308880.6        2           64.7            72.6
+         fit one start 0: log likelihood -1308826.3, log joint -1308833.5, mistuned harmonic -0.3 dB
+         fit two start 0: log likelihood -1308658.9, log joint -1308592.7, mistuned harmonic -3.5 dB, whistle 1223.0 Hz at 61.6 dB
+         fit two start 1: log likelihood -1308582.6, log joint -1308494.6, mistuned harmonic -4.5 dB, whistle 1211.1 Hz at 62.3 dB
