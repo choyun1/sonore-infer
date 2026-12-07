@@ -38,12 +38,15 @@ line after them (`src/sonore_infer/provenance.py`, decision K5).
 
 ## Directions
 
-The work runs in six directions, each with its own design documents in
+The work runs in seven directions, each with its own design documents in
 `docs/design/`: reproducing the paper's model (BASS) and testing it on new
 stimuli (milestones (a) and (b)); our own scene grammar (milestone (c));
 online inference; relative pitch from Shepard tones; inferring a source
-together with its room; and other species, starting with starlings hearing
-ABA sequences.
+together with its room; timing in the likelihood (a correlogram term);
+and other species, starting with starlings hearing ABA sequences. Four
+further documents cut across them: how the model is tested and changed,
+priors measured from natural sound, sounds on the results pages, and
+experiments as recipes.
 [docs/README.md](docs/README.md) lists the documents by direction.
 
 ## Where things are
@@ -53,14 +56,17 @@ ABA sequences.
 | `docs/` | [overview.md](docs/overview.md): the project in a page; [methods.md](docs/methods.md): the models and inference, defined mathematically. |
 | `docs/design/` | Design documents: each lists numbered decisions, the options, and what Cho accepted. Start with [docs/README.md](docs/README.md). |
 | `src/sonore_infer/` | The package (map below). |
-| `src/sonore_infer/stimuli/` | Stimuli made with sonore: from App. C of the paper (mistuned harmonic, asynchronous onsets, ABA bistability and buildup), milestone (b)'s two notes, Shepard tones, and the reset-after-silence sequences of two listening studies. |
+| `src/sonore_infer/stimuli/` | Stimuli made with sonore: from App. C of the paper (mistuned harmonic, asynchronous onsets, ABA bistability and buildup), milestone (b)'s two notes, Shepard tones, the reset-after-silence sequences of two listening studies, and the starlings' time-shift sequences (Itatani & Klump, 2014). |
 | `tests/` | One test file per module, plus `tests/stimuli/`. |
 | `tools/` | Standalone scripts: experiment runners and measurements, one folder per direction. Every number in the design documents comes from one of them or is marked as an estimate. Index: [tools/README.md](tools/README.md). |
 | `website/` | Builds the project website from this Markdown ([website/README.md](website/README.md)). |
 | `notebooks/` | `appendix_c_stimuli.ipynb`: listen to and plot the stimuli. |
 
 The package holds two models that share no code beyond the ERB scale
-(`erb.py`, sonore's conversions written for torch too):
+(`erb.py`, sonore's conversions written for torch too). Both use
+`provenance.py`, which writes the `# run:` and `# end:` records around
+every experiment tool's output (command, commit, package versions,
+machine; design model-library K5).
 
 **Harmonic and whistle sources heard through a cochleagram** (milestones (a)
 to (c), online inference and relative pitch: mistuned harmonic, two notes,
@@ -72,6 +78,7 @@ ABA streaming, Shepard tones)
 | `hearing.py` | Threshold of hearing and spectral dominance (Terhardt, Stoll & Seewann, 1982), options on the cochleagram and likelihood, off by default |
 | `correlogram.py` | Correlogram (rectified autocorrelation or YIN's difference function per channel) as a second likelihood term, an option off by default (design timing-likelihood) |
 | `sources.py` | Renderers: harmonic tone, whistle, events with inferred timing, trajectories |
+| `model.py` | The `Model` value: every switch of the model in one place, grouped by what it acts on (ear, noise, harmonic, whistle); `Model.default()` is the default model (design model-library K2) |
 | `priors.py` | The paper's priors (App. A, Tables A.1-A.2) |
 | `scene.py` | A hypothesis as a list of sources; fitting and evidence for it |
 | `detect.py` | Candidate events from the cochleagram: onsets, spectral peaks, harmonic f0s |

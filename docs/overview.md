@@ -71,12 +71,24 @@ results pages.
 | Relative pitch | Whether the model hears the direction of a step between Shepard tones as Shepard's (1964) listeners did | [P01–P13](../results/README.md#experiments) |
 | Source and room | Whether a room's reverberation time can be told apart from the source from one sound | [R01](../results/R01-source-and-room.md), [R02](../results/R02-atypical-rooms.md) |
 | Timing in the likelihood | Whether a correlogram term in the likelihood, beside the cochleagram, brings the mistuned-harmonic thresholds to listeners', and whether timing or only finer frequency does it | [T01](../results/T01-timing-correlogram.md) |
-| Other species | Whether the same engine, given a starling's hearing, matches starlings' thresholds for hearing a time shift in ABA triplets (Itatani & Klump, 2014) | none yet ([design](design/other-species.md)) |
+| Other species | Whether the same engine, given a starling's hearing, matches starlings' thresholds for hearing a time shift in ABA triplets (Itatani & Klump, 2014) | [N01](../results/N01-starling-time-shift.md), [N03](../results/N03-starling-task.md) |
+
+Two documents cut across the directions.
+[model-testing.md](design/model-testing.md) says what "the model" is (the
+default configuration, with a register of its parts marked as BASS's or
+ours), when it may be changed, and the nine reference tests that every
+change is checked on. [sound-statistics.md](design/sound-statistics.md)
+sets out how the model's priors are to be measured from recordings of
+natural sound instead of set by hand, starting with the prior on event
+timing.
 
 The [results index](../results/README.md) lists every experiment with its
-result in one line, and what is planned next: more order effects in
-streaming (the previous trial's context, attention), and the timing likelihood on
-Shepard's minor-third complex.
+result in one line, and what is planned. The main next step is the corpus
+pilot of sound-statistics.md (decisions G4 to G11): measure the
+event-timing prior from recordings of speech, music, everyday sounds and
+birdsong, then rerun the reference tests with it. Also planned: more order
+effects in streaming (the previous trial's context, attention), and the
+timing likelihood on Shepard's minor-third complex.
 
 ## Where things are
 

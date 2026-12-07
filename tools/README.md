@@ -17,6 +17,11 @@ repository root, for example `python tools/grammar/compare_aba.py`.
 | `source_room/` | Source and room |
 | `online/` | Online inference |
 | `measurements/` | Measurements of the cochleagram and the machine, and readings of the paper |
+| `relative_pitch/` | Relative pitch from Shepard tones |
+| `other_species/` | Other species: the starlings' time-shift task |
+| `rhythm/` | Candidate timing (rhythm) priors scored in closed form |
+| `corpora/` | Lists of the recordings for the corpus pilot (sound-statistics G4 to G11); no audio |
+| `samples/` | Sounds and cochleagram pictures for the results pages' Listen sections and the design documents' Stimuli sections |
 | (top level) | `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md), which serve several directions |
 
 In sonore's terms (its docs/design/philosophy.md), the scripts that import
@@ -86,6 +91,7 @@ not import the package.
 | `samples/prior_census.py` | Counts how much of each prior draw of the mistuned harmonic's hypotheses the model can see, and how many would clip |
 | `samples/preview_stimulus.py` | One stimulus from any stimulus function as a FLAC file and a cochleagram picture, for a design document's Stimuli section before a run (design listening-samples V9) |
 | `samples/sound_files.py` | The FLAC, cochleagram-picture and contact-sheet writers the sample scripts use |
+| `samples/option_mistuned_samples.py` | The same for P07, P10 and P13 (the mistuned harmonic with the relative-pitch and hearing options), in `results/sounds/<ID>/` |
 
 ## Relative pitch (docs/design/relative-pitch.md)
 
@@ -167,9 +173,17 @@ delay that reaches it.
     python tools/rhythm/rhythm_prior_candidates.py aba --triplets 4 23 60
     python tools/rhythm/rhythm_prior_candidates.py n03 --triplets 24 --memory 4
 
+## Corpus pilot (docs/design/sound-statistics.md)
+
+| Script | What it does |
+|---|---|
+| `corpora/list_xeno_canto.py` | Lists the xeno-canto birdsong recordings for the timing corpus (one species; quality A or B, focal, no playback), each with its license and its half, fit or test, by recordist (G6, G7). Needs a personal API key in `XC_API_KEY`; downloads no audio |
+| `corpora/select_fsd50k.py` | Selects the FSD50K clips with a single labeled source (footsteps, knocking, dripping, hammering) for the everyday-sound timing corpus, CC0 or CC BY only, split fit or test by uploader (G5 to G7); reads the ground truth and metadata, no audio |
+
 ## Machine and timing
 
 | Script | What it does |
 |---|---|
+| `measurements/determinism.py` | Whether reruns of the same job are bit-identical on one machine and across machines, with and without PyTorch's and MKL's determinism settings (design model-library K4) |
 | `measurements/machine_specs.py` | Prints the specs of this machine that matter for timing (decision D6) |
 | `measurements/time_cochleagram.py` | Seconds per cochleagram forward and backward pass (decision D6) |

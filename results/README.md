@@ -50,8 +50,7 @@ Conventions on every page:
   draws per hypothesis, each as a FLAC file (lossless) with its cochleagram. Files are
   in [`sounds/`](sounds/), one folder per experiment, made by a script in
   `tools/samples/`, at one fixed gain, so loudness differences are the
-  model's level differences. Pages are being given this section family by
-  family; [A05](A05-full-model.md#listen) was first.
+  model's level differences.
 
 **Experiment IDs and decision numbers.** Experiment IDs have two digits
 (B01, P10), so file names list in order. The design documents number their
@@ -154,6 +153,11 @@ What every experiment here shares unless its page says otherwise:
   P06), and whether the step between two is heard as up or down (P03, P08),
   compared with Shepard's listeners (P09). The options these needed are
   rechecked on earlier experiments (P07, P10, P13).
+- **N, other species.** Not in the paper. The same engine with another
+  species as the listener, starting with European starlings: Itatani &
+  Klump's (2014) ABA stimuli heard through the human front end (N01, a
+  baseline), and the birds' time-shift task, where a delayed B tone must be
+  detected after a regular background (N03).
 - **T, timing in the likelihood.** Not in the paper. A correlogram term
   added to the cochleagram's likelihood, and a linear control that carries
   fine frequency but no timing, on the mistuned harmonic against listeners
