@@ -12,6 +12,7 @@ The aim is a model of auditory perception, tested on humans and other
 species: one that reproduces listening experiments, including listeners'
 errors. Research code, pre-alpha.
 This project is developed with AI assistance (Claude).
+[docs/overview.md](docs/overview.md) describes the project in a page.
 
 ## Install and test
 
@@ -36,8 +37,8 @@ Every experiment tool prints a `# run:` line before its results (the command,
 git commit, package versions, lock file, processor and threads) and a `# end:`
 line after them (`src/sonore_infer/provenance.py`, decision K5).
 
-An experiment that has become a recipe (so far B04) is run and checked by its
-ID (`src/sonore_infer/recipes/`, decisions K1, K7, K8):
+An experiment that has become a recipe (so far A08, B04 and C02) is run and
+checked by its ID (`src/sonore_infer/recipes/`, decisions K1, K7, K8):
 
     python -m sonore_infer list
     python -m sonore_infer run B04 --out runs/B04 --jobs 6
@@ -64,7 +65,7 @@ experiments as recipes.
 | `docs/design/` | Design documents: each lists numbered decisions, the options, and what Cho accepted. Start with [docs/README.md](docs/README.md). |
 | `src/sonore_infer/` | The package (map below). |
 | `src/sonore_infer/stimuli/` | Stimuli made with sonore: from App. C of the paper (mistuned harmonic, asynchronous onsets, ABA bistability and buildup), milestone (b)'s two notes, Shepard tones, the reset-after-silence sequences of two listening studies, and the starlings' time-shift sequences (Itatani & Klump, 2014). |
-| `tests/` | One test file per module, plus `tests/stimuli/`. |
+| `tests/` | Tests of the package's modules and of some experiment tools, plus `tests/stimuli/` for the stimuli. |
 | `tools/` | Standalone scripts: experiment runners and measurements, one folder per direction. Every number in the design documents comes from one of them or is marked as an estimate. Index: [tools/README.md](tools/README.md). |
 | `website/` | Builds the project website from this Markdown ([website/README.md](website/README.md)). |
 | `notebooks/` | `appendix_c_stimuli.ipynb`: listen to and plot the stimuli. |
@@ -85,7 +86,7 @@ ABA streaming, Shepard tones)
 | `hearing.py` | Threshold of hearing and spectral dominance (Terhardt, Stoll & Seewann, 1982), options on the cochleagram and likelihood, off by default |
 | `correlogram.py` | Correlogram (rectified autocorrelation or YIN's difference function per channel) as a second likelihood term, an option off by default (design timing-likelihood) |
 | `sources.py` | Renderers: harmonic tone, whistle, events with inferred timing, trajectories |
-| `model.py` | The `Model` value: every switch of the model in one place, grouped by what it acts on (ear, noise, harmonic, whistle); `Model.default()` is the default model (design model-library K2) |
+| `model.py` | The `Model` value: every switch of the model in one place, grouped by what it acts on (ear, noise, harmonic, whistle), and the sources and likelihood it builds; `Model.default()` is the default model (design model-library K2) |
 | `priors.py` | The paper's priors (App. A, Tables A.1-A.2) |
 | `scene.py` | A hypothesis as a list of sources; fitting and evidence for it |
 | `detect.py` | Candidate events from the cochleagram: onsets, spectral peaks, harmonic f0s |
@@ -94,7 +95,6 @@ ABA streaming, Shepard tones)
 | `evidence.py` | Marginal likelihood: Laplace, importance sampling, variational |
 | `thresholds.py` | Thresholds from posterior probabilities (the paper's Eqn 2) |
 | `online.py` | The scene's evidence accumulated window by window, with a fixed lag |
-| `model.py` | The model's options as one value (`Model`), and the sources and likelihood it builds |
 | `modes.py` | Sparse-spectrum starts and scoring of each posterior mode on its own |
 | `recipes/` | Experiments as values (`Recipe`), run and verified by `python -m sonore_infer` |
 
@@ -110,9 +110,15 @@ ABA streaming, Shepard tones)
 
 ## Results
 
-[`results/`](results/README.md) has one page per experiment, with the
-committed outputs each number comes from. These pages are under review
-and may change.
+[`results/`](results/README.md) holds the experiments' pages, with the
+committed outputs each number comes from. The experiments on one
+phenomenon are being gathered onto one page each, so far the
+[mistuned harmonic](results/mistuned-harmonic.md) (A01 to A08 and T01);
+the others still have a page per experiment. Nine results with listener
+data are the model's
+[reference tests](results/README.md#reference-tests), rerun after every
+change to the model: today 3 pass and 6 miss (one of the misses is a
+projection, not yet run). These pages are under review and may change.
 
 ## License
 
