@@ -132,9 +132,9 @@ def source_options(model: Model) -> str:
 
 def recipes() -> dict[str, Recipe]:
     """Every recipe, by id."""
-    from sonore_infer.recipes import mistuned_harmonic, two_notes
+    from sonore_infer.recipes import aba, mistuned_harmonic, two_notes
 
-    return {recipe.id: recipe for recipe in (mistuned_harmonic.A08, two_notes.B04)}
+    return {recipe.id: recipe for recipe in (mistuned_harmonic.A08, two_notes.B04, aba.C02)}
 
 
 def get(recipe_id: str) -> Recipe:
