@@ -32,12 +32,12 @@ earlier results:
   that harmonic missing, plus a whistle" cheaper, which should lower the
   [thresholds](README.md#threshold) (design, P14).
 - **Two simultaneous notes**, the octave and the just fifth with no
-  asynchrony ([B02](B02-two-notes-variational.md)).
+  asynchrony ([B02](two-notes.md#b02)).
 
 ## Setup
 
 As [A07](mistuned-harmonic.md#a07)'s converged runs (0 to 30% in steps of
-5) and [B02](B02-two-notes-variational.md)'s converged runs at 0 ms, with
+5) and [B02](two-notes.md#b02)'s converged runs at 0 ms, with
 every source given the options of P05:
 
 - Each start with a harmonic 30 dB down also gets a twin with that harmonic

@@ -119,7 +119,7 @@ one): −26.2 at 0 semitones (map −24.5), 75.7 at 6 (map 76.0) and 81.4 at 12
 (the page's range is 1165 to 8374). The 12-semitone value is 5.2 higher,
 within the spread of these variational estimates between runs on
 different machines seen on [C02](C02-aba-streaming.md#listen) and
-[B04](B04-two-notes-seeds.md#listen); every sign is the same. All numbers
+[B04](two-notes.md#listen); every sign is the same. All numbers
 are in the manifests in [`sounds/N01/`](sounds/N01/).
 
 ### Same tones (0 semitones)

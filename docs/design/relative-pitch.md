@@ -298,7 +298,7 @@ that the enumerated set is not missing a better structure.
 - **(A) P(up) is the output.** For the harmonic hypotheses, the posterior
   mass on readings where the second f0 is higher; for the whistle set, the
   sign of the shared shift of the components. Weighted by each hypothesis's
-  variational evidence, as in [B02](../../results/B02-two-notes-variational.md).
+  variational evidence, as in [B02](../../results/two-notes.md#b02).
 - **(B) A response model on top.** Argmax plus lapses, or decision noise,
   to reproduce Group III's errors. It has free parameters that only listener
   data can set.
@@ -343,7 +343,7 @@ since decision P3 (the spectrum prior) may change.**
 ### P8. Scale and seeds
 
 One seed throughout at first. Experiment P03 starts with one starting tone
-(9 pairs), then all 90, then 10 seeds as in [A08](../../results/mistuned-harmonic.md#a08) and [B04](../../results/B04-two-notes-seeds.md). Cost before S1: about
+(9 pairs), then all 90, then 10 seeds as in [A08](../../results/mistuned-harmonic.md#a08) and [B04](../../results/two-notes.md#b04). Cost before S1: about
 4 min per hypothesis for a 0.5 s stimulus on one thread [estimate, from C3's
 control: 5 hypotheses in 20 min], so about 7 min for a 0.875 s pair
 [estimate, scaled by length]. S1 (each event rendered over its own span,

@@ -7,7 +7,7 @@
 Each experiment has an ID. The experiments on one phenomenon are being
 gathered onto one page for that phenomenon, each experiment a section with
 its ID as anchor; so far [Mistuned harmonic](mistuned-harmonic.md) (A01 to
-A08 and T01). The old page of a gathered experiment stays as a short page
+A08 and T01) and [Two notes](two-notes.md) (B01 to B04 and C01). The old page of a gathered experiment stays as a short page
 that links to its section. The other experiments still have a page each.
 For each experiment the page states what it asks, which part of Cusimano, Hewitt & McDermott (2024),
 *Listening with generative models* (Cognition 253, 105874, CC BY 4.0), it is
@@ -193,7 +193,7 @@ What every experiment here shares unless its page says otherwise:
   200 Hz note with a second note a tritone, a just fifth or an octave
   above, starting 0 to 240 ms later. Hypotheses: one harmonic source, two,
   or one plus whistles. The question is whether the model hears two notes
-  and how much onset asynchrony it needs.
+  and how much onset asynchrony it needs. All on one page, [Two notes](two-notes.md).
 - **R, source and room.** Not in the paper. One noise-like source in one
   room. A different model: the source is a Gaussian spectrogram
   (McDermott, Wrobleski & Oxenham, 2011), the room is a band-by-band
@@ -204,7 +204,8 @@ What every experiment here shares unless its page says otherwise:
 - **C, scene grammar (milestone (c)).** The model grows toward the
   paper's full grammar (several events per source, inferred
   Gaussian-process hyperparameters) and is rerun on A and B, then on the
-  paper's further experiments, starting with ABA streaming.
+  paper's further experiments, starting with ABA streaming. C01 (inferred
+  Gaussian-process settings) is on the [Two notes](two-notes.md#c01) page.
 - **O, online inference.** The same scene model, with the evidence
   accumulated window by window as the sound arrives, as a listener hears
   it. O01 checks it against batch fits on the buildup of streaming
@@ -243,7 +244,7 @@ model when the tests become recipes (design model-library K3).
 | 4 | Reset after silence ([O03](O03-order-effects.md)) | After 1 s of silence, the log odds start again from where a fresh sequence starts | **Miss** for the model; pass only with E12's reset rule (an option) |
 | 5 | ABA at 0 semitones stays one stream (no page yet) | Log odds negative after 60 triplets (about 19 s) | **Projected miss** (an estimate from the timing prior alone) |
 | 6 | Shepard pairs ([P12](P12-shepard-seeds.md)) | P(up) at 5 steps within 0.1 of Group I's 0.53, and at most half of the 90 pairs at exactly 0 or 1 | **Miss** (0.40–0.43, most pairs 0 or 1) |
-| 7 | Two notes ([B04](B04-two-notes-seeds.md)) | Two notes for the fifth and tritones starting together, one for the octave | Pass (a sanity check: no graded listener data) |
+| 7 | Two notes ([B04](two-notes.md#b04)) | Two notes for the fifth and tritones starting together, one for the octave | Pass (a sanity check: no graded listener data) |
 | 8 | One Shepard tone ([P01](P01-shepard-one-tone.md)) | One harmonic source preferred over separate whistles | **Miss** (whistles win at 7 of 10 tones) |
 | 9 | Starlings' time-shift task ([N03](N03-starling-task.md)) | 6-semitone threshold within 2x of the birds' 14 ms | **Miss** (46 ms) |
 
@@ -259,11 +260,11 @@ model when the tests become recipes (design model-library K3).
 | [A06](mistuned-harmonic.md#a06) | BASS's own code on two conditions | Fig. 7D | done | 200/2 gap was the threshold rule; 100/1 is a model gap |
 | [A07](mistuned-harmonic.md#a07) | Variational evidence on the full model | Fig. 7D, App. B | done | Same thresholds as Laplace on 4 conditions |
 | [A08](mistuned-harmonic.md#a08) | A07 over ten seeds | Fig. 7D | done | No threshold changes; 100/1 gap is not seed noise |
-| [B01](B01-two-notes-laplace.md) | Two simultaneous notes, Laplace evidence | none (closest: §3.1.2) | superseded by B02 | Octave margins within Laplace's own noise |
-| [B02](B02-two-notes-variational.md) | Two simultaneous notes, variational evidence | none (closest: §3.1.2) | done | Tritones and fifth: two notes; octave: one, up to 240 ms |
-| [B03](B03-octave-sigma5.md) | Octave with likelihood SD 5 dB | none | done | Still one source up to 240 ms; odds rise faster |
-| [B04](B04-two-notes-seeds.md) | B02 over seeds (5 on close cases, then 10 on all) | none | done | Every sign unchanged; seed SD 1–5 |
-| [C01](C01-kernel-inferred.md) | GP sigma and lengthscale inferred (100/1 and octave) | Fig. 7D, Table A.2 | done | 100/1 still 25%; octave still one source |
+| [B01](two-notes.md#b01) | Two simultaneous notes, Laplace evidence | none (closest: §3.1.2) | superseded by B02 | Octave margins within Laplace's own noise |
+| [B02](two-notes.md#b02) | Two simultaneous notes, variational evidence | none (closest: §3.1.2) | done | Tritones and fifth: two notes; octave: one, up to 240 ms |
+| [B03](two-notes.md#b03) | Octave with likelihood SD 5 dB | none | done | Still one source up to 240 ms; odds rise faster |
+| [B04](two-notes.md#b04) | B02 over seeds (5 on close cases, then 10 on all) | none | done | Every sign unchanged; seed SD 1–5 |
+| [C01](two-notes.md#c01) | GP sigma and lengthscale inferred (100/1 and octave) | Fig. 7D, Table A.2 | done | 100/1 still 25%; octave still one source |
 | [C02](C02-aba-streaming.md) | ABA sequences, one stream or two (30 stimuli) | Fig. 8D, App. C.10 | map done; seeds 0–4 on the 2 cells under 10 | One stream at 1 semitone, two from 3 up (paper: from about 6) |
 | [C03](C03-search.md) | Search over structures from detected events | App. B.2 | first pass on 4 (b) and 3 ABA stimuli; five f0 starts added | Same structure as enumeration on 7 of 7 stimuli with five f0 starts; with one start, the just fifth at 0 ms came out as a note and a whistle |
 | [N01](N01-starling-time-shift.md) | Starlings' ABA stimuli (Itatani & Klump 2014), human front end, A at 0.5, 1 and 2 kHz | none (Itatani & Klump 2014, Fig. 1B) | first pass, seed 0; a baseline, not a prediction | One stream at 0 semitones, two at 6 and 12 at every A (margins 23 or more), as expected; the log odds do not rise consistently from 6 to 12 as the birds' thresholds do |
@@ -354,17 +355,17 @@ which differences we chose not to chase. Our code, seeds and machines
 differ from the paper's, and BASS's code cannot be copied, so matching the
 paper is not a goal in itself; listeners are the reference. A difference
 is chased only if it is larger than seed and machine noise (seed SD 1–5 in
-[B04](B04-two-notes-seeds.md) and [A08](mistuned-harmonic.md#a08), a few more between
+[B04](two-notes.md#b04) and [A08](mistuned-harmonic.md#a08), a few more between
 machines) and either suggests our own inference is not doing what we claim,
 or changes how the model compares with listeners.
 
 | Comparison | Paper | Ours | Status |
 | --- | --- | --- | --- |
 | Mistuned harmonic thresholds, 8 of 9 conditions (Fig. 7D) | by eye | within one grid step ([A05](mistuned-harmonic.md#a05)–[A08](mistuned-harmonic.md#a08)) | **matches** |
-| Mistuned harmonic, 100 Hz harmonic 1 | about 45% (BASS's code, one seed: 40%) | 25% Eqn 2, 30% BASS's rule ([A08](mistuned-harmonic.md#a08), [C01](C01-kernel-inferred.md)) | **differs, not chased**: listeners are about 1–5%, closer to ours; the cause is in BASS's code, which we cannot copy. With spectral dominance or the threshold of hearing (P19/P20 options, off by default), each alone, two sources are never preferred up to 30% ([P10](P10-earlier-experiments-hearing.md), [P13](P13-earlier-experiments-alone.md)), further from listeners |
+| Mistuned harmonic, 100 Hz harmonic 1 | about 45% (BASS's code, one seed: 40%) | 25% Eqn 2, 30% BASS's rule ([A08](mistuned-harmonic.md#a08), [C01](two-notes.md#c01)) | **differs, not chased**: listeners are about 1–5%, closer to ours; the cause is in BASS's code, which we cannot copy. With spectral dominance or the threshold of hearing (P19/P20 options, off by default), each alone, two sources are never preferred up to 30% ([P10](P10-earlier-experiments-hearing.md), [P13](P13-earlier-experiments-alone.md)), further from listeners |
 | Threshold rule (Eqn 2) | Eqn 2 as printed; BASS's analysis code uses another rule ([A06](mistuned-harmonic.md#a06)) | both reported | **differs by method**; both kept on every page |
 | Evidence method | variational, 250 steps per hypothesis then full fits for the top 5 | Laplace and variational importance ([A07](mistuned-harmonic.md#a07)) | **differs by method**; A07 found the same thresholds by both |
-| Gaussian-process sigma and lengthscale inferred (Table A.2) | inferred per sound | inferred in C01 and C02, fixed at Table A.2's medians elsewhere | **matches where inferred**; Table A.2's quartiles imply an f0 lengthscale bound of 0.01 s, not the 0.1 s printed ([C01](C01-kernel-inferred.md)) |
+| Gaussian-process sigma and lengthscale inferred (Table A.2) | inferred per sound | inferred in C01 and C02, fixed at Table A.2's medians elsewhere | **matches where inferred**; Table A.2's quartiles imply an f0 lengthscale bound of 0.01 s, not the 0.1 s printed ([C01](two-notes.md#c01)) |
 | ABA streaming, sign at 1 and 6–12 semitones (Fig. 8D) | one stream at 1, two from about 6 | the same ([C02](C02-aba-streaming.md)) | **matches** |
 | ABA streaming, 3 semitones | slightly one stream (about −5) | two streams (+8 to +13, seeds 0–4) | **differs, not chased**: listeners are near the two-stream boundary there, so neither sign is evidence |
 | ABA streaming, size of the log odds and its fall with slower rates | changes little across intervals (its color scale stops at ±20) | up to +217, falling with slower rates | **differs, deferred**: matters only once graded listener data are compared |
@@ -378,7 +379,7 @@ fit far from its mode. Rerun with fits to convergence (2026-10-15), every
 sign and every threshold on the shared grid is unchanged, except 400 Hz
 harmonic 3's variational threshold (15.0 to 12.8%); see
 [A07](mistuned-harmonic.md#a07) and
-[B02](B02-two-notes-variational.md#fits-run-to-convergence-2026-10-15).
+[B02](two-notes.md#b02).
 
 ## Design documents
 
@@ -394,10 +395,10 @@ says where each one is now.
 
 | Path cited | Now in |
 |---|---|
-| `results/two_notes/README.md` | [B01](B01-two-notes-laplace.md), [B02](B02-two-notes-variational.md) |
+| `results/two_notes/README.md` | [B01](two-notes.md#b01), [B02](two-notes.md#b02) |
 | `results/two_notes/variational/tritone.txt` | [`data/B02/tritone.txt`](data/B02/tritone.txt) |
-| `results/two_notes/sigma5/README.md` | [B03](B03-octave-sigma5.md) |
-| `results/two_notes/seeds/` | [B04](B04-two-notes-seeds.md) |
+| `results/two_notes/sigma5/README.md` | [B03](two-notes.md#b03) |
+| `results/two_notes/seeds/` | [B04](two-notes.md#b04) |
 | `source-reverb/results/recovery_summary.txt` | [`data/R01/recovery_summary.txt`](data/R01/recovery_summary.txt) |
 | `source-reverb/results/atypical_rooms_summary.txt` | [`data/R02/atypical_rooms_summary.txt`](data/R02/atypical_rooms_summary.txt) |
 | `results/aba/raw/` | [C02](C02-aba-streaming.md), [`data/C02/`](data/C02/) |

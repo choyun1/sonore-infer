@@ -41,8 +41,8 @@ model stays below the paper (26.6% against about 45%), a gap that is not
 seed noise and that the project left open. Along the way the
 likelihood moved from sonore's gammatone envelopes to BASS's FFT
 cochleagram with its channel gain (A02, A04). Milestone (b), two
-simultaneous notes, became [B01](../../results/B01-two-notes-laplace.md)
-to [B04](../../results/B04-two-notes-seeds.md) ([milestone-b.md](milestone-b.md)),
+simultaneous notes, became [B01](../../results/two-notes.md#b01)
+to [B04](../../results/two-notes.md#b04) ([milestone-b.md](milestone-b.md)),
 and milestone (c), the scene grammar, [milestone-c.md](milestone-c.md).
 D1, D2, D7 and D8 hold as accepted; D8's prior is
 [methods.md §1.1](../methods.md#11-prior-on-the-structure).

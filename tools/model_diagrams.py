@@ -596,6 +596,8 @@ CORRELOGRAM = Change(
     "Added: a correlogram term, its own noise SD σ_r (4 rectified, 8 linear)", changed=("yr",)
 )
 
+SIGMA5 = Change("Likelihood SD 5 dB, not 10 dB", changed=("sy",))
+
 EXPERIMENT_CHANGES = {
     "A01": [EAR_GAMMATONE, NO_TRAJECTORIES, TIMING_GIVEN, FLOOR, NO_LABELINGS],
     "A02": [EAR_CALIBRATED, NO_TRAJECTORIES, TIMING_GIVEN, FLOOR, NO_LABELINGS],
@@ -603,6 +605,9 @@ EXPERIMENT_CHANGES = {
     "A04": [NO_TRAJECTORIES, HARMONIC_TIMING_GIVEN, FLOOR, NO_LABELINGS],
     "A05": [FLOOR, NO_LABELINGS],
     "A08": [FLOOR],
+    "B01": [FLOOR, NO_LABELINGS],
+    "B03": [FLOOR, NO_LABELINGS, SIGMA5],
+    "B04": [FLOOR],
     "C01": [FLOOR, KERNEL_INFERRED],
 }
 
