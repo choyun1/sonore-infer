@@ -1,0 +1,328 @@
+"""Two notes or one: milestone (b)'s experiment (docs/design/milestone-b.md) and recipe B04.
+
+For each stimulus, three kinds of hypothesis (decision B2), each fitted from known starting
+points (decision B3):
+
+- ``one@<f0>``: one harmonic source, started at 200 Hz, at the upper note's f0, and at 100 Hz
+  (every component of the just fifth is a harmonic of 100 Hz); each start has every harmonic up
+  to 2400 Hz, so they differ in size and each is its own hypothesis; the best is reported;
+- ``two``: two harmonic sources, started at the two notes (on a control, one note split into
+  two sources an octave apart that sum to it);
+- ``whistles``: a harmonic source at 200 Hz plus one whistle for each upper component that is
+  not a harmonic of 200 Hz (not fitted at the octave, where there are none, nor on the
+  controls).
+
+Every start takes its levels and timing from the stimulus: each harmonic's level is that of the
+stimulus component at its frequency (coinciding components add in phase), or 30 dB below the
+note's level where the stimulus has none. :func:`run` prints one line per fit and, per
+stimulus, the log posterior odds of ``two`` and ``whistles`` over the best ``one`` (positive
+favors the alternative). ``tools/bass/compare_two_notes.py`` is its command line.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+import time
+from collections.abc import Callable, Sequence
+from typing import IO, Any
+
+import torch
+
+from sonore_infer.model import Model
+from sonore_infer.modes import evaluate_modes, mode_lines, with_sparse_starts
+from sonore_infer.recipes import Inference, Job, Recipe
+from sonore_infer.scene import Scene, SceneTiming, evaluate
+from sonore_infer.stimuli import two_notes as tn
+
+TIMING = SceneTiming(fs=tn.FS, total_duration=tn.DURATION + 2 * tn.PADDING, ramp=tn.RAMP)
+ABSENT_DB = 30.0
+DTYPE = torch.float64
+
+Condition = dict[str, Any]
+
+
+def notes(condition: Condition) -> list[tuple[float, bool, float, float]]:
+    """The stimulus's notes as (f0, falling, onset, duration)."""
+    if condition["interval"] == "control":
+        return [(condition["f0"], False, tn.PADDING, tn.DURATION)]
+    interval, asynchrony = condition["interval"], condition["asynchrony"]
+    upper_duration = round((tn.DURATION - asynchrony) * tn.FS) / tn.FS
+    return [
+        (tn.LOWER_F0, False, tn.PADDING, tn.DURATION),
+        (tn.UPPER_F0S[interval], interval in tn.DIFFERENT_SPECTRA, tn.PADDING + asynchrony, upper_duration),
+    ]
+
+
+def components(condition: Condition) -> dict[float, float]:
+    """Steady-state level [dB] of every component, by frequency rounded to 0.01 Hz."""
+    amplitudes: dict[float, float] = {}
+    for f0, falling, _, _ in notes(condition):
+        for number, level in zip(tn.harmonic_numbers(f0), tn.harmonic_levels_db(f0, falling), strict=True):
+            key = round(number * f0, 2)
+            amplitudes[key] = amplitudes.get(key, 0.0) + 10 ** (level / 20)
+    return {freq: 20 * math.log10(amplitude) for freq, amplitude in amplitudes.items()}
+
+
+def harmonic_start(source: Any, f0: float, onset: float, duration: float, levels: dict[float, float]) -> dict:
+    """A harmonic source at ``f0`` whose harmonics take the stimulus's levels."""
+    found = [levels.get(round(n * f0, 2)) for n in tn.harmonic_numbers(f0)]
+    present = [level for level in found if level is not None]
+    level_mean = tn.COMPONENT_LEVEL_DB if not present else max(present)
+    spectrum = torch.tensor(
+        [(level - level_mean) if level is not None else -ABSENT_DB for level in found], dtype=DTYPE
+    )
+    return source.initial(
+        TIMING, f0=f0, level_db=level_mean, onset=onset, duration=duration, spectrum_db=spectrum, dtype=DTYPE
+    )
+
+
+def hypotheses(condition: Condition, model: Model | None = None) -> list[tuple[str, Scene, list[dict]]]:
+    """(label, scene, starts) for every hypothesis fitted to this stimulus, with the sources of
+    ``model`` (default ``Model.default()``)."""
+    model = model or Model.default()
+    levels = components(condition)
+    note_list = notes(condition)
+    lower_f0, _, lower_onset, lower_duration = note_list[0]
+    out = []
+    one_f0s = sorted({f0 for f0, *_ in note_list} | {100.0}, reverse=True)
+    for f0 in one_f0s:
+        source = model.harmonic_source("h0", len(tn.harmonic_numbers(f0)))
+        start = harmonic_start(source, f0, lower_onset, lower_duration, levels)
+        out.append((f"one@{f0:g}", Scene((source,), TIMING), [start]))
+    if len(note_list) == 1:
+        # the note split into two sources an octave apart, which sum to it: the
+        # lower with its even harmonics 6 dB down, the upper at those harmonics, 6 dB down
+        half = {freq: level - 20 * math.log10(2) for freq, level in levels.items()}
+        split = {
+            freq: (half[freq] if round(freq / lower_f0) % 2 == 0 else level) for freq, level in levels.items()
+        }
+        lower = model.harmonic_source("h0", len(tn.harmonic_numbers(lower_f0)))
+        upper = model.harmonic_source("h1", len(tn.harmonic_numbers(2 * lower_f0)))
+        start = harmonic_start(lower, lower_f0, lower_onset, lower_duration, split) | harmonic_start(
+            upper, 2 * lower_f0, lower_onset, lower_duration, half
+        )
+        out.append(("two", Scene((lower, upper), TIMING), [start]))
+        return out
+    upper_f0, falling, upper_onset, upper_duration = note_list[1]
+    lower = model.harmonic_source("h0", len(tn.harmonic_numbers(lower_f0)))
+    upper = model.harmonic_source("h1", len(tn.harmonic_numbers(upper_f0)))
+    upper_levels = dict(
+        zip(
+            [round(n * upper_f0, 2) for n in tn.harmonic_numbers(upper_f0)],
+            tn.harmonic_levels_db(upper_f0, falling),
+            strict=True,
+        )
+    )
+    lower_levels = {round(n * lower_f0, 2): tn.COMPONENT_LEVEL_DB for n in tn.harmonic_numbers(lower_f0)}
+    start = harmonic_start(lower, lower_f0, lower_onset, lower_duration, lower_levels) | harmonic_start(
+        upper, upper_f0, upper_onset, upper_duration, upper_levels
+    )
+    out.append(("two", Scene((lower, upper), TIMING), [start]))
+    unshared = tn.unshared_upper_harmonics(condition["interval"])
+    if len(unshared):
+        whistles = [model.whistle_source(f"w{index}") for index in range(len(unshared))]
+        start = harmonic_start(lower, lower_f0, lower_onset, lower_duration, levels)
+        for whistle, number in zip(whistles, unshared, strict=True):
+            freq = number * upper_f0
+            start |= whistle.initial(
+                TIMING,
+                freq=freq,
+                level_db=levels[round(freq, 2)],
+                onset=upper_onset,
+                duration=upper_duration,
+                dtype=DTYPE,
+            )
+        out.append(("whistles", Scene((lower, *whistles), TIMING), [start]))
+    return out
+
+
+def status(prefix: str) -> Callable[[str], None]:
+    """A ``report`` for ``evaluate`` that writes progress to stderr."""
+    return lambda message: print(f"status: {prefix}: {message}", file=sys.stderr, flush=True)
+
+
+def label(condition: Condition) -> str:
+    if condition["interval"] == "control":
+        return f"control {condition['f0']:.1f} Hz"
+    return f"{condition['interval']} {1000 * condition['asynchrony']:g} ms"
+
+
+def header(model: Model, inference: Inference, seed: int) -> list[str]:
+    """The two header lines of an output: the settings, and the column names."""
+    h = model.harmonic
+    spectrum = ", sparse spectra" if h.sparse_spectrum else ""
+    floor = (
+        ", frequency floor 87.5 Hz (Table A.2)"
+        if h.frequency_floor_hz is None
+        else f", frequency floor {h.frequency_floor_hz:g} Hz"
+    )
+    tolerance = inference.tolerance
+    settings = (
+        f"{inference.steps} Adam steps"
+        + (f" at most, stopping at a rise under {tolerance} over 1000" if tolerance else "")
+        + f", {inference.samples} samples, sigma {model.noise.sigma_db:g} dB, seed {seed}, "
+        "fft-bass-gain cochleagram, trajectories, all timing inferred"
+        + (", GP sigma and lengthscale inferred" if h.infer_kernel else "")
+        + spectrum
+        + floor
+        + (", threshold floor" if model.ear.threshold_floor else "")
+        + (", dominance" if model.noise.dominance else "")
+    )
+    columns = (
+        "stimulus  hypothesis  n_params  structure  laplace  importance  ess  floored"
+        "  log_joint_at_mode  seconds"
+        + ("  elbo  vi_importance  vi_ess" if inference.variational_steps else "")
+    )
+    return [settings, columns]
+
+
+def stimulus_waveform(condition: Condition) -> torch.Tensor:
+    if condition["interval"] == "control":
+        sound = tn.single_note_control(condition["f0"])
+    else:
+        sound = tn.two_notes_stimulus(condition["interval"], condition["asynchrony"])
+    return torch.tensor(sound.data[:, 0], dtype=DTYPE)
+
+
+def run(
+    conditions: Sequence[Condition],
+    model: Model,
+    inference: Inference,
+    seed: int,
+    out: IO[str] | None = None,
+    only: Sequence[str] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Fit every hypothesis to every stimulus and write the rows and log odds to ``out``
+    (default standard output), after the two header lines. Return each fit's result, by
+    stimulus label and then hypothesis."""
+    stream = sys.stdout if out is None else out
+
+    def write(line: str) -> None:
+        print(line, file=stream, flush=True)
+
+    for line in header(model, inference, seed):
+        write(line)
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
+    sparse = model.harmonic.sparse_spectrum
+    every: dict[str, dict[str, Any]] = {}
+    for condition in conditions:
+        name = label(condition)
+        observed = cochleagram(stimulus_waveform(condition))
+        results: dict[str, Any] = {}
+        every[name] = results
+        for hypothesis, scene, starts in hypotheses(condition, model):
+            if only and hypothesis not in only:
+                continue
+            begin = time.perf_counter()
+            generator = torch.Generator().manual_seed(seed)
+            fit: Callable[..., Any] = evaluate
+            if sparse:
+                starts = with_sparse_starts(scene, starts)
+                fit = evaluate_modes
+            result = fit(
+                scene,
+                starts,
+                observed,
+                cochleagram,
+                steps=inference.steps,
+                n_samples=inference.samples,
+                generator=generator,
+                variational_steps=inference.variational_steps,
+                tolerance=inference.tolerance,
+                sigma=sigma,
+                report=status(hypothesis),
+            )
+            results[hypothesis] = result
+            e = result.evidence
+            n_params = sum(value.numel() for value in starts[0].values())
+            write(
+                f"{name:34s}  {hypothesis:9s}  {n_params:5d}  {result.structure_log_prior:7.2f}"
+                f"  {e.laplace:9.1f}  {e.importance:9.1f}  {e.effective_sample_size:4.0f}"
+                f"  {e.floored_eigenvalues:3d}"
+                f"  {e.log_joint_at_mode:9.1f}  {time.perf_counter() - begin:7.1f}"
+                + (
+                    f"  {result.variational.elbo:9.1f}  {result.variational.importance:9.1f}"
+                    f"  {result.variational.effective_sample_size:4.0f}"
+                    if result.variational
+                    else ""
+                )
+            )
+            if sparse:
+                write("\n".join(mode_lines(result, " " * 36)))
+        ones = [r for h, r in results.items() if h.startswith("one@")]
+        if not ones:
+            continue
+        estimates = ["laplace", "importance"] + (
+            ["elbo", "variational"] if inference.variational_steps else []
+        )
+        for estimate in estimates:
+            best_one = max(getattr(r, f"log_posterior_{estimate}") for r in ones)
+            odds = {
+                h: getattr(r, f"log_posterior_{estimate}") - best_one
+                for h, r in results.items()
+                if not h.startswith("one@")
+            }
+            if odds:
+                text = ", ".join(f"{h} {value:.1f}" for h, value in odds.items())
+                write(f"{name:34s}  log odds vs best one ({estimate}): {text}")
+    return every
+
+
+def values(results: dict[str, Any]) -> dict[str, float | int]:
+    """Every number of one stimulus's fits, at full precision, named
+    ``<hypothesis>.<quantity>`` (no run times)."""
+    out: dict[str, float | int] = {}
+    for hypothesis, result in results.items():
+        e = result.evidence
+        out[f"{hypothesis}.structure"] = float(result.structure_log_prior)
+        for quantity in ("laplace", "importance", "effective_sample_size", "log_joint_at_mode"):
+            out[f"{hypothesis}.{quantity}"] = float(getattr(e, quantity))
+        out[f"{hypothesis}.floored_eigenvalues"] = int(e.floored_eigenvalues)
+        if result.variational:
+            v = result.variational
+            out[f"{hypothesis}.elbo"] = float(v.elbo)
+            out[f"{hypothesis}.vi_importance"] = float(v.importance)
+            out[f"{hypothesis}.vi_effective_sample_size"] = float(v.effective_sample_size)
+    return out
+
+
+# the stimuli of tools/run_seeds.py's milestone (b): the intervals at five asynchronies, the
+# octave also at 120 to 240 ms, and the four one-note controls
+INTERVALS = ("tritone_different_spectra", "tritone", "just_fifth", "octave")
+ASYNCHRONIES = (0.0, 0.01, 0.02, 0.04, 0.08)
+OCTAVE_EXTRA = (0.12, 0.16, 0.24)
+CONTROLS = (200.0, 200.0 * 2**0.5, 300.0, 400.0)
+CONDITIONS: tuple[Condition, ...] = (
+    *({"interval": interval, "asynchrony": a} for interval in INTERVALS for a in ASYNCHRONIES),
+    *({"interval": "octave", "asynchrony": a} for a in OCTAVE_EXTRA),
+    *({"interval": "control", "f0": f0} for f0 in CONTROLS),
+)
+
+
+def job_name(condition: Condition, seed: int) -> str:
+    if condition["interval"] == "control":
+        return f"control-{condition['f0']:.1f}-seed{seed}"
+    return f"{condition['interval']}-{1000 * condition['asynchrony']:g}ms-seed{seed}"
+
+
+def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
+    results = run([job.condition], recipe.model, recipe.inference, job.seed, out)
+    return values(results[label(job.condition)])
+
+
+B04 = Recipe(
+    id="B04",
+    title="Two notes over seeds, on the default model",
+    conditions=CONDITIONS,
+    model=Model.default(),
+    inference=Inference(steps=15000, tolerance=0.5, samples=128, variational_steps=2000),
+    seeds=tuple(range(10)),
+    run_job=run_job,
+    job_name=job_name,
+    quick_conditions=(
+        {"interval": "octave", "asynchrony": 0.0},
+        {"interval": "just_fifth", "asynchrony": 0.01},
+    ),
+)

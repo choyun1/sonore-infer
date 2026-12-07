@@ -525,7 +525,7 @@ fixed set of jobs, before and after, on the same machine.
 4. methods.md rewritten as the base model first, then one section per
    option (K10 (A)). Text only, so it can also be done before step 3.
 5. `Recipe`, `run` and `verify` (K1, K7, K8) with one reference test
-   (B04, the shortest).
+   (B04, the shortest). Done in §9.
 6. The other eight reference tests, and their "Today" column on the
    default model (model-testing §4, step 1).
 7. Move the project-files analysis scripts in (K9).
@@ -717,3 +717,71 @@ fitted to recordings (model-testing G1); and the register of parts
 (model-testing G12) moved from model-testing.md into methods.md. No
 definition changed; Table A.2's kernel priors and the threshold of
 hearing are now written out as numbers and a formula.
+
+## 9. Step 5: recipes, `run` and `verify`, with B04 first, 2026-12-07
+
+**What B04 is now.** `sonore_infer.recipes.B04` (in
+`src/sonore_infer/recipes/two_notes.py`) is milestone (b)'s experiment as
+a value: its 27 stimuli (the four intervals at 0, 10, 20, 40 and 80 ms, the
+octave also at 120, 160 and 240 ms, and the four one-note controls), the
+hypotheses compared (`one@<f0>`, `two`, `whistles`, as in B02), the
+default model (`Model.default()`), the inference settings (at most
+15000 Adam steps, stopping once the log joint rises by less than 0.5 over
+1000 steps; 128 importance samples; 2000 variational steps) and seeds 0
+to 9: 270 jobs, one stimulus at one seed each. Following Cho's decision of
+2026-12-04 that past experiments need no reruns, the recipe is B04 on
+today's default model, not a copy of the October run (that run used 300
+steps, an f0 floor of 87.5 Hz and no stopping rule); step 6 runs it and
+writes its "Today" column. The experiment's code moved from
+`tools/bass/compare_two_notes.py` into the package; the tool keeps its
+flags and calls the package, and the 22 jobs of §6 still give
+byte-identical output (without the record lines) on this branch and on
+`main` at `baeeaa5`.
+
+**The commands.**
+
+    python -m sonore_infer list
+    python -m sonore_infer show B04
+    python -m sonore_infer run B04 --out runs/B04 --jobs 6
+    python -m sonore_infer verify B04 --quick
+
+`run` starts each job not yet finished in its own Python process with one
+thread (`OMP_NUM_THREADS=1` unless set), writes the job's output to
+`<job>.txt` and its progress messages to `<job>.log`, and prints each
+job's start, end and, for a failed job, its last 15 messages to the
+console. An output is written under a temporary name and renamed when the
+job ends, so a run stopped and started again continues with the jobs not
+done. Each output holds, in order: the `# run:` record (K5), which now also
+holds the recipe (its id, stimuli, inference settings and seeds) and the
+job; the tool's own text; a `# values:` line with every number of the
+job at full precision (the log joint, each evidence estimate, the effective
+sample sizes and the number of floored eigenvalues of each hypothesis, as
+JSON; not the run times); and the `# end:` record.
+
+`verify` runs the jobs again into a temporary folder and compares the
+`# values:` lines with the stored outputs. If the stored output's machine
+and environment match this one (processor, platform, Python, package
+versions, lock file hash, PyTorch's vector code path and the thread
+variables), any difference fails (K4: bit-identical on one machine and
+environment). On another machine every difference is printed with its
+size but does not fail, because the tolerances across machines are set in
+step 6 from K4's measurement. A job whose numbers have different names (a
+hypothesis missing or added) fails on any machine.
+
+**The quick version.** `recipe.quick()` is the same recipe with two
+stimuli (octave 0 ms, just fifth 10 ms), seed 0, 100 Adam steps without a
+stopping rule, 32 importance samples and 200 variational steps: about 4
+minutes on two cloud cores. Its numbers are not results (100 steps do not
+reach the posterior mode); it exists to show that the code still gives the
+same numbers. Its outputs from the cloud are stored in
+`results/data/B04/quick/`, and a test checks that they were made by
+today's quick recipe. CI runs `verify B04 --quick` on every pull request
+(K7); the CI machine differs from the cloud container, so there it fails
+only on a change of names and otherwise prints the differences.
+
+**Not done yet.** The recipe has no `analysis` function (K1's table of
+the page) or listener data and pass rule (G2): these come with step 6,
+when B04's "Today" column is written. `tools/run_seeds.py` still runs the
+other experiments until they become recipes (K8). A launcher script for
+the PC is left until the first full run there.
+
