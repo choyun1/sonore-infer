@@ -21,14 +21,14 @@ three minutes of computing per 50 ms window at 3 s of sound
 was slow, and the cost grew with the sound.
 
 **What was decided.** Six changes, each kept only if it leaves the
-answers of [O01](../../results/O01-online-buildup.md) unchanged: render
+answers of [O01](../../results/online.md#o01) unchanged: render
 each event over its own span (S1); take the evidence every 0.5 s instead
 of every window (S2); try a quasi-Newton optimizer, L-BFGS, against Adam
 (S3); summarize the frozen past by a Gaussian so that each step looks
 only at the recent sound (S4); measure Cho's GPU (S5); and accept a change
 only if the log odds stay within 3 of O01 at every triplet (S6).
 
-**What came of it.** On [O02](../../results/O02-online-speed.md): S1
+**What came of it.** On [O02](../../results/online.md#o02): S1
 changes no answer (window terms within 0.01) and halves the run time; S1
 and S2 together keep the log odds within 1.2 of O01 in about a seventh of
 the time; S4 changes the log odds by at most 0.07 and saves a sixth to a
@@ -157,7 +157,7 @@ Adam stays the default until L-BFGS reproduces the O01 fits (S6), because
 the learning rates per latent were tuned for Adam in milestones (a) to (c).
 
 **Outcome (2026-10-15).** Tried twice on the O01 case and dropped
-([O02](../../results/O02-online-speed.md)): plain L-BFGS drifts along
+([O02](../../results/online.md#o02)): plain L-BFGS drifts along
 directions the sound so far does not constrain and the next window never
 recovers (odds −1.4 million against 132); held near the window's start and
 finished by Adam, it lands the one-stream fit in a worse basin (odds 167

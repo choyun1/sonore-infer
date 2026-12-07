@@ -7,8 +7,9 @@
 Each experiment has an ID. The experiments on one phenomenon are being
 gathered onto one page for that phenomenon, each experiment a section with
 its ID as anchor; so far [Mistuned harmonic](mistuned-harmonic.md) (A01 to
-A08 and T01), [Two notes](two-notes.md) (B01 to B04 and C01) and
-[Scene grammar](scene-grammar.md) (C02 and C03). The old page of a gathered experiment stays as a short page
+A08 and T01), [Two notes](two-notes.md) (B01 to B04 and C01),
+[Scene grammar](scene-grammar.md) (C02 and C03) and
+[Online inference](online.md) (O01 to O03). The old page of a gathered experiment stays as a short page
 that links to its section. The other experiments still have a page each.
 For each experiment the page states what it asks, which part of Cusimano, Hewitt & McDermott (2024),
 *Listening with generative models* (Cognition 253, 105874, CC BY 4.0), it is
@@ -213,7 +214,8 @@ What every experiment here shares unless its page says otherwise:
   accumulated window by window as the sound arrives, as a listener hears
   it. O01 checks it against batch fits on the buildup of streaming
   (Fig. 8F), O02 makes it faster, and O03 asks whether streaming resets
-  after a silence, as it does for listeners.
+  after a silence, as it does for listeners. All on one page,
+  [Online inference](online.md).
 - **P, relative pitch.** Not in the paper. Shepard (1964) tones, whose
   components are an octave apart: what one tone is heard as (P01, P05, P02,
   P06), and whether the step between two is heard as up or down (P03, P08),
@@ -243,8 +245,8 @@ model when the tests become recipes (design model-library K3).
 | --- | --- | --- | --- |
 | 1 | Mistuned harmonic, 9 conditions ([A08](mistuned-harmonic.md#a08)) | Thresholds in listeners' rank order (Spearman), and 100 Hz harmonic 1 within 2x of listeners' 1–5% | **Miss** (100 Hz harmonic 1 at 25%) |
 | 2 | ABA streaming ([C02](scene-grammar.md#c02)) | One stream at 1 semitone, two from 6 up | Pass |
-| 3 | Buildup of streaming ([O01](O01-online-buildup.md)) | Log odds rise over the first seconds at 4 and 8 semitones | Pass |
-| 4 | Reset after silence ([O03](O03-order-effects.md)) | After 1 s of silence, the log odds start again from where a fresh sequence starts | **Miss** for the model; pass only with E12's reset rule (an option) |
+| 3 | Buildup of streaming ([O01](online.md#o01)) | Log odds rise over the first seconds at 4 and 8 semitones | Pass |
+| 4 | Reset after silence ([O03](online.md#o03)) | After 1 s of silence, the log odds start again from where a fresh sequence starts | **Miss** for the model; pass only with E12's reset rule (an option) |
 | 5 | ABA at 0 semitones stays one stream (no page yet) | Log odds negative after 60 triplets (about 19 s) | **Projected miss** (an estimate from the timing prior alone) |
 | 6 | Shepard pairs ([P12](P12-shepard-seeds.md)) | P(up) at 5 steps within 0.1 of Group I's 0.53, and at most half of the 90 pairs at exactly 0 or 1 | **Miss** (0.40–0.43, most pairs 0 or 1) |
 | 7 | Two notes ([B04](two-notes.md#b04)) | Two notes for the fifth and tritones starting together, one for the octave | Pass (a sanity check: no graded listener data) |
@@ -272,9 +274,9 @@ model when the tests become recipes (design model-library K3).
 | [C03](scene-grammar.md#c03) | Search over structures from detected events | App. B.2 | first pass on 4 (b) and 3 ABA stimuli; five f0 starts added | Same structure as enumeration on 7 of 7 stimuli with five f0 starts; with one start, the just fifth at 0 ms came out as a note and a whistle |
 | [N01](N01-starling-time-shift.md) | Starlings' ABA stimuli (Itatani & Klump 2014), human front end, A at 0.5, 1 and 2 kHz | none (Itatani & Klump 2014, Fig. 1B) | first pass, seed 0; a baseline, not a prediction | One stream at 0 semitones, two at 6 and 12 at every A (margins 23 or more), as expected; the log odds do not rise consistently from 6 to 12 as the birds' thresholds do |
 | [N03](N03-starling-task.md) | Starlings' time-shift task (Itatani & Klump 2014): a regular background, then a delayed B tone, scored online by the rhythm prior | none (Itatani & Klump 2014, Fig. 1B) | first pass, online check on 6 stimuli | With 7 s of history, the model's delay threshold at 6 semitones is about 46 ms against the birds' 14 ms (a miss); the online fits match the closed form |
-| [O01](O01-online-buildup.md) | Buildup of streaming, batch and online | Fig. 8F, App. C.11 | first pass, sweeps | Converged batch odds rise with triplets; online with per-window convergence reproduces them in one pass; the lag, not the window, sets the slope |
-| [O02](O02-online-speed.md) | Faster online inference | none (cost; checked against O01) | S1, S2, S4 checked; S3 dropped; S5 measured; stopping-rule sweep run | Rendering each event over its span (S1) and the evidence every 0.5 s (S2) keep the log odds within 1.2 of O01 in a seventh of the time, and summarizing the past (S4) changes no answer; L-BFGS (S3) failed online and was dropped |
-| [O03](O03-order-effects.md) | Reset of streaming after silence (Beauvois & Meddis 1997; Cusack et al. 2004, Exp. 3), online | none (listening studies) | first pass, one run each; Cusack 10 s gaps not run | Without a reset, both studies come out wrong, because the rhythm prior carries the lean of the first sequence across the silence; with E12's reset rule (decision and sources cleared after 0.5 s of silence) the second sequence builds up as a fresh one does at 6 semitones, and at 4 semitones within 3.5 of a fresh one once both are fitted with 6000 Adam steps |
+| [O01](online.md#o01) | Buildup of streaming, batch and online | Fig. 8F, App. C.11 | first pass, sweeps | Converged batch odds rise with triplets; online with per-window convergence reproduces them in one pass; the lag, not the window, sets the slope |
+| [O02](online.md#o02) | Faster online inference | none (cost; checked against O01) | S1, S2, S4 checked; S3 dropped; S5 measured; stopping-rule sweep run | Rendering each event over its span (S1) and the evidence every 0.5 s (S2) keep the log odds within 1.2 of O01 in a seventh of the time, and summarizing the past (S4) changes no answer; L-BFGS (S3) failed online and was dropped |
+| [O03](online.md#o03) | Reset of streaming after silence (Beauvois & Meddis 1997; Cusack et al. 2004, Exp. 3), online | none (listening studies) | first pass, one run each; Cusack 10 s gaps not run | Without a reset, both studies come out wrong, because the rhythm prior carries the lean of the first sequence across the silence; with E12's reset rule (decision and sources cleared after 0.5 s of silence) the second sequence builds up as a fresh one does at 6 semitones, and at 4 semitones within 3.5 of a fresh one once both are fitted with 6000 Adam steps |
 | [P01](P01-shepard-one-tone.md) | One Shepard tone alone: one tone or whistles, which octave | none (Shepard 1964 §I) | first pass, one seed | Whistles win by 9–20 at 7 of 10 tones, within noise at the other 3; the octave read is set by the 87.5 Hz f0 prior floor; search finds a tone plus a whistle better still |
 | [P02](P02-shepard-minor-third.md) | Octave against minor-third spacing | none (Shepard 1964 §V) | first pass, one seed, 2 tones | Minor-third complex heard as one low tone by about 270: Shepard's contrast backwards |
 | [P03](P03-shepard-pairs.md) | All 90 pairs of Shepard tones: P(up) against steps clockwise and by starting tone, sparse spectra and a 30 Hz floor | none (Shepard 1964 Fig. 3) | first pass, one seed | Shorter way round at 1–2 and 6–9 steps; crossover early on average (P(up) 0.24 at 5 steps vs listeners 0.53) and moves with the starting tone (after 2 to 5 steps); P(up) 0 or 1 in 81 of 90 pairs |
@@ -298,7 +300,7 @@ document with its decisions for Cho before any run.
 
 - **Order effects in streaming** (design accepted 2026-10-28, decisions
   E1 to E7: [order-effects.md](../docs/design/order-effects.md)). Reset
-  after silence done as [O03](O03-order-effects.md), first pass. Next: the
+  after silence done as [O03](online.md#o03), first pass. Next: the
   context of the previous trial, which the model is expected to get wrong
   (assimilation where listeners show contrast), once Snyder et al. (2008)
   can be obtained. Later: attention as a gate on what is integrated
@@ -372,7 +374,7 @@ or changes how the model compares with listeners.
 | ABA streaming, sign at 1 and 6–12 semitones (Fig. 8D) | one stream at 1, two from about 6 | the same ([C02](scene-grammar.md#c02)) | **matches** |
 | ABA streaming, 3 semitones | slightly one stream (about −5) | two streams (+8 to +13, seeds 0–4) | **differs, not chased**: listeners are near the two-stream boundary there, so neither sign is evidence |
 | ABA streaming, size of the log odds and its fall with slower rates | changes little across intervals (its color scale stops at ±20) | up to +217, falling with slower rates | **differs, deferred**: matters only once graded listener data are compared |
-| Buildup of streaming (Fig. 8F) | odds rise with triplets | see [O01](O01-online-buildup.md) | see that page |
+| Buildup of streaming (Fig. 8F) | odds rise with triplets | see [O01](online.md#o01) | see that section |
 | Search over structures (App. B.2) | learned proposals, no per-stimulus results reported | hand-built detector ([C03](scene-grammar.md#c03)) | **not applicable**: no paper numbers to compare; the test is against our own enumeration |
 | Two simultaneous notes (B), source and room (R), order effects (O03) | not in the paper | | **not applicable** |
 

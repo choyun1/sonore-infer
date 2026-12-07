@@ -6,7 +6,7 @@ Status: **E8–E11 accepted by Cho, 2026-11-02**, as recommended. E8's run
 then showed the rhythm prior is the model's only push towards a reset, so
 Cho dropped E9 the same day and asked for E10 to be designed: §6, decisions
 E12 and E13, **accepted by Cho as recommended, 2026-11-02**. Written 2026-11-01. Follows experiment O03
-(`results/O03-order-effects.md`) and continues the numbering of
+(`results/online.md#o03`) and continues the numbering of
 [order-effects.md](order-effects.md) (E8 onwards). AI-assisted (Claude);
 code as of `0bd1aa3`.
 
@@ -18,7 +18,7 @@ later answers, is kept at
 
 ## In short
 
-**The problem.** On [O03](../../results/O03-order-effects.md) the online
+**The problem.** On [O03](../../results/online.md#o03) the online
 model did not reset after silence as listeners do. After a gap it kept
 the lean of the first sequence, and the first triplet after a gap pushed
 towards one stream harder after longer gaps. The suspected cause was the
@@ -210,7 +210,7 @@ E12 (C) and E13 (A) accepted as recommended, 2026-11-02.
 
 ## 6. After E8: resetting after silence (E12, E13)
 
-E8 [measured: `results/O03-order-effects.md`, "Checked: the long rest left
+E8 [measured: `results/online.md#o03`, "Checked: the long rest left
 out"] showed that without the long rest in the rhythm prior the model
 gives *more* two-stream evidence after a gap than for a fresh sequence. A
 reset therefore has to come from somewhere else. E10 had one candidate,

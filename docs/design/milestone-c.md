@@ -44,7 +44,7 @@ inferred, and in today's default model they are fixed, with inference an
 option. The search ([C03](../../results/scene-grammar.md#c03)) finds
 the same structure as the hand-written hypotheses on all 7 stimuli tried,
 once given five f0 starts. Buildup of streaming became the online work
-([online.md](online.md), [O01](../../results/O01-online-buildup.md)). The
+([online.md](online.md), [O01](../../results/online.md#o01)). The
 noise source (C5) has not been built.
 
 ## Terms
@@ -540,7 +540,7 @@ option (C), and Cho chose it.
   and it stays there to 15000. The two-stream fit gains only 0.2 from 300
   to 1000 steps on all 30 stimuli [measured: `tools/grammar/aba_fit_steps.py`,
   `results/data/C02/fit_steps_check/`]. The online work found the same
-  for its batch reference (`results/O01-online-buildup.md`). So ABA fits
+  for its batch reference (`results/online.md#o01`). So ABA fits
   run until the best log joint rises by less than 0.5 over 1000 steps
   (`fit`'s `patience=1000, tolerance=0.5`, the rule added with the online
   work), at most 15000 steps. At 3 and 6 semitones (100 ms), stopping

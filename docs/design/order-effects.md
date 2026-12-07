@@ -34,7 +34,7 @@ silence (E5). Write down the expected failures before running (E6), and
 fix the compute per window once, as part of the model, never fitted to
 listeners (E7).
 
-**What came of it.** On [O03](../../results/O03-order-effects.md), both
+**What came of it.** On [O03](../../results/online.md#o03), both
 studies come out wrong with the leak alone: the rhythm prior makes any
 source that crosses a long silence pay for it, which carries the lean of
 the first sequence across the gap. That led to
@@ -103,7 +103,7 @@ All accepted by Cho on 2026-10-28. The options and reasons are in §4.
 Online design §8 listed order effects as the place where an online model
 can say something a batch model cannot: a batch model gives the same answer
 whatever order the sound arrived in, an online one need not. With the online
-code merged ([O01](../../results/O01-online-buildup.md), PRs #46, #47, #54), the model now has a time course of
+code merged ([O01](../../results/online.md#o01), PRs #46, #47, #54), the model now has a time course of
 belief, and a leaky decision (O10). This design asks whether that time
 course behaves like listeners' when the sequence is interrupted or preceded
 by another one.
@@ -298,7 +298,7 @@ showed the curve barely depends on the window length [measured: O01 page,
 [online-speed.md](online-speed.md) are merged (100 ms windows, evidence
 every 0.5 s, the past summarized), and the 3 s O01 run at 8 semitones, both
 hypotheses, now takes 527 s of window time and 803 s of wall time on the
-cloud CPU [measured: results/O02-online-speed.md, S4].
+cloud CPU [measured: results/online.md#o02, S4].
 These sequences hold 11 to 14 s of tones, so a run is several times
 longer; the cost per run is measured on one run before the rest are
 started (§7). Beauvois & Meddis need 7 sequences and Cusack et al. 8, each
@@ -403,7 +403,7 @@ a plot, as for O01.
 2. The stimuli and the tool, with tests; one run timed on the cloud CPU.
 3. Reset after silence on Cho's PC: Beauvois & Meddis, then Cusack et al.;
    page O03, PR. Done 2026-10-30, Cusack et al.'s 10 s gaps not run
-   (cost): [O03](../../results/O03-order-effects.md).
+   (cost): [O03](../../results/online.md#o03).
 4. The previous trial's context, once a paper with its stimuli is in hand:
    runs, page O4, PR.
 

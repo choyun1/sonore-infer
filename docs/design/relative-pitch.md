@@ -348,7 +348,7 @@ One seed throughout at first. Experiment P03 starts with one starting tone
 control: 5 hypotheses in 20 min], so about 7 min for a 0.875 s pair
 [estimate, scaled by length]. S1 (each event rendered over its own span,
 `docs/design/online-speed.md`) made an Adam step 2.8 times and the Hessian
-2.3 times faster at 1.05 s of sound [measured: `results/O02-online-speed.md`,
+2.3 times faster at 1.05 s of sound [measured: `results/online.md#o02`,
 one hypothesis, 8 semitones]. Applied to the pairs, that is about 2.5 to
 3 min per hypothesis, and 90 pairs × about 4 hypotheses about 15 to 18
 thread-hours [estimate, the O02 ratios applied to the C3 figure]. Experiment

@@ -19,7 +19,7 @@ labeled an estimate with its basis. Measurements are on the cloud CPU
 
 **The question.** How far is online inference from real time, and what
 would close the gap? Measured on the buildup stimulus of
-[O01](../../results/O01-online-buildup.md) (8 semitones, 6 triplets,
+[O01](../../results/online.md#o01) (8 semitones, 6 triplets,
 3.05 s).
 
 **What was found.** One pass took about 1,000 s of computing per second
@@ -33,7 +33,7 @@ in order of expected gain (§4).
 
 **What came of it.** The next design, [online-speed.md](online-speed.md),
 took the first four as S1 to S4 and the hardware as S5. On
-[O02](../../results/O02-online-speed.md), rendering each event over its
+[O02](../../results/online.md#o02), rendering each event over its
 own span (S1) and taking the evidence every 0.5 s (S2) keep the log odds
 within 1.2 of O01 in about a seventh of the time, and summarizing the past
 (S4) changes no answer and saves a sixth more; L-BFGS (S3) failed and was dropped; Cho's GPU was slower than his

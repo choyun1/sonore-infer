@@ -611,11 +611,16 @@ EXPERIMENT_CHANGES = {
     "C01": [FLOOR, KERNEL_INFERRED],
     "C02": [FLOOR, KERNEL_INFERRED],
     "C03": [FLOOR],
+    "O01": [FLOOR],
+    "O02": [FLOOR],
+    "O03": [],
 }
 
 
 def experiment_model(experiment: str) -> Diagram:
     title = f"{experiment}: the model, with its differences from the default marked"
+    if not EXPERIMENT_CHANGES.get(experiment, True):
+        title = f"{experiment}: the default model, nothing changed"
     if experiment == "T01":
         added = [
             Node("yr", "r_{cℓm}", 770, 885, "observed", "correlogram", name_side="below"),
