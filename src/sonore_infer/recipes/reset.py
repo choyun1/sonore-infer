@@ -1,0 +1,294 @@
+"""Reset of streaming after silence, online (docs/design/order-effects.md, step 3 of §7), and recipe O03.
+
+The stimulus is one of :mod:`sonore_infer.stimuli.reset`'s: ``bm`` for
+Beauvois & Meddis (1997), an inducer of A tones, ``silence`` s, then an
+ABAB test (``silence=None`` for the test alone); ``cusack`` for Cusack et
+al. (2004, Exp. 3), a 10 s ABA- sequence at ``semitones``, ``silence``
+s, then the start of another. 50 ms of silence come first (``LEAD``, as
+``tools/online/online_buildup.py``).
+
+Hypotheses (design E3), each run online with
+:func:`sonore_infer.online.run_online`:
+
+- ``one``: one whistle source with every tone;
+- ``two``: one source with the A tones and one with the B tones;
+- ``one_restart`` and ``two_restart``: the same within each part, but the
+  sources of the first part end at the silence and new ones start after it
+  (``restart`` adds them; the test alone has no restart).
+
+Each tone starts its event; where tones fill their slots (Cusack et al.),
+the event starts half a ramp shorter, since one source's events need a
+positive rest between them.
+
+The compute per window is design E7's fixed budget, the one O02 chose and
+the O1/O2 runs used (``--window 0.1 --steps 2000 --window-patience 50``):
+each window stops once it gains less than 1 over 50 Adam steps.
+
+Window ends are multiples of ``online.window`` from the start of each part,
+with one window spanning the silence (design E5). The evidence is taken
+every ``online.evidence_every`` s within each part and at the ends of the parts
+and of the silence. Prints one line per evidence window and hypothesis, as
+``online_buildup.py`` does, then at each evidence time each hypothesis's
+log posterior and the log odds of two streams over one: the full sum and
+the leaky decision (O10) for each ``taus``, without the structure prior,
+as ``leaky_odds.py`` prints them, and the structure prior's log odds.
+
+Several runs at once on one machine must split its cores (for example
+``OMP_NUM_THREADS=2`` each for two runs on four cores): left to take every
+core each, two runs on the cloud's four were 20 to 100 times slower per
+window than one alone, while capped at two threads each they ran as fast
+as one alone.
+
+``tools/online/online_reset.py`` is its command line.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+import time
+from collections.abc import Sequence
+from typing import IO, Any
+
+import torch
+
+from sonore_infer.model import Model
+from sonore_infer.online import Tone, WhistleSpec, leaky_log_odds, run_online
+from sonore_infer.recipes import Job, Online, Recipe
+from sonore_infer.stimuli import reset
+from sonore_infer.stimuli.levels import FS
+
+DTYPE = torch.float64
+LEAD = 0.05
+
+
+def hypotheses(stimulus: reset.ResetStimulus, restart: bool) -> dict[str, tuple[WhistleSpec, ...]]:
+    """The whistle specs of each hypothesis (design E3)."""
+    # Cusack et al.'s tones fill their 125 ms slots, so one source's events would touch, and the
+    # scene needs a positive rest between them: such events start half a ramp shorter, centred
+    # on the tone (an initial value only; the fit moves it)
+    interval = min(b.onset - a.onset for a, b in zip(stimulus.tones, stimulus.tones[1:], strict=False))
+    trim = stimulus.ramp / 2 if stimulus.tone_duration >= interval else 0.0
+
+    def tone(placed: Any) -> Tone:
+        return Tone(
+            placed.onset + trim / 2,
+            stimulus.tone_duration - trim,
+            stimulus.freqs[placed.kind],
+            stimulus.level_db,
+        )
+
+    def sources(tones: Sequence[Any], prefix: str) -> tuple[tuple[WhistleSpec, ...], tuple[WhistleSpec, ...]]:
+        one = (WhistleSpec(f"{prefix}0", tuple(tone(t) for t in tones)),)
+        two = tuple(
+            WhistleSpec(f"{prefix}{kind}", tuple(tone(t) for t in tones if t.kind == kind))
+            for kind in "AB"
+            if any(t.kind == kind for t in tones)
+        )
+        return one, two
+
+    one, two = sources(stimulus.tones, "w")
+    specs = {"one": one, "two": two}
+    parts = [[t for t in stimulus.tones if t.part == part] for part in ("first", "second")]
+    if restart and parts[0]:
+        (one_a, two_a), (one_b, two_b) = sources(parts[0], "f"), sources(parts[1], "s")
+        specs["one_restart"] = one_a + one_b
+        specs["two_restart"] = two_a + two_b
+    return specs
+
+
+def part_grid(start: float, end: float, step: float) -> list[float]:
+    """Multiples of ``step`` after ``start`` and before ``end``, then ``end``."""
+    n = int((end - start) / step + 1e-9)
+    return sorted({round(start + (k + 1) * step, 9) for k in range(n)} | {round(end, 9)})
+
+
+def run(
+    study: str,
+    silence: float | None,
+    model: Model,
+    online: Online,
+    out: IO[str] | None = None,
+    semitones: float = 6.0,
+    test_duration: float = 4.0,
+    restart: bool = False,
+    only: Sequence[str] | None = None,
+    taus: Sequence[float] = (1.0, 2.5, 5.0),
+    first_duration: float | None = None,
+) -> dict[str, dict[float, Any]]:
+    """Run each hypothesis online on one stimulus (``study`` ``"bm"`` or ``"cusack"``) and write
+    the windows and the log odds to ``out`` (default standard output). Return each run's steps,
+    by hypothesis and window end. ``model`` builds the observation (online.py builds its
+    whistles with the default model's settings)."""
+    stream = sys.stdout if out is None else out
+
+    def emit(*values: Any, flush: bool = False) -> None:
+        print(*values, file=stream, flush=True)
+
+    taus = list(taus)
+    started = time.perf_counter()
+    if study == "bm":
+        inducer = reset.BM_INDUCER_TONES
+        if first_duration is not None:
+            inducer = int((first_duration - reset.BM_TONE_DURATION) / reset.BM_ONSET_INTERVAL + 1e-9) + 1
+        stimulus = reset.beauvois_meddis(silence, inducer_tones=inducer, lead=LEAD)
+    else:
+        first = reset.CU_SEQUENCE_DURATION if first_duration is None else first_duration
+        assert silence is not None, "Cusack et al.'s stimulus has a silence"
+        stimulus = reset.cusack(
+            silence, semitones, test_duration=test_duration, first_duration=first, lead=LEAD
+        )
+    waveform = torch.tensor(stimulus.sound.data[:, 0], dtype=DTYPE)
+    specs = hypotheses(stimulus, restart)
+    if only:
+        specs = {name: spec for name, spec in specs.items() if name in only}
+    gap_start, gap_end = stimulus.gap
+    has_first = any(t.part == "first" for t in stimulus.tones)
+    if has_first:
+        # each part on its own grid; the silence is one window, from the first part's end to the second's
+        first_ends = part_grid(0.0, gap_start, online.window)
+        ends = sorted(
+            set(first_ends) | set(part_grid(gap_end, stimulus.duration, online.window)) | {round(gap_end, 9)}
+        )
+        evidence = sorted(
+            set(part_grid(0.0, gap_start, online.evidence_every))
+            | {round(gap_end, 9)}
+            | set(part_grid(gap_end, stimulus.duration, online.evidence_every))
+        )
+    else:
+        ends = part_grid(0.0, stimulus.duration, online.window)
+        evidence = part_grid(0.0, stimulus.duration, online.evidence_every)
+    emit(
+        f"{study}, silence {'none' if silence is None else f'{silence:g}'} s"
+        + (f", {semitones:g} st, second sequence {test_duration:g} s" if study == "cusack" else "")
+        + (f", first part cut to {first_duration:g} s" if first_duration is not None else "")
+        + f", gap {gap_start:.3f}-{gap_end:.3f} s, {stimulus.duration:.3f} s in all"
+        + f"; window {1000 * online.window:g} ms, lag {online.lag:g} s, at most {online.steps} Adam steps,"
+        + f" patience {online.patience},"
+        + f" evidence every {online.evidence_every:g} s,"
+        + (" past summarized," if online.summarize_past else "")
+        + " fft-bass-gain cochleagram"
+    )
+    emit("window: hypothesis  end  n_free  term  total  structure  floored  log_joint  seconds  steps")
+    cochleagram: Any = model.observation()
+    runs: dict[str, dict[float, Any]] = {}
+    for name, spec in specs.items():
+
+        def report(step: Any, name: str = name) -> None:
+            w = step.window
+            emit(
+                f"window: {name}  {w.end:.3f}  {w.n_free:4d}  {w.term:9.2f}  {w.total:10.2f}"
+                f"  {step.structure_log_prior:6.2f}  {w.floored:2d}  {w.log_joint:10.2f}"
+                f"  {w.seconds:7.2f}  {w.adam_steps}",
+                flush=True,
+            )
+
+        runs[name] = {
+            round(step.window.end, 9): step
+            for step in run_online(
+                waveform,
+                spec,
+                cochleagram,
+                fs=FS,
+                ramp=stimulus.ramp,
+                window=online.window,
+                lag=online.lag,
+                steps=online.steps,
+                patience=online.patience,
+                tolerance=online.tolerance,
+                heard=online.heard,
+                ends=ends,
+                evidence_ends=evidence,
+                summarize_past=online.summarize_past,
+                report=report,
+            )
+        }
+    names = list(runs)
+    common = sorted(set.intersection(*(set(run) for run in runs.values())))
+    emit(
+        "odds: end  "
+        + "  ".join(f"logpost_{n}" for n in names)
+        + "  structure  full_sum  "
+        + "  ".join(f"tau_{tau:g}" for tau in taus)
+        + "  (two vs one)"
+    )
+    curves: list[Any] = []
+    if "one" in runs and "two" in runs:
+        terms = {n: [runs[n][e].window.term for e in common] for n in ("one", "two")}
+        curves = [leaky_log_odds(common, terms["two"], terms["one"], tau) for tau in [math.inf, *taus]]
+    for k, end in enumerate(common):
+        posts = "  ".join(f"{runs[n][end].log_posterior:11.2f}" for n in names)
+        if curves:
+            structure = runs["two"][end].structure_log_prior - runs["one"][end].structure_log_prior
+            leaky = "  ".join(f"{curve[k]:9.2f}" for curve in curves)
+            emit(f"odds: {end:.3f}  {posts}  {structure:7.2f}  {leaky}", flush=True)
+        else:
+            emit(f"odds: {end:.3f}  {posts}", flush=True)
+    emit(f"wall {time.perf_counter() - started:.0f} s")
+    return runs
+
+
+def values(runs: dict[str, dict[float, Any]]) -> dict[str, float | int]:
+    """Every number of the runs at full precision: each hypothesis's log posterior, window term
+    and log joint at each evidence time, named ``<hypothesis>.<end>.<quantity>`` (no run times
+    or step counts)."""
+    out: dict[str, float | int] = {}
+    for name, steps in runs.items():
+        for end, step in steps.items():
+            key = f"{name}.{end:.3f}"
+            out[f"{key}.log_posterior"] = float(step.log_posterior)
+            out[f"{key}.term"] = float(step.window.term)
+            out[f"{key}.log_joint"] = float(step.window.log_joint)
+            out[f"{key}.floored"] = int(step.window.floored)
+    return out
+
+
+# reference test 4 (model-testing G2): Cusack et al. (2004) at 4 and 6 st, 1 s of silence, the
+# second sequence's first 4 s, with the restart hypotheses (the reset rule E12 is a readout of
+# these runs)
+CONDITIONS: tuple[dict[str, Any], ...] = tuple(
+    {"study": "cusack", "semitones": semitones, "silence": 1.0, "test_duration": 4.0}
+    for semitones in (4.0, 6.0)
+)
+
+
+def job_name(condition: dict[str, Any], seed: int) -> str:
+    first = condition.get("first_duration")
+    cut = f"-first{first:g}s" if first is not None else ""
+    return (
+        f"{condition['study']}-{condition['semitones']:g}st-silence{condition['silence']:g}s{cut}-seed{seed}"
+    )
+
+
+def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
+    c = job.condition
+    online = recipe.inference
+    assert isinstance(online, Online)
+    runs = run(
+        c["study"],
+        c["silence"],
+        recipe.model,
+        online,
+        out,
+        semitones=c["semitones"],
+        test_duration=c["test_duration"],
+        restart=True,
+        first_duration=c.get("first_duration"),
+    )
+    return values(runs)
+
+
+O03 = Recipe(
+    id="O03",
+    title="Reset after 1 s of silence (Cusack et al. 2004), on the default model",
+    conditions=CONDITIONS,
+    model=Model.default(),
+    inference=Online(),
+    seeds=(0,),
+    run_job=run_job,
+    job_name=job_name,
+    quick_conditions=(
+        {"study": "cusack", "semitones": 6.0, "silence": 1.0, "test_duration": 1.0, "first_duration": 1.0},
+    ),
+    quick_inference=Online(steps=30, patience=None, window=0.25),
+)

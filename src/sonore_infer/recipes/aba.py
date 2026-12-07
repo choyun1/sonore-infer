@@ -223,7 +223,9 @@ def job_name(condition: Condition, seed: int) -> str:
 
 
 def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
-    results = run([job.condition], recipe.model, recipe.inference, job.seed, out)
+    inference = recipe.inference
+    assert isinstance(inference, Inference)
+    results = run([job.condition], recipe.model, inference, job.seed, out)
     return values(next(iter(results.values())))
 
 

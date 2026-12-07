@@ -1,0 +1,234 @@
+"""Buildup of streaming online (docs/design/online.md, step 2), and recipe O01.
+
+The stimulus is App. C.11's: ``triplets`` ABA triplets, A at 500 Hz, B ``semitones`` higher,
+after 50 ms of silence (``LEAD``). Both hypotheses of the paper are run online, each in one
+pass with :func:`sonore_infer.online.run_online`:
+
+- ``one``: one whistle source with every tone as its events;
+- ``two``: one whistle source with the A tones and one with the B tones (born with the first B
+  tone, design O7).
+
+:func:`run` prints one line per evidence window and hypothesis, then, at the end of each
+triplet, the log odds of two streams over one from the online run and, with ``batch_steps``,
+from the batch method on the same prefix (O5 (A)): Adam from the tones, then Laplace.
+``batch@online`` is the batch Laplace estimate at the online run's mode.
+``tools/online/online_buildup.py`` is its command line.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+import time
+from collections.abc import Sequence
+from typing import IO, Any
+
+import torch
+
+from sonore_infer.fit import fit
+from sonore_infer.model import Model
+from sonore_infer.online import Tone, WhistleSpec, batch_laplace, prefix_scene, run_online
+from sonore_infer.recipes import Job, Online, Recipe
+from sonore_infer.stimuli import buildup as bu
+
+DTYPE = torch.float64
+LEAD = 0.05
+
+
+def hypotheses(semitones: float, triplets: int) -> dict[str, tuple[WhistleSpec, ...]]:
+    """The whistle specs of ``one`` and ``two`` for the stimulus of ``triplets`` triplets."""
+    freqs = bu.tone_freqs(semitones)
+    onsets = bu.tone_onsets(triplets, LEAD)
+    tones = [(Tone(onset, bu.TONE_DURATION, freqs[kind], bu.TONE_LEVEL_DB), kind) for onset, kind in onsets]
+    return {
+        "one": (WhistleSpec("w0", tuple(tone for tone, _ in tones)),),
+        "two": (
+            WhistleSpec("w0", tuple(tone for tone, kind in tones if kind == "A")),
+            WhistleSpec("w1", tuple(tone for tone, kind in tones if kind == "B")),
+        ),
+    }
+
+
+def run(
+    semitones: float,
+    triplets: int,
+    model: Model,
+    online: Online,
+    lags: Sequence[float] = (1.0,),
+    out: IO[str] | None = None,
+    batch_steps: int = 0,
+    batch_patience: int | None = None,
+    device: str = "cpu",
+) -> dict[float, dict[str, dict[float, Any]]]:
+    """Run both hypotheses online at each lag and write the windows and the log odds at each
+    triplet's end to ``out`` (default standard output). Return each run's steps, by lag,
+    hypothesis and window end. ``model`` builds the observation (online.py builds its whistles
+    with the default model's settings)."""
+    stream = sys.stdout if out is None else out
+
+    def emit(*values: Any, flush: bool = False) -> None:
+        print(*values, file=stream, flush=True)
+
+    all_runs: dict[float, dict[str, dict[float, Any]]] = {}
+    torch.set_default_device(device)
+    started = time.perf_counter()
+    cochleagram: Any = model.observation()
+    sound = bu.buildup_stimulus(triplets, semitones, lead=LEAD)
+    waveform = torch.tensor(sound.data[:, 0], dtype=DTYPE)
+    specs = hypotheses(semitones, triplets)
+    checkpoints = [round(bu.duration(n, LEAD), 9) for n in range(1, triplets + 1)]
+    # window ends: multiples of the window, plus each triplet's end, so the odds can be read there
+    total = bu.duration(triplets, LEAD)
+    grid = [round((k + 1) * online.window, 9) for k in range(int(total / online.window + 1e-9))]
+    ends = sorted(set(grid) | set(checkpoints))
+    evidence_ends = None
+    if online.evidence_every:
+        n_evidence = int(total / online.evidence_every + 1e-9)
+        every = [round((k + 1) * online.evidence_every, 9) for k in range(n_evidence)]
+        evidence_ends = sorted(set(every) | set(checkpoints))
+    emit(
+        f"{semitones:g} st, {triplets} triplets, window {1000 * online.window:g} ms, "
+        f"{online.steps} Adam steps per window"
+        + (f", evidence every {online.evidence_every:g} s and at each triplet's end" if evidence_ends else "")
+        + (", past summarized" if online.summarize_past else "")
+        + f", fft-bass-gain cochleagram, all timing inferred, {device}"
+    )
+
+    batch: dict[tuple[int, str], float] = {}
+    if batch_steps:
+        emit("batch: triplets  hypothesis  laplace  structure  log_joint  seconds  steps")
+        for n, end in enumerate(checkpoints, start=1):
+            observed = cochleagram(waveform[: round(end * bu.FS)])
+            for name, spec in specs.items():
+                begin = time.perf_counter()
+                scene, init = prefix_scene(spec, end, bu.FS, bu.RAMP)
+                assert scene is not None
+                result = fit(
+                    scene.render,
+                    init,
+                    observed,
+                    cochleagram,
+                    learning_rates=scene.learning_rates(),
+                    steps=batch_steps,
+                    log_prior=scene.log_prior,
+                    patience=batch_patience,
+                )
+                state = batch_laplace(scene, result.params, observed, cochleagram)
+                batch[n, name] = state.value + scene.structure_log_prior()
+                emit(
+                    f"batch: {n}  {name}  {state.value:10.2f}  {scene.structure_log_prior():6.2f}"
+                    f"  {state.peak:10.2f}  {time.perf_counter() - begin:6.1f}  {len(result.history) - 1}",
+                    flush=True,
+                )
+
+    for lag in lags:
+        emit(f"lag {lag:g} s")
+        emit(
+            "window: lag  hypothesis  end  n_free  term  total  structure  floored  log_joint  seconds  steps"
+        )
+        runs: dict[str, dict[float, Any]] = {}
+        all_runs[lag] = runs
+        for name, spec in specs.items():
+
+            def report(step: Any, name: str = name, lag: float = lag) -> None:
+                w = step.window
+                emit(
+                    f"window: {lag:g}  {name}  {w.end:.3f}  {w.n_free:4d}  {w.term:9.2f}"
+                    f"  {w.total:10.2f}  {step.structure_log_prior:6.2f}  {w.floored:2d}"
+                    f"  {w.log_joint:10.2f}  {w.seconds:6.2f}  {w.adam_steps}",
+                    flush=True,
+                )
+
+            runs[name] = {
+                round(step.window.end, 9): step
+                for step in run_online(
+                    waveform,
+                    spec,
+                    cochleagram,
+                    fs=bu.FS,
+                    ramp=bu.RAMP,
+                    window=online.window,
+                    lag=lag,
+                    steps=online.steps,
+                    patience=online.patience,
+                    tolerance=online.tolerance,
+                    heard=online.heard,
+                    ends=ends,
+                    evidence_ends=evidence_ends,
+                    summarize_past=online.summarize_past,
+                    report=report,
+                )
+            }
+        emit("odds: lag  triplets  online  batch@online  batch  (log odds two vs one)")
+        for n, end in enumerate(checkpoints, start=1):
+            observed = cochleagram(waveform[: round(end * bu.FS)])
+            at_online: dict[str, float] = {}
+            for name, spec in specs.items():
+                scene, _ = prefix_scene(spec, end, bu.FS, bu.RAMP)
+                assert scene is not None
+                state = batch_laplace(scene, runs[name][end].params, observed, cochleagram)
+                at_online[name] = state.value + scene.structure_log_prior()
+            online_odds = runs["two"][end].log_posterior - runs["one"][end].log_posterior
+            batch_odds = batch[n, "two"] - batch[n, "one"] if batch else math.nan
+            emit(
+                f"odds: {lag:g}  {n}  {online_odds:9.2f}  {at_online['two'] - at_online['one']:9.2f}"
+                f"  {batch_odds:9.2f}",
+                flush=True,
+            )
+    emit(f"wall {time.perf_counter() - started:.0f} s")
+    return all_runs
+
+
+def values(runs: dict[float, dict[str, dict[float, Any]]], triplets: int) -> dict[str, float | int]:
+    """Every number of the runs at full precision: each hypothesis's log posterior, window
+    term and log joint at each evidence time, named ``lag<lag>.<hypothesis>.<end>.<quantity>``,
+    and the log odds at each triplet's end (no run times or step counts)."""
+    out: dict[str, float | int] = {}
+    for lag, by_name in runs.items():
+        for name, steps in by_name.items():
+            for end, step in steps.items():
+                key = f"lag{lag:g}.{name}.{end:.3f}"
+                out[f"{key}.log_posterior"] = float(step.log_posterior)
+                out[f"{key}.term"] = float(step.window.term)
+                out[f"{key}.log_joint"] = float(step.window.log_joint)
+                out[f"{key}.floored"] = int(step.window.floored)
+        for n in range(1, triplets + 1):
+            end = round(bu.duration(n, LEAD), 9)
+            odds = by_name["two"][end].log_posterior - by_name["one"][end].log_posterior
+            out[f"lag{lag:g}.odds.{n}"] = float(odds)
+    return out
+
+
+# reference tests 3 and 5 (model-testing G2): buildup at 4 and 8 st over 6 triplets (O01), and
+# identical tones (0 st) over 60 triplets, about 19 s
+CONDITIONS: tuple[dict[str, Any], ...] = (
+    {"semitones": 4.0, "triplets": 6},
+    {"semitones": 8.0, "triplets": 6},
+    {"semitones": 0.0, "triplets": 60},
+)
+
+
+def job_name(condition: dict[str, Any], seed: int) -> str:
+    return f"{condition['semitones']:g}st-{condition['triplets']}triplets-seed{seed}"
+
+
+def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
+    c = job.condition
+    online = recipe.inference
+    assert isinstance(online, Online)
+    runs = run(c["semitones"], c["triplets"], recipe.model, online, (online.lag,), out)
+    return values(runs, c["triplets"])
+
+
+O01 = Recipe(
+    id="O01",
+    title="Buildup online at 4 and 8 st, and identical tones over 60 triplets, on the default model",
+    conditions=CONDITIONS,
+    model=Model.default(),
+    inference=Online(),
+    seeds=(0,),
+    run_job=run_job,
+    job_name=job_name,
+    quick_conditions=({"semitones": 8.0, "triplets": 1},),
+    quick_inference=Online(steps=30, patience=None),
+)
