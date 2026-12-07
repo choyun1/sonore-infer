@@ -31,7 +31,7 @@ import torch
 
 from sonore_infer.model import Model
 from sonore_infer.modes import evaluate_modes, mode_lines, with_sparse_starts
-from sonore_infer.recipes import Inference, Job, Recipe
+from sonore_infer.recipes import Inference, Job, Recipe, source_options
 from sonore_infer.scene import Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import two_notes as tn
 
@@ -151,12 +151,6 @@ def label(condition: Condition) -> str:
 def header(model: Model, inference: Inference, seed: int) -> list[str]:
     """The two header lines of an output: the settings, and the column names."""
     h = model.harmonic
-    spectrum = ", sparse spectra" if h.sparse_spectrum else ""
-    floor = (
-        ", frequency floor 87.5 Hz (Table A.2)"
-        if h.frequency_floor_hz is None
-        else f", frequency floor {h.frequency_floor_hz:g} Hz"
-    )
     tolerance = inference.tolerance
     settings = (
         f"{inference.steps} Adam steps"
@@ -164,8 +158,7 @@ def header(model: Model, inference: Inference, seed: int) -> list[str]:
         + f", {inference.samples} samples, sigma {model.noise.sigma_db:g} dB, seed {seed}, "
         "fft-bass-gain cochleagram, trajectories, all timing inferred"
         + (", GP sigma and lengthscale inferred" if h.infer_kernel else "")
-        + spectrum
-        + floor
+        + source_options(model)
         + (", threshold floor" if model.ear.threshold_floor else "")
         + (", dominance" if model.noise.dominance else "")
     )

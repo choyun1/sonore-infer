@@ -120,11 +120,21 @@ class Recipe:
         }
 
 
+def source_options(model: Model) -> str:
+    """The sparse-spectrum and frequency-floor options of ``model``'s harmonic source, as a run's
+    header line gives them."""
+    h = model.harmonic
+    spectrum = ", sparse spectra" if h.sparse_spectrum else ""
+    if h.frequency_floor_hz is None:
+        return spectrum + ", frequency floor 87.5 Hz (Table A.2)"
+    return spectrum + f", frequency floor {h.frequency_floor_hz:g} Hz"
+
+
 def recipes() -> dict[str, Recipe]:
     """Every recipe, by id."""
-    from sonore_infer.recipes import two_notes
+    from sonore_infer.recipes import aba, mistuned_harmonic, two_notes
 
-    return {recipe.id: recipe for recipe in (two_notes.B04,)}
+    return {recipe.id: recipe for recipe in (mistuned_harmonic.A08, two_notes.B04, aba.C02)}
 
 
 def get(recipe_id: str) -> Recipe:

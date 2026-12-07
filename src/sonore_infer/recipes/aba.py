@@ -1,0 +1,243 @@
+"""One stream or two for ABA sequences (paper App. C.10; design C8), and recipe C02.
+
+The tones start 50 ms into the 3.1 s (``LEAD``). For each stimulus, two hypotheses, each
+fitted from the stimulus's own tones (frequencies, onsets and durations), as the paper did:
+
+- ``one``: one whistle source with all 12 tones as its events;
+- ``two``: one whistle source with the 8 A tones and one with the 4 B tones.
+
+:func:`run` prints one line per fit and, per stimulus, the log posterior odds of ``two`` over
+``one`` (positive favors two streams) by each evidence estimate. A condition is either the
+paper's stimulus (``{"stimulus": "paper", "semitones": ..., "interval": ...}``) or Itatani &
+Klump's (2014) starling stimulus (``{"stimulus": "time-shift", "a_freq": ..., "semitones":
+...}``: 40 ms tones every 80 ms, 5 ms ramps, 65 dB; experiment N01).
+``tools/grammar/compare_aba.py`` is its command line.
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+from collections.abc import Callable, Sequence
+from typing import IO, Any
+
+import torch
+
+from sonore_infer.model import Model
+from sonore_infer.recipes import Inference, Job, Recipe
+from sonore_infer.scene import Scene, SceneTiming, evaluate
+from sonore_infer.stimuli import bistability as ab
+from sonore_infer.stimuli import time_shift as ts
+
+DTYPE = torch.float64
+# silence before the first tone, out of the 3.1 s: the onset prior starts at 0,
+# and a fit cannot move an onset that starts exactly there
+LEAD = 0.05
+
+Condition = dict[str, Any]
+
+
+def hypotheses(
+    semitones: float,
+    onset_interval: float,
+    model: Model | None = None,
+    a_freq: float = ab.A_FREQ,
+    tone_duration: float = ab.TONE_DURATION,
+    level_db: float = ab.TONE_LEVEL_DB,
+    ramp: float = ab.RAMP,
+) -> list[tuple[str, Scene, list[dict]]]:
+    """(label, scene, starts) for the two hypotheses of one stimulus, with the whistles of
+    ``model`` (a ``Model``; default ``Model.default()``); the last four arguments default to the
+    paper's tones (App. C.10)."""
+    model = model or Model.default()
+    freqs = {"A": a_freq, "B": a_freq * 2 ** (semitones / 12)}
+    tones = ab.tone_onsets(onset_interval, lead=LEAD)
+    timing = SceneTiming(fs=ab.FS, total_duration=ab.TOTAL_DURATION, ramp=ramp)
+
+    def whistle(name: str, selected: list[tuple[float, str]]) -> tuple[Any, dict]:
+        source = model.whistle_source(name, n_events=len(selected))
+        start = source.initial(
+            timing,
+            freq=[freqs[kind] for _, kind in selected],
+            level_db=level_db,
+            onset=[onset for onset, _ in selected],
+            duration=[tone_duration] * len(selected),
+            dtype=DTYPE,
+        )
+        return source, start
+
+    one, one_start = whistle("w0", tones)
+    a, a_start = whistle("w0", [tone for tone in tones if tone[1] == "A"])
+    b, b_start = whistle("w1", [tone for tone in tones if tone[1] == "B"])
+    return [
+        ("one", Scene((one,), timing), [one_start]),
+        ("two", Scene((a, b), timing), [a_start | b_start]),
+    ]
+
+
+def stimulus(condition: Condition) -> tuple[str, Any, float, float, dict[str, float]]:
+    """(name, sound, semitones, onset interval, ``hypotheses`` keyword arguments) of one condition."""
+    semitones = condition["semitones"]
+    if condition["stimulus"] == "paper":
+        interval = condition["interval"]
+        sound = ab.bistability_stimulus(interval, semitones, lead=LEAD)
+        return f"{semitones:g} st {1000 * interval:g} ms", sound, semitones, interval, {}
+    a_freq = condition["a_freq"]
+    sound = ts.time_shift_stimulus(a_freq, semitones, lead=LEAD)
+    tones = {
+        "a_freq": a_freq,
+        "tone_duration": ts.TONE_DURATION,
+        "level_db": ts.TONE_LEVEL_DB,
+        "ramp": ts.RAMP,
+    }
+    name = f"{a_freq:g} Hz {semitones:g} st {1000 * ts.ONSET_INTERVAL:g} ms"
+    return name, sound, semitones, ts.ONSET_INTERVAL, tones
+
+
+def status(prefix: str) -> Callable[[str], None]:
+    """A ``report`` for ``evaluate`` that writes progress to stderr."""
+    return lambda message: print(f"status: {prefix}: {message}", file=sys.stderr, flush=True)
+
+
+def log_odds(results: dict[str, Any], estimate: str) -> float:
+    """Log posterior odds of two streams over one by one evidence estimate."""
+    two, one = (getattr(results[h], f"log_posterior_{estimate}") for h in ("two", "one"))
+    return float(two - one)
+
+
+def run(
+    conditions: Sequence[Condition],
+    model: Model,
+    inference: Inference,
+    seed: int,
+    out: IO[str] | None = None,
+    only: Sequence[str] = ("one", "two"),
+) -> dict[str, dict[str, Any]]:
+    """Fit the hypotheses in ``only`` to every stimulus and write the header, the rows and the log
+    odds to ``out`` (default standard output). Return the results by stimulus name and
+    hypothesis."""
+    stream = sys.stdout if out is None else out
+
+    def write(line: str) -> None:
+        print(line, file=stream, flush=True)
+
+    time_shift = any(condition["stimulus"] == "time-shift" for condition in conditions)
+    cochleagram: Any = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
+    tolerance = inference.tolerance
+    write(
+        ("Itatani & Klump (2014) stimuli, " if time_shift else "")
+        + f"{inference.steps} Adam steps"
+        + (f" at most, stopping at a rise under {tolerance} over 1000" if tolerance else "")
+        + f", {inference.samples} samples, seed {seed}, "
+        "fft-bass-gain cochleagram, trajectories, all timing inferred"
+        + (", GP sigma and lengthscale inferred" if model.harmonic.infer_kernel else "")
+        + (", threshold floor" if model.ear.threshold_floor else "")
+        + (", dominance" if model.noise.dominance else "")
+    )
+    write(
+        "stimulus  hypothesis  n_params  structure  fit_steps  laplace  importance  ess  floored"
+        "  log_joint_at_mode  seconds"
+        + ("  elbo  vi_importance  vi_ess" if inference.variational_steps else "")
+    )
+    every: dict[str, dict[str, Any]] = {}
+    for condition in conditions:
+        name, sound, semitones, interval, tones = stimulus(condition)
+        observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=DTYPE))
+        results: dict[str, Any] = {}
+        every[name] = results
+        for hypothesis, scene, starts in hypotheses(semitones, interval, model, **tones):
+            if hypothesis not in only:
+                continue
+            begin = time.perf_counter()
+            result = evaluate(
+                scene,
+                starts,
+                observed,
+                cochleagram,
+                steps=inference.steps,
+                n_samples=inference.samples,
+                generator=torch.Generator().manual_seed(seed),
+                variational_steps=inference.variational_steps,
+                report=status(hypothesis),
+                tolerance=inference.tolerance,
+                sigma=sigma,
+            )
+            results[hypothesis] = result
+            e = result.evidence
+            n_params = sum(value.numel() for value in starts[0].values())
+            write(
+                f"{name:16s}  {hypothesis:4s}  {n_params:5d}  {result.structure_log_prior:7.2f}"
+                f"  {len(result.fit.history) - 1:9d}"
+                f"  {e.laplace:9.1f}  {e.importance:9.1f}  {e.effective_sample_size:4.0f}"
+                f"  {e.floored_eigenvalues:3d}"
+                f"  {e.log_joint_at_mode:9.1f}  {time.perf_counter() - begin:7.1f}"
+                + (
+                    f"  {result.variational.elbo:9.1f}  {result.variational.importance:9.1f}"
+                    f"  {result.variational.effective_sample_size:4.0f}"
+                    if result.variational
+                    else ""
+                )
+            )
+        if len(results) < 2:
+            continue
+        estimates = ["laplace", "importance"] + (
+            ["elbo", "variational"] if inference.variational_steps else []
+        )
+        odds = ", ".join(f"{estimate} {log_odds(results, estimate):.1f}" for estimate in estimates)
+        write(f"{name:16s}  log odds two vs one: {odds}")
+    return every
+
+
+def values(results: dict[str, Any]) -> dict[str, float | int]:
+    """Every number of one stimulus's fits, at full precision, named ``<hypothesis>.<quantity>``
+    (no run times)."""
+    out: dict[str, float | int] = {}
+    for hypothesis, result in results.items():
+        e = result.evidence
+        out[f"{hypothesis}.structure"] = float(result.structure_log_prior)
+        out[f"{hypothesis}.fit_steps"] = len(result.fit.history) - 1
+        for quantity in ("laplace", "importance", "effective_sample_size", "log_joint_at_mode"):
+            out[f"{hypothesis}.{quantity}"] = float(getattr(e, quantity))
+        out[f"{hypothesis}.floored_eigenvalues"] = int(e.floored_eigenvalues)
+        if result.variational:
+            v = result.variational
+            out[f"{hypothesis}.elbo"] = float(v.elbo)
+            out[f"{hypothesis}.vi_importance"] = float(v.importance)
+            out[f"{hypothesis}.vi_effective_sample_size"] = float(v.effective_sample_size)
+    return out
+
+
+# the paper's grid (App. C.10): 5 tone gaps x 6 onset-to-onset intervals
+CONDITIONS: tuple[Condition, ...] = tuple(
+    {"stimulus": "paper", "semitones": float(semitones), "interval": interval}
+    for semitones in ab.SEMITONES
+    for interval in ab.ONSET_INTERVALS
+)
+
+
+def job_name(condition: Condition, seed: int) -> str:
+    if condition["stimulus"] == "paper":
+        return f"{condition['semitones']:g}st-{1000 * condition['interval']:g}ms-seed{seed}"
+    return f"timeshift-{condition['a_freq']:g}Hz-{condition['semitones']:g}st-seed{seed}"
+
+
+def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
+    results = run([job.condition], recipe.model, recipe.inference, job.seed, out)
+    return values(next(iter(results.values())))
+
+
+C02 = Recipe(
+    id="C02",
+    title="ABA streaming on the paper's grid, on the default model",
+    conditions=CONDITIONS,
+    model=Model.default(),
+    inference=Inference(steps=15000, tolerance=0.5, samples=128, variational_steps=2000),
+    seeds=(0,),
+    run_job=run_job,
+    job_name=job_name,
+    quick_conditions=(
+        {"stimulus": "paper", "semitones": 1.0, "interval": 0.1},
+        {"stimulus": "paper", "semitones": 6.0, "interval": 0.1},
+    ),
+)
