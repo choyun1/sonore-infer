@@ -7,6 +7,81 @@ the answers to D3 and D6).
 Written 2026-10-04. AI-assisted (Claude), from HANDOFF.md, bass-vs-sonore.md and
 a full read of the paper.
 
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/design-v1.md).
+
+## In short
+
+**The problem.** Cusimano, Hewitt & McDermott (2024) model hearing as
+Bayesian inference over scenes of sound sources (their code is BASS). The
+project set out to rebuild that model as its own differentiable library,
+reproduce the paper's listening experiments with it, and extend it. Before
+any code, this document read the paper against an earlier reading of
+BASS's code and set the first eight choices.
+
+**What was decided.** PyTorch (D1); sonore, the project's synthesis
+library, only as a test oracle and for stimuli, never imported by the
+model (D2); the mistuned harmonic as the first milestone, then two
+simultaneous notes (D3); a cochleagram likelihood with BASS's floor and
+noise SD (D4); fit each hypothesis by gradient and compare hypotheses by
+their evidence (D5); everything sized for a CPU (D6); MIT license and no
+BASS code (D7); and one Poisson prior on the number of sources, per second
+of sound and conditioned on at least one, used the same way everywhere
+(D8).
+
+**What came of it.** Milestone (a), the mistuned harmonic, became
+[A01](../../results/A01-gammatone-baseline.md) to
+[A08](../../results/A08-ten-seeds.md): 7 of the 9 conditions are near
+the paper's thresholds; at 200 Hz harmonic 2 the remaining difference came
+from how the threshold is read off (A06); and at 100 Hz harmonic 1 the
+model stays below the paper (26.6% against about 45%), a gap that is not
+seed noise and that the project left open. Along the way the
+likelihood moved from sonore's gammatone envelopes to BASS's FFT
+cochleagram with its channel gain (A02, A04). Milestone (b), two
+simultaneous notes, became [B01](../../results/B01-two-notes-laplace.md)
+to [B04](../../results/B04-two-notes-seeds.md) ([milestone-b.md](milestone-b.md)),
+and milestone (c), the scene grammar, [milestone-c.md](milestone-c.md).
+D1, D2, D7 and D8 hold as accepted; D8's prior is
+[methods.md §1.1](../methods.md#11-prior-on-the-structure).
+
+## Terms
+
+- **BASS**: the paper's code (github.com/mcusi/bass), which has no
+  license; the project reads it but never copies it (D7).
+- **sonore**: the project owner's sound-synthesis library, in NumPy.
+- **Test oracle**: an independent implementation that the project's own
+  code is checked against.
+- **Hypothesis**: one scene description, a set of sources, each with its
+  events (sounds in time) and its trajectories (f0 or frequency, and
+  level, over time).
+- **Evidence** (marginal likelihood): the probability of the sound under a
+  hypothesis, with every latent integrated out. Hypotheses are compared by
+  evidence plus their prior.
+- **Enumerative inference**: listing the hypotheses by hand, fitting each,
+  and comparing them by evidence, as the paper did for most of its
+  illusions; as against a search that proposes structures.
+- **MAP**: the maximum a posteriori fit, the most probable values of the
+  latents under one hypothesis.
+- **ELBO**: the evidence lower bound, the objective of variational
+  inference; **importance sampling**: estimating the evidence from random
+  draws weighted by how well they fit
+  ([results index, Terms](../../results/README.md#importance-sampling)).
+- **Cochleagram**: the time-frequency representation the likelihood
+  compares: energy in 64 frequency channels, in 25 ms windows every 10 ms,
+  in dB ([methods.md §1.7](../methods.md#17-the-cochleagram)).
+- **σ (likelihood SD)**: the SD, 10 dB, of the Gaussian noise assumed
+  between the predicted and the observed cochleagram.
+- **Mistuned harmonic**: one harmonic of a complex tone shifted in
+  frequency; listeners hear it as a separate tone once the shift is large
+  enough. The **threshold** is the smallest shift at which the model
+  prefers two sources ([results index, Terms](../../results/README.md#threshold)).
+- **Milestone labels (a), (b), (b′), (b″), (b‴), (c)**: the candidate first
+  milestones of D3; (b‴) is two simultaneous notes, which became
+  milestone (b).
+
 **How numbers are marked.** Nothing in this document was measured by a
 `tools/` script yet, because there is no code. Every number is one of:
 
@@ -21,20 +96,16 @@ a full read of the paper.
 What Cho accepted on 2026-10-05. The options and reasons are in §4, and §5
 records the two answers that needed detail.
 
-| Decision | Accepted |
-|---|---|
-| D1. Framework | PyTorch |
-| D2. Relation to sonore | sonore is a test oracle and an optional extra; core never imports it |
-| D3. First milestone | (a) the mistuned harmonic, then (b‴) two simultaneous notes |
-| D4. Likelihood | sonore's ERB envelopes behind one likelihood interface, with BASS's floor (20 dB) and σ (10) as defaults |
-| D5. Inference | MAP by gradient for (b); enumerative inference (fit each hypothesis, compare by evidence) at (c) |
-| D6. Compute | Cho's laptop (CPU only) and a Windows PC with an NVIDIA GPU; sized for CPU, GPU optional, OS-independent |
-| D7. License | MIT; write our own code (amended 2026-10-17: reading BASS's code to check details is fine) |
-| D8. Source-count prior | One Poisson prior for sampling and scoring: rate per second, zero-truncated, λ a parameter |
-
-D4 records the starting point: milestone (a) later moved the likelihood to an
-FFT cochleagram with BASS's gain, which milestones (b) and (c) kept
-(milestone-b.md §1).
+| Decision | Accepted | What came of it |
+|---|---|---|
+| D1. Framework | PyTorch | As accepted |
+| D2. Relation to sonore | sonore is a test oracle and an optional extra; core never imports it | As accepted; sonore makes the stimuli and checks the cochleagram |
+| D3. First milestone | (a) the mistuned harmonic, then (b‴) two simultaneous notes | A01 to A08, then B01 to B04; the 100 Hz harmonic 1 gap left open |
+| D4. Likelihood | sonore's ERB envelopes behind one likelihood interface, with BASS's floor (20 dB) and σ (10) as defaults | Moved in milestone (a) to BASS's FFT cochleagram with its channel gain (A02, A04), kept since ([milestone-b.md](milestone-b.md) §1) |
+| D5. Inference | MAP by gradient for (b); enumerative inference (fit each hypothesis, compare by evidence) at (c) | Enumerative inference from milestone (a) on, with Laplace, importance and variational estimates; a search over structures in [C03](../../results/C03-search.md) |
+| D6. Compute | Cho's laptop (CPU only) and a Windows PC with an NVIDIA GPU; sized for CPU, GPU optional, OS-independent | As accepted; the PC's CPU is the fastest machine, its GPU slower ([O02](../../results/O02-online-speed.md)) |
+| D7. License | MIT; write our own code (amended 2026-10-17: reading BASS's code to check details is fine) | As accepted, with the amendment |
+| D8. Source-count prior | One Poisson prior for sampling and scoring: rate per second, zero-truncated, λ a parameter | As accepted ([methods.md §1.1](../methods.md#11-prior-on-the-structure)); BASS's code scores Poisson(1) per scene instead |
 
 ---
 
