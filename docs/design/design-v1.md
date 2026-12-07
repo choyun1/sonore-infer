@@ -135,10 +135,18 @@ items are marked "check in code".
   thesis) used Gaussian processes on raw audio for scene analysis with point
   estimates [§4.1.1]; the handoff listed Turner & Sahani only as single-signal
   demodulation. I have not read either; both belong on the reading list.
-- **Structure matters more than fitted priors.** Replacing the fitted source
-  priors with uniform ones did not measurably worsen the match to humans
-  (p = 0.30), while fixing source parameters did (p < 0.01) [§3.2.1.1–2]. So
-  fitting priors to recorded sounds can come late.
+- **Structure matters more than fitted priors.** The paper measured its
+  model's match to listeners as a dissimilarity averaged over 12
+  experiments (0 a perfect match, 1 no better than a baseline). Making the
+  prior on each Gaussian process's variance and lengthscale uniform,
+  instead of fitted to recordings, did not raise that dissimilarity: a
+  bootstrap over each experiment's data points of the difference between
+  the two models gave p = 0.30, no evidence of a difference. Giving every
+  source the same fixed settings (each prior's most probable value) did
+  raise it (p < 0.01) [§3.2.1.1–2, App. D.13–D.14]. So fitting priors to
+  recorded sounds can come late. (Later revisited:
+  [sound-statistics.md §1](sound-statistics.md#1-what-the-paper-already-measured-from-sound-and-what-it-showed)
+  explains these lesions in full.)
 - **Enumerative inference did most of the psychophysics.** All but one of the
   psychophysical experiments compared a few experimenter-defined hypotheses
   with SVI, without the proposal network [§2.4]. This is the cheapest route to

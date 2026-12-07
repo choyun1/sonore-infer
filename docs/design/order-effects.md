@@ -20,7 +20,7 @@ All accepted by Cho on 2026-10-28. The options and reasons are in §4.
 | E4. Readout | The leaky decision (O10), τ 2.5 s fixed, never fitted to these data; the window terms reported beside it |
 | E5. Cost | One window spanning each gap, so silence costs one update; runs on Cho's PC |
 | E6. What the model is expected to get wrong | Stated before running: the context effect of the previous Δf, which listeners show as contrast |
-| E7. Compute per window | A fixed budget, part of the model, chosen once before these runs and never fitted to listeners; attention modelled later as a gate on what is integrated, not as less compute (Carlyon et al. 2001) |
+| E7. Compute per window | A fixed budget, part of the model, chosen once before these runs and never fitted to listeners; attention modeled later as a gate on what is integrated, not as less compute (Carlyon et al. 2001) |
 
 **How numbers and sources are marked** (as in online.md).
 

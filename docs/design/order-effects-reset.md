@@ -67,7 +67,7 @@ sources crossing a Cusack gap, one stream has one.
 
 Evaluated at the tones' nominal times [measured: the calculation in O3's
 "Why" section], this prior alone moves the two-over-one log odds by −36,
-−51 and −70 for 1, 2 and 5 s gaps against no gap, and favours restarting
+−51 and −70 for 1, 2 and 5 s gaps against no gap, and favors restarting
 by +19, +36 and +58. That matches the sign and roughly the size of O3's
 post-gap drops and restart gains. It also gives −33 for Beauvois &
 Meddis at 0 s, where O3 measured −34, but it does not explain their
@@ -116,7 +116,7 @@ a 2 s first part] settles it before the model changes.
 from the paper's prior, so it would be reported as one. **Prediction**
 [inference]: the post-gap drop disappears, so after 1 s the second
 sequence starts from the leak's carry-over (still wrong, see E10), and
-restart stops winning at 5 s unless other new-source costs favour it.
+restart stops winning at 5 s unless other new-source costs favor it.
 
 ### E10. The decision across a silence
 

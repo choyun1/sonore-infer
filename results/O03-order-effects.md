@@ -31,7 +31,8 @@ interrupt a sequence with silence and disagree on what follows:
   from mostly one stream and builds up as from scratch, whatever the gap.
 
 Does the model's time course behave like either? Design §3 wrote down
-what to expect before any run.
+what to expect before any run. This page is
+[reference test 4](README.md#reference-tests).
 
 ## Setup
 
@@ -96,7 +97,7 @@ explain A tones alone the same way. Listeners are their fit,
   at about 6 semitones and a 90 ms rate (C02 gives two streams from
   3 semitones up).
 - **The inducer acts in the wrong direction at 0 s.** Straight after it,
-  the test favours two streams *less* (65 against 122). Listeners hear the
+  the test favors two streams *less* (65 against 122). Listeners hear the
   test *most* segregated there.
 - **No decay.** From 0.5 s on, the test gives a little more than the test
   alone (113 to 137) and does not fall with the silence. Listeners' bias
@@ -308,7 +309,7 @@ about a factor of two through 3 s (14.0 against 25.7 at 3 s; 29.8
 against 52.0 for the evidence over the first 4 s). Nearly all of it is
 the one-stream fit: with 6000 steps its log posterior at 3 s rises by
 18.0, the two-stream one by 0.2. So at 4 st the usual budget (2000 steps,
-patience 50) leaves the one-stream fit short of its maximum, which favours
+patience 50) leaves the one-stream fit short of its maximum, which favors
 two streams. The other usual-budget numbers at 4 st on this page (and the
 52.0 used in the E8 check) carry this bias; the next section checks O01,
 O02, 6 st and Beauvois & Meddis. Wall time: 17,509 s for the first sequence and 30,272 s
@@ -526,6 +527,23 @@ decay, and its reset after a gap grows with the gap instead of being
 complete after 1 s. The leak (τ 2.5 s, fixed in O10 before these data)
 and the rhythm prior are the only things in it that act across a silence.
 
+With the reset rule of design E12 (after 0.5 s or more of silence, the
+decision is emptied and the sources end, so what follows is heard as a new
+sound), Cusack et al.'s second sequence builds up as a fresh one does:
+at 6 st from the first run, and at 4 st within 3.5 of a fresh sequence
+(in [log odds](README.md#log-odds) of two streams over one) once both are
+fitted with 6000 Adam steps. Beauvois & Meddis's test alone is still
+heard as two streams (log odds about 100), and the inducer effect is still
+wrong: the rule empties the decision, so it removes the inducer's effect
+altogether, where listeners keep a bias that fades over seconds (design
+E13 records this as a gap).
+
+As [reference test 4](README.md#reference-tests) this is a **miss** for
+the model: without the reset rule, the log odds after 1 s of silence do
+not start again from where a fresh sequence starts. It is a **pass** for
+the reset rule, which is an option (a readout and structure rule added
+after this miss), not part of the default model.
+
 ## Cost
 
 On Cho's PC, two to three runs at a time without a thread cap: 326 s for
@@ -541,6 +559,17 @@ measured on the cloud). Cusack et al.'s 10 s gaps were dropped for this
 reason: two cloud runs got only partway through the first of four
 hypotheses before the cloud machine was shut down, and on the PC they
 would take about a day or more [estimate].
+
+## Open
+
+- Cusack et al.'s 10 s gaps (see Cost).
+- The 5 s gap and 6 st with the reset rule at 6000 Adam steps (one run
+  each so far at the usual budget).
+- Beauvois & Meddis's inducer effect, which the reset rule cannot give
+  (design E13: a gap; adaptation is its likely cause).
+- The two-stream lean of the test alone (log odds about 100 where
+  listeners hear one stream): the model's ABA streaming at about
+  6 semitones and a 90 ms rate, which C02 also hears as two streams.
 
 ## Reproduce
 

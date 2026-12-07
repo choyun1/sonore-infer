@@ -23,6 +23,7 @@ delay rose with the gap between A and B: about 11, 14 and 16 ms at 0, 6
 and 12 semitones [Fig. 1B, read by eye]. [N01](N01-starling-time-shift.md)
 showed only that the model hears one stream at 0 semitones and two at 6
 and 12. Does the model, given the birds' task, predict their thresholds?
+This page is [reference test 9](README.md#reference-tests).
 
 Decision N9 reads the task as an ideal observer: the sound is scored as a
 sham (B on time) against a delayed target. In this model the two differ in
@@ -30,8 +31,10 @@ the rhythm prior, the normal-gamma prior on each source's log rests, so the
 task variable is how much less probable the target makes the timing of the
 B tone's source, mixed over one and two streams by their posterior. N10
 sets one criterion, the value at the birds' 0-semitone threshold, and
-predicts the rest with nothing else fitted. N11 checks the closed form
-(§9.2 of the design) with online runs on short stretches; N12 counts all
+predicts the rest with nothing else fitted. The **closed form** (§9.2 of
+the design) computes the task variable directly from the rhythm prior's
+formula at the stimulus's own onsets, with no fitting; N11 checks it
+against online runs (which fit the onsets) on short stretches; N12 counts all
 the rhythm history the model keeps.
 
 ## Setup
@@ -210,16 +213,24 @@ N03` for the tables. 0.9 MB in all.
   detect (about 46 ms against the birds' 14), and with a whole session's
   history it makes it easier. Neither gives the birds' modest rise from 11
   to 16 ms, and 6 and 12 semitones come out alike.
-- The cause is the rhythm prior: its rests are exchangeable, with no
-  period, and it remembers every rest. A source whose rests alternate
-  (one stream: 40, 40, 120 ms) cannot sharpen; an isochronous one (each
-  stream alone) sharpens without limit. How much history counts decides
-  the sign of the result.
+- The cause is the rhythm prior. It treats a source's rests as draws from
+  one distribution whose mean and spread it learns from the rests so far,
+  in any order (it has no notion of a period), and it keeps every rest.
+  With one stream the rests alternate (40, 40, 120 ms), so the learned
+  spread stays wide and a late tone is little surprise. With two streams
+  each source's rests are all equal, so the learned spread shrinks with
+  every rest heard and a late tone becomes ever more surprising. So the
+  more history the model keeps, the more two streams favor detection, and
+  how much history counts decides the sign of the result.
 - What this does not test: whether the likelihood terms cancel between
   sham and delayed hypotheses, as N9 (C) assumes (the runs score the
   rhythm prior at the fitted onsets, not both hypotheses through the whole
   model); the level rove; frequencies other than 1000 Hz; 12 semitones
   online.
+- As [reference test 9](README.md#reference-tests) this is a **miss**:
+  the pass rule asks for a 6-semitone threshold within 2x of the birds'
+  14 ms, with the criterion set at 0 semitones (N10), and the model gives
+  about 46 ms, more than 3 times.
 
 ## Reproduce
 

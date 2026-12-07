@@ -19,11 +19,11 @@ Listeners hearing a repeated ABA triplet report two streams more often
 over time. The paper reproduced this offline, one sequence of 1 to 6
 triplets at a time. Can the model update its belief as the sound arrives,
 window by window, and give the same curve in one pass (design online,
-decisions O1–O9)?
+decisions O1–O9)? This page is [reference test 3](README.md#reference-tests).
 
 ## Setup
 
-App. C.11's stimuli: A at 500 Hz, B 4 or 8 semitones higher, 50 ms tones
+App. C.11's stimuli: A at 500 Hz, B 4 or 8 semitones (st) higher, 50 ms tones
 at 55 dB with 10 ms ramps, 125 ms onset to onset, 1 to 6 triplets, after
 50 ms of silence (as C.10's runs). No padding after the last triplet, so the
 sequence of n triplets is the first 0.05 + 0.5 n s of the one with 6.
@@ -38,12 +38,16 @@ frequencies and timings. One seed.
   and any tone that has started, takes 30 or 150 Adam steps on the free
   latents (or, "to convergence", until the fit gains less than 1 over 50
   steps, at most 2000: design decision O9), and adds its term of the
-  evidence. Lag infinite (nothing frozen) or 1 s; in the sweep below,
+  evidence. The **lag** is how far back the latents are still refitted:
+  latents of the sound more than the lag in the past are frozen at their
+  fitted values. Lag infinite (nothing frozen) or 1 s; in the sweep below,
   0.5, 1 and 2 s, and windows of 10, 50 and 100 ms. A tone's event enters
   the scene once 20 ms of the tone has arrived (see the sweep).
 - **Leaky** (design decision O10, accepted 2026-10-14): the online window
-  terms summed with weight e^(−age/τ), from the logged terms, no new
-  inference.
+  terms summed with weight $e^{-a/\tau}$, where $a$ is the window's age
+  (seconds since it ended) and $\tau$ the decision's memory, from the
+  logged terms, no new inference. A smaller $\tau$ forgets the past
+  faster.
 
 ## Model
 
@@ -291,6 +295,8 @@ Made by `tools/samples/online_samples.py` (`--stimuli`, `--priors`, then
 
 ## What it says
 
+Odds here are [log odds](README.md#log-odds) of two streams over one.
+
 - With fits run to (near) convergence, the batch odds rise with the number
   of triplets at both separations, faster at 8 st, and start near 0 at
   4 st: the shape of Fig. 8F. With 300 steps the rise was mostly the
@@ -322,8 +328,16 @@ Made by `tools/samples/online_samples.py` (`--stimuli`, `--priors`, then
   adds little error on this stimulus, although a toy model shows a lag
   shorter than the kernel's lengthscale can fail badly when the past is
   weakly observed (`tests/test_online.py`).
-- Milestone (c)'s ABA map (C02) uses 300 steps; its two-stream odds may be
-  inflated the same way.
+- Milestone (c)'s ABA map was first run with 300 steps too. The map now
+  on [C02](C02-aba-streaming.md) runs the one-stream fits to convergence;
+  C02's "Fit steps" section gives the 300-step values (at 6 semitones and
+  100 ms, +48 with 300 steps against +97 converged).
+- As [reference test 3](README.md#reference-tests) this is a **pass**:
+  the pass rule asks for log odds that rise over the first seconds at 4
+  and 8 st, and online (to convergence, 1 s lag) they rise at every
+  triplet at both. Listeners in paper Fig. 8F report two streams more
+  often over the same 3 s; the rule tests only the direction of the rise,
+  not its size.
 
 ## Reproduce
 

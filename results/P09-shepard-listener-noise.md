@@ -150,7 +150,7 @@ factor together. Up minus down:
 | 6 → 2 | 6 | −5.7 | −5.3 | −6.6 | −4.1 | +6.2 |
 
 - **The fit to the sound carries the change with steps; the priors do
-  not.** "Everything else" is a steady 3 to 11 in favour of up. From tone
+  not.** "Everything else" is a steady 3 to 11 in favor of up. From tone
   1 the likelihood goes from +11.4 at 2 steps to −56.6 at 8.
 - **Most of it is the second tone's lowest channels (20 to 51 Hz).** From
   tone 1 the up hypothesis's second f0 is 103 to 135 Hz at 4 to 8 steps,

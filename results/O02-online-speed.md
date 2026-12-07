@@ -189,7 +189,7 @@ Bold: outside S6's 3.
   within 1.53. It is the window-length effect O01 reported, up to 7.
 - **Look-backs of 10 and 5 fail**, at 8 st with both windows and at 4 st
   with 100 ms windows (and look-back 5 with 50 ms).
-- **The error, where it is large, mostly favours two streams**: the
+- **The error, where it is large, mostly favors two streams**: the
   one-stream fit, stopped sooner, falls further behind each B tone. That is
   the direction design E7 of [order effects](../docs/design/order-effects.md)
   inferred: less compute, faster buildup. Exceptions are 100 ms with

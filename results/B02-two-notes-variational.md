@@ -39,7 +39,7 @@ Everything else as the default.
 ## Results
 
 Log posterior odds over the best one-source fit, variational estimate
-(`data/B02/summary.txt`); positive favours the alternative.
+(`data/B02/summary.txt`); positive favors the alternative.
 
 Two sources vs one:
 
@@ -83,7 +83,7 @@ importance draws, and prior draws.
 - Octave: one source at every asynchrony up to 240 ms, by 22 to 34. The odds
   rise slowly with asynchrony.
 - Controls: one source, including 200 and 400 Hz, where B01's Laplace
-  estimate had favoured two.
+  estimate had favored two.
 - At the fifth, whistles are about as good as one source; two notes are far
   ahead of both.
 - At the octave, two sources fit better at their mode (log joint about
@@ -111,7 +111,7 @@ The larger moves:
 
 - 400 Hz control: −26.2 to −12.1, still one source.
 - Harmonic plus whistles against one source at the tritones rise by 4 to 13,
-  most of which is the structure prior's labelling count (decision C6), new
+  most of which is the structure prior's labeling count (decision C6), new
   since these outputs were made, not the fits.
 - Fifth, whistles against one source at 10 ms: 0.1 to 7.7; the fifth's
   whistles stay far behind two notes (by 47 to 52).
