@@ -53,11 +53,13 @@ def test_time_shift_tones(compare_aba):
     np.testing.assert_allclose(start["w1.onset"].item(), compare_aba.LEAD + 0.080)
 
 
-def test_time_shift_set_names(compare_aba):
-    class Args:
-        stimulus = "time-shift"
-        a_freqs = [500.0, 2000.0]
-        semitones = [0, 12]
+def test_time_shift_set_names():
+    from sonore_infer.recipes import aba
 
-    names = [name for name, *_ in compare_aba.stimuli(Args)]
+    conditions = [
+        {"stimulus": "time-shift", "a_freq": a_freq, "semitones": semitones}
+        for a_freq in (500.0, 2000.0)
+        for semitones in (0, 12)
+    ]
+    names = [aba.stimulus(condition)[0] for condition in conditions]
     assert names == ["500 Hz 0 st 80 ms", "500 Hz 12 st 80 ms", "2000 Hz 0 st 80 ms", "2000 Hz 12 st 80 ms"]
