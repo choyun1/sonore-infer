@@ -149,3 +149,19 @@ def test_an_online_job_returns_the_odds_at_each_triplets_end():
     values = quick.run_job(quick, quick.jobs()[0], io.StringIO())
     assert "lag1.odds.1" in values
     assert any(name.startswith("lag1.two.") and name.endswith(".log_posterior") for name in values)
+
+
+def test_every_reference_test_has_a_recipe():
+    assert set(recipes.recipes()) == {"A08", "B04", "C02", "O01", "O03", "P01", "P12", "N03"}
+
+
+def test_p12_scores_one_mode_at_each_seed_and_n03_has_one_hypothesis_per_job():
+    p12, n03 = recipes.get("P12"), recipes.get("N03")
+    assert len(p12.jobs()) == 90 * 3
+    assert {job.condition["hypothesis"] for job in n03.jobs()} == {"one", "two"}
+    assert len(n03.jobs()) == 2 * 3 * 2
+    quick = dataclasses.replace(p12.quick(), inference=dataclasses.replace(TINY, variational_steps=2))
+    stream = io.StringIO()
+    values = quick.run_job(quick, quick.jobs()[0], stream)
+    assert {name.split(".")[0] for name in values} == {"s0", "s1"}
+    assert stream.getvalue().count("P(up)") == 2  # one block per seed

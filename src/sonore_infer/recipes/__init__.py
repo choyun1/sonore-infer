@@ -157,9 +157,27 @@ def source_options(model: Model) -> str:
 
 def recipes() -> dict[str, Recipe]:
     """Every recipe, by id."""
-    from sonore_infer.recipes import aba, buildup, mistuned_harmonic, reset, two_notes
+    from sonore_infer.recipes import (
+        aba,
+        buildup,
+        mistuned_harmonic,
+        reset,
+        shepard_pair,
+        shepard_tone,
+        time_shift,
+        two_notes,
+    )
 
-    found = (mistuned_harmonic.A08, two_notes.B04, aba.C02, buildup.O01, reset.O03)
+    found = (
+        mistuned_harmonic.A08,
+        two_notes.B04,
+        aba.C02,
+        buildup.O01,
+        reset.O03,
+        shepard_tone.P01,
+        shepard_pair.P12,
+        time_shift.N03,
+    )
     return {recipe.id: recipe for recipe in found}
 
 
