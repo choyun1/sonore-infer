@@ -142,12 +142,23 @@ def label_svg(label: str, size: float = 16) -> tuple[str, float]:
     width = 0.0
     pending_sup = 0.0  # width of a superscript that a subscript may stack under
     upright = False  # inside `...`
+    # Each tspan moves the baseline by dy relative to the previous one, so
+    # ``offset`` tracks where it is and every tspan states the shift it needs.
+    # (An empty tspan cannot carry a shift: browsers apply dy only to the
+    # characters of the tspan it is on.)
+    offset = 0.0
+
+    def shift(target: float) -> str:
+        nonlocal offset
+        dy, offset = target - offset, target
+        return f' dy="{dy:.1f}"' if abs(dy) > 1e-9 else ""
+
     for bold, char, script, script_text, space in TOKEN.findall(label):
         if char == "`":
             upright = not upright
             continue
         if space:
-            parts.append(f'<tspan font-style="normal">{" " * len(space)}</tspan>')
+            parts.append(f'<tspan{shift(0.0)} font-style="normal">{" " * len(space)}</tspan>')
             width += size * 0.3 * len(space)
             pending_sup = 0.0
         elif char:
@@ -164,7 +175,7 @@ def label_svg(label: str, size: float = 16) -> tuple[str, float]:
             )
             if bold == "!":
                 style += ' text-decoration="overline"'
-            parts.append(f"<tspan {style}>{escape(text)}</tspan>")
+            parts.append(f"<tspan{shift(0.0)} {style}>{escape(text)}</tspan>")
             width += size * (0.55 if letter or char.isdigit() else 0.4)
             pending_sup = 0.0
         else:
@@ -175,15 +186,14 @@ def label_svg(label: str, size: float = 16) -> tuple[str, float]:
             if not up and pending_sup:
                 # stack under the superscript just written: step back over it
                 parts.append(
-                    f'<tspan dx="{-pending_sup:.1f}" dy="{size * 0.66:.1f}" font-size="{small:.1f}" '
-                    f'font-style="italic">{escape(text)}</tspan><tspan dy="{-size * 0.28:.1f}"></tspan>'
+                    f'<tspan dx="{-pending_sup:.1f}"{shift(size * 0.28)} font-size="{small:.1f}" '
+                    f'font-style="italic">{escape(text)}</tspan>'
                 )
                 width += max(0.0, text_width - pending_sup)
                 pending_sup = 0.0
                 continue
             parts.append(
-                f'<tspan dy="{rise:.1f}" font-size="{small:.1f}" font-style="italic">{escape(text)}</tspan>'
-                f'<tspan dy="{-rise:.1f}"></tspan>'
+                f'<tspan{shift(rise)} font-size="{small:.1f}" font-style="italic">{escape(text)}</tspan>'
             )
             width += text_width
             pending_sup = text_width if up else 0.0
