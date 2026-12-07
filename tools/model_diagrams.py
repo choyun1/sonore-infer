@@ -55,6 +55,7 @@ text { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", "Times
 .count { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none }
 .head { fill: var(--text) }
 .head-count { fill: var(--muted) }
+.head-computed { fill: var(--background); stroke: var(--text); stroke-width: 1.3; stroke-linejoin: miter }
 """
 
 RADIUS = 24  # of a node's circle
@@ -339,11 +340,11 @@ def group_svg(group: Group) -> str:
     )
 
 
-KEY_WIDTH, KEY_ROW = 330, 27
+KEY_WIDTH, KEY_ROW = 330, 25
 
 
 def key_height(diagram: Diagram) -> float:
-    return 15 + KEY_ROW * (5 + len(diagram.key_groups))
+    return 15 + KEY_ROW * (7 + len(diagram.key_groups))
 
 
 def key_svg(x: float, y: float, groups: list[tuple[str, str]], height: float) -> str:
@@ -356,6 +357,8 @@ def key_svg(x: float, y: float, groups: list[tuple[str, str]], height: float) ->
         ("observed", "observed"),
         ("computed", "computed from its parents"),
         ("fixed", "setting fixed by hand"),
+        ("draw", "input to a distribution"),
+        ("formula", "input to a formula"),
         ("count", "count: how many times a box repeats"),
     ]
     rows += [("tint:" + tone, text) for tone, text in groups]
@@ -374,6 +377,9 @@ def key_svg(x: float, y: float, groups: list[tuple[str, str]], height: float) ->
             continue
         if kind == "count":
             parts.append(arrow(cx - 18, cy, cx + 16, cy, 0, 0, css="count", head="head-count"))
+        elif kind in ("draw", "formula"):
+            head = "head" if kind == "draw" else "head-computed"
+            parts.append(arrow(cx - 18, cy, cx + 16, cy, 0, 0, head=head))
         elif kind == "fixed":
             parts.append(f'<circle class="dot" cx="{cx}" cy="{cy}" r="{DOT}"/>')
         else:
@@ -415,7 +421,8 @@ def render(diagram: Diagram) -> str:
         )
     for start, end in diagram.edges:
         a, b = nodes[start], nodes[end]
-        parts.append(arrow(a.x, a.y, b.x, b.y, a.size + 2, b.size + 2))
+        head = "head-computed" if b.kind == "computed" else "head"  # input to a formula, or to a distribution
+        parts.append(arrow(a.x, a.y, b.x, b.y, a.size + 2, b.size + 2, head=head))
     for key, _, (px, py) in diagram.counts:
         a = nodes[key]
         parts.append(arrow(a.x, a.y, px, py, a.size + 2, 1, css="count", head="head-count"))
@@ -567,7 +574,7 @@ def default_model() -> Diagram:
         edges,
         plates,
         counts,
-        key=(690, 705),
+        key=(690, 690),
         edge_labels={("x", "y"): "ear: C(x) + noise"},
         divider=(812, 660, "the world: sound sources", "the listener: auditory representation"),
         groups=[
