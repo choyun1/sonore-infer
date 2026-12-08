@@ -986,7 +986,7 @@ Three pairs from tone 1 (77.8 Hz in the 52 to 104 Hz reading): 1 step
 clockwise (tone 1 then tone 2; the model says up, P(up) 1.00), 4 steps
 (tone 1 then tone 5; the model's tie, P(up) 0.47) and 8 steps (tone 1
 then tone 9; the model says down, P(up) 0.00). The hypotheses are this
-page's four: **harmonic up** and **harmonic down** (one harmonic source
+experiment's four: **harmonic up** and **harmonic down** (one harmonic source
 whose second event moves to the nearest component of the second tone above
 or below 77.8 Hz; the fitted f0s are in each row), and **whistles up** and
 **whistles down** (one whistle per component of the first tone, each
