@@ -18,6 +18,7 @@ harmonic-plus-whistle starts.
 
 from __future__ import annotations
 
+import math
 import sys
 import time
 from collections.abc import Callable, Sequence
@@ -30,9 +31,19 @@ from sonore_infer.erb import erb_to_freq
 from sonore_infer.fit import fit as fit_params
 from sonore_infer.model import Model
 from sonore_infer.modes import evaluate_modes, mode_lines, with_sparse_starts
-from sonore_infer.recipes import Inference, Job, Recipe, source_options
+from sonore_infer.recipes import (
+    Analysis,
+    Inference,
+    Job,
+    Recipe,
+    ReferenceTest,
+    Verdict,
+    source_options,
+)
+from sonore_infer.recipes.readout import log_posterior, mean, signed, spearman, table
 from sonore_infer.scene import Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import mistuned_harmonic as mh
+from sonore_infer.thresholds import probability_from_log_odds, threshold
 
 TIMING = SceneTiming(fs=mh.FS, total_duration=mh.DURATION + 2 * mh.PADDING, ramp=mh.RAMP)
 
@@ -305,6 +316,70 @@ def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
     return values(results)
 
 
+# listeners' thresholds [% of f0]: geometric mean of the listeners of Moore, Glasberg & Peters
+# (1986) in the paper's Fig. 7D (left), read by pixel (results/mistuned-harmonic.md)
+LISTENERS = {(100.0, 1): 4.6, (200.0, 2): 1.9, (200.0, 3): 1.6, (400.0, 3): 1.4}
+
+TEST = ReferenceTest(
+    number=1,
+    name="mistuned harmonic",
+    reference="Moore, Glasberg & Peters (1986), as shown in the paper's Fig. 7D: about 1-5% of f0",
+    rule="Thresholds in the same rank order as listeners' (Spearman correlation, as the paper "
+    "uses), and the 100 Hz, harmonic 1 threshold within 2x of listeners'",
+    reading="Thresholds by Eqn 2 from the mean log odds over seeds; same rank order means a "
+    "Spearman correlation of 1 with the listeners' thresholds over the four conditions; within "
+    "2x means between half and twice the listeners' 4.6%.",
+)
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """Mean log odds of two sources over one at each mistuning, each condition's threshold (Eqn 2),
+    and reference test 1."""
+    odds: dict[tuple[float, int], dict[float, list[float]]] = {}
+    for job in recipe.jobs():
+        if job.name in outputs:
+            c, v = job.condition, outputs[job.name]
+            by_percent = odds.setdefault((c["f0"], c["harmonic"]), {})
+            by_percent.setdefault(c["percent"], []).append(log_posterior(v, "two") - log_posterior(v, "one"))
+    percents = sorted({c["percent"] for c in recipe.conditions})
+    conditions = sorted({(c["f0"], c["harmonic"]) for c in recipe.conditions})
+    thresholds: dict[tuple[float, int], float] = {}
+    rows = []
+    for condition in conditions:
+        means = {p: mean(found) for p, found in odds.get(condition, {}).items()}
+        if all(p in means for p in percents):
+            thresholds[condition] = threshold(
+                percents, probability_from_log_odds([means[p] for p in percents])
+            )
+        shown = thresholds.get(condition)
+        rows.append(
+            [f"{condition[0]:g}/{condition[1]}"]
+            + [signed(means.get(p, math.nan)) for p in percents]
+            + [f"{shown:.1f}" if shown is not None else "", f"{LISTENERS[condition]:g}"]
+        )
+    text = table(["Condition"] + [f"{p:g}%" for p in percents] + ["Threshold (%)", "Listeners (%)"], rows)
+    notes = (
+        "Log odds of two sources over one (variational importance estimate plus structure prior; "
+        "positive favors two sources), mean over seeds. Threshold: Eqn 2 on the mean log odds; "
+        f"{percents[-1]:g}% means two sources were never preferred (not measurable).",
+    )
+    if len(thresholds) < len(LISTENERS):
+        verdict = Verdict(TEST, None, f"thresholds for {len(thresholds)} of {len(LISTENERS)} conditions")
+    else:
+        keys = sorted(LISTENERS)
+        rho = spearman([thresholds[k] for k in keys], [LISTENERS[k] for k in keys])
+        low = thresholds[(100.0, 1)]
+        listener = LISTENERS[(100.0, 1)]
+        within = listener / 2 <= low <= 2 * listener
+        verdict = Verdict(
+            TEST,
+            rho > 1 - 1e-9 and within,
+            f"Spearman correlation with listeners {rho:.2f} (needs 1); 100/1 threshold {low:.1f}% "
+            f"against listeners' {listener:g}% (needs {listener / 2:g} to {2 * listener:g}).",
+        )
+    return Analysis(text, notes, (verdict,))
+
+
 A08 = Recipe(
     id="A08",
     title="Mistuned harmonic over seeds, on the default model",
@@ -318,4 +393,6 @@ A08 = Recipe(
         {"f0": 200.0, "harmonic": 3, "percent": 10.0},
         {"f0": 100.0, "harmonic": 1, "percent": 25.0},
     ),
+    tests=(TEST,),
+    analyze=analyze,
 )

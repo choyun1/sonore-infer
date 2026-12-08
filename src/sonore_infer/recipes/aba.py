@@ -16,6 +16,7 @@ Klump's (2014) starling stimulus (``{"stimulus": "time-shift", "a_freq": ..., "s
 
 from __future__ import annotations
 
+import math
 import sys
 import time
 from collections.abc import Callable, Sequence
@@ -24,7 +25,8 @@ from typing import IO, Any
 import torch
 
 from sonore_infer.model import Model
-from sonore_infer.recipes import Inference, Job, Recipe
+from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import log_posterior, mean, signed, table
 from sonore_infer.scene import Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import bistability as ab
 from sonore_infer.stimuli import time_shift as ts
@@ -229,6 +231,60 @@ def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
     return values(next(iter(results.values())))
 
 
+TEST = ReferenceTest(
+    number=2,
+    name="ABA streaming",
+    reference="van Noorden (1975), as shown in the paper's Fig. 8D",
+    rule="Log odds negative (one stream) at 1 st, positive (two) from 6 st. 3 st not scored: "
+    "listeners are near the boundary there",
+    reading="Every onset-to-onset interval counts: negative in all six cells at 1 st, positive in "
+    "all eighteen at 6, 9 and 12 st.",
+)
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """The log odds of two streams over one in each cell of the grid (mean over seeds), and
+    reference test 2."""
+    odds: dict[tuple[float, float], list[float]] = {}
+    for job in recipe.jobs():
+        c = job.condition
+        if c["stimulus"] == "paper" and job.name in outputs:
+            v = outputs[job.name]
+            cell = (c["semitones"], c["interval"])
+            odds.setdefault(cell, []).append(log_posterior(v, "two") - log_posterior(v, "one"))
+    cells = {cell: mean(found) for cell, found in odds.items()}
+    semitones = sorted({c["semitones"] for c in recipe.conditions})
+    intervals = sorted({c["interval"] for c in recipe.conditions})
+    rows = [
+        [f"{st:g}"] + [signed(cells.get((st, interval), math.nan)) for interval in intervals]
+        for st in semitones
+    ]
+    text = table(["Semitones"] + [f"{1000 * i:g} ms" for i in intervals], rows)
+    scored = {1.0: -1, 6.0: 1, 9.0: 1, 12.0: 1}
+    needed = [(st, i) for st in scored for i in ab.ONSET_INTERVALS]
+    if not all(cell in cells for cell in needed):
+        verdict = Verdict(TEST, None, f"{sum(c in cells for c in needed)} of {len(needed)} scored cells run")
+    else:
+        wrong = [
+            f"{st:g} st {1000 * i:g} ms ({cells[(st, i)]:+.1f})"
+            for st, i in needed
+            if cells[(st, i)] * scored[st] <= 0
+        ]
+        verdict = Verdict(
+            TEST,
+            not wrong,
+            "Wrong sign: " + ", ".join(wrong) if wrong else "Every scored cell has the right sign.",
+        )
+    return Analysis(
+        text,
+        (
+            "Log odds of two streams over one (variational importance estimate plus structure prior; "
+            "positive favors two streams), mean over seeds.",
+        ),
+        (verdict,),
+    )
+
+
 C02 = Recipe(
     id="C02",
     title="ABA streaming on the paper's grid, on the default model",
@@ -242,4 +298,6 @@ C02 = Recipe(
         {"stimulus": "paper", "semitones": 1.0, "interval": 0.1},
         {"stimulus": "paper", "semitones": 6.0, "interval": 0.1},
     ),
+    tests=(TEST,),
+    analyze=analyze,
 )

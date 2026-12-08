@@ -5,6 +5,7 @@
     python -m sonore_infer run B04 --out runs/B04 --jobs 6 [--quick]
     python -m sonore_infer job B04 octave-0ms-seed0 [--quick]
     python -m sonore_infer verify B04 --quick [--stored results/data/B04/quick]
+    python -m sonore_infer analyze B04 [--out runs/B04] [--quick]
 
 ``run`` starts every job of a recipe that has no finished output yet, each
 in its own Python process, and writes each job's output to ``<name>.txt``
@@ -29,6 +30,12 @@ identical (model-library K4: same machine and environment gives
 bit-identical results); otherwise the differences are reported, not
 judged, until step 6 sets the tolerances. A job whose numbers have
 different names (a hypothesis missing or added) fails on any machine.
+
+``analyze`` reads the ``# values:`` lines of the finished jobs in ``--out``
+(default ``runs/<id>``, or with ``--quick`` the stored quick outputs) and
+prints the recipe's table and the verdict of each of its reference tests
+(design model-testing G2): pass, miss, or not judged where jobs the rule
+needs are missing.
 """
 
 from __future__ import annotations
@@ -238,6 +245,42 @@ def _verify(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def read_outputs(recipe: Recipe, folder: Path) -> dict[str, dict[str, float | int]]:
+    """The ``# values:`` numbers of every finished job of ``recipe`` in ``folder``, by job name."""
+    found = {}
+    for job in recipe.jobs():
+        path = folder / f"{job.name}.txt"
+        if finished(path) and (values := read_values(path.read_text())) is not None:
+            found[job.name] = values
+    return found
+
+
+def _analyze(args: argparse.Namespace) -> int:
+    recipe = _recipe(args)
+    if recipe.analyze is None:
+        print(f"{recipe.id} has no analysis")
+        return 1
+    if args.out:
+        folder = Path(args.out)
+    elif args.quick:
+        folder = ROOT / "results" / "data" / recipe.id / "quick"
+    else:
+        folder = Path("runs") / recipe.id
+    outputs = read_outputs(recipe, folder)
+    print(f"{recipe.id}: {len(outputs)} of {len(recipe.jobs())} jobs finished in {folder}")
+    analysis = recipe.analyze(recipe, outputs)
+    print()
+    print(analysis.table)
+    for note in analysis.notes:
+        print()
+        print(note)
+    if analysis.verdicts:
+        print()
+    for verdict in analysis.verdicts:
+        print(verdict.line())
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m sonore_infer", description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -247,6 +290,7 @@ def main(argv: list[str] | None = None) -> int:
         ("run", _run, "run a recipe's unfinished jobs"),
         ("job", _job, "run one job and print its output"),
         ("verify", _verify, "rerun a recipe's jobs and compare them with the stored outputs"),
+        ("analyze", _analyze, "print a recipe's table and its reference tests' verdicts"),
     ):
         command = commands.add_parser(name, help=text)
         command.add_argument("recipe", help="a recipe's id, e.g. B04")
@@ -261,6 +305,10 @@ def main(argv: list[str] | None = None) -> int:
             )
         if name == "run":
             command.add_argument("--out", help="folder for the outputs (default runs/<id>[-quick])")
+        if name == "analyze":
+            command.add_argument(
+                "--out", help="folder of the outputs (default runs/<id>, or the stored quick outputs)"
+            )
         if name == "verify":
             command.add_argument(
                 "--stored", help="folder of stored outputs (default results/data/<id>/quick or full)"

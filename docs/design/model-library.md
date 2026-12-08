@@ -897,3 +897,43 @@ two, 250 ms windows and 30 steps per window. All stored and verified in CI.
 an analysis function per recipe that turns the outputs into the page's
 table and the pass or miss of its reference test.
 
+## 13. Step 6, fourth part: an analysis per recipe, 2026-12-08
+
+Each recipe now carries its reference tests (model-testing G2: listener
+data and pass rule, as `ReferenceTest` values) and an `analyze` function
+(K1's `analysis`). `python -m sonore_infer analyze <id> --out <folder>`
+reads the `# values:` line of each finished job and prints the page's
+table and, per reference test, **pass**, **miss**, or **not judged** when
+the jobs the rule needs are not all there (a quick run is never judged).
+
+All analyses score a hypothesis as the pages do: its variational
+importance estimate of the evidence (the ELBO where that is not finite)
+plus its structure prior, and average log odds over seeds. The shared
+pieces are in `recipes/readout.py`.
+
+A pass rule written in words still leaves choices; each recipe's
+`ReferenceTest.reading` states the one taken, before any full run on the
+default model:
+
+| Test | Recipe | Table | Reading of the pass rule |
+|---|---|---|---|
+| 1 | A08 | mean log odds per mistuning; threshold by Eqn 2 | same rank order = Spearman correlation 1 with the listeners' thresholds over the four conditions; 100/1 between 2.3 and 9.2% |
+| 2 | C02 | log odds on the grid | all six 1 st cells negative, all eighteen 6, 9, 12 st cells positive |
+| 3 | O01 | log odds at the end of each triplet | higher at triplet 6 than at triplet 1, at 4 and 8 st (also says whether it rises at every triplet) |
+| 4 | O03 | leaky log odds (τ 2.5 s) after each sequence's onset, and the reset rule (E12) beside it | the second sequence within 3.5 of a fresh one at 0.5, 1, 2, 3, 4 s, at 4 and 6 st, with the default readout; 3.5 is the agreement O03's page accepted for the reset rule |
+| 5 | O01 | as test 3 | log odds at triplet 60 negative |
+| 6 | P12 | mean P(up) per number of steps, pairs at 0 or 1 | evidence pooled over seeds (log of the mean of exp); "exactly 0 or 1" = within 0.0005 |
+| 7 | B04 | log odds of two notes and whistles over the best one note | at 0 ms, two notes beat every other hypothesis for the fifth and both tritones; a one-note hypothesis beats every other for the octave |
+| 8 | P01 | best harmonic reading against the best whistles, per tone | harmonic ahead at all 10 tones |
+| 9 | N03 | log odds, drops and task variable per delay | criterion = 0 st task variable at 11.2 ms, interpolated; 6 st threshold where the 6 st task variable reaches it, between 7 and 28 ms; not reached by 36 ms counts as beyond |
+
+N03's recipe keeps N03's stimuli, which end with the target triplet (the
+setup error recorded on its page), so its threshold is read from the runs,
+not from the closed form the page used for its 46 ms.
+
+**Check.** `tests/test_recipe_analysis.py` runs every analysis on the
+stored quick outputs (none judged) and on made-up outputs that pass and
+that miss each rule.
+
+**What is left of step 6.** Running the recipes in full on Cho's PC, then
+writing each page's "Today" column from `analyze`.
