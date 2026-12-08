@@ -6,8 +6,8 @@ Status: **accepted by Cho on 2026-11-02** (P24 to P26 as recommended; see
 §4). Other seeds for the Shepard pairs are a separate design
 ([relative-pitch-seeds.md](relative-pitch-seeds.md), decision P27, Cho's
 split of 2026-11-02). Follows
-[P09](../../results/P09-shepard-listener-noise.md) and
-[P10](../../results/P10-earlier-experiments-hearing.md). Decisions continue
+[P09](../../results/shepard-pairs.md#p09) and
+[P10](../../results/relative-pitch-options.md#p10). Decisions continue
 the numbering of [relative-pitch-dominance.md](relative-pitch-dominance.md)
 (P19 to P23). AI-assisted (Claude); code as of `752f48b`.
 
@@ -34,13 +34,13 @@ interval, after the scene model, fitted per group with no new fits (P25);
 and report it as P09 did, with a curve of interval noise on the nominal
 steps as a second baseline (P26).
 
-**What came of it.** On [P11](../../results/P11-group-iii-interval-noise.md),
+**What came of it.** On [P11](../../results/shepard-pairs.md#p11),
 interval noise of SD 1.95 steps (about 2.3 semitones) on the nominal
 steps, with no scene model, describes Group III best (held-out log
 likelihood −738.3, against P09's −749.7) and gives both the dip at 1 step
 and the rise at 9. Group I has no such noise. So for Group III the scene
 model adds nothing beyond the number of steps. The finding held on three
-seeds ([P12](../../results/P12-shepard-seeds.md)). The check that noise
+seeds ([P12](../../results/shepard-pairs.md#p12)). The check that noise
 inside the model (P25 (B)) cannot give the dip was not run.
 
 ## Terms

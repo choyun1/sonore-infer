@@ -197,6 +197,17 @@ def nav(on_site: set[str]) -> list:
         page for page in pages("results", natural_key) if not MOVED.search((REPO / page).read_text("utf-8"))
     ]
     merged = [page for page in on_menu if not re.match(r"^[A-Z]\d+-", posixpath.basename(page))]
+    # in the order of the first experiment each holds: by ID letter as in RESULT_GROUPS, then number
+    first: dict[str, tuple[int, int]] = {}
+    for page in pages("results", natural_key):
+        moved = re.search(r"^<!--\s*moved:\s*([^#\s]+)", (REPO / page).read_text("utf-8"), re.MULTILINE)
+        found = re.match(r"^([A-Z])(\d+)-", posixpath.basename(page))
+        if moved and found:
+            target = posixpath.join(posixpath.dirname(page), moved.group(1))
+            letter = list(RESULT_GROUPS).index(found.group(1)) if found.group(1) in RESULT_GROUPS else 99
+            key = (letter, int(found.group(2)))
+            first[target] = min(first.get(target, key), key)
+    merged.sort(key=lambda page: first.get(page, (100, 0)))
     by_id = [page for page in on_menu if page not in merged]
     results = [{menu_title(REPO / page): site_path(page)} for page in merged]
     results += grouped(by_id, result_group, list(RESULT_GROUPS.values()))

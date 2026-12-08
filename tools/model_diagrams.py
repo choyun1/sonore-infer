@@ -597,6 +597,11 @@ CORRELOGRAM = Change(
 )
 
 SIGMA5 = Change("Likelihood SD 5 dB, not 10 dB", changed=("sy",))
+SPARSE = Change("Added: sparse spectra, each harmonic present or absent", changed=("s",))
+THRESHOLD = Change(
+    "Added: heard and predicted cochleagrams floored at the threshold of hearing", changed=("y",)
+)
+DOMINANCE = Change("Added: spectral dominance, noise SD 10/√w(f_c) dB per channel", changed=("sy",))
 
 EXPERIMENT_CHANGES = {
     "A01": [EAR_GAMMATONE, NO_TRAJECTORIES, TIMING_GIVEN, FLOOR, NO_LABELINGS],
@@ -614,6 +619,18 @@ EXPERIMENT_CHANGES = {
     "O01": [FLOOR],
     "O02": [FLOOR],
     "O03": [],
+    "P01": [FLOOR],
+    "P02": [FLOOR],
+    "P03": [SPARSE],
+    "P05": [SPARSE],
+    "P06": [SPARSE],
+    "P07": [SPARSE],
+    "P08": [SPARSE],
+    "P09": [SPARSE, THRESHOLD, DOMINANCE],
+    "P10": [SPARSE, THRESHOLD, DOMINANCE],
+    "P11": [SPARSE, THRESHOLD, DOMINANCE],
+    "P12": [SPARSE, THRESHOLD, DOMINANCE],
+    "P13": [FLOOR, THRESHOLD],
 }
 
 

@@ -4,7 +4,7 @@
 
 Status: **started on Cho's go-ahead, 2026-11-01** ("let's start ... other
 seeds"); P27 (A) as recommended; run done 2026-11-03, results
-[P12](../../results/P12-shepard-seeds.md). Group III's rise at 9 steps is
+[P12](../../results/shepard-pairs.md#p12). Group III's rise at 9 steps is
 a separate design ([relative-pitch-group-iii.md](relative-pitch-group-iii.md),
 P24 to P26); this note takes P27. AI-assisted (Claude); code as of
 `752f48b`.
@@ -18,8 +18,8 @@ later answers, is kept at
 ## In short
 
 **The problem.** Every Shepard page from
-[P03](../../results/P03-shepard-pairs.md) to
-[P09](../../results/P09-shepard-listener-noise.md) used one random seed,
+[P03](../../results/shepard-pairs.md#p03) to
+[P09](../../results/shepard-pairs.md#p09) used one random seed,
 and P09's estimates of evidence were noisy (effective sample sizes of 1
 to 7). Whether its conclusions about Shepard's listeners hold on other
 seeds was unknown.
@@ -29,7 +29,7 @@ PC, fitting the mode once per pair and repeating only the sampling per
 seed; seed 0 is rerun too, so that the effect of the machine can be told
 apart from that of the seed (P27).
 
-**What came of it.** On [P12](../../results/P12-shepard-seeds.md), the
+**What came of it.** On [P12](../../results/shepard-pairs.md#p12), the
 log odds of a pair vary by about 3 across seeds (up to 9.6). Group I's
 model-based fit is 13 to 26 behind the curve in steps alone (P09's seed:
 12), and the change-over from "up" to "down" is early on every seed

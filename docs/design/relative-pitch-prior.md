@@ -5,8 +5,8 @@
 Status: **accepted by Cho on 2026-10-18** (P10 to P14 as recommended).
 Two later choices of Cho's (2026-11-05 and 2026-11-06, §4) settled which
 options became the default: only the 30 Hz floor did. Written 2026-10-18,
-after experiments [P01](../../results/P01-shepard-one-tone.md) and
-[P02](../../results/P02-shepard-minor-third.md); it reopens decision P3 of
+after experiments [P01](../../results/shepard-one-tone.md#p01) and
+[P02](../../results/shepard-one-tone.md#p02); it reopens decision P3 of
 [relative-pitch.md](relative-pitch.md), as P3 planned, and continues that
 document's decision numbers. AI-assisted (Claude).
 
@@ -34,13 +34,13 @@ Both were added off by default (P13) and checked on the Shepard
 experiments and on earlier results first (P14).
 
 **What came of it.** With both options, one Shepard tone is heard as one
-tone at all 10 tones ([P05](../../results/P05-shepard-one-tone-sparse.md)),
+tone at all 10 tones ([P05](../../results/shepard-one-tone.md#p05)),
 but the minor-third tone is still heard as one low tone
-([P06](../../results/P06-shepard-minor-third-sparse.md)), and the sparse
+([P06](../../results/shepard-one-tone.md#p06)), and the sparse
 spectra make the just fifth of two simultaneous notes sound like one tone,
-where most listeners hear two ([P07](../../results/P07-earlier-experiments-sparse.md)).
+where most listeners hear two ([P07](../../results/relative-pitch-options.md#p07)).
 So sparse spectra stay off by default. The 30 Hz floor alone changed
-nothing on earlier results ([P13](../../results/P13-earlier-experiments-alone.md))
+nothing on earlier results ([P13](../../results/relative-pitch-options.md#p13))
 and has been the default since 2026-11-06.
 
 ## Terms
@@ -255,9 +255,9 @@ decision card, after PR #74 merged). P12's two papers still to be checked.
 Krumbholz et al. (2000) is its companion. A fixed 30 Hz floor therefore
 fits Shepard tones and the other stimuli here, which all have energy below
 800 Hz; it would be too low for high-passed sounds. P14's results:
-[P05](../../results/P05-shepard-one-tone-sparse.md),
-[P06](../../results/P06-shepard-minor-third-sparse.md),
-[P07](../../results/P07-earlier-experiments-sparse.md); the options stayed
+[P05](../../results/shepard-one-tone.md#p05),
+[P06](../../results/shepard-one-tone.md#p06),
+[P07](../../results/relative-pitch-options.md#p07); the options stayed
 off by default.
 
 **2026-11-05.** Decision P13 settled for all four options: this
@@ -269,20 +269,20 @@ It does:
 
 - **Sparse spectra stay off by default.** With them, the just fifth at
   0 ms asynchrony is heard as one tone, by 12.7 in log odds
-  ([P07](../../results/P07-earlier-experiments-sparse.md)); without them,
+  ([P07](../../results/relative-pitch-options.md#p07)); without them,
   as two notes by 54.1. DeWitt & Crowder's (1987) listeners called a
   perfect fifth "one tone" on about 6% or 19% of trials, depending on the
   condition (P07, read by eye), so most heard two. Sparse spectra move the
   model away from listeners here.
 - **Dominance stays off by default.** At 100 Hz harmonic 1 it keeps two
   sources from ever being preferred up to 30% mistuning
-  ([P10](../../results/P10-earlier-experiments-hearing.md)), where
+  ([P10](../../results/relative-pitch-options.md#p10)), where
   listeners' thresholds are about 1–5%.
 - **The 30 Hz floor and the threshold of hearing stay off by default for
   now.** Neither had been run alone on earlier results: P07 ran the floor
   only together with sparse spectra, and P10 ran the threshold with
   dominance (or dominance alone). Checked later the same day as
-  [P13](../../results/P13-earlier-experiments-alone.md): the floor alone
+  [P13](../../results/relative-pitch-options.md#p13): the floor alone
   changes nothing checked (the same modes; Laplace estimates within 0.1),
   so it could become a default; the threshold of hearing alone keeps two
   sources from being preferred at 100 Hz harmonic 1 up to 30%, as

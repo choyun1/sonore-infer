@@ -18,8 +18,8 @@ later answers, is kept at
 
 ## In short
 
-**The problem.** On the Shepard pairs ([P03](../../results/P03-shepard-pairs.md),
-[P08](../../results/P08-shepard-pairs-octave-check.md)) the model's P(up)
+**The problem.** On the Shepard pairs ([P03](../../results/shepard-pairs.md#p03),
+[P08](../../results/shepard-pairs.md#p08)) the model's P(up)
 is 0 or 1 for almost every pair, while Shepard's listeners give graded
 answers that differ by group: Group I (his 26 most accurate listeners on
 pure tones) is sure at small steps and unsure near the half octave, and
@@ -35,7 +35,7 @@ against overfitting were added at Cho's question: a baseline curve that
 ignores the model, leave-one-step-out prediction, and data not used in the
 fit.
 
-**What came of it.** On [P09](../../results/P09-shepard-listener-noise.md):
+**What came of it.** On [P09](../../results/shepard-pairs.md#p09):
 for Group I, the baseline curve in steps alone fits better than the
 model's log odds with noise (by 46 in log likelihood, 64 held out), because
 the model's change-over from "up" to "down" is too sharp. The P18 check
@@ -86,8 +86,8 @@ rise at 9 steps, which this noise cannot produce, was taken up in
 
 ## 1. Why
 
-On [P03](../../results/P03-shepard-pairs.md) and
-[P08](../../results/P08-shepard-pairs-octave-check.md) the model gives P(up)
+On [P03](../../results/shepard-pairs.md#p03) and
+[P08](../../results/shepard-pairs.md#p08) the model gives P(up)
 of 0 or 1 for almost every pair, with log odds of up against down between
 about 10 and 100 for most pairs [measured, `results/data/P08/summary.txt`].
 Shepard's listeners are graded: Group I, his 26 most accurate on pure

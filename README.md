@@ -115,8 +115,12 @@ committed outputs each number comes from. The experiments on one
 phenomenon are being gathered onto one page each, so far the
 [mistuned harmonic](results/mistuned-harmonic.md) (A01 to A08 and T01),
 [two notes](results/two-notes.md) (B01 to B04 and C01),
-[ABA streaming and search](results/scene-grammar.md) (C02 and C03) and
-[online inference](results/online.md) (O01 to O03);
+[ABA streaming and search](results/scene-grammar.md) (C02 and C03),
+[online inference](results/online.md) (O01 to O03), and Shepard tones:
+[one tone](results/shepard-one-tone.md) (P01, P02, P05, P06),
+[pairs](results/shepard-pairs.md) (P03, P08, P09, P11, P12) and
+[the options on earlier experiments](results/relative-pitch-options.md)
+(P07, P10, P13);
 the others still have a page per experiment. Nine results with listener
 data are the model's
 [reference tests](results/README.md#reference-tests), rerun after every
