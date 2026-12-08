@@ -58,6 +58,7 @@ text { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", "Times
 .head-computed { fill: var(--background); stroke: var(--text); stroke-width: 1.3; stroke-linejoin: miter }
 :root { --mark: #c2410c } @media (prefers-color-scheme: dark) { :root { --mark: #fb923c } }
 .omitted { opacity: 0.22 }
+.integrated { stroke-dasharray: 5 3 }
 .ring { fill: none; stroke: var(--mark); stroke-width: 3.5 }
 .badge { fill: var(--mark) }
 .badge-text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px;
@@ -79,7 +80,7 @@ class Node:
     label: str
     x: float
     y: float
-    kind: str = "latent"  # latent, observed, computed or fixed
+    kind: str = "latent"  # latent, structure, integrated, observed, computed or fixed
     name: str = ""  # a word or two under the node (beside a fixed dot)
     radius: float = RADIUS
     name_side: str = "below"  # for a fixed dot: left, right, above or below
@@ -347,7 +348,11 @@ def node_svg(node: Node, badge_at: tuple[float, float] | None = None) -> str:
         body = f'<g class="added">{body}</g>'
     if node.mark == "changed":
         size = node.size + 5
-        body = f'<circle class="ring" cx="{node.x}" cy="{node.y}" r="{size}"/>' + body
+        if node.kind == "structure":
+            ring = square_svg("ring", node.x, node.y, SQUARE * node.radius + 5)
+        else:
+            ring = f'<circle class="ring" cx="{node.x}" cy="{node.y}" r="{size}"/>'
+        body = ring + body
     if node.badge:
         bx, by = badge_at or (node.x - node.size - 6, node.y - node.size - 6)
         body += (
@@ -358,13 +363,26 @@ def node_svg(node: Node, badge_at: tuple[float, float] | None = None) -> str:
     return body
 
 
+SQUARE = 0.9  # a structure node's square: half its side, as a share of its radius
+
+
+def square_svg(css: str, x: float, y: float, half: float) -> str:
+    return (
+        f'<rect class="{css}" x="{x - half:.1f}" y="{y - half:.1f}" width="{2 * half:.1f}" '
+        f'height="{2 * half:.1f}" rx="{half / 4:.1f}"/>'
+    )
+
+
 def plain_node_svg(node: Node) -> str:
     parts = []
     if node.kind == "fixed":
         parts.append(f'<circle class="dot" cx="{node.x}" cy="{node.y}" r="{DOT}"/>')
+    elif node.kind == "structure":
+        parts.append(square_svg("node", node.x, node.y, SQUARE * node.radius))
     else:
-        css = "node observed" if node.kind == "observed" else "node"
+        css = {"observed": "node observed", "integrated": "node integrated"}.get(node.kind, "node")
         parts.append(f'<circle class="{css}" cx="{node.x}" cy="{node.y}" r="{node.radius}"/>')
+    if node.kind != "fixed":
         if node.kind == "computed":
             parts.append(f'<circle class="node" cx="{node.x}" cy="{node.y}" r="{node.radius - 4}"/>')
         label, width = label_svg(node.label, 18)
@@ -411,7 +429,7 @@ KEY_WIDTH, KEY_ROW = 330, 25
 
 
 def key_height(diagram: Diagram) -> float:
-    return 15 + KEY_ROW * (7 + len(diagram.key_groups))
+    return 15 + KEY_ROW * (9 + len(diagram.key_groups))
 
 
 def key_svg(x: float, y: float, groups: list[tuple[str, str]], height: float) -> str:
@@ -420,7 +438,9 @@ def key_svg(x: float, y: float, groups: list[tuple[str, str]], height: float) ->
     ``groups`` lists (tint, text) rows for the tinted areas.
     """
     rows: list[tuple[str, str]] = [
-        ("latent", "inferred from the sound"),
+        ("structure", "set per hypothesis: by hand or search"),
+        ("latent", "fitted to the sound, given the structure"),
+        ("integrated", "integrated out in closed form"),
         ("observed", "observed"),
         ("computed", "computed from its parents"),
         ("fixed", "setting fixed by hand"),
@@ -449,8 +469,10 @@ def key_svg(x: float, y: float, groups: list[tuple[str, str]], height: float) ->
             parts.append(arrow(cx - 18, cy, cx + 16, cy, 0, 0, head=head))
         elif kind == "fixed":
             parts.append(f'<circle class="dot" cx="{cx}" cy="{cy}" r="{DOT}"/>')
+        elif kind == "structure":
+            parts.append(square_svg("node", cx, cy, 9))
         else:
-            css = "node observed" if kind == "observed" else "node"
+            css = {"observed": "node observed", "integrated": "node integrated"}.get(kind, "node")
             parts.append(f'<circle class="{css}" cx="{cx}" cy="{cy}" r="10"/>')
             if kind == "computed":
                 parts.append(f'<circle class="node" cx="{cx}" cy="{cy}" r="6.5"/>')
@@ -571,6 +593,7 @@ def variant(title: str, changes: list[Change], added: list[Node] = (), added_edg
         nodes[first].badge = str(number)
     diagram.title = title
     diagram.key, diagram.key_groups = None, []
+    diagram.height = 960  # the notes take less room than the key
     diagram.notes, diagram.notes_at = [change.note for change in changes], (690, 690)
     return diagram
 
@@ -654,8 +677,8 @@ def overview_model() -> Diagram:
     """§1 of methods.md in outline: each circle bundles quantities of ``default_model``."""
     n = Node
     nodes = [
-        n("n", "n", 290, 60, name="sources", name_side="right"),
-        n("kappa", "κ_i", 100, 180, name="kind", name_side="right"),
+        n("n", "n", 290, 60, "structure", "sources", name_side="right"),
+        n("kappa", "κ_i", 100, 180, "structure", "kind", name_side="right"),
         n("g", "γ_i", 220, 180, name="timing", name_side="right"),
         n("phi", "φ_i", 340, 180, name="frequency", name_side="right"),
         n("A", "A_i", 490, 180, name="level", name_side="right"),
@@ -718,11 +741,20 @@ def default_model() -> Diagram:
         n("K", "K", 960, 620, "fixed", "harmonics", name_side="right"),
         n("sy", "σ_y", 290, 885, "fixed", "noise SD", name_side="above"),
         # one per sound
-        n("n", "n", 200, 100, name="sources", name_side="right"),
+        n("n", "n", 200, 100, "structure", "sources", name_side="right"),
         # per source
-        n("m", "m_i", 120, 205, name="events", name_side="above"),
-        n("NGd", "μ^d_i, τ^d_i", 240, 205, radius=30, name="typical\nduration", name_side="right"),
-        n("NGr", "μ^r_i, τ^r_i", 400, 205, radius=30, name="typical\nrest", name_side="right"),
+        n("m", "m_i", 120, 205, "structure", "events", name_side="above"),
+        n(
+            "NGd",
+            "μ^d_i, τ^d_i",
+            240,
+            205,
+            "integrated",
+            radius=30,
+            name="typical\nduration",
+            name_side="right",
+        ),
+        n("NGr", "μ^r_i, τ^r_i", 400, 205, "integrated", radius=30, name="typical\nrest", name_side="right"),
         n("phibar", "!φ_i", 560, 205, name="mean freq.", name_side="above"),
         n("Abar", "!A_i", 740, 205, name="mean level", name_side="above"),
         n("a1", "a_{i1}", 120, 410, name="first onset"),
@@ -731,7 +763,7 @@ def default_model() -> Diagram:
         n("phi", "φ_i", 560, 450, "computed", "freq.\ntrajectory", name_side="right"),
         n("A", "A_i", 740, 450, "computed", "level\ntrajectory", name_side="right"),
         n("s", "*s_i", 680, 560, name="spectrum"),
-        n("kappa", "κ_i", 120, 630, name="kind"),
+        n("kappa", "κ_i", 120, 630, "structure", "kind"),
         # per event
         n("d", "d_{ij}", 240, 315, name="duration", name_side="right"),
         n("r", "r_{ij}", 400, 315, name="rest", name_side="right"),
@@ -783,7 +815,7 @@ def default_model() -> Diagram:
     return Diagram(
         "Default model: harmonic sources and whistles heard through a cochleagram",
         1060,
-        960,
+        1015,
         nodes,
         edges,
         plates,
