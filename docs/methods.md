@@ -178,9 +178,10 @@ The ear is drawn as in the outline.
 (Click a diagram to open it full size.)
 
 Both diagrams are graphical models in the usual notation (Bishop, 2006,
-ch. 8): they show which quantities each quantity is drawn from or
-computed from, not the distributions themselves (those are in the table
-above and in §1).
+ch. 8). An arrow from $u$ to $v$ means that $v$ is drawn from a
+distribution that depends on $u$, or computed by a formula that uses $u$.
+The distributions and formulas themselves are not drawn; they are in the
+table above and in §1.
 
 - **Nodes.** A rounded square is a structure latent ($n$, $\kappa_i$,
   $m_i$): each hypothesis sets it, by hand or by the search (§4.3), and
@@ -195,9 +196,8 @@ above and in §1).
   circles $\gamma_i$, $\phi_i$ and $A_i$ are plain because each bundles
   latents; in the full diagram they are split into latents and computed
   parts, and the square $m_i$ comes out of the timing.)
-- **Arrows.** An arrow from $u$ to $v$ means the distribution or formula
-  of $v$ uses $u$. A solid head means $v$ is drawn from a distribution
-  that uses $u$ (for example $T \to n$: $n \sim \text{Poisson}(\lambda T)$);
+- **Arrows.** On an arrow from $u$ to $v$, a solid head means $v$ is
+  drawn from a distribution that uses $u$ (for example $T \to n$: $n \sim \text{Poisson}(\lambda T)$);
   a hollow head means $v$ is computed by a fixed formula that uses $u$,
   with nothing drawn (every arrow into a double circle). These arrowheads
   follow BUGS, where a solid arrow is a stochastic dependence and a hollow
