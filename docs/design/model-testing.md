@@ -32,8 +32,8 @@ B04 first), and the first change to go by G1's route is the corpus pilot
 for the timing prior ([sound-statistics.md](sound-statistics.md)).
 
 **Why.** Until now parts of the model have been changed after a result
-missed: first a timing likelihood, then a proposed new rhythm prior (PR
-#119, decisions M1 to M8, on hold). When a model is changed after each
+missed: first a timing likelihood, then a proposed new rhythm prior 
+(PR #119, decisions M1 to M8, on hold). When a model is changed after each
 miss until it fits, the fit says nothing about whether the model is right,
 because the change was chosen to produce it. Different experiments also
 ran with different options switched on, so no single model was being

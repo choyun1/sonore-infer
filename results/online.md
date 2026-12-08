@@ -415,8 +415,8 @@ as their sampling does from run to run.
 | (c) ABA, 6 semitones, 100 ms | 181.9 → 181.9 | unusable in both (one stream: ESS 1) |
 
 The first run of (c) with S1 crashed: an importance sample drew an
-infinite event duration, and the new span's end overflowed. Fixed in PR
-#64 before any result was made with it.
+infinite event duration, and the new span's end overflowed. Fixed in
+PR #64 before any result was made with it.
 
 #### S2 passes S6 and takes a seventh of the time
 

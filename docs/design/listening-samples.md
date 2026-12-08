@@ -226,8 +226,8 @@ durations]. Recommended budget: at most 1 MB per page, met by fewer
 stimuli or shorter excerpts where needed, and about 30 MB for all pages
 [estimate, 37 pages]. results/data is 18 MB now.
 
-**Amendment, 2026-12-05: FLAC instead of WAV.** The first rollout (PR
-#126) went over the budget on the long stimuli: C02 (3.1 s sequences)
+**Amendment, 2026-12-05: FLAC instead of WAV.** The first rollout 
+(PR #126) went over the budget on the long stimuli: C02 (3.1 s sequences)
 2.9 MB with the silence after the last tone cut, N03 (7.41 s) 4.6 MB.
 Cho asked whether compression was available. FLAC is lossless: it stores
 the same 16-bit samples as the WAV file, so it does not have option (C)'s

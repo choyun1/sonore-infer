@@ -199,6 +199,7 @@ def nav(on_site: set[str]) -> list:
     merged = [page for page in on_menu if not re.match(r"^[A-Z]\d+-", posixpath.basename(page))]
     # in the order of the first experiment each holds: by ID letter as in RESULT_GROUPS, then number
     first: dict[str, tuple[int, int]] = {}
+    held: dict[str, list[str]] = {}
     for page in pages("results", natural_key):
         moved = re.search(r"^<!--\s*moved:\s*([^#\s]+)", (REPO / page).read_text("utf-8"), re.MULTILINE)
         found = re.match(r"^([A-Z])(\d+)-", posixpath.basename(page))
@@ -207,9 +208,18 @@ def nav(on_site: set[str]) -> list:
             letter = list(RESULT_GROUPS).index(found.group(1)) if found.group(1) in RESULT_GROUPS else 99
             key = (letter, int(found.group(2)))
             first[target] = min(first.get(target, key), key)
+            held.setdefault(target, []).append(found.group(1) + found.group(2))
     merged.sort(key=lambda page: first.get(page, (100, 0)))
     by_id = [page for page in on_menu if page not in merged]
-    results = [{menu_title(REPO / page): site_path(page)} for page in merged]
+    # each gathered page's menu title names the experiments it holds, e.g. "Two notes (B01–B04, C01)"
+    results = [
+        {
+            f"{menu_title(REPO / page)} ({id_ranges(held[page])})"
+            if page in held
+            else menu_title(REPO / page): site_path(page)
+        }
+        for page in merged
+    ]
     results += grouped(by_id, result_group, list(RESULT_GROUPS.values()))
     design = grouped(pages("docs/design", design_key), design_group, DESIGN_GROUPS)
     return [
@@ -287,6 +297,29 @@ class _MathLeftovers(html.parser.HTMLParser):
             self.found.append(" ".join(data.split())[:120])
 
 
+def id_ranges(ids: list[str]) -> str:
+    """IDs, runs of three or more consecutive numbers joined: A01, A02, A03, T01 -> "A01–A03, T01"."""
+    runs: list[list[str]] = []
+    for experiment in sorted(ids, key=lambda i: (i[0], int(i[1:]))):
+        last = runs[-1][-1] if runs else ""
+        if last and last[0] == experiment[0] and int(last[1:]) + 1 == int(experiment[1:]):
+            runs[-1].append(experiment)
+        else:
+            runs.append([experiment])
+    return ", ".join(", ".join(run) if len(run) < 3 else f"{run[0]}–{run[-1]}" for run in runs)
+
+
+def check_headings() -> list[str]:
+    """``page`` for every built page with more than one top-level heading, such as a line that
+    starts with "#64" after a line break (Markdown reads it as a heading and the menu loses the
+    sections after it)."""
+    return [
+        page.relative_to(SITE).as_posix()
+        for page in sorted(SITE.rglob("*.html"))
+        if page.read_text(encoding="utf-8").count("<h1") > 1
+    ]
+
+
 def check_math() -> list[str]:
     """``page: text`` for every piece of raw TeX left on a built page of the site."""
     problems = []
@@ -311,7 +344,10 @@ def main() -> None:
         problems = check_math()
         for problem in problems:
             print(f"ERROR   -  math not typeset: {problem}", file=sys.stderr)
-        status = 1 if problems else 0
+        headings = check_headings()
+        for page in headings:
+            print(f"ERROR   -  more than one top-level heading: {page}", file=sys.stderr)
+        status = 1 if problems or headings else 0
     sys.exit(status)
 
 
