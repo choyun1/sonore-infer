@@ -355,9 +355,13 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         "Log odds over the best one-note hypothesis of the same seed (variational importance "
         "estimate plus structure prior; positive favors the hypothesis), mean over seeds.",
     )
-    missing = [i for i in SCORED if f"{i} 0 ms" not in posteriors]
+    missing = [
+        i
+        for i in SCORED
+        if len(next(iter(posteriors.get(f"{i} 0 ms", {"": []}).values()))) < len(recipe.seeds)
+    ]
     if missing:
-        verdict = Verdict(TEST, None, "not run at 0 ms: " + ", ".join(missing))
+        verdict = Verdict(TEST, None, "not run at 0 ms on every seed: " + ", ".join(missing))
     else:
         wrong = []
         for interval, wanted in SCORED.items():

@@ -67,6 +67,9 @@ MACHINE_FIELDS = (
     "environment",
 )
 TAIL_LINES = 15
+# how outputs are read: UTF-8, as the runner has them written, without failing on a file written
+# in another encoding (a stray character only spoils its own text, not the # values: line)
+TEXT = {"encoding": "utf-8", "errors": "replace"}
 
 
 def _recipe(args: argparse.Namespace) -> Recipe:
@@ -108,7 +111,7 @@ def finished(path: Path) -> bool:
     """Whether ``path`` holds a whole job's output (it ends with its ``# end:`` record)."""
     if not path.exists():
         return False
-    lines = path.read_text().splitlines()
+    lines = path.read_text(**TEXT).splitlines()
     return bool(lines) and lines[-1].startswith(provenance.END_PREFIX)
 
 
@@ -116,6 +119,8 @@ def _environment() -> dict[str, str]:
     environment = dict(os.environ)
     for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS"):
         environment.setdefault(name, "1")
+    # write the outputs in UTF-8 on every platform (Windows would use its locale's code page)
+    environment.setdefault("PYTHONUTF8", "1")
     return environment
 
 
@@ -152,7 +157,7 @@ def run_jobs(recipe: Recipe, out: Path, quick: bool, parallel: int) -> list[str]
                 continue
             failed.append(name)
             print(f"FAILED {name}  (exit code {code}, {seconds:.0f} s); last messages:", flush=True)
-            tail = (out / f"{name}.log").read_text().splitlines()[-TAIL_LINES:]
+            tail = (out / f"{name}.log").read_text(**TEXT).splitlines()[-TAIL_LINES:]
             print("\n".join("    " + line for line in tail), flush=True)
     print(
         f"{recipe.id}: {len(todo) - len(failed)} of {len(todo)} jobs ran"
@@ -213,7 +218,7 @@ def _verify(args: argparse.Namespace) -> int:
         for name, path in stored_files.items():
             if name in failed_jobs:
                 continue
-            stored_text, new_text = path.read_text(), (Path(folder) / f"{name}.txt").read_text()
+            stored_text, new_text = path.read_text(**TEXT), (Path(folder) / f"{name}.txt").read_text(**TEXT)
             stored_record, _ = provenance.read_record(stored_text)
             new_record, _ = provenance.read_record(new_text)
             stored_values, new_values = read_values(stored_text), read_values(new_text)
@@ -250,7 +255,7 @@ def read_outputs(recipe: Recipe, folder: Path) -> dict[str, dict[str, float | in
     found = {}
     for job in recipe.jobs():
         path = folder / f"{job.name}.txt"
-        if finished(path) and (values := read_values(path.read_text())) is not None:
+        if finished(path) and (values := read_values(path.read_text(**TEXT))) is not None:
             found[job.name] = values
     return found
 
