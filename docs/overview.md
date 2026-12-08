@@ -71,7 +71,7 @@ results pages.
 | Relative pitch | Whether the model hears the direction of a step between Shepard tones as Shepard's (1964) listeners did | [P01–P13](../results/shepard-one-tone.md): one tone, [pairs](../results/shepard-pairs.md), [the options on earlier experiments](../results/relative-pitch-options.md) |
 | Source and room | Whether a room's reverberation time can be told apart from the source from one sound | [R01](../results/R01-source-and-room.md), [R02](../results/R02-atypical-rooms.md) |
 | Timing in the likelihood | Whether a correlogram term in the likelihood, beside the cochleagram, brings the mistuned-harmonic thresholds to listeners', and whether timing or only finer frequency does it | [T01](../results/mistuned-harmonic.md#t01) |
-| Other species | Whether the same engine, given a starling's hearing, matches starlings' thresholds for hearing a time shift in ABA triplets (Itatani & Klump, 2014) | [N01](../results/N01-starling-time-shift.md), [N03](../results/N03-starling-task.md) |
+| Other species | Whether the same engine, given a starling's hearing, matches starlings' thresholds for hearing a time shift in ABA triplets (Itatani & Klump, 2014) | [N01](../results/starlings.md#n01), [N03](../results/starlings.md#n03) |
 
 Two documents cut across the directions.
 [model-testing.md](design/model-testing.md) says what "the model" is (the

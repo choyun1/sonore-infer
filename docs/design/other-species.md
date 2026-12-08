@@ -45,10 +45,10 @@ is the drop in the rhythm prior (N9); one criterion set from the birds'
 0-semitone threshold (N10); checked online on short stretches (N11), with
 the whole session's rhythm history counted (N12).
 
-**What came of it.** [N01](../../results/N01-starling-time-shift.md), a
+**What came of it.** [N01](../../results/starlings.md#n01), a
 baseline with the human front end, hears one stream at 0 semitones and
 two at 6 and 12, but its log odds do not rise from 6 to 12 as the birds'
-thresholds do. [N03](../../results/N03-starling-task.md), the task model,
+thresholds do. [N03](../../results/starlings.md#n03), the task model,
 gives a delay threshold of about 46 ms at 6 semitones against the birds'
 14 ms, a miss recorded as a finding; it is reference test 9 of
 [model-testing.md](model-testing.md). The online fits match the closed

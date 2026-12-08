@@ -11,8 +11,9 @@ A08 and T01), [Two notes](two-notes.md) (B01 to B04 and C01),
 [Scene grammar](scene-grammar.md) (C02 and C03),
 [Online inference](online.md) (O01 to O03),
 [Shepard tones](shepard-one-tone.md) (P01, P02, P05, P06),
-[Shepard pairs](shepard-pairs.md) (P03, P08, P09, P11, P12) and
-[Relative-pitch options](relative-pitch-options.md) (P07, P10, P13). The old page of a gathered experiment stays as a short page
+[Shepard pairs](shepard-pairs.md) (P03, P08, P09, P11, P12),
+[Relative-pitch options](relative-pitch-options.md) (P07, P10, P13) and
+[Starlings](starlings.md) (N01, N03). The old page of a gathered experiment stays as a short page
 that links to its section. The other experiments still have a page each.
 For each experiment the page states what it asks, which part of Cusimano, Hewitt & McDermott (2024),
 *Listening with generative models* (Cognition 253, 105874, CC BY 4.0), it is
@@ -231,7 +232,8 @@ What every experiment here shares unless its page says otherwise:
   species as the listener, starting with European starlings: Itatani &
   Klump's (2014) ABA stimuli heard through the human front end (N01, a
   baseline), and the birds' time-shift task, where a delayed B tone must be
-  detected after a regular background (N03).
+  detected after a regular background (N03). Both on one page,
+  [Starlings](starlings.md).
 - **T, timing in the likelihood.** Not in the paper. A correlogram term
   added to the cochleagram's likelihood, and a linear control that carries
   fine frequency but no timing, on the mistuned harmonic against listeners
@@ -257,7 +259,7 @@ model when the tests become recipes (design model-library K3).
 | 6 | Shepard pairs ([P12](shepard-pairs.md#p12)) | P(up) at 5 steps within 0.1 of Group I's 0.53, and at most half of the 90 pairs at exactly 0 or 1 | **Miss** (0.40–0.43, most pairs 0 or 1) |
 | 7 | Two notes ([B04](two-notes.md#b04)) | Two notes for the fifth and tritones starting together, one for the octave | Pass (a sanity check: no graded listener data) |
 | 8 | One Shepard tone ([P01](shepard-one-tone.md#p01)) | One harmonic source preferred over separate whistles | **Miss** (whistles win at 7 of 10 tones) |
-| 9 | Starlings' time-shift task ([N03](N03-starling-task.md)) | 6-semitone threshold within 2x of the birds' 14 ms | **Miss** (46 ms) |
+| 9 | Starlings' time-shift task ([N03](starlings.md#n03)) | 6-semitone threshold within 2x of the birds' 14 ms | **Miss** (46 ms) |
 
 ## Experiments
 
@@ -278,8 +280,8 @@ model when the tests become recipes (design model-library K3).
 | [C01](two-notes.md#c01) | GP sigma and lengthscale inferred (100/1 and octave) | Fig. 7D, Table A.2 | done | 100/1 still 25%; octave still one source |
 | [C02](scene-grammar.md#c02) | ABA sequences, one stream or two (30 stimuli) | Fig. 8D, App. C.10 | map done; seeds 0–4 on the 2 cells under 10 | One stream at 1 semitone, two from 3 up (paper: from about 6) |
 | [C03](scene-grammar.md#c03) | Search over structures from detected events | App. B.2 | first pass on 4 (b) and 3 ABA stimuli; five f0 starts added | Same structure as enumeration on 7 of 7 stimuli with five f0 starts; with one start, the just fifth at 0 ms came out as a note and a whistle |
-| [N01](N01-starling-time-shift.md) | Starlings' ABA stimuli (Itatani & Klump 2014), human front end, A at 0.5, 1 and 2 kHz | none (Itatani & Klump 2014, Fig. 1B) | first pass, seed 0; a baseline, not a prediction | One stream at 0 semitones, two at 6 and 12 at every A (margins 23 or more), as expected; the log odds do not rise consistently from 6 to 12 as the birds' thresholds do |
-| [N03](N03-starling-task.md) | Starlings' time-shift task (Itatani & Klump 2014): a regular background, then a delayed B tone, scored online by the rhythm prior | none (Itatani & Klump 2014, Fig. 1B) | first pass, online check on 6 stimuli | With 7 s of history, the model's delay threshold at 6 semitones is about 46 ms against the birds' 14 ms (a miss); the online fits match the closed form |
+| [N01](starlings.md#n01) | Starlings' ABA stimuli (Itatani & Klump 2014), human front end, A at 0.5, 1 and 2 kHz | none (Itatani & Klump 2014, Fig. 1B) | first pass, seed 0; a baseline, not a prediction | One stream at 0 semitones, two at 6 and 12 at every A (margins 23 or more), as expected; the log odds do not rise consistently from 6 to 12 as the birds' thresholds do |
+| [N03](starlings.md#n03) | Starlings' time-shift task (Itatani & Klump 2014): a regular background, then a delayed B tone, scored online by the rhythm prior | none (Itatani & Klump 2014, Fig. 1B) | first pass, online check on 6 stimuli | With 7 s of history, the model's delay threshold at 6 semitones is about 46 ms against the birds' 14 ms (a miss); the online fits match the closed form |
 | [O01](online.md#o01) | Buildup of streaming, batch and online | Fig. 8F, App. C.11 | first pass, sweeps | Converged batch odds rise with triplets; online with per-window convergence reproduces them in one pass; the lag, not the window, sets the slope |
 | [O02](online.md#o02) | Faster online inference | none (cost; checked against O01) | S1, S2, S4 checked; S3 dropped; S5 measured; stopping-rule sweep run | Rendering each event over its span (S1) and the evidence every 0.5 s (S2) keep the log odds within 1.2 of O01 in a seventh of the time, and summarizing the past (S4) changes no answer; L-BFGS (S3) failed online and was dropped |
 | [O03](online.md#o03) | Reset of streaming after silence (Beauvois & Meddis 1997; Cusack et al. 2004, Exp. 3), online | none (listening studies) | first pass, one run each; Cusack 10 s gaps not run | Without a reset, both studies come out wrong, because the rhythm prior carries the lean of the first sequence across the silence; with E12's reset rule (decision and sources cleared after 0.5 s of silence) the second sequence builds up as a fresh one does at 6 semitones, and at 4 semitones within 3.5 of a fresh one once both are fitted with 6000 Adam steps |

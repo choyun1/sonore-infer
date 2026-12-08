@@ -120,7 +120,7 @@ phenomenon are being gathered onto one page each, so far the
 [one tone](results/shepard-one-tone.md) (P01, P02, P05, P06),
 [pairs](results/shepard-pairs.md) (P03, P08, P09, P11, P12) and
 [the options on earlier experiments](results/relative-pitch-options.md)
-(P07, P10, P13);
+(P07, P10, P13), and [starlings](results/starlings.md) (N01, N03);
 the others still have a page per experiment. Nine results with listener
 data are the model's
 [reference tests](results/README.md#reference-tests), rerun after every

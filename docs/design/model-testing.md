@@ -215,7 +215,7 @@ rule fixed in advance at a factor of 2, it is a miss.
 | 6 | Shepard pairs: is the step between two Shepard tones heard as up or down ([P12](../../results/shepard-pairs.md#p12)) | Shepard (1964), Group I listeners | P(up) at 5 steps within 0.1 of listeners' 0.53, and at most half of the 90 pairs with P(up) exactly 0 or 1 | P(up) 0.40–0.43, and **too certain (most pairs 0 or 1): miss** |
 | 7 | Two simultaneous notes ([B04](../../results/two-notes.md#b04)) | No graded listener data; common sense | Two notes for the fifth and the tritones starting together; one for the octave | Pass (a sanity check, not a listener comparison) |
 | 8 | One Shepard tone alone ([P01](../../results/shepard-one-tone.md#p01)) | Shepard (1964) §I: heard as one tone | One harmonic source preferred over separate whistles | **Miss**: whistles win at 7 of 10 tones |
-| 9 | Starlings' time-shift task ([N03](../../results/N03-starling-task.md)) | Itatani & Klump (2014), Fig. 1B: delay thresholds about 11, 14, 16 ms at 0, 6, 12 st | 6 st threshold within 2x of 14 ms, with the criterion set at 0 st (N10) | **46 ms: miss** |
+| 9 | Starlings' time-shift task ([N03](../../results/starlings.md#n03)) | Itatani & Klump (2014), Fig. 1B: delay thresholds about 11, 14, 16 ms at 0, 6, 12 st | 6 st threshold within 2x of 14 ms, with the criterion set at 0 st (N10) | **46 ms: miss** |
 
   Results that are not reference tests are kept as they are. Each page stays in
   `results/`, with the commit of the model it was run with. They are
