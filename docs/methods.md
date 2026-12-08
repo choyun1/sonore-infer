@@ -63,7 +63,11 @@ quantities it is made of; a latent is written with the distribution it is
 drawn from ($\sim$). "Per" says how many there are, as the boxes of the
 diagram do: one per sound, per source $i$, per event $j$ of a source, or
 per cell $(c, m)$; "(all)" is a fixed setting, one value for the whole
-model. "Latent" means inferred from the sound; "computed" means a
+model. "Latent" means not observed; what inference does with a latent
+depends on its kind (see "What inference actually does" below): a
+structure latent ($n$, $\kappa_i$, $m_i$) is set by the hypothesis being
+scored, a latent marked "integrated out" is summed out in closed form,
+and every other latent is fitted to the sound. "Computed" means a
 deterministic function, with no randomness of its own. A fixed setting
 is marked by where its value comes from (design model-testing G1):
 "hand-set" when a person chose it (the paper's authors, BASS's code or
@@ -75,10 +79,10 @@ value measured from recordings replaces it (design sound-statistics).
 | Quantity | Per | Kind | Definition | Origin | §  |
 |---|---|---|---|---|---|
 | **Scene** | | | | | |
-| $n$, number of sources | sound | latent (discrete) | $n \sim \text{Poisson}(\lambda T)$ conditioned on $n \ge 1$: on average one source per second of sound | BASS paper (BASS's code: Poisson(1) whatever $T$) | 1.1 |
+| $n$, number of sources | sound | latent (discrete), structure: set per hypothesis | $n \sim \text{Poisson}(\lambda T)$ conditioned on $n \ge 1$: on average one source per second of sound | BASS paper (BASS's code: Poisson(1) whatever $T$) | 1.1 |
 | └─&nbsp;$\lambda$, rate of sources | (all) | fixed, hand-set | $1\ \text{s}^{-1}$ (Table A.1) | BASS | 1.1 |
 | **Kind of source $i$** | | | | | |
-| $\kappa_i$ | source | latent (discrete) | $\kappa_i \sim \text{Uniform}\{\text{noise}, \text{harmonic}, \text{whistle}\}$ (noise not implemented); harmonic: an f0 and its harmonics; whistle: one pure tone | BASS | 1.1 |
+| $\kappa_i$ | source | latent (discrete), structure: set per hypothesis | $\kappa_i \sim \text{Uniform}\{\text{noise}, \text{harmonic}, \text{whistle}\}$ (noise not implemented); harmonic: an f0 and its harmonics; whistle: one pure tone | BASS | 1.1 |
 | **Timing of source $i$** | | | | | |
 | $\gamma_{ij}(t)$, gate of event $j$ (0 outside the event, 1 inside) | event | computed | $\gamma_{ij} =$ raised-cosine ramps at $a_{ij}$ and $a_{ij} + d_{ij}$ | added (BASS: sigmoid ramps) | 1.2 |
 | └─&nbsp;$a_{ij}$, onset of event $j > 1$ | event | computed | $a_{ij} = a_{i,j-1} + d_{i,j-1} + r_{i,j-1}$ | BASS | 1.2 |
@@ -88,7 +92,7 @@ value measured from recordings replaces it (design sound-statistics).
 | └─&nbsp;$r_{ij}$, rest after event $j$ | event | latent | $\log r_{ij} \sim \mathcal N(\mu^r_i, 1/\tau^r_i)$, independent over $j$ | BASS | 1.2 |
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$(\mu^r_i, \tau^r_i)$, typical log rest and its precision | source | latent, integrated out | $(\mu^r_i, \tau^r_i) \sim \text{Normal-gamma}(\mu_0, \lambda_0, \alpha_0, \beta_0)$ | BASS | 1.2 |
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\mu_0, \lambda_0, \alpha_0, \beta_0$, normal-gamma settings | (all) | fixed, hand-set | $-1,\ 0.5,\ 2.5,\ 1$ (Table A.1) | BASS | 1.2 |
-| $m_i$, number of events | source | latent (discrete) | $m_i \sim \text{Geometric}(p)$ on $1, 2, \dots$ | BASS | 1.1 |
+| $m_i$, number of events | source | latent (discrete), structure: set per hypothesis | $m_i \sim \text{Geometric}(p)$ on $1, 2, \dots$ | BASS | 1.1 |
 | └─&nbsp;$p$, chance that an event is a source's last | (all) | fixed, hand-set | $1/2$ (Table A.1) | BASS | 1.1 |
 | **Frequency of source $i$** | | | | | |
 | $\phi_i(t_g)$, frequency trajectory in ERB number (f0 of a harmonic source, frequency of a whistle) | source | computed | $\phi_i(t_g) = \bar\phi_i + \delta_{ig}$ | BASS | 1.3 |
@@ -120,11 +124,15 @@ emits a sound $x_i$ and the sounds add up to the mixture $x$; then **the
 listener's ear** turns the mixture into an auditory representation
 $\mathbf y$, which is all the listener receives. Inference runs this story
 backwards: given $\mathbf y$, which sources, kinds, timings, frequencies and
-levels make it probable?
+levels make it probable? Not all of these are inferred the same way:
+the number of sources, their kinds and their numbers of events are set by
+each hypothesis, and the rest is fitted to the sound for that hypothesis
+(see "What inference actually does" below).
 
 [![Plate diagram of the default model in outline](figures/model-overview.svg)](figures/model-overview.svg)
 
-- **Each source** $i$ (there are $n$ of them, inferred) has a kind
+- **Each source** $i$ (there are $n$ of them; $n$ is set by the
+  hypothesis being scored) has a kind
   $\kappa_i$ (harmonic: an f0 and its harmonics; whistle: one pure tone),
   a timing $\gamma_i$ (when its events start and stop), a frequency
   trajectory $\phi_i(t)$ (f0 of a harmonic source, frequency of a whistle,
@@ -174,15 +182,19 @@ ch. 8): they show which quantities each quantity is drawn from or
 computed from, not the distributions themselves (those are in the table
 above and in §1).
 
-- **Nodes.** A plain circle is a latent quantity, one the model infers
-  from the sound. The shaded circle, $y_{cm}$, is the one observed
+- **Nodes.** A rounded square is a structure latent ($n$, $\kappa_i$,
+  $m_i$): each hypothesis sets it, by hand or by the search (§4.3), and
+  hypotheses are compared by their evidence. A plain circle is a latent
+  quantity fitted to the sound once the structure is set. A dashed circle
+  is a latent integrated out in closed form, which no fit sets (the
+  normal-gamma pairs of §1.2). The shaded circle, $y_{cm}$, is the one observed
   quantity: the ear's representation of the sound heard. A double circle is computed: a fixed function of the
   quantities with arrows into it, with no randomness of its own. A small
   black dot is a setting fixed by hand before inference (for example
   $\sigma_y = 10$ dB), or the given duration $T$. (In the outline, the
   circles $\gamma_i$, $\phi_i$ and $A_i$ are plain because each bundles
   latents; in the full diagram they are split into latents and computed
-  parts.)
+  parts, and the square $m_i$ comes out of the timing.)
 - **Arrows.** An arrow from $u$ to $v$ means the distribution or formula
   of $v$ uses $u$. A solid head means $v$ is drawn from a distribution
   that uses $u$ (for example $T \to n$: $n \sim \text{Poisson}(\lambda T)$);
@@ -201,7 +213,7 @@ above and in §1).
   the count sets how many times the box repeats.
 - **Simplifications in the full diagram.** The normal-gamma pairs
   $(\mu^d_i, \tau^d_i)$ and $(\mu^r_i, \tau^r_i)$ are integrated out in
-  closed form (§1.2), so the search never sets them; they are drawn
+  closed form (§1.2), so no fit sets them; they are drawn
   because the durations and rests of one source depend on each other
   through them. The bounds of the uniform priors on $\bar\phi_i$,
   $\bar A_i$ and $a_{i1}$ are not drawn; they are in the table above. The
@@ -212,6 +224,55 @@ above and in §1).
   $\sigma_A, \ell_A, \beta_A, \epsilon_A$ are; that arrow, from
   $\kappa_i$ to $\boldsymbol\eta_i$, is left out to keep the diagram
   readable.
+
+### What inference actually does
+
+No experiment infers every quantity of the diagrams at once. Inference
+works in two layers.
+
+1. **The structure is set outside the fit.** A hypothesis fixes the
+   number of sources $n$, the kind $\kappa_i$ of each source and the
+   number of events $m_i$ of each source (the squares). In almost every
+   experiment the hypotheses are written by hand (for the mistuned
+   harmonic: one harmonic source, or one harmonic source plus one
+   whistle), and the model's answer is whichever has the higher evidence
+   (§3, §4.1). Only the search (§4.3, experiment
+   [C03](../results/scene-grammar.md#c03)) builds hypotheses from the
+   sound, and it too fixes each candidate's structure before fitting it.
+2. **Given the structure, the other latents are fitted to the sound**
+   (the plain circles). The fit finds the posterior mode by gradient
+   ascent (§3.1), started from the stimulus's own parameters (the onsets,
+   durations, frequencies and levels used to make it, as in App. C of the
+   paper) or, in the search, from the detector's candidates. The
+   normal-gamma pairs $(\mu, \tau)$ are integrated out in closed form
+   (§1.2). The GP settings stay fixed unless the inferred-kernel option is
+   on (§2.1, used in experiment [C01](../results/two-notes.md#c01)).
+
+How many numbers one fit sets: for one mistuned-harmonic stimulus at
+200 Hz (0.5 s, trajectories on a 10 ms grid of 51 points), the harmonic
+source has 118 (mean f0 and mean level, 51 deviations each, 12 harmonic
+levels, onset and log duration) and the whistle 106 (the same without the
+harmonic levels). The two-source hypothesis thus fits 224 numbers to
+3,072 cochleagram cells (64 channels by 48 windows).
+
+The fits themselves mostly succeed. The weak part is the evidence, the
+number that compares hypotheses (§3):
+
+- **Importance sampling has few effective draws.** In experiment
+  [A05](../results/mistuned-harmonic.md#a05), the 450 importance estimates
+  (225 rows, two hypotheses each) rest on 1 to 16 effective draws of 128,
+  median 4 (§3.3).
+- **The Hessian is often floored.** 48 of A05's 225 rows have a floored
+  Hessian eigenvalue, which marks the Laplace estimate unreliable (§3.2);
+  those rows are left out of the results.
+- **The Laplace width decides the sign.** In experiment
+  [T01](../results/mistuned-harmonic.md#t01), every log odds is a
+  difference of two large terms: about +200 from the log joint at the
+  mode (two sources fit better) and about −210 from the width terms of
+  the Hessian (two sources pay more for their extra numbers). A check
+  with the variational estimate (§3.4) kept every sign except one row
+  with a floored Hessian; since then a row with a floored Hessian is
+  rerun with the variational estimate, which replaces it.
 
 The diagrams are drawn by `tools/model_diagrams.py` (an SVG file per
 model in `docs/figures/`); a variant of the model for one experiment is
