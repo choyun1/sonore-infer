@@ -10,6 +10,7 @@ its :class:`Inference` settings and its seeds. Nothing runs until
     python -m sonore_infer show B04
     python -m sonore_infer run B04 --out runs/B04 --jobs 6
     python -m sonore_infer verify B04 --quick
+    python -m sonore_infer analyze B04 --out runs/B04
 
 A run is split into :class:`Job` values, one stimulus at one seed, each
 written to its own file, so a stopped run continues where it stopped.
@@ -21,6 +22,12 @@ field of the model and the machine. A variant of a recipe is a new value
 :meth:`Recipe.quick` is the same recipe with short budgets and a few jobs,
 minutes in all: :mod:`sonore_infer.__main__`'s ``verify --quick``
 compares it against the outputs stored under ``results/data/<id>/quick/``.
+
+A recipe that is a reference test (design model-testing G2) carries its
+:class:`ReferenceTest` values (listener data and pass rule) and an
+``analyze`` function, which turns the numbers of its finished jobs into the
+page's table and a :class:`Verdict` per test: pass, miss, or not judged
+when the jobs that the rule needs are not all there (as in a quick run).
 """
 
 from __future__ import annotations
@@ -85,6 +92,43 @@ class Job:
 
 
 @dataclass(frozen=True)
+class ReferenceTest:
+    """One of model-testing G2's reference tests: its ``number`` there, the listener
+    ``reference`` data, and the pass ``rule``, written before the run. ``reading`` says how the
+    analysis turns the rule into a yes-or-no test, where the rule leaves a choice."""
+
+    number: int
+    name: str
+    reference: str
+    rule: str
+    reading: str = ""
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """A reference test's outcome: ``passed`` True or False, or None when the outputs do not
+    cover what the rule needs; ``because`` gives the numbers the verdict rests on."""
+
+    test: ReferenceTest
+    passed: bool | None
+    because: str
+
+    def line(self) -> str:
+        word = {True: "PASS", False: "MISS", None: "NOT JUDGED"}[self.passed]
+        return f"Reference test {self.test.number} ({self.test.name}): {word}. {self.because}"
+
+
+@dataclass(frozen=True)
+class Analysis:
+    """What a recipe's analysis gives: the page's ``table`` (Markdown), notes on it, and a
+    verdict per reference test."""
+
+    table: str
+    notes: tuple[str, ...] = ()
+    verdicts: tuple[Verdict, ...] = ()
+
+
+@dataclass(frozen=True)
 class Recipe:
     """An experiment as a value (see the module's docstring).
 
@@ -92,7 +136,8 @@ class Recipe:
     recipe, writes its output (the same text the experiment's tool prints)
     to the stream it is given, and returns every number of the job at full
     precision, by name, without run times; ``verify`` compares those. ``quick_conditions`` and
-    ``quick_inference`` make :meth:`quick`.
+    ``quick_inference`` make :meth:`quick`. ``analyze`` takes the numbers of the finished jobs,
+    by job name, and gives an :class:`Analysis`.
     """
 
     id: str
@@ -108,6 +153,8 @@ class Recipe:
         steps=100, tolerance=None, samples=32, variational_steps=200
     )
     quick_seeds: tuple[int, ...] = (0,)
+    tests: tuple[ReferenceTest, ...] = ()
+    analyze: Callable[[Recipe, dict[str, dict[str, float | int]]], Analysis] | None = None
 
     def jobs(self) -> list[Job]:
         """Every job, seed by seed, so that whole seeds finish first."""

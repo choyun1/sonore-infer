@@ -35,12 +35,14 @@ import time
 from collections.abc import Sequence
 from typing import IO, Any
 
+import numpy as np
 import torch
 
 from sonore_infer.model import Model
 from sonore_infer.online import Tone, WhistleSpec, prefix_scene, run_online
 from sonore_infer.priors import NormalGammaMarginal
-from sonore_infer.recipes import Job, Online, Recipe
+from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import signed, table
 from sonore_infer.stimuli import time_shift as ts
 
 DTYPE = torch.float64
@@ -256,6 +258,96 @@ def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
     return values(final, drops)
 
 
+BIRDS_MS = {0.0: 11.2, 6.0: 14.0}  # delay thresholds, Itatani & Klump (2014) Fig. 1B, read by eye
+TEST = ReferenceTest(
+    number=9,
+    name="starlings' time-shift task",
+    reference="Itatani & Klump (2014), Fig. 1B: delay thresholds about 11, 14, 16 ms at 0, 6, 12 st",
+    rule="6 st threshold within 2x of 14 ms, with the criterion set at 0 st (N10)",
+    reading="The task variable (each structure's drop in the B source's rhythm prior, mixed by "
+    "the structures' posterior) is interpolated linearly between the run delays; the criterion "
+    "is its 0 st value at the birds' 11.2 ms, and the 6 st threshold is the delay where the 6 st "
+    "task variable reaches it, which must lie between 7 and 28 ms. Not reached by the longest "
+    "delay run counts as beyond it.",
+)
+
+
+def _interpolate(xs: Sequence[float], ys: Sequence[float], x: float) -> float:
+    return float(np.interp(x, xs, ys))
+
+
+def _crossing(xs: Sequence[float], ys: Sequence[float], level: float) -> float | None:
+    """The first ``x`` where the piecewise linear ``ys`` reaches ``level``, or None."""
+    if ys[0] >= level:
+        return xs[0]
+    for k in range(1, len(xs)):
+        if ys[k - 1] < level <= ys[k]:
+            return xs[k - 1] + (level - ys[k - 1]) * (xs[k] - xs[k - 1]) / (ys[k] - ys[k - 1])
+    return None
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """Log odds of two streams over one, each structure's drop and the task variable at each
+    delay, and reference test 9."""
+    runs: dict[tuple[float, float], dict[str, dict[str, float | int]]] = {}
+    for job in recipe.jobs():
+        if job.name in outputs:
+            c = job.condition
+            runs.setdefault((c["semitones"], c["delay_ms"]), {})[c["hypothesis"]] = outputs[job.name]
+    task: dict[float, dict[float, float]] = {}
+    rows = []
+    for (st, delay), found in sorted(runs.items()):
+        if set(found) != {"one", "two"}:
+            rows.append([f"{st:g}", f"{delay:g}", "", "", "", "only " + ", ".join(found)])
+            continue
+        one, two = found["one"], found["two"]
+        odds = float(two["two.log_posterior"]) - float(one["one.log_posterior"])
+        p_two = 1 / (1 + math.exp(-odds)) if odds > -700 else 0.0
+        mixed = p_two * float(two["two.drop"]) + (1 - p_two) * float(one["one.drop"])
+        task.setdefault(st, {})[delay] = mixed
+        rows.append(
+            [
+                f"{st:g}",
+                f"{delay:g}",
+                signed(odds),
+                f"{float(one['one.drop']):.3f}",
+                f"{float(two['two.drop']):.3f}",
+                f"{mixed:.3f}",
+            ]
+        )
+    text = table(
+        [
+            "Semitones",
+            "Delay (ms)",
+            "Log odds, two vs one",
+            "Drop, one stream",
+            "Drop, two streams",
+            "Task variable",
+        ],
+        rows,
+    )
+    notes = (
+        "Log odds at the end of the sound (online, with the structure prior). Drops in nats, at "
+        "the fitted onsets. As on N03's page, each sound ends with the target triplet, so only one "
+        "of the two rests the delay changes is scored.",
+    )
+    delays = sorted({c["delay_ms"] for c in recipe.conditions})
+    if not all(len(task.get(st, {})) == len(delays) for st in (0.0, 6.0)) or len(delays) < 2:
+        verdict = Verdict(TEST, None, "the 0 and 6 st runs at every delay are not all there")
+    else:
+        criterion = _interpolate(delays, [task[0.0][d] for d in delays], BIRDS_MS[0.0])
+        found_ms = _crossing(delays, [task[6.0][d] for d in delays], criterion)
+        birds = BIRDS_MS[6.0]
+        verdict = Verdict(
+            TEST,
+            found_ms is not None and birds / 2 <= found_ms <= 2 * birds,
+            f"Criterion {criterion:.3f} nats (0 st at {BIRDS_MS[0.0]:g} ms); 6 st threshold "
+            + (f"{found_ms:.1f} ms" if found_ms is not None else f"beyond {delays[-1]:g} ms")
+            + f" against the birds' {birds:g} ms (needs {birds / 2:g} to {2 * birds:g}).",
+        )
+    return Analysis(text, notes, (verdict,))
+
+
 N03 = Recipe(
     id="N03",
     title="Starlings' time-shift task online, on the default model",
@@ -269,4 +361,6 @@ N03 = Recipe(
         {"a_freq": 1000.0, "semitones": 6.0, "triplets": 2, "delay_ms": 36.0, "hypothesis": "two"},
     ),
     quick_inference=Online(steps=30, patience=None, window=0.25),
+    tests=(TEST,),
+    analyze=analyze,
 )

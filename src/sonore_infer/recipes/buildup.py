@@ -28,7 +28,8 @@ import torch
 from sonore_infer.fit import fit
 from sonore_infer.model import Model
 from sonore_infer.online import Tone, WhistleSpec, batch_laplace, prefix_scene, run_online
-from sonore_infer.recipes import Job, Online, Recipe
+from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import signed, table
 from sonore_infer.stimuli import buildup as bu
 
 DTYPE = torch.float64
@@ -220,6 +221,65 @@ def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
     return values(runs, c["triplets"])
 
 
+BUILDUP = ReferenceTest(
+    number=3,
+    name="buildup",
+    reference="Listeners in the paper's Fig. 8F",
+    rule="Log odds rise over the first seconds at 4 and 8 st",
+    reading="The log odds of two streams over one at the end of the sixth triplet (3 s) are "
+    "higher than at the end of the first, at both 4 and 8 st.",
+)
+IDENTICAL = ReferenceTest(
+    number=5,
+    name="identical tones stay one stream",
+    reference="Common sense, and Bendixen et al. (2010): a regular rhythm does not by itself "
+    "split a sequence",
+    rule="Log odds negative at 60 triplets (about 19 s)",
+)
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """The log odds of two streams over one at the end of each triplet, and reference tests 3
+    and 5."""
+    online = recipe.inference
+    assert isinstance(online, Online)
+    curves: dict[float, list[float]] = {}
+    for job in recipe.jobs():
+        if job.name in outputs:
+            c, v = job.condition, outputs[job.name]
+            curves[c["semitones"]] = [
+                float(v[f"lag{online.lag:g}.odds.{n}"]) for n in range(1, c["triplets"] + 1)
+            ]
+    shown = (1, 2, 3, 4, 5, 6, 10, 20, 30, 40, 50, 60)
+    rows = [
+        [f"{st:g}"] + [signed(curve[n - 1]) if n <= len(curve) else "" for n in shown]
+        for st, curve in sorted(curves.items())
+    ]
+    text = table(["Semitones"] + [f"{n}" for n in shown], rows)
+    notes = (
+        "Log odds of two streams over one at the end of each triplet (columns: triplet number; "
+        "one triplet is 0.5 s), online, with the structure prior.",
+    )
+    if all(len(curves.get(st, [])) >= 6 for st in (4.0, 8.0)):
+        rises = {st: curves[st][5] - curves[st][0] for st in (4.0, 8.0)}
+        every = all(b > a for st in (4.0, 8.0) for a, b in zip(curves[st][:5], curves[st][1:6], strict=True))
+        buildup = Verdict(
+            BUILDUP,
+            all(rise > 0 for rise in rises.values()),
+            "From triplet 1 to 6: "
+            + ", ".join(f"{st:g} st {rise:+.1f}" for st, rise in rises.items())
+            + ("; they rise at every triplet." if every else "; not at every triplet."),
+        )
+    else:
+        buildup = Verdict(BUILDUP, None, "the 4 and 8 st runs of 6 triplets are not both there")
+    if len(curves.get(0.0, [])) >= 60:
+        end = curves[0.0][59]
+        identical = Verdict(IDENTICAL, end < 0, f"Log odds at 60 triplets {end:+.1f}.")
+    else:
+        identical = Verdict(IDENTICAL, None, "the 0 st run of 60 triplets is not there")
+    return Analysis(text, notes, (buildup, identical))
+
+
 O01 = Recipe(
     id="O01",
     title="Buildup online at 4 and 8 st, and identical tones over 60 triplets, on the default model",
@@ -231,4 +291,6 @@ O01 = Recipe(
     job_name=job_name,
     quick_conditions=({"semitones": 8.0, "triplets": 1},),
     quick_inference=Online(steps=30, patience=None),
+    tests=(BUILDUP, IDENTICAL),
+    analyze=analyze,
 )
