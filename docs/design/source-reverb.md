@@ -29,11 +29,11 @@ spectrogram integrated out at each point (R5); new PyTorch modules (R6);
 two experiments, recovery and atypical rooms, with listeners optional
 (R7); and an RT60 prior fitted to a published survey of real rooms (R8).
 
-**What came of it.** On [R01](../../results/R01-source-and-room.md), the
+**What came of it.** On [R01](../../results/source-room.md#r01), the
 model recovers RT60 within 3%, but its 90% intervals cover the true value
 only 66% of the time, so it is overconfident. The posterior turned out
 far narrower than the planned grid, so the grid is refined around the
-peak, a departure from R5. On [R02](../../results/R02-atypical-rooms.md),
+peak, a departure from R5. On [R02](../../results/source-room.md#r02),
 rooms that do not decay exponentially bias the model's RT60 the same way
 as the standard acoustic measure (Schroeder T20 × 3), and time-reversed
 rooms do not fit. Listeners were not compared.

@@ -4,17 +4,18 @@
 > results. The work was done with AI assistance (Claude) and has not yet been
 > checked carefully. Numbers, methods and interpretations may change.
 
-Each experiment has an ID. The experiments on one phenomenon are being
-gathered onto one page for that phenomenon, each experiment a section with
-its ID as anchor; so far [Mistuned harmonic](mistuned-harmonic.md) (A01 to
-A08 and T01), [Two notes](two-notes.md) (B01 to B04 and C01),
+Each experiment has an ID. The experiments on one phenomenon share one
+page, each experiment a section with its ID as anchor:
+[Mistuned harmonic](mistuned-harmonic.md) (A01 to A08 and T01),
+[Two notes](two-notes.md) (B01 to B04 and C01),
 [Scene grammar](scene-grammar.md) (C02 and C03),
 [Online inference](online.md) (O01 to O03),
 [Shepard tones](shepard-one-tone.md) (P01, P02, P05, P06),
 [Shepard pairs](shepard-pairs.md) (P03, P08, P09, P11, P12),
-[Relative-pitch options](relative-pitch-options.md) (P07, P10, P13) and
-[Starlings](starlings.md) (N01, N03). The old page of a gathered experiment stays as a short page
-that links to its section. The other experiments still have a page each.
+[Relative-pitch options](relative-pitch-options.md) (P07, P10, P13),
+[Starlings](starlings.md) (N01, N03) and
+[Source and room](source-room.md) (R01, R02). Each experiment's old page
+stays as a short page that links to its section.
 For each experiment the page states what it asks, which part of Cusimano, Hewitt & McDermott (2024),
 *Listening with generative models* (Cognition 253, 105874, CC BY 4.0), it is
 compared with, the paper's values as we read them, ours, the code and
@@ -206,7 +207,8 @@ What every experiment here shares unless its page says otherwise:
   exponential decay (RT60) with direct sound, and the likelihood is on band
   power in 10 ms blocks. The question is whether RT60 and the source can
   be told apart from one sound (R01), and what the model hears in rooms
-  that break its assumptions (R02).
+  that break its assumptions (R02). Both on one page,
+  [Source and room](source-room.md).
 - **C, scene grammar (milestone (c)).** The model grows toward the
   paper's full grammar (several events per source, inferred
   Gaussian-process hyperparameters) and is rerun on A and B, then on the
@@ -297,8 +299,8 @@ model when the tests become recipes (design model-library K3).
 | [P11](shepard-pairs.md#p11) | Group III's errors at small steps (and its rise at 9 steps) as noise on the heard interval, after the scene model | none (Shepard 1964 Fig. 3, §IV) | first pass, seed 0, rechecked on seeds 0 to 2 (P12) | Noise on the heard interval, SD 1.95 steps (about 2.3 semitones) and no scene model, fits Group III best (held-out log likelihood −738.3 against P09's −749.7) and gives its dip at 1 step and rise at 9; Group I has no such noise |
 | [P12](shepard-pairs.md#p12) | P09's 90 pairs with both options, on seeds 0 to 2 (PC), and P09's and P11's fits again | none (Shepard 1964 Fig. 3, §IV) | done, three seeds | Log odds vary by about 3 per pair across seeds (up to 9.6); Group I's model fit is 13 to 26 behind the curve in steps (P09's seed: 12), crossover early on every seed (0.40 to 0.43 at 5 steps); Group III and P11's finding unchanged |
 | [P13](relative-pitch-options.md#p13) | P07's mistuned harmonic and two notes, and ABA at 1, 3 and 6 semitones, with the 30 Hz floor or the threshold of hearing alone | Fig. 7D, Fig. 8D; none for two notes | first pass, one seed | The 30 Hz floor changes nothing (same modes; Laplace within 0.1); the threshold of hearing changes only 100/1, where two sources are never preferred up to 30%, as with dominance |
-| [R01](R01-source-and-room.md) | Source and room (RT60) from one sound | none in this paper | done | RT60 within 3%; 90% intervals cover 66% (overconfident) |
-| [R02](R02-atypical-rooms.md) | Atypical rooms, exponential room model | none in this paper | done | Biased like T20 × 3; time-reversed rooms do not fit |
+| [R01](source-room.md#r01) | Source and room (RT60) from one sound | none in this paper | done | RT60 within 3%; 90% intervals cover 66% (overconfident) |
+| [R02](source-room.md#r02) | Atypical rooms, exponential room model | none in this paper | done | Biased like T20 × 3; time-reversed rooms do not fit |
 | [T01](mistuned-harmonic.md#t01) | Mistuned harmonic with a correlogram term (rectified, and linear control), σ_r fitted at 200/1 | none (listeners of Fig. 7D) | first pass, one seed; P06 not run | Both correlogram terms bring the held-out 200 and 400 Hz thresholds to 1–4% of f0 (listeners 1.3–1.9%; cochleagram alone 4–13%) but not 100 Hz harmonics 2 and 3 (7.5% or more against 2–3%); the linear control does as well, so the gain is not shown to come from timing, and variational evidence on 4 conditions keeps every sign but one unreliable in-tune row |
 
 ## Planned
