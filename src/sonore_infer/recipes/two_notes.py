@@ -31,7 +31,17 @@ import torch
 
 from sonore_infer.model import Model
 from sonore_infer.modes import evaluate_modes, mode_lines, with_sparse_starts
-from sonore_infer.recipes import Inference, Job, Recipe, source_options
+from sonore_infer.recipes import (
+    Analysis,
+    Inference,
+    Job,
+    Recipe,
+    ReferenceTest,
+    Verdict,
+    source_options,
+)
+from sonore_infer.recipes.readout import hypotheses as names_of
+from sonore_infer.recipes.readout import log_posterior, mean, signed, table
 from sonore_infer.scene import Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import two_notes as tn
 
@@ -307,6 +317,64 @@ def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
     return values(results[label(job.condition)])
 
 
+TEST = ReferenceTest(
+    number=7,
+    name="two simultaneous notes",
+    reference="No graded listener data; common sense",
+    rule="Two notes for the fifth and the tritones starting together; one for the octave",
+    reading="At 0 ms asynchrony, with each hypothesis's log posterior averaged over seeds: two "
+    "notes beat every other hypothesis for the just fifth and both tritones, and a one-note "
+    "hypothesis beats every other for the octave.",
+)
+SCORED = {"just_fifth": "two", "tritone": "two", "tritone_different_spectra": "two", "octave": "one"}
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """Each stimulus's log odds of two notes, and of whistles, over the best one-note hypothesis
+    (mean over seeds), and reference test 7."""
+    posteriors: dict[str, dict[str, list[float]]] = {}
+    odds: dict[str, dict[str, list[float]]] = {}
+    for job in recipe.jobs():
+        if job.name not in outputs:
+            continue
+        v, name = outputs[job.name], label(job.condition)
+        found = {h: log_posterior(v, h) for h in names_of(v)}
+        best_one = max(value for h, value in found.items() if h.startswith("one@"))
+        for h, value in found.items():
+            posteriors.setdefault(name, {}).setdefault(h, []).append(value)
+            if not h.startswith("one@"):
+                odds.setdefault(name, {}).setdefault(h, []).append(value - best_one)
+    rows = []
+    for condition in recipe.conditions:
+        name = label(condition)
+        by = odds.get(name, {})
+        seeds = len(next(iter(posteriors[name].values()))) if name in posteriors else 0
+        rows.append([name, signed(mean(by.get("two", []))), signed(mean(by.get("whistles", []))), seeds])
+    text = table(["Stimulus", "Two notes", "Whistles", "Seeds"], rows)
+    notes = (
+        "Log odds over the best one-note hypothesis of the same seed (variational importance "
+        "estimate plus structure prior; positive favors the hypothesis), mean over seeds.",
+    )
+    missing = [i for i in SCORED if f"{i} 0 ms" not in posteriors]
+    if missing:
+        verdict = Verdict(TEST, None, "not run at 0 ms: " + ", ".join(missing))
+    else:
+        wrong = []
+        for interval, wanted in SCORED.items():
+            means = {h: mean(found) for h, found in posteriors[f"{interval} 0 ms"].items()}
+            winner = max(means, key=lambda h: means[h])
+            if not winner.startswith(wanted):
+                wrong.append(f"{interval}: {winner} wins")
+        verdict = Verdict(
+            TEST,
+            not wrong,
+            "; ".join(wrong)
+            if wrong
+            else "Two notes win for the fifth and the tritones, one for the octave.",
+        )
+    return Analysis(text, notes, (verdict,))
+
+
 B04 = Recipe(
     id="B04",
     title="Two notes over seeds, on the default model",
@@ -320,4 +388,6 @@ B04 = Recipe(
         {"interval": "octave", "asynchrony": 0.0},
         {"interval": "just_fifth", "asynchrony": 0.01},
     ),
+    tests=(TEST,),
+    analyze=analyze,
 )

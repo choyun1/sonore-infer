@@ -60,7 +60,9 @@ import torch
 from sonore_infer.erb import erb_to_freq, freq_to_erb_float
 from sonore_infer.model import Model
 from sonore_infer.priors import ABSENT_OFFSET_DB, F0_TRAJECTORY
-from sonore_infer.recipes import Inference, Job, Recipe
+from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import hypotheses as names_of
+from sonore_infer.recipes.readout import log_posterior, signed, table
 from sonore_infer.scene import Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
 
@@ -315,6 +317,52 @@ def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
     return values(every[step])
 
 
+TEST = ReferenceTest(
+    number=8,
+    name="one Shepard tone",
+    reference="Shepard (1964) §I: heard as one tone",
+    rule="One harmonic source preferred over separate whistles",
+    reading="At every one of the 10 tones, the best harmonic reading has a higher log posterior "
+    "than the best whistle hypothesis.",
+)
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """Each tone's best harmonic reading and its log odds over the best whistle hypothesis, and
+    reference test 8."""
+    margins: dict[int, float] = {}
+    rows = []
+    for job in recipe.jobs():
+        if job.name not in outputs:
+            continue
+        v, step = outputs[job.name], job.condition["step"]
+        found = {h: log_posterior(v, h) for h in names_of(v)}
+        harmonic = {h: x for h, x in found.items() if h.startswith("harmonic")}
+        whistles = {h: x for h, x in found.items() if h.startswith("whistles")}
+        if not harmonic or not whistles:
+            continue
+        best = max(harmonic, key=lambda h: harmonic[h])
+        margins[step] = harmonic[best] - max(whistles.values())
+        rows.append([step, best, max(whistles, key=lambda h: whistles[h]), signed(margins[step])])
+    text = table(["Tone", "Best harmonic reading", "Best whistles", "Harmonic over whistles"], rows)
+    notes = (
+        "Log odds of the best harmonic reading over the best whistle hypothesis (variational "
+        "importance estimate plus structure prior; positive favors one harmonic source).",
+    )
+    steps = sorted({c["step"] for c in recipe.conditions})
+    if len(margins) < len(steps) or len(steps) < sh.STEPS_PER_OCTAVE:
+        verdict = Verdict(TEST, None, f"{len(margins)} of {sh.STEPS_PER_OCTAVE} tones run")
+    else:
+        lost = [step for step, margin in sorted(margins.items()) if margin <= 0]
+        verdict = Verdict(
+            TEST,
+            not lost,
+            f"Whistles win at {len(lost)} of {len(margins)} tones"
+            + (f" (tones {', '.join(map(str, lost))})." if lost else "."),
+        )
+    return Analysis(text, notes, (verdict,))
+
+
 P01 = Recipe(
     id="P01",
     title="One Shepard tone at each of the 10 steps, on the default model",
@@ -325,4 +373,6 @@ P01 = Recipe(
     run_job=run_job,
     job_name=job_name,
     quick_conditions=({"step": 1, "highest": 50.0},),
+    tests=(TEST,),
+    analyze=analyze,
 )

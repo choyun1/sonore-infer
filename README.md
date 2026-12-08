@@ -37,12 +37,15 @@ Every experiment tool prints a `# run:` line before its results (the command,
 git commit, package versions, lock file, processor and threads) and a `# end:`
 line after them (`src/sonore_infer/provenance.py`, decision K5).
 
-An experiment that has become a recipe (so far A08, B04 and C02) is run and
-checked by its ID (`src/sonore_infer/recipes/`, decisions K1, K7, K8):
+Each of the nine reference tests is a recipe (A08, B04, C02, O01, O03, P01,
+P12, N03; O01 holds two tests), run, checked and analyzed by its ID
+(`src/sonore_infer/recipes/`, decisions K1, K7, K8). `analyze` prints the
+page's table and the reference test's pass or miss:
 
     python -m sonore_infer list
     python -m sonore_infer run B04 --out runs/B04 --jobs 6
     python -m sonore_infer verify B04 --quick
+    python -m sonore_infer analyze B04 --out runs/B04
 
 ## Directions
 

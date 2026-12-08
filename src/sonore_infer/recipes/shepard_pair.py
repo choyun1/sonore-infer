@@ -51,7 +51,9 @@ from sonore_infer.erb import freq_to_erb_float
 from sonore_infer.evidence import log_evidence, variational_evidence
 from sonore_infer.model import Model
 from sonore_infer.priors import ABSENT_OFFSET_DB
-from sonore_infer.recipes import Inference, Job, Recipe
+from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import hypotheses as names_of
+from sonore_infer.recipes.readout import log_mean_exp, log_posterior, mean, table
 from sonore_infer.scene import GRID_STEP, Scene, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
 
@@ -347,6 +349,83 @@ def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
     }
 
 
+# Shepard (1964) Fig. 3, Group I listeners: fraction "2nd tone judged higher" at 1 to 9 steps
+# clockwise (read by eye; as tools/relative_pitch/pair_summary.py)
+GROUP_I = (1.00, 1.00, 0.89, 0.75, 0.53, 0.25, 0.09, 0.02, 0.02)
+CERTAIN = 0.0005  # P(up) this close to 0 or 1 prints as 0.000 or 1.000: "exactly 0 or 1"
+TEST = ReferenceTest(
+    number=6,
+    name="Shepard pairs",
+    reference="Shepard (1964), Group I listeners",
+    rule="P(up) at 5 steps within 0.1 of listeners' 0.53, and at most half of the 90 pairs with "
+    "P(up) exactly 0 or 1",
+    reading="P(up) per pair is the posterior mass of the hypotheses fitted upward, over the "
+    "three readings, each hypothesis's evidence pooled over seeds (log of the mean of exp); "
+    "P(up) at 5 steps is the mean over the 10 pairs 5 steps apart; exactly 0 or 1 means within "
+    f"{CERTAIN:g} of it (it prints as 0.000 or 1.000).",
+)
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """P(up) per number of steps clockwise beside Shepard's Group I, and reference test 6."""
+    readings: dict[tuple[int, int], int] = {}
+    pooled: dict[tuple[int, int], dict[str, list[float]]] = {}
+    shifts: dict[tuple[int, int], dict[str, float]] = {}
+    for job in recipe.jobs():
+        if job.name not in outputs:
+            continue
+        c, v = job.condition, outputs[job.name]
+        pair = (c["first"], c["second"])
+        readings[pair] = readings.get(pair, 0) + 1
+        for seed in c.get("seeds", SEEDS):
+            prefix = f"s{seed}."
+            own = {name[len(prefix) :]: value for name, value in v.items() if name.startswith(prefix)}
+            for label in names_of(own):
+                pooled.setdefault(pair, {}).setdefault(label, []).append(log_posterior(own, label))
+                shifts.setdefault(pair, {})[label] = float(own[f"{label}.shift_erb"])
+    wanted = len({c["octave"] for c in recipe.conditions})
+    p_up: dict[tuple[int, int], float] = {}
+    for pair, count in readings.items():
+        if count < wanted or pair not in pooled:
+            continue
+        evidence = {label: log_mean_exp(found) for label, found in pooled[pair].items()}
+        top = max(evidence.values())
+        weights = {label: math.exp(value - top) for label, value in evidence.items()}
+        p_up[pair] = sum(w for label, w in weights.items() if shifts[pair][label] > 0) / sum(weights.values())
+    by_steps: dict[int, list[float]] = {}
+    for (first, second), value in p_up.items():
+        by_steps.setdefault(sh.steps_clockwise(first, second), []).append(value)
+    certain = [pair for pair, value in p_up.items() if value < CERTAIN or value > 1 - CERTAIN]
+    rows = [
+        [
+            steps,
+            len(by_steps.get(steps, [])),
+            f"{mean(by_steps[steps]):.2f}" if steps in by_steps else "",
+            f"{GROUP_I[steps - 1]:.2f}",
+            sum(1 for pair in certain if sh.steps_clockwise(*pair) == steps),
+        ]
+        for steps in range(1, sh.STEPS_PER_OCTAVE)
+    ]
+    text = table(["Steps clockwise", "Pairs", "P(up), mean", "Shepard Group I", "Pairs at 0 or 1"], rows)
+    notes = (
+        "P(up): posterior mass of the harmonic hypotheses whose fitted shift is upward, from the "
+        "first tone's three readings, each hypothesis's variational evidence plus structure prior "
+        "pooled over seeds.",
+    )
+    pairs = sh.STEPS_PER_OCTAVE * (sh.STEPS_PER_OCTAVE - 1)
+    if len(p_up) < pairs:
+        verdict = Verdict(TEST, None, f"{len(p_up)} of {pairs} pairs complete")
+    else:
+        at_five = mean(by_steps[5])
+        verdict = Verdict(
+            TEST,
+            abs(at_five - GROUP_I[4]) <= 0.1 and len(certain) <= pairs / 2,
+            f"P(up) at 5 steps {at_five:.2f} against {GROUP_I[4]:.2f} (needs within 0.1); "
+            f"{len(certain)} of {pairs} pairs at 0 or 1 (needs at most {pairs // 2}).",
+        )
+    return Analysis(text, notes, (verdict,))
+
+
 P12 = Recipe(
     id="P12",
     title="Shepard pairs, harmonic readings at three octaves, seeds 0 to 2, on the default model",
@@ -357,4 +436,6 @@ P12 = Recipe(
     run_job=run_job,
     job_name=job_name,
     quick_conditions=({"first": 1, "second": 6, "octave": 0, "seeds": (0, 1)},),
+    tests=(TEST,),
+    analyze=analyze,
 )

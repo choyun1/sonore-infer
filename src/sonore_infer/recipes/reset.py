@@ -54,7 +54,8 @@ import torch
 
 from sonore_infer.model import Model
 from sonore_infer.online import Tone, WhistleSpec, leaky_log_odds, run_online
-from sonore_infer.recipes import Job, Online, Recipe
+from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import signed, table
 from sonore_infer.stimuli import reset
 from sonore_infer.stimuli.levels import FS
 
@@ -278,6 +279,92 @@ def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
     return values(runs)
 
 
+TAU = 2.5  # s, the leak of the decision (design online O10)
+TIMES = (0.5, 1.0, 2.0, 3.0, 4.0)  # s from a sequence's first onset
+TOLERANCE = 3.5  # the agreement O03's page accepted for the reset rule at 4 st
+TEST = ReferenceTest(
+    number=4,
+    name="reset after silence",
+    reference="Cusack et al. (2004), Exp. 3; Beauvois & Meddis (1997)",
+    rule="After 1 s of silence, the log odds start again from where a fresh sequence starts",
+    reading=f"With the default readout (the leaky decision of design O10, tau {TAU:g} s, carried "
+    "through the silence), the second sequence's log odds at 0.5, 1, 2, 3 and 4 s after its "
+    "first onset are each within 3.5 of the first sequence's at the same times after its "
+    "onset, at 4 and 6 st. The reset rule of design E12, an option, is shown beside it but not "
+    "judged.",
+)
+
+
+def _curve(values: dict[str, float | int], a: str, b: str, ends: list[float], start: float) -> list[float]:
+    """The leaky log odds of ``a`` over ``b`` (window terms, without the structure prior) at
+    ``ends`` after ``start``, starting from 0 at ``start``."""
+    after = [end for end in ends if end > start + 1e-6]
+    return leaky_log_odds(
+        after,
+        [float(values[f"{a}.{end:.3f}.term"]) for end in after],
+        [float(values[f"{b}.{end:.3f}.term"]) for end in after],
+        TAU,
+    )
+
+
+def _at(ends: list[float], curve: list[float], t: float) -> float:
+    """The value of ``curve`` (one per ``ends``) at the end nearest ``t``."""
+    return curve[min(range(len(ends)), key=lambda k: abs(ends[k] - t))]
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """The leaky log odds of two streams over one after each sequence's first onset, the same
+    with the reset rule (E12), and reference test 4."""
+    rows, differences, judged = [], {}, {}
+    for job in recipe.jobs():
+        if job.name not in outputs:
+            continue
+        c, v = job.condition, outputs[job.name]
+        first = c.get("first_duration", reset.CU_SEQUENCE_DURATION)
+        second_onset = LEAD + first + c["silence"]
+        suffix = ".term"
+        ends = sorted(
+            {
+                float(name[len("one.") : -len(suffix)])
+                for name in v
+                if name.startswith("one.") and name.endswith(suffix)
+            }
+        )
+        whole = _curve(v, "two", "one", ends, 0.0)
+        times = [t for t in TIMES if t <= min(first, c["test_duration"]) + 1e-9]
+        fresh = [_at(ends, whole, LEAD + t) for t in times]
+        second = [_at(ends, whole, second_onset + t) for t in times]
+        label = f"{c['semitones']:g} st"
+        rows.append([label, "first sequence"] + [signed(x) for x in fresh])
+        rows.append([label, "second sequence"] + [signed(x) for x in second])
+        if any(name.startswith("one_restart.") for name in v):
+            after = [end for end in ends if end > second_onset + 1e-6]
+            gated = _curve(v, "two_restart", "one_restart", ends, second_onset)
+            restart = [_at(after, gated, second_onset + t) for t in times]
+            rows.append([label, "second, reset rule (E12)"] + [signed(x) for x in restart])
+        differences[c["semitones"]] = [b - a for a, b in zip(fresh, second, strict=True)]
+        judged[c["semitones"]] = times == list(TIMES)
+    text = table(["Stimulus", "Readout"] + [f"{t:g} s" for t in TIMES], rows)
+    notes = (
+        f"Log odds of two streams over one, leaky decision (tau {TAU:g} s, design O10), without "
+        "the structure prior (it adds under 2), at each time after a sequence's first onset. The "
+        "reset-rule row empties the decision at the second onset and compares the restart "
+        "hypotheses (design E12; an option, not the default).",
+    )
+    if not all(judged.get(st) for st in (4.0, 6.0)):
+        verdict = Verdict(TEST, None, "the 4 and 6 st runs with 10 s and 4 s sequences are not both there")
+    else:
+        worst = {st: max(abs(d) for d in differences[st]) for st in (4.0, 6.0)}
+        verdict = Verdict(
+            TEST,
+            all(w <= TOLERANCE for w in worst.values()),
+            "Largest difference between the second and a fresh sequence: "
+            + ", ".join(f"{st:g} st {w:.1f}" for st, w in worst.items())
+            + f" (needs at most {TOLERANCE:g}).",
+        )
+    return Analysis(text, notes, (verdict,))
+
+
 O03 = Recipe(
     id="O03",
     title="Reset after 1 s of silence (Cusack et al. 2004), on the default model",
@@ -291,4 +378,6 @@ O03 = Recipe(
         {"study": "cusack", "semitones": 6.0, "silence": 1.0, "test_duration": 1.0, "first_duration": 1.0},
     ),
     quick_inference=Online(steps=30, patience=None, window=0.25),
+    tests=(TEST,),
+    analyze=analyze,
 )
