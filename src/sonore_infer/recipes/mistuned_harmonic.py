@@ -347,7 +347,8 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
     rows = []
     for condition in conditions:
         means = {p: mean(found) for p, found in odds.get(condition, {}).items()}
-        if all(p in means for p in percents):
+        complete = all(len(odds.get(condition, {}).get(p, [])) == len(recipe.seeds) for p in percents)
+        if complete:
             thresholds[condition] = threshold(
                 percents, probability_from_log_odds([means[p] for p in percents])
             )
@@ -364,7 +365,11 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         f"{percents[-1]:g}% means two sources were never preferred (not measurable).",
     )
     if len(thresholds) < len(LISTENERS):
-        verdict = Verdict(TEST, None, f"thresholds for {len(thresholds)} of {len(LISTENERS)} conditions")
+        verdict = Verdict(
+            TEST,
+            None,
+            f"thresholds for {len(thresholds)} of {len(LISTENERS)} conditions (all mistunings, all seeds)",
+        )
     else:
         keys = sorted(LISTENERS)
         rho = spearman([thresholds[k] for k in keys], [LISTENERS[k] for k in keys])

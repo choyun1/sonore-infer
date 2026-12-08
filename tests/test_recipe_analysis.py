@@ -187,3 +187,12 @@ def test_n03_reads_the_6_st_threshold_from_the_0_st_criterion():
 
     assert verdicts("N03", outputs({0.0: 0.0, 16.0: 0.7, 36.0: 2.0})) == [True]  # crosses near 13 ms
     assert verdicts("N03", outputs({0.0: 0.0, 16.0: 0.02, 36.0: 0.08})) == [False]  # never reaches it
+
+
+def test_outputs_written_in_a_windows_code_page_are_still_read(tmp_path):
+    recipe = recipes.get("P01")
+    job = recipe.jobs()[0]
+    text = '# run: {}\nharmonic@77.8 whistles×6\n# values: {"a": 1}\n# end: {}\n'
+    (tmp_path / f"{job.name}.txt").write_bytes(text.encode("cp1252"))
+    assert cli.read_outputs(recipe, tmp_path) == {job.name: {"a": 1}}
+    assert "PYTHONUTF8" in cli._environment()
