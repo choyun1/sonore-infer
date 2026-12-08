@@ -69,7 +69,7 @@ results pages.
 | Our own scene grammar | Sources with several events, inferred Gaussian-process kernels, a search over structures, and ABA streaming (Fig. 8D) | [C01–C03](../results/scene-grammar.md#c02) |
 | Online inference | The evidence accumulated window by window as the sound arrives, the buildup of streaming (Fig. 8F), and its reset after silence | [O01](../results/online.md#o01), [O02](../results/online.md#o02), [O03](../results/online.md#o03) |
 | Relative pitch | Whether the model hears the direction of a step between Shepard tones as Shepard's (1964) listeners did | [P01–P13](../results/shepard-one-tone.md): one tone, [pairs](../results/shepard-pairs.md), [the options on earlier experiments](../results/relative-pitch-options.md) |
-| Source and room | Whether a room's reverberation time can be told apart from the source from one sound | [R01](../results/R01-source-and-room.md), [R02](../results/R02-atypical-rooms.md) |
+| Source and room | Whether a room's reverberation time can be told apart from the source from one sound | [R01](../results/source-room.md#r01), [R02](../results/source-room.md#r02) |
 | Timing in the likelihood | Whether a correlogram term in the likelihood, beside the cochleagram, brings the mistuned-harmonic thresholds to listeners', and whether timing or only finer frequency does it | [T01](../results/mistuned-harmonic.md#t01) |
 | Other species | Whether the same engine, given a starling's hearing, matches starlings' thresholds for hearing a time shift in ABA triplets (Itatani & Klump, 2014) | [N01](../results/starlings.md#n01), [N03](../results/starlings.md#n03) |
 
@@ -93,7 +93,7 @@ timing likelihood on Shepard's minor-third complex.
 ## Where things are
 
 - [Methods](methods.md): the model and the inference engine, defined.
-- [Results](../results/README.md): one page per experiment.
+- [Results](../results/README.md): one page per phenomenon, each experiment a section.
 - [Design](README.md): the design documents and their decisions.
 - [Code](../README.md): installing, testing, and a map of the package.
 - Source: [github.com/choyun1/sonore-infer](https://github.com/choyun1/sonore-infer), MIT license.
