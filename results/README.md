@@ -247,21 +247,24 @@ Nine of these results are the model's **reference tests**
 ([model-testing.md, decision G2](../docs/design/model-testing.md#3-the-reference-tests-g2-g3)):
 each has listener data and a pass rule written before any rerun, and all
 nine are rerun after every change to the model (design G3: a change is
-kept only if no pass becomes a miss). "Today" is model-testing.md's
-reading of the result as it stands; it is to be rechecked on the default
-model when the tests become recipes (design model-library K3).
+kept only if no pass becomes a miss). "Today" is the
+verdict of `python -m sonore_infer analyze <ID>` on the latest full run of
+the test's recipe on the default model (design model-library K3); the run's
+outputs and analysis are in `results/data/<ID>/full/`. Rows not yet rerun
+as recipes keep model-testing.md's reading of the older result, marked
+"(older run)".
 
 | # | Result | Pass rule (in short) | Today |
 | --- | --- | --- | --- |
-| 1 | Mistuned harmonic, 9 conditions ([A08](mistuned-harmonic.md#a08)) | Thresholds in listeners' rank order (Spearman), and 100 Hz harmonic 1 within 2x of listeners' 1–5% | **Miss** (100 Hz harmonic 1 at 25%) |
-| 2 | ABA streaming ([C02](scene-grammar.md#c02)) | One stream at 1 semitone, two from 6 up | Pass |
-| 3 | Buildup of streaming ([O01](online.md#o01)) | Log odds rise over the first seconds at 4 and 8 semitones | Pass |
-| 4 | Reset after silence ([O03](online.md#o03)) | After 1 s of silence, the log odds start again from where a fresh sequence starts | **Miss** for the model; pass only with E12's reset rule (an option) |
-| 5 | ABA at 0 semitones stays one stream (no page yet) | Log odds negative after 60 triplets (about 19 s) | **Projected miss** (an estimate from the timing prior alone) |
-| 6 | Shepard pairs ([P12](shepard-pairs.md#p12)) | P(up) at 5 steps within 0.1 of Group I's 0.53, and at most half of the 90 pairs at exactly 0 or 1 | **Miss** (0.40–0.43, most pairs 0 or 1) |
-| 7 | Two notes ([B04](two-notes.md#b04)) | Two notes for the fifth and tritones starting together, one for the octave | Pass (a sanity check: no graded listener data) |
-| 8 | One Shepard tone ([P01](shepard-one-tone.md#p01)) | One harmonic source preferred over separate whistles | **Miss** (whistles win at 7 of 10 tones) |
-| 9 | Starlings' time-shift task ([N03](starlings.md#n03)) | 6-semitone threshold within 2x of the birds' 14 ms | **Miss** (46 ms) |
+| 1 | Mistuned harmonic, 4 conditions ([A08](mistuned-harmonic.md#a08)) | Thresholds in listeners' rank order (Spearman), and 100 Hz harmonic 1 within 2x of listeners' 1–5% | **Miss** (2026-12-09: 100 Hz harmonic 1 at 27.1%; rank correlation 0.80; [analysis](data/A08/full/analysis.md)) |
+| 2 | ABA streaming ([C02](scene-grammar.md#c02)) | One stream at 1 semitone, two from 6 up | Pass (2026-12-08: log odds −17 to −21 at 1 semitone, +90 to +98 at 6; [analysis](data/C02/full/analysis.md)) |
+| 3 | Buildup of streaming ([O01](online.md#o01)) | Log odds rise over the first seconds at 4 and 8 semitones | Pass (older run) |
+| 4 | Reset after silence ([O03](online.md#o03)) | After 1 s of silence, the log odds start again from where a fresh sequence starts | **Miss** for the model; pass only with E12's reset rule, an option (older run) |
+| 5 | ABA at 0 semitones stays one stream (no page yet) | Log odds negative after 60 triplets (about 19 s) | **Projected miss** (an estimate from the timing prior alone; not yet run) |
+| 6 | Shepard pairs ([P12](shepard-pairs.md#p12)) | P(up) at 5 steps within 0.1 of Group I's 0.53, and at most half of the 90 pairs at exactly 0 or 1 | **Miss** (0.40–0.43, most pairs 0 or 1) (older run) |
+| 7 | Two notes ([B04](two-notes.md#b04)) | Two notes for the fifth and tritones starting together, one for the octave | Pass (2026-12-09, all 10 seeds; a sanity check: no graded listener data; [analysis](data/B04/full/analysis.md)) |
+| 8 | One Shepard tone ([P01](shepard-one-tone.md#p01)) | One harmonic source preferred over separate whistles | **Miss** (2026-12-08: whistles win at 2 of 10 tones, 6 and 7; [analysis](data/P01/full/analysis.md)) |
+| 9 | Starlings' time-shift task ([N03](starlings.md#n03)) | 6-semitone threshold within 2x of the birds' 14 ms | **Miss** (46 ms) (older run) |
 
 ## Experiments
 
