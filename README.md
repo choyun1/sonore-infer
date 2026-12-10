@@ -71,7 +71,7 @@ experiments as recipes.
 | `tests/` | Tests of the package's modules and of some experiment tools, plus `tests/stimuli/` for the stimuli. |
 | `tools/` | Standalone scripts: experiment runners and measurements, one folder per direction. Every number in the design documents comes from one of them or is marked as an estimate. Index: [tools/README.md](tools/README.md). |
 | `website/` | Builds the project website from this Markdown ([website/README.md](website/README.md)). |
-| `notebooks/` | `appendix_c_stimuli.ipynb`: listen to and plot the stimuli. |
+| `notebooks/` | `appendix_c_stimuli.ipynb`: listen to and plot the stimuli. `two-notes.ipynb` (paired with `two-notes.py`): the two-notes page's experiment, from its stored full run to a refit on a changed model; CI runs it. |
 
 The package holds two models that share no code beyond the ERB scale
 (`erb.py`, sonore's conversions written for torch too). Both use

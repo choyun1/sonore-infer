@@ -281,6 +281,11 @@ the safer guide; it agrees in sign everywhere.
 
 ## B04. Ten seeds (reference test 7)
 
+**Notebook:** [notebooks/two-notes.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/two-notes.ipynb)
+([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/two-notes.ipynb)):
+hear the stimuli, redraw this section's table from the stored full run, fit
+one sound step by step, and refit on a changed model.
+
 **Done** 2026-10-12. **Code:** `--seed` in `tools/bass/compare_two_notes.py`,
 PR [#28](https://github.com/choyun1/sonore-infer/pull/28) (`5e840c2`);
 `tools/run_seeds.py`, PRs [#30](https://github.com/choyun1/sonore-infer/pull/30)
