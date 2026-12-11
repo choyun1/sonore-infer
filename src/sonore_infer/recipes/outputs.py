@@ -40,12 +40,18 @@ def read_outputs(recipe: Recipe, folder: Path) -> dict[str, dict[str, float | in
     return found
 
 
+def stored_outputs(recipe: Recipe, run: str = "full") -> dict[str, dict[str, float | int]]:
+    """The numbers of ``recipe``'s run stored in ``results/data/<id>/<run>`` (``full`` or
+    ``quick``; for ``quick``, pass ``recipe.quick()``), by job name."""
+    return read_outputs(recipe, ROOT / "results" / "data" / recipe.id / run)
+
+
 def stored(recipe: Recipe, run: str = "full") -> Analysis:
-    """The analysis of ``recipe``'s run stored in ``results/data/<id>/<run>`` (``full`` or
-    ``quick``; for ``quick``, pass ``recipe.quick()``)."""
+    """The analysis of ``recipe``'s run stored in ``results/data/<id>/<run>`` (see
+    :func:`stored_outputs`)."""
     if recipe.analyze is None:
         raise ValueError(f"{recipe.id} has no analysis")
-    return recipe.analyze(recipe, read_outputs(recipe, ROOT / "results" / "data" / recipe.id / run))
+    return recipe.analyze(recipe, stored_outputs(recipe, run))
 
 
 def markdown(analysis: Analysis) -> str:

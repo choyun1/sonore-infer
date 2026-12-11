@@ -1,3 +1,5 @@
+<!-- Built by tools/pages.py from notebooks/two-notes.py: edit that file, then run `python tools/pages.py two-notes`. -->
+
 # Two notes
 
 <!-- nav: Two notes -->
@@ -11,6 +13,13 @@ This page holds every experiment on two simultaneous notes: B01 to B04
 the Gaussian-process settings. Each experiment keeps its ID as a section
 ([B01](#b01) to [B04](#b04), [C01](#c01)), and its old page now points
 here. B04 is [reference test 7](README.md#reference-tests).
+
+Every table and figure that this page computes has the code that made it
+folded under it (**Code**), and the whole page is also a notebook,
+[notebooks/two-notes.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/two-notes.ipynb)
+([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/two-notes.ipynb)),
+to rerun or change. The tables of B01 to B03 and C01 are older runs
+written out by hand.
 
 ## In short
 
@@ -281,10 +290,248 @@ the safer guide; it agrees in sign everywhere.
 
 ## B04. Ten seeds (reference test 7)
 
-**Notebook:** [notebooks/two-notes.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/two-notes.ipynb)
-([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/two-notes.ipynb)):
-hear the stimuli, redraw this section's table from the stored full run, fit
-one sound step by step, and refit on a changed model.
+B04 started (2026-10-12) as ten seeds of B02, to see how far the log odds
+move with the [seed](README.md#seed); that run is described [below](#the-october-run).
+It is now the recipe `B04` (design model-library K1): 27 stimuli (the
+interval and asynchrony grid of [Setup](#setup-shared-by-every-step) and
+the four controls) × seeds 0 to 9 on today's default model, with each fit
+run to convergence (up to 15000 steps), 128 importance samples and 2000
+variational steps.
+
+<a id="the-recipe-run"></a>
+
+### The recipe run (2026-12-08 to 2026-12-09)
+
+The full run took about a day on Cho's PC (AMD Ryzen 5 7600X3D, from main
+at commit adf7559); its 270 outputs are in
+[`data/B04/full/`](data/B04/full/). The code below reads them back and
+redraws the table with the recipe's own analysis, the same code as
+`python -m sonore_infer analyze B04`.
+
+```text
+Two notes over seeds, on the default model
+27 sounds x 10 seeds = 270 jobs
+```
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+from IPython.display import Audio, Markdown, display
+
+from sonore_infer.erb import erb_to_freq
+from sonore_infer.model import Model
+from sonore_infer.recipes import get
+from sonore_infer.recipes import two_notes as b04
+from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
+
+recipe = get("B04")
+model = Model.default()
+ear = model.observation()
+print(recipe.title)
+print(f"{len(recipe.conditions)} sounds x {len(recipe.seeds)} seeds = {len(recipe.jobs())} jobs")
+```
+
+</details>
+
+| Stimulus | Two notes | Whistles | Seeds |
+|---|---|---|---|
+| tritone_different_spectra 0 ms | +40.4 | -69.1 | 10 |
+| tritone_different_spectra 10 ms | +42.1 | -61.0 | 10 |
+| tritone_different_spectra 20 ms | +47.0 | -58.8 | 10 |
+| tritone_different_spectra 40 ms | +55.4 | -51.3 | 10 |
+| tritone_different_spectra 80 ms | +53.8 | -45.6 | 10 |
+| tritone 0 ms | +34.2 | -106.8 | 10 |
+| tritone 10 ms | +39.3 | -99.6 | 10 |
+| tritone 20 ms | +39.2 | -94.1 | 10 |
+| tritone 40 ms | +47.3 | -88.0 | 10 |
+| tritone 80 ms | +56.9 | -74.2 | 10 |
+| just_fifth 0 ms | +56.7 | +9.2 | 10 |
+| just_fifth 10 ms | +58.9 | +8.1 | 10 |
+| just_fifth 20 ms | +61.6 | +5.1 | 10 |
+| just_fifth 40 ms | +67.6 | +13.7 | 10 |
+| just_fifth 80 ms | +58.2 | +9.6 | 10 |
+| octave 0 ms | -31.1 |  | 10 |
+| octave 10 ms | -29.3 |  | 10 |
+| octave 20 ms | -27.5 |  | 10 |
+| octave 40 ms | -27.7 |  | 10 |
+| octave 80 ms | -25.4 |  | 10 |
+| octave 120 ms | -22.9 |  | 10 |
+| octave 160 ms | -21.8 |  | 10 |
+| octave 240 ms | -20.9 |  | 10 |
+| control 200.0 Hz | -17.6 |  | 10 |
+| control 282.8 Hz | -12.2 |  | 10 |
+| control 300.0 Hz | -20.2 |  | 10 |
+| control 400.0 Hz | -12.2 |  | 10 |
+
+Log odds over the best one-note hypothesis of the same seed (variational importance estimate plus structure prior; positive favors the hypothesis), mean over seeds.
+
+Reference test 7 (two simultaneous notes): PASS. Two notes win for the fifth and the tritones, one for the octave.
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+display(Markdown(markdown(stored(recipe))))
+```
+
+</details>
+
+As [reference test 7](README.md#reference-tests) this is a **pass**:
+two notes win at 0 ms for the just fifth and both tritones, by 34 to 57,
+and one note wins for the octave at every asynchrony. Note plus whistles
+loses to one note at the tritones and wins narrowly at the fifth, where
+two notes beat it by 47 to 57.
+
+The same numbers by asynchrony, with each stimulus's spread over the ten
+seeds:
+
+![B04: mean ± SD over seeds 0 to 9](plots/pages/two-notes/cell08-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+posteriors, odds = b04.by_stimulus(recipe, stored_outputs(recipe))
+names = {
+    "tritone_different_spectra": "Tritone, different spectra",
+    "tritone": "Tritone",
+    "just_fifth": "Just fifth",
+    "octave": "Octave",
+}
+fig, ax = plt.subplots(figsize=(7, 3.5))
+for interval, name in names.items():
+    steps = [c["asynchrony"] for c in recipe.conditions if c["interval"] == interval]
+    found = [np.array(odds[b04.label({"interval": interval, "asynchrony": a})]["two"]) for a in steps]
+    ax.errorbar(
+        [1000 * a for a in steps],
+        [f.mean() for f in found],
+        yerr=[f.std(ddof=1) for f in found],
+        marker="o",
+        capsize=3,
+        label=name,
+    )
+ax.axhline(0, color="gray", linewidth=0.8)
+ax.set(
+    xlabel="Asynchrony of the upper note (ms)",
+    ylabel="Log odds, two notes over one",
+    title="B04: mean ± SD over seeds 0 to 9",
+)
+ax.legend(fontsize=8)
+plt.tight_layout()
+```
+
+</details>
+
+### The stimuli, as the model's ear sees them
+
+Each sound as a listener hears it, and as the model's ear sees it: a
+cochleagram, the level in dB in each of 64 frequency channels over time.
+The fits compare this cochleagram with the one each hypothesis predicts.
+
+just_fifth 0 ms:
+
+[cell10-1.flac (0.5 s)](sounds/pages/two-notes/cell10-1.flac)
+
+octave 0 ms:
+
+[cell10-2.flac (0.5 s)](sounds/pages/two-notes/cell10-2.flac)
+
+![just_fifth 0 ms; octave 0 ms](plots/pages/two-notes/cell10-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+def show(observed, title, ax):
+    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    image = ax.imshow(
+        observed.numpy(),
+        origin="lower",
+        aspect="auto",
+        cmap="magma",
+        extent=(0, observed.shape[1] * ear.hop_dur, 0, observed.shape[0]),
+    )
+    ticks = range(0, len(ear.cfs), 12)
+    ax.set_yticks([t + 0.5 for t in ticks], [f"{float(ear.cfs[t]):.0f}" for t in ticks])
+    ax.set(title=title, xlabel="Time (s)", ylabel="Channel center (Hz)")
+    plt.colorbar(image, ax=ax, label="dB")
+
+
+fifth = {"interval": "just_fifth", "asynchrony": 0.0}
+octave = {"interval": "octave", "asynchrony": 0.0}
+fig, axes = plt.subplots(1, 2, figsize=(12, 3))
+for ax, condition in zip(axes, [fifth, octave], strict=True):
+    waveform = b04.stimulus(condition)
+    show(ear(waveform), b04.label(condition), ax)
+    display(Markdown(f"{b04.label(condition)}:"), Audio(waveform.numpy(), rate=ear.fs))
+plt.tight_layout()
+```
+
+</details>
+
+### Fit one sound yourself
+
+The same four steps the command line runs: the stimulus, the hypotheses
+compared on it, a fit of each, and the log odds. Here at the quick budget
+(100 fit steps, 32 importance samples, 200 variational steps), a few
+minutes in all, so the numbers are rougher than the full run's. Use
+`recipe.inference` instead of `budget` for the full budget (about an hour
+per sound).
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+budget = recipe.quick().inference
+observed = ear(b04.stimulus(octave))
+results = {}
+for hypothesis in b04.hypotheses(octave, model):
+    sources = [source.name for source in hypothesis.scene.sources]
+    print(f"fitting {hypothesis.name}: sources {sources}")
+    results[hypothesis.name] = b04.fit(hypothesis, observed, model, budget, seed=0)
+b04.compare(results)
+```
+
+Each result holds the best fit's latent values (`.fit.params`), the
+evidence estimates (`.evidence.laplace`, `.evidence.importance`,
+`.variational.importance`) and the structure prior
+(`.structure_log_prior`). For example, the mean f0 of each source of the
+two-note hypothesis's best fit, in Hz (the latent is on the ERB-number
+scale). The fit starts at the notes' f0s, 200 and 400 Hz; at the quick
+budget it barely moves from there.
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+two = results["two"]
+{
+    source.name: round(float(erb_to_freq(two.fit.params[f"{source.name}.f0_mean"]).mean()), 1)
+    for source in next(h for h in b04.hypotheses(octave, model) if h.name == "two").scene.sources
+}
+```
+
+### Change the model and refit
+
+The model is one value; `changed` makes a variant, and `differences`
+lists what changed with the row of methods.md's Options table that
+describes it. Here the likelihood's standard deviation (how far the
+observed cochleagram may stray from the predicted one, in dB) goes from 10
+to 8 dB, so the model trusts the sound's detail more. Edit the cell to try
+another option, or another sound.
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+variant = model.changed(noise={"sigma_db": 8.0})
+print(variant.differences())
+changed = {
+    h.name: b04.fit(h, variant.observation()(b04.stimulus(octave)), variant, budget, seed=0)
+    for h in b04.hypotheses(octave, variant)
+}
+{h: (round(before, 1), round(b04.compare(changed)[h], 1)) for h, before in b04.compare(results).items()}
+```
+
+<a id="the-october-run"></a>
+
+### The October run (2026-10-12)
 
 **Done** 2026-10-12. **Code:** `--seed` in `tools/bass/compare_two_notes.py`,
 PR [#28](https://github.com/choyun1/sonore-infer/pull/28) (`5e840c2`);
@@ -312,7 +559,7 @@ the estimates' own noise for the same mode.
 
 ![B04: the model, with its differences from the default marked](plots/models/B04.svg)
 
-**Result.** The ten-seed means are in the table [above](#two-notes-at-every-step)
+**Result.** The ten-seed means of this run are in the table [above](#two-notes-at-every-step)
 (`data/A08/summary.txt`, with the ELBO and min-max). Five seeds on the
 close cases (`data/B04/`, seed 0 from `data/B02/`): octave 0 ms −34.4 ±
 2.6, octave 240 ms −22.0 ± 2.1; fifth whistles at 10 ms 4.1 ± 4.6 (ELBO
@@ -335,7 +582,7 @@ close cases (`data/B04/`, seed 0 from `data/B02/`): octave 0 ms −34.4 ±
   bit-identical, on two machines they are not.
 - As [reference test 7](README.md#reference-tests) this is a **pass**.
 
-**Reproduce.** The October run:
+**Reproduce.**
 
 ```
 python tools/run_seeds.py --out seeds_out --seeds 0 1 2 3 4 5 6 7 8 9
@@ -348,9 +595,9 @@ python tools/bass/compare_two_notes.py --seed 1 --variational-steps 2000 \
 `data/A08/summary.txt` is made by a local averaging script (`average.py`, in
 the project files with the 550 raw outputs, 2.2 MB), not committed because
 it also computes BASS's threshold rule. The same experiment is now the
-recipe B04 (`python -m sonore_infer run B04`, `verify B04 --quick`), which
-runs 27 stimuli × seeds 0 to 9 on today's default model with fits to
-convergence; it is not the October run.
+recipe B04, [above](#the-recipe-run), which runs 27 stimuli × seeds 0 to
+9 on today's default model with fits to convergence; it is not the
+October run.
 
 **Open.** Two-source fits start at the truth. Importance sampling's
 effective sample sizes stay low (mostly 1 to 10 of 256).

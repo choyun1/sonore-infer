@@ -67,6 +67,7 @@ Intel MKL) that I have not checked on our code.
 | K11. How a notebook user builds and runs a model | **Accepted 2026-12-11: (A)**, the library itself, made composable: every recipe module gives the same four functions, `stimulus(condition)`, `hypotheses(condition, model)`, `fit(hypothesis, observed, model, inference, seed)` returning result objects, and `compare(results)` returning the log odds; the text a job writes becomes a separate formatter that the command line calls. No notebook-only module |
 | K12. What notebook code comes with each result | **Accepted 2026-12-11: (A)**, one notebook per results page, `notebooks/<page>.ipynb`, with a paired plain-text copy (jupytext `py:percent`) so that changes show in diffs; it loads the stored full outputs and redraws the page's table, reruns one job at the quick budget, and has one marked cell where the model is changed and refitted |
 | K13. How the notebooks are kept working | **Accepted 2026-12-11: (A)**, CI runs every notebook at the quick budget on each pull request (`pytest --nbmake`), with a time limit per notebook; outputs are stripped before commit, and each results page links its notebook (GitHub renders it, and an "Open in Colab" link runs it) |
+| K14. How a results page shows its code | **Accepted 2026-12-11: (A)**, as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`; `tools/pages.py` runs it and writes the page (each table, figure and sound with the code that made it folded under it) and the notebook (the same cells, with an "Open in Colab" link). Code that reads stored runs runs at every build; fits are shown, not run, on the page and run at the quick budget in the notebook. Replaces K12's jupytext pairing |
 | K1. What a recipe is in code | (A) A frozen dataclass in the package (`sonore_infer.recipes`), one per experiment ID, built from the library's parts, with every option written out by name |
 | K2. How the model is configured | (A) One `Model` value, passed down to every function that needs it, including the prior's numbers; `Model.default()` is G12's default. Its switches are grouped by what they act on (`model.ear`, `model.noise`, `model.harmonic`), and a test checks that every field has a row in methods.md's Options table |
 | K3. Which experiments become recipes | (A) The nine reference tests of G2 first, then any page when it is next rerun; older pages stay as records of the commit they were run at |
@@ -1018,3 +1019,52 @@ took about 4 minutes together on the cloud machine, §9).
 **Status.** Accepted by Cho on 2026-12-11 after reviewing B04's refactor and
 its notebook; the other eight recipes follow the same pattern.
 
+
+## 15. Results pages built from code (K14), accepted 2026-12-11
+
+**The question.** After K11 to K13, Cho asked whether the results pages
+on the website should carry the code themselves, as the galleries of
+sonore do (`docs/gallery/build.py` in the sonore repository: each gallery
+page is a runnable script; the page shows every figure and sound with the
+code that made it folded under it, and the same script is written out as
+a notebook with an "Open in Colab" link).
+
+**K14. How a results page shows its code.** Options put to Cho:
+
+- (A) **The page is built from code.** The page's source is one
+  percent-format script, `notebooks/<page>.py`, holding the page's prose
+  (Markdown cells) and code cells. `tools/pages.py` runs the code cells in
+  order and writes `results/<page>.md`: each code cell's output (printed
+  text, a Markdown table, figures saved as SVG under
+  `results/plots/pages/<page>/`, sounds saved as FLAC under
+  `results/sounds/pages/<page>/`) followed by the cell's code folded under a
+  **Code** line. It writes `notebooks/<page>.ipynb` from the same cells, with
+  links rewritten to GitHub, outputs stripped and an "Open in Colab" link.
+  A cell marked `[slow]` (a fit, minutes long) is shown on the page but not
+  run when the page is built; the notebook runs it. A cell marked
+  `[setup]` (installing the package on Colab) is in the notebook only.
+- (B) Markdown pages with code snippets copied in by hand: quicker, but
+  the snippets can drift from the code that produced the numbers.
+- (C) K12 as accepted: the page links its notebook and shows no code.
+
+**Decision.** Cho chose (A) on 2026-12-11. It replaces K12's jupytext
+pairing: the script is the one source, and the page and the notebook are
+both generated from it. K12's four parts (stimuli, stored run, a fit at the
+quick budget, a changed model) stay as the notebook's content.
+
+**What runs when.** The page's code reads stored runs
+(`results/data/<ID>/full/`) and draws stimuli, so it runs in seconds; the
+fits of a recipe's full run take hours to days and are never rerun to
+build a page. CI checks that every committed page and notebook matches its
+script (`python tools/pages.py --all --check`, which compares the Markdown
+and the notebook; figures and sounds are not compared, since their bytes
+depend on library versions) and runs each notebook, slow cells included,
+at the quick budget (K13). Edit the script, never the generated page.
+
+**Sample.** The two-notes page (B01 to B04, C01): its B04 section now
+redraws the recipe run's table and a figure of the log odds by asynchrony
+from `results/data/B04/full/`, shows the stimuli with their cochleagrams
+and sounds, and holds the fit and changed-model cells. The older sections
+(B01 to B03, C01, the October B04 run) keep their hand-written tables,
+since their runs predate the recipes. The other eight pages follow after
+Cho has seen the sample.

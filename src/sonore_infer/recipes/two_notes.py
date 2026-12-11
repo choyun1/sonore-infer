@@ -339,11 +339,15 @@ TEST = ReferenceTest(
 SCORED = {"just_fifth": "two", "tritone": "two", "tritone_different_spectra": "two", "octave": "one"}
 
 
-def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
-    """Each stimulus's log odds of two notes, and of whistles, over the best one-note hypothesis
-    (mean over seeds), and reference test 7."""
-    posteriors: dict[str, dict[str, list[float]]] = {}
-    odds: dict[str, dict[str, list[float]]] = {}
+Seeded = dict[str, dict[str, list[float]]]
+
+
+def by_stimulus(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> tuple[Seeded, Seeded]:
+    """From stored job outputs, each stimulus's (``label``) log posterior of every hypothesis, one
+    entry per seed, and the log odds of every hypothesis but one note over the best one-note
+    hypothesis of the same seed (variational importance estimate plus structure prior)."""
+    posteriors: Seeded = {}
+    odds: Seeded = {}
     for job in recipe.jobs():
         if job.name not in outputs:
             continue
@@ -354,6 +358,13 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             posteriors.setdefault(name, {}).setdefault(h, []).append(value)
             if not h.startswith("one@"):
                 odds.setdefault(name, {}).setdefault(h, []).append(value - best_one)
+    return posteriors, odds
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """Each stimulus's log odds of two notes, and of whistles, over the best one-note hypothesis
+    (mean over seeds), and reference test 7."""
+    posteriors, odds = by_stimulus(recipe, outputs)
     rows = []
     for condition in recipe.conditions:
         name = label(condition)
