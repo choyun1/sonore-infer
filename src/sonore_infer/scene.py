@@ -717,7 +717,8 @@ class Scene:
         self,
         observed: torch.Tensor | None = None,
         cochleagram: Cochleagram | None = None,
-        sigma: float = 10.0,
+        sigma: float | torch.Tensor = 10.0,
+        whiten: bool = False,
     ) -> Params:
         """The scene as a Pyro model: every latent is a ``pyro.sample`` site named as
         in the parameters, with the distribution :meth:`log_prior` scores, and the
@@ -727,10 +728,23 @@ class Scene:
         :meth:`structure_log_prior` is not a site; a trace's log density is
         :meth:`log_prior` (plus the likelihood), not the hypothesis's whole
         log joint (design C6, C7).
+
+        With ``whiten`` (design evidence-check X2), each Gaussian-process
+        deviation ``<name>`` is instead the site ``<name>_white``, standard
+        normal, and the deviation is ``loc + L z`` with ``L`` the
+        distribution's Cholesky factor: the same model in other coordinates.
         """
         import pyro
 
-        recorder = _Recorder(lambda name, distribution: pyro.sample(name, _for_pyro(distribution)))
+        def draw(name: str, distribution: torch.distributions.Distribution) -> torch.Tensor:
+            if whiten and isinstance(distribution, torch.distributions.MultivariateNormal):
+                loc, scale_tril = distribution.loc, distribution.scale_tril
+                standard = pyro.distributions.Normal(torch.zeros_like(loc), torch.ones_like(loc)).to_event(1)
+                white = pyro.sample(f"{name}_white", standard)
+                return loc + (scale_tril @ white.unsqueeze(-1)).squeeze(-1)
+            return pyro.sample(name, _for_pyro(distribution))
+
+        recorder = _Recorder(draw)
         for source in self.sources:
             source.program(recorder, self.timing)
         if observed is not None:

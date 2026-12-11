@@ -1,0 +1,188 @@
+"""The MCMC evidence check (design evidence-check X7): models whose evidence is known in
+closed form, and the scene's density in the sampler's coordinates."""
+
+from __future__ import annotations
+
+import math
+
+import pytest
+import torch
+
+pytest.importorskip("pyro")
+
+from sonore_infer import mcmc  # noqa: E402
+
+DTYPE = torch.float64
+
+
+def regression(seed: int, n: int = 30, d: int = 4, prior_sd: float = 2.0, noise_sd: float = 0.5):
+    """Bayesian linear regression, y = X b + noise, b ~ N(0, prior_sd^2 I): its target on b and
+    its exact log evidence, log N(y; 0, noise_sd^2 I + prior_sd^2 X X^T)."""
+    g = torch.Generator().manual_seed(seed)
+    x = torch.randn(n, d, generator=g, dtype=DTYPE)
+    b = torch.randn(d, generator=g, dtype=DTYPE)
+    y = x @ b + noise_sd * torch.randn(n, generator=g, dtype=DTYPE)
+    return x, y
+
+
+def regression_target(x, y, prior_sd: float, noise_sd: float = 0.5):
+    d = x.shape[1]
+    prior = torch.distributions.Normal(torch.zeros(d, dtype=DTYPE), prior_sd)
+
+    def log_density(b: torch.Tensor) -> torch.Tensor:
+        likelihood = torch.distributions.Normal(x @ b, noise_sd).log_prob(y).sum()
+        return likelihood + prior.log_prob(b).sum()
+
+    covariance = noise_sd**2 * torch.eye(len(y), dtype=DTYPE) + prior_sd**2 * x @ x.T
+    exact = torch.distributions.MultivariateNormal(torch.zeros(len(y), dtype=DTYPE), covariance).log_prob(y)
+    return mcmc.Target(mcmc.safe(log_density), d), float(exact)
+
+
+def banana_target(log_scale: float = -7.0, shape: float = 0.5):
+    """A curved and skewed density with known normalizer, in 8 coordinates: x0 standard normal;
+    x1 normal around x0^2 - 1 (a "banana"; the bend has Jacobian 1); x2, x3 standard normal;
+    x4 to x7 each the log of a Gamma(``shape``, 1) variable, which is skewed. Each factor
+    integrates to 1, so the log evidence is ``log_scale``. Laplace at the mode is off by about
+    0.15 per skewed coordinate (0.6 in all)."""
+    standard = torch.distributions.Normal(torch.tensor(0.0, dtype=DTYPE), 1.0)
+
+    def log_density(x: torch.Tensor) -> torch.Tensor:
+        bent = x[1] - (x[0] ** 2 - 1)
+        log_gamma = (shape * x[4:] - x[4:].exp()).sum() - 4 * math.lgamma(shape)
+        return (
+            standard.log_prob(x[0])
+            + standard.log_prob(bent)
+            + standard.log_prob(x[2:4]).sum()
+            + log_gamma
+            + log_scale
+        )
+
+    return mcmc.Target(mcmc.safe(log_density), 8), log_scale
+
+
+def chains(target, n_chains=2, warmup=300, draws=600, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    return [
+        mcmc.nuts_chain(
+            target,
+            0.5 * torch.randn(target.dimension, generator=g, dtype=DTYPE),
+            warmup=warmup,
+            draws=draws,
+            seed=seed + i,
+        )
+        for i in range(n_chains)
+    ]
+
+
+def test_bridge_matches_closed_form_regression():
+    x, y = regression(0)
+    target, exact = regression_target(x, y, prior_sd=2.0)
+    found = chains(target)
+    estimate = mcmc.bridge_evidence(target, found, generator=torch.Generator().manual_seed(1))
+    assert estimate.standard_error < 0.2
+    assert abs(estimate.log_evidence - exact) < max(4 * estimate.standard_error, 0.1)
+
+
+def test_bridge_matches_closed_form_banana():
+    target, exact = banana_target()
+    found = chains(target, draws=1000)
+    estimate = mcmc.bridge_evidence(target, found, generator=torch.Generator().manual_seed(2))
+    assert abs(estimate.log_evidence - exact) < max(4 * estimate.standard_error, 0.15)
+
+    # where the Laplace estimate is wrong by about 0.6
+    from sonore_infer.evidence import log_evidence
+
+    mode = torch.tensor([0.0, -1.0, 0.0, 0.0] + [math.log(0.5)] * 4, dtype=DTYPE)
+    laplace = log_evidence(lambda p: target.log_density(p["x"]), {"x": mode}).laplace
+    assert abs(laplace - exact) > 0.5
+
+
+def test_product_space_matches_closed_form_odds():
+    x, y = regression(3)
+    narrow, exact_narrow = regression_target(x, y, prior_sd=0.3)
+    wide, exact_wide = regression_target(x, y, prior_sd=3.0)
+    targets = [narrow, wide]
+    pseudo = [mcmc.gaussian_of(torch.cat([c.draws for c in chains(t, draws=400)])) for t in targets]
+    # a working prior a few nats off the truth, as from an imperfect estimate
+    working = [-exact_narrow, -exact_wide + 2.0]
+    log_prior = [0.0, -1.0]
+    result = mcmc.product_space(
+        targets,
+        [p.loc for p in pseudo],
+        pseudo,
+        working,
+        log_prior,
+        warmup=200,
+        steps=3000,
+        seed=4,
+    )
+    exact = exact_wide - exact_narrow + log_prior[1] - log_prior[0]
+    assert min(result.visits) > 100
+    assert abs(result.log_odds[1] - exact) < max(4 * result.standard_errors[1], 0.3)
+
+
+def test_convergence_flags_chains_in_different_places():
+    g = torch.Generator().manual_seed(5)
+
+    def fake(offset: float) -> mcmc.Chain:
+        draws = torch.randn(400, 3, generator=g, dtype=DTYPE) + offset
+        return mcmc.Chain(draws, -0.5 * (draws**2).sum(1), 0, [3] * 400, 0, 0.1, 0.0, 0.0)
+
+    mixed = mcmc.convergence([fake(0.0), fake(0.0), fake(0.0), fake(0.0)])
+    stuck = mcmc.convergence([fake(0.0), fake(0.0), fake(0.0), fake(3.0)])
+    assert mixed.r_hat < 1.01 and mixed.bulk_ess > 400 and mixed.passed
+    assert stuck.r_hat > 1.1 and not stuck.passed
+
+
+def test_safe_turns_model_failure_into_minus_infinity():
+    def failing(x: torch.Tensor) -> torch.Tensor:
+        raise ValueError("f0 overflow")
+
+    x = torch.zeros(3, dtype=DTYPE, requires_grad=True)
+    value = mcmc.safe(failing)(x)
+    assert value.item() == -math.inf
+    (gradient,) = torch.autograd.grad(value, x)
+    assert torch.equal(gradient, torch.zeros(3, dtype=DTYPE))
+
+
+@pytest.mark.parametrize("whiten", [False, True])
+def test_scene_target_density_is_the_log_joint_plus_jacobians(whiten):
+    from sonore_infer.model import Model
+    from sonore_infer.recipes import two_notes
+
+    model = Model.default()
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
+    condition = {"interval": "octave", "asynchrony": 0.0}
+    observed = cochleagram(two_notes.stimulus_waveform(condition))
+    name, scene, starts = next(h for h in two_notes.hypotheses(condition, model) if h[0] == "one@400")
+    params = starts[0]
+    target = mcmc.scene_target(scene, observed, cochleagram, sigma, whiten=whiten)
+    vector = target.to_vector(params)
+    back = target.to_params(vector)
+    for key, value in params.items():
+        assert torch.allclose(back[key], value, rtol=1e-9, atol=1e-9), key
+
+    # the log Jacobian of every change of coordinates, computed here on its own
+    import pyro.distributions as pd
+    from torch.distributions import biject_to
+
+    jacobian = 0.0
+    record = {}
+
+    def sample(site: str, distribution, term):
+        value = params[site]
+        if whiten and isinstance(distribution, torch.distributions.MultivariateNormal):
+            # deviation = loc + L z: log density of z = that of the deviation + log |det L|
+            record[site] = distribution.scale_tril.diagonal().log().sum()
+        elif not isinstance(distribution.support, type(pd.constraints.real)):
+            transform = biject_to(distribution.support)
+            unconstrained = transform.inv(value)
+            record[site] = transform.log_abs_det_jacobian(unconstrained, value).sum()
+        return value
+
+    for source in scene.sources:
+        source.program(sample, scene.timing)
+    jacobian = float(sum(record.values()))
+    expected = float(scene.log_joint(observed, cochleagram, sigma)(params)) + jacobian
+    assert float(target.log_density(vector)) == pytest.approx(expected, rel=1e-10, abs=1e-6)
