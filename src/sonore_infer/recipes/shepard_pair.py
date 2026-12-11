@@ -32,6 +32,8 @@ only steps that use the seed, are run once per seed from that mode; each
 seed's rows go to its own stream, in the format of a single run, and its ``seconds`` column is
 the time of that seed's sampling alone (the first seed's also includes the mode fit).
 
+The recipe's steps (design model-library K11): :func:`stimulus`, :func:`hypotheses`, :func:`fit`
+and :func:`compare` (each hypothesis's log posterior relative to the best, and P(up)).
 ``tools/relative_pitch/pair.py`` is its command line.
 """
 
@@ -42,6 +44,7 @@ import math
 import sys
 import time
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from typing import IO, Any
 
 import numpy as np
@@ -54,7 +57,8 @@ from sonore_infer.priors import ABSENT_OFFSET_DB
 from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import hypotheses as names_of
 from sonore_infer.recipes.readout import log_mean_exp, log_posterior, mean, table
-from sonore_infer.scene import GRID_STEP, Scene, SceneTiming, evaluate
+from sonore_infer.recipes.steps import Hypothesis
+from sonore_infer.scene import GRID_STEP, Scene, SceneResult, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
 
 TOTAL = 2 * sh.DURATION + sh.GAP + 2 * sh.PADDING
@@ -113,7 +117,7 @@ def harmonic_start(source: Any, f0s: Sequence[float], freqs: Any, levels: Any) -
     )
 
 
-def hypotheses(
+def pair_hypotheses(
     first: int,
     second: int,
     reading: float | None,
@@ -184,6 +188,97 @@ def shift(params: dict, names: Sequence[str]) -> float:
     return sum(shifts) / len(shifts)
 
 
+Condition = dict[str, Any]
+
+
+def stimulus(condition: Condition) -> torch.Tensor:
+    """The waveform of one condition: Shepard tone ``first``, a gap, then tone ``second``."""
+    return torch.tensor(sh.pair(condition["first"], condition["second"]).data[:, 0], dtype=DTYPE)
+
+
+def hypotheses(condition: Condition, model: Model | None = None) -> list[Hypothesis]:
+    """Every hypothesis of one condition, with the sources of ``model`` (default: the default
+    model). A condition may set ``reading`` [Hz] (default: the first tone's component between 52
+    and 104 Hz), ``octave`` (the reading moved by that many octaves; harmonic hypotheses only, as
+    P08 and P12 ran it unless ``harmonic_only`` is given as False), and ``whistle_floor`` [dB]."""
+    model = model if model is not None else Model.default()
+    octave = condition.get("octave", 0)
+    return [
+        Hypothesis(label, scene, [start])
+        for label, scene, start, _ in pair_hypotheses(
+            condition["first"],
+            condition["second"],
+            condition.get("reading"),
+            model,
+            condition.get("whistle_floor", 30.0),
+            octave,
+            harmonic_only=condition.get("harmonic_only", octave != 0),
+        )
+    ]
+
+
+def fit(
+    hypothesis: Hypothesis,
+    observed: torch.Tensor,
+    model: Model,
+    inference: Inference,
+    seed: int,
+    report: Callable[[str], None] | None = None,
+) -> SceneResult:
+    """One hypothesis fitted to ``observed`` (``model.observation()`` of the stimulus) from its
+    start, with ``inference``'s budget, the random numbers seeded by ``seed``."""
+    cochleagram: Any = model.observation()
+    result: SceneResult = evaluate(
+        hypothesis.scene,
+        hypothesis.starts,
+        observed,
+        cochleagram,
+        steps=inference.steps,
+        tolerance=inference.tolerance,
+        n_samples=inference.samples,
+        generator=torch.Generator().manual_seed(seed),
+        variational_steps=inference.variational_steps,
+        sigma=model.likelihood_sd(cochleagram),
+        report=report,
+    )
+    return result
+
+
+def fitted_shift(result: SceneResult) -> float:
+    """The fitted direction of a hypothesis: the second tone's mean frequency minus the first's
+    [ERB number], averaged over its sources; positive is up."""
+    params = result.fit.params
+    return shift(
+        params, [name[: -len("_mean")] for name in params if name.endswith(("f0_mean", "freq_mean"))]
+    )
+
+
+def score(result: SceneResult) -> float:
+    """The log posterior the pairs are ranked by: the variational importance estimate (the ELBO
+    where importance sampling failed) plus the structure prior."""
+    v = result.variational
+    assert v is not None, "the pairs are scored by their variational evidence"
+    evidence = v.importance if math.isfinite(v.importance) else v.elbo
+    return evidence + result.structure_log_prior
+
+
+def p_up(posteriors: dict[str, float], shifts: dict[str, float]) -> float:
+    """The posterior mass of the hypotheses whose fitted ``shifts`` are upward, each weighted by
+    its log posterior (``posteriors``, by hypothesis)."""
+    top = max(posteriors.values())
+    weights = {label: math.exp(value - top) for label, value in posteriors.items()}
+    return sum(w for label, w in weights.items() if shifts[label] > 0) / sum(weights.values())
+
+
+def compare(results: dict[str, SceneResult]) -> dict[str, float]:
+    """Each hypothesis's log posterior relative to the best (by :func:`score`), and ``P(up)``,
+    the posterior mass of the hypotheses fitted upward."""
+    posteriors = {label: score(result) for label, result in results.items()}
+    top = max(posteriors.values())
+    shifts = {label: fitted_shift(result) for label, result in results.items()}
+    return {label: value - top for label, value in posteriors.items()} | {"P(up)": p_up(posteriors, shifts)}
+
+
 def status(prefix: str) -> Callable[[str], None]:
     return lambda message: print(f"status: {prefix}: {message}", file=sys.stderr, flush=True)
 
@@ -225,14 +320,13 @@ def run(
     numbers: dict[int, dict[str, dict[str, float | int]]] = {seed: {} for seed in seeds}
     for second in seconds:
         pair_name = f"{first}->{second}"
-        sound = sh.pair(first, second)
-        observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=DTYPE))
+        observed = cochleagram(stimulus({"first": first, "second": second}))
         clockwise = sh.steps_clockwise(first, second)
         posteriors: dict[int, dict[str, float]] = {seed: {} for seed in seeds}
         shifts: dict[str, float] = {}
         for seed in seeds:
             numbers[seed][pair_name] = {}
-        for label, scene, start, names in hypotheses(
+        for label, scene, start, names in pair_hypotheses(
             first, second, reading, model, whistle_floor, octave, harmonic_only=octave != 0
         ):
             if only and not any(label.startswith(prefix) for prefix in only):
@@ -243,19 +337,7 @@ def run(
                 report = status(f"{first}->{second} {label} seed {seed}")
                 generator = torch.Generator().manual_seed(seed)
                 if index == 0:
-                    result = evaluate(
-                        scene,
-                        [start],
-                        observed,
-                        cochleagram,
-                        steps=inference.steps,
-                        tolerance=inference.tolerance,
-                        n_samples=inference.samples,
-                        generator=generator,
-                        variational_steps=inference.variational_steps,
-                        sigma=sigma,
-                        report=report,
-                    )
+                    result = fit(Hypothesis(label, scene, [start]), observed, model, inference, seed, report)
                     e, v = result.evidence, result.variational
                     shifts[label] = shift(result.fit.params, names)
                 else:
@@ -273,8 +355,7 @@ def run(
                         report=report,
                     )
                 assert v is not None, "the pairs are scored by their variational evidence"
-                evidence = v.importance if math.isfinite(v.importance) else v.elbo
-                posteriors[seed][label] = evidence + result.structure_log_prior
+                posteriors[seed][label] = score(replace(result, evidence=e, variational=v))
                 row = numbers[seed][pair_name]
                 row[f"{label}.structure"] = float(result.structure_log_prior)
                 row[f"{label}.log_joint_at_mode"] = float(e.log_joint_at_mode)
@@ -295,14 +376,12 @@ def run(
         for seed in seeds:
             if posteriors[seed]:
                 top = max(posteriors[seed].values())
-                weights = {label: math.exp(value - top) for label, value in posteriors[seed].items()}
-                total = sum(weights.values())
-                p_up = sum(w for label, w in weights.items() if shifts[label] > 0) / total
-                numbers[seed][pair_name]["p_up"] = p_up
+                up = p_up(posteriors[seed], shifts)
+                numbers[seed][pair_name]["p_up"] = up
                 text = ", ".join(f"{label} {value - top:.1f}" for label, value in posteriors[seed].items())
                 print(f"{first}->{second}: relative to the best: {text}", file=outs[seed], flush=True)
                 print(
-                    f"{first}->{second}: steps clockwise {clockwise}, P(up) {p_up:.3f}",
+                    f"{first}->{second}: steps clockwise {clockwise}, P(up) {up:.3f}",
                     file=outs[seed],
                     flush=True,
                 )
@@ -366,8 +445,10 @@ TEST = ReferenceTest(
 )
 
 
-def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
-    """P(up) per number of steps clockwise beside Shepard's Group I, and reference test 6."""
+def by_pair(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> dict[tuple[int, int], float]:
+    """P(up) of each pair (first, second) whose readings were all run, from stored ``outputs`` (by
+    job name): the posterior mass of the hypotheses fitted upward, over the first tone's
+    readings, each hypothesis's log posterior pooled over seeds (log of the mean of exp)."""
     readings: dict[tuple[int, int], int] = {}
     pooled: dict[tuple[int, int], dict[str, list[float]]] = {}
     shifts: dict[tuple[int, int], dict[str, float]] = {}
@@ -384,18 +465,22 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
                 pooled.setdefault(pair, {}).setdefault(label, []).append(log_posterior(own, label))
                 shifts.setdefault(pair, {})[label] = float(own[f"{label}.shift_erb"])
     wanted = len({c["octave"] for c in recipe.conditions})
-    p_up: dict[tuple[int, int], float] = {}
+    out: dict[tuple[int, int], float] = {}
     for pair, count in readings.items():
         if count < wanted or pair not in pooled:
             continue
         evidence = {label: log_mean_exp(found) for label, found in pooled[pair].items()}
-        top = max(evidence.values())
-        weights = {label: math.exp(value - top) for label, value in evidence.items()}
-        p_up[pair] = sum(w for label, w in weights.items() if shifts[pair][label] > 0) / sum(weights.values())
+        out[pair] = p_up(evidence, shifts[pair])
+    return out
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """P(up) per number of steps clockwise beside Shepard's Group I, and reference test 6."""
+    ups = by_pair(recipe, outputs)
     by_steps: dict[int, list[float]] = {}
-    for (first, second), value in p_up.items():
+    for (first, second), value in ups.items():
         by_steps.setdefault(sh.steps_clockwise(first, second), []).append(value)
-    certain = [pair for pair, value in p_up.items() if value < CERTAIN or value > 1 - CERTAIN]
+    certain = [pair for pair, value in ups.items() if value < CERTAIN or value > 1 - CERTAIN]
     rows = [
         [
             steps,
@@ -413,8 +498,8 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         "pooled over seeds.",
     )
     pairs = sh.STEPS_PER_OCTAVE * (sh.STEPS_PER_OCTAVE - 1)
-    if len(p_up) < pairs:
-        verdict = Verdict(TEST, None, f"{len(p_up)} of {pairs} pairs complete")
+    if len(ups) < pairs:
+        verdict = Verdict(TEST, None, f"{len(ups)} of {pairs} pairs complete")
     else:
         at_five = mean(by_steps[5])
         verdict = Verdict(

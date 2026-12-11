@@ -1042,7 +1042,11 @@ a notebook with an "Open in Colab" link).
   links rewritten to GitHub, outputs stripped and an "Open in Colab" link.
   A cell marked `[slow]` (a fit, minutes long) is shown on the page but not
   run when the page is built; the notebook runs it. A cell marked
-  `[setup]` (installing the package on Colab) is in the notebook only.
+  `[manual]` (tens of minutes, added 2026-12-11 when the ABA page's second
+  fit pair took CI past its 30-minute limit per notebook) is shown the same
+  way, and the notebook tags it `skip-execution`, so CI skips it too. A
+  cell marked `[setup]` (installing the package on Colab) is in the
+  notebook only.
 - (B) Markdown pages with code snippets copied in by hand: quicker, but
   the snippets can drift from the code that produced the numbers.
 - (C) K12 as accepted: the page links its notebook and shows no code.
@@ -1075,4 +1079,11 @@ its recipe split into the four steps (K11): the mistuned harmonic page
 (A08) first, then ABA (C02), the two Shepard pages (P01, P12), online
 (O01, O03) and starlings (N03). In A08's split, `run` still fits both
 hypotheses from one random-number generator, so its outputs are
-unchanged (`verify A08 --quick`: identical).
+unchanged (`verify A08 --quick`: identical). C02's and P01's splits also leave
+`run`'s outputs unchanged (`verify C02 --quick` and `verify P01 --quick`:
+identical). P01's hypotheses with two starts (sparse spectra) become two
+hypotheses named `label [start k]`, and its `compare` adds their evidence
+back together (log-sum-exp), as `run` always did. P12's split also leaves `run`'s outputs
+unchanged; its `compare` gives each hypothesis's log posterior relative to
+the best and P(up), the posterior mass of the hypotheses whose fit moves
+up.

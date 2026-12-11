@@ -1,3 +1,5 @@
+<!-- Built by tools/pages.py from notebooks/shepard-pairs.py: edit that file, then run `python tools/pages.py shepard-pairs`. -->
+
 # Shepard pairs: up or down
 
 <!-- nav: Shepard pairs -->
@@ -19,6 +21,13 @@ runs on three seeds. Each keeps its ID as a section, and its old page now
 points here. P12 is [reference test 6](README.md#reference-tests). How
 every experiment is set up is in
 [how the experiments work](README.md#how-the-experiments-work).
+
+Every table and figure that this page computes has the code that made it
+folded under it (**Code**), and the whole page is also a notebook,
+[notebooks/shepard-pairs.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/shepard-pairs.ipynb)
+([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/shepard-pairs.ipynb)),
+to rerun or change. The tables of P03 to P11 and of the November P12 run
+are older runs written out by hand.
 
 ## In short
 
@@ -42,9 +51,11 @@ every experiment is set up is in
   likelihood above the model-based fit (11.4 held out), with a dip at 1
   step and a rise at 9.
 - **Three seeds (P12).** P(up) at 5 steps is 0.40 to 0.43 on every seed,
-  against Shepard's 0.53: as reference test 6, a **miss**. For Group I the
-  model is 13 to 26 behind the curve in steps alone, and seed noise is
-  about 3 nats per pair.
+  against Shepard's 0.53. For Group I the model is 13 to 26 behind the
+  curve in steps alone, and seed noise is about 3 nats per pair. Rerun on
+  today's default model (no hearing options, dense spectra), P(up) at 5
+  steps is 0.40 again and 62 of 90 pairs are at exactly 0 or 1: as
+  reference test 6, a **miss**.
 
 <a id="p03"></a>
 
@@ -821,7 +832,7 @@ Takes about a minute on one CPU. For the three seeds and their average,
 
 ## P12. Shepard pairs on three seeds
 
-**Status:** (page first committed 2026-11-03) done, seeds 0 to 2 on Cho's PC.
+**Status:** (page first committed 2026-11-03) done, seeds 0 to 2 on Cho's PC. Rerun as the recipe P12 on the default model (2026-12-09 to 2026-12-11).
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
 Fig. 3 and §IV.
 **Code:** `tools/relative_pitch/pair.py --seeds`,
@@ -848,7 +859,204 @@ better; "behind" means lower), in the fit and held out (P09, decision P16).
 The **curve in steps alone** is the same readout on the number of steps
 between the tones instead of the model's log odds.
 
-### What was run
+<a id="the-recipe-run"></a>
+
+### The recipe run (2026-12-09 to 2026-12-11)
+
+The recipe `P12` (design model-library K1) repeats the November run
+(described under [What was run](#what-was-run) below) on today's default
+model, which has dense harmonic spectra and no threshold of hearing or
+spectral dominance: all 90 ordered pairs of tones 1 to 10, the two
+harmonic hypotheses (up and down) from each of the first tone's three
+readings (the component between 52 and 104 Hz and an octave either side),
+each fit run to convergence (up to 15000 steps), then scored with 2000
+variational steps and 128 importance samples at seeds 0, 1 and 2. The
+full run took about two days on Cho's PC (from main at commit adf7559);
+its 270 outputs are in [`data/P12/full/`](data/P12/full/). In 18 jobs
+(first tone 6 or 7, octave −1) both starts fall below the 30 Hz floor, so
+those pairs rest on the other two readings. The code below reads the
+outputs back and redraws the table with the recipe's own analysis, the
+same code as `python -m sonore_infer analyze P12`.
+
+```text
+Shepard pairs, harmonic readings at three octaves, seeds 0 to 2, on the default model
+270 pairs and readings = 270 jobs, each scored at seeds (0, 1, 2)
+```
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+from IPython.display import Audio, Markdown, display
+
+from sonore_infer.model import Model
+from sonore_infer.recipes import get
+from sonore_infer.recipes import shepard_pair as p12
+from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
+from sonore_infer.stimuli import shepard
+
+recipe = get("P12")
+model = Model.default()
+ear = model.observation()
+print(recipe.title)
+print(
+    f"{len(recipe.conditions)} pairs and readings = {len(recipe.jobs())} jobs, each scored at seeds {p12.SEEDS}"
+)
+```
+
+</details>
+
+| Steps clockwise | Pairs | P(up), mean | Shepard Group I | Pairs at 0 or 1 |
+|---|---|---|---|---|
+| 1 | 10 | 1.00 | 1.00 | 10 |
+| 2 | 10 | 1.00 | 1.00 | 9 |
+| 3 | 10 | 0.96 | 0.89 | 8 |
+| 4 | 10 | 0.83 | 0.75 | 5 |
+| 5 | 10 | 0.40 | 0.53 | 1 |
+| 6 | 10 | 0.09 | 0.25 | 3 |
+| 7 | 10 | 0.09 | 0.09 | 7 |
+| 8 | 10 | 0.00 | 0.02 | 10 |
+| 9 | 10 | 0.11 | 0.02 | 9 |
+
+P(up): posterior mass of the harmonic hypotheses whose fitted shift is upward, from the first tone's three readings, each hypothesis's variational evidence plus structure prior pooled over seeds.
+
+Reference test 6 (Shepard pairs): MISS. P(up) at 5 steps 0.40 against 0.53 (needs within 0.1); 62 of 90 pairs at 0 or 1 (needs at most 45).
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+display(Markdown(markdown(stored(recipe))))
+```
+
+</details>
+
+As [reference test 6](README.md#reference-tests) this is a **miss**:
+P(up) at 5 steps is 0.40 against Group I's 0.53 (the rule allows 0.1),
+the same as the November run with the hearing options (0.40 to 0.43), and
+62 of 90 pairs have P(up) of exactly 0 or 1 (the rule allows 45). Below,
+each dot is one pair: away from 4 to 6 steps nearly every pair is at 0 or
+1, also at 3 and 7 steps, where Group I gives 0.89 and 0.09.
+
+![P12: up or down, by steps apart](plots/pages/shepard-pairs/cell08-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+ups = p12.by_pair(recipe, stored_outputs(recipe))
+steps = np.arange(1, 10)
+fig, ax = plt.subplots(figsize=(7, 3.5))
+for (first, second), value in ups.items():
+    ax.plot(shepard.steps_clockwise(first, second), value, "o", color="tab:blue", alpha=0.3, markersize=4)
+model_mean = [np.mean([v for (a, b), v in ups.items() if shepard.steps_clockwise(a, b) == s]) for s in steps]
+ax.plot(steps, model_mean, "-", color="tab:blue", label="model, mean over 10 pairs")
+ax.plot(steps, p12.GROUP_I, "s--", color="black", label="Shepard Group I")
+ax.set(
+    xlabel="Steps clockwise from the first tone to the second",
+    ylabel="P(up)",
+    title="P12: up or down, by steps apart",
+    xticks=steps,
+)
+ax.legend(fontsize=8)
+plt.tight_layout()
+```
+
+</details>
+
+### The stimuli, as the model's ear sees them
+
+Tone 1 then tone 6, five steps apart, where listeners are split (0.53),
+and tone 1 then tone 3, two steps apart, which everyone hears going up: a
+cochleagram, the level in dB in each of 64 frequency channels over time.
+
+Tone 1 then tone 6:
+
+[cell10-1.flac (0.5 s)](sounds/pages/shepard-pairs/cell10-1.flac)
+
+Tone 1 then tone 3:
+
+[cell10-2.flac (0.5 s)](sounds/pages/shepard-pairs/cell10-2.flac)
+
+![Tone 1 then tone 6; Tone 1 then tone 3](plots/pages/shepard-pairs/cell10-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+def show(observed, title, ax):
+    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    image = ax.imshow(
+        observed.numpy(),
+        origin="lower",
+        aspect="auto",
+        cmap="magma",
+        extent=(0, observed.shape[1] * ear.hop_dur, 0, observed.shape[0]),
+    )
+    ticks = range(0, len(ear.cfs), 12)
+    ax.set_yticks([t + 0.5 for t in ticks], [f"{float(ear.cfs[t]):.0f}" for t in ticks])
+    ax.set(title=title, xlabel="Time (s)", ylabel="Channel center (Hz)")
+    plt.colorbar(image, ax=ax, label="dB")
+
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 3.5))
+for ax, (first, second) in zip(axes, [(1, 6), (1, 3)], strict=True):
+    waveform = p12.stimulus({"first": first, "second": second})
+    show(ear(waveform), f"Tone {first} then tone {second}", ax)
+    display(Markdown(f"Tone {first} then tone {second}:"), Audio(waveform.numpy(), rate=ear.fs))
+plt.tight_layout()
+```
+
+</details>
+
+### Fit one pair yourself
+
+The same four steps the command line runs: the stimulus, the hypotheses
+(here from the middle reading only, octave 0: one harmonic source moving
+up to the second tone's nearest component above, one moving down), a fit
+of each, and each one's log posterior relative to the best with P(up).
+Tone 1 then tone 6, at the quick budget (100 fit steps, 32 importance
+samples, 200 variational steps): a few minutes, and the numbers are
+rougher than the full run's. Use `recipe.inference` instead of `budget`
+for the full budget.
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+budget = recipe.quick().inference
+pair = {"first": 1, "second": 6, "octave": 0, "harmonic_only": True}
+observed = ear(p12.stimulus(pair))
+results = {}
+for hypothesis in p12.hypotheses(pair, model):
+    print(f"fitting {hypothesis.name}")
+    results[hypothesis.name] = p12.fit(hypothesis, observed, model, budget, seed=0)
+p12.compare(results)
+```
+
+### Change the model and refit
+
+`changed` makes a variant of the model, and `differences` lists what
+changed with the row of methods.md's Options table that describes it.
+Here the threshold of hearing and spectral dominance are on, two of the
+options the November run had. Edit the cell to try another option (for
+example `harmonic={"sparse_spectrum": True}`, the third), or another
+pair.
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+variant = model.changed(ear={"threshold_floor": True}, noise={"dominance": True})
+print(variant.differences())
+changed = {
+    h.name: p12.fit(h, variant.observation()(p12.stimulus(pair)), variant, budget, seed=0)
+    for h in p12.hypotheses(pair, variant)
+}
+{"default": p12.compare(results)["P(up)"], "threshold and dominance": p12.compare(changed)["P(up)"]}
+```
+
+<a id="the-november-run"></a>
+
+### The November run (2026-11-01 to 2026-11-03)
+
+#### What was run
 
 P09's last section again: all 90 pairs with `--threshold-floor --dominance`,
 harmonic hypotheses only, from all three readings of the first tone. That
@@ -871,7 +1079,7 @@ killed when a console window closed overnight and were rerun from
 scratch. One of them had been skipped by the runner and was rerun on its
 own; the runner is now fixed.
 
-### Model
+#### Model
 
 ![P12: the model, with its differences from the default marked](plots/models/P12.svg)
 
@@ -882,7 +1090,7 @@ How the model differs from the default (every quantity, its distribution and the
 
 Everything else as the default.
 
-### Results
+#### Results
 
 **Seed noise in the log odds.** The log odds L of up against down on
 one pair vary across the three seeds by a median of 2.7 to 3.7 at each
@@ -904,7 +1112,7 @@ noise on the model's log odds:
 | Group III, interval noise on L, log likelihood | −741.3 | −740.9 | −738.7 | −745.1 | −743.7 | nominal circle −736.8 |
 | Group III, interval noise on L, held out | −752.2 | −752.3 | −748.5 | −756.0 | −754.3 | nominal circle −738.3 |
 
-### What it says
+#### What it says
 
 - **P09's seed gave the smallest Group I gap of the four runs.** On the
   cloud seed the model was 12 behind the curve in steps alone in log
@@ -920,8 +1128,8 @@ noise on the model's log odds:
   to 0.13 below, at or past the limit) and at most half of the 90 pairs at exactly 0 or 1 (most
   pairs are, as model-testing.md reads it). These runs have the
   threshold-of-hearing and dominance options on, which the default model
-  does not (decision P13); the test is still to be rerun on the default
-  model (design model-library K3).
+  does not (decision P13). On the default model it is still a miss
+  ([the recipe run](#the-recipe-run) above).
 - **The machine matters less than the seed.** Seed 0 gives −716.5 on the
   cloud and −717.1 on the PC. Seeds 1 and 2 on the same PC give −720.7
   and −730.5.
@@ -938,7 +1146,7 @@ noise on the model's log odds:
   more samples per seed, which would shrink the noise without more seeds;
   P03 and P08 without the options.
 
-### Reproduce
+#### Reproduce
 
 Written on 2026-12-07 from the tools' docstrings and the data folders'
 layout; not rerun.
@@ -956,12 +1164,11 @@ python tools/relative_pitch/listener_noise.py results/data/P09/seeds/s0/*.txt --
 
 The same two fit commands with `s1`, `s2` and `mean` in place of `s0`.
 
-### Open
+#### Open
 
 - More seeds (decision P27 (B), about 45 h for five) or more importance
   samples per seed, to shrink the seed noise of about 3 per pair.
 - The early crossover, which holds on every seed.
-- Reference test 6 on today's default model (without the hearing options).
 
 ## Listen
 

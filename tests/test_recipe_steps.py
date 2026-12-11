@@ -1,11 +1,15 @@
-"""The four steps a scene recipe gives (design model-library K11), checked on B04 and A08."""
+"""The four steps a scene recipe gives (design model-library K11), checked on B04, A08, C02, P01 and P12."""
 
+import math
 from types import SimpleNamespace
 
 import pytest
 
 from sonore_infer.model import Model
+from sonore_infer.recipes import aba as c02
 from sonore_infer.recipes import mistuned_harmonic as a08
+from sonore_infer.recipes import shepard_pair as p12
+from sonore_infer.recipes import shepard_tone as p01
 from sonore_infer.recipes import two_notes as b04
 from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
 from sonore_infer.recipes.steps import Hypothesis, log_odds
@@ -66,3 +70,69 @@ def test_a08_stored_full_run_is_a_miss():
     analysis = stored(a08.A08)
     assert analysis.verdicts[0].passed is False
     assert set(a08.by_condition(a08.A08, stored_outputs(a08.A08))) == set(a08.LISTENERS)
+
+
+def test_c02_gives_the_four_steps():
+    condition = {"stimulus": "paper", "semitones": 6.0, "interval": 0.1}
+    assert c02.label(condition) == "6 st 100 ms"
+    assert c02.stimulus(condition).ndim == 1
+    one, two = c02.hypotheses(condition, Model.default())
+    assert (one.name, two.name) == ("one", "two")
+    assert len(one.scene.sources) == 1 and len(two.scene.sources) == 2
+
+
+def test_c02_stored_full_run_passes():
+    assert stored(c02.C02).verdicts[0].passed is True
+
+
+def test_p01_gives_the_four_steps():
+    tone = {"step": 6, "highest": 120.0}
+    assert p01.stimulus(tone).ndim == 1
+    names = [h.name for h in p01.hypotheses(tone, Model.default())]
+    assert names == ["harmonic@55.0", "harmonic@110.0", "whistles×5"]
+    sparse = p01.hypotheses(tone, Model.default().changed(harmonic={"sparse_spectrum": True}))
+    assert [h.name for h in sparse][:2] == ["harmonic@55.0 [start 1]", "harmonic@55.0 [start 2]"]
+    assert [
+        h.name for h in p01.hypotheses(tone, Model.default().changed(sources={"frequency_floor_hz": None}))
+    ] == [
+        "harmonic@110.0",
+        "whistles×4",
+    ]
+
+
+def test_p01_compare_adds_starts_and_is_against_the_best_whistles():
+    def fitted(value: float) -> SimpleNamespace:
+        return SimpleNamespace(log_posterior_variational=value, variational=True)
+
+    results = {
+        "harmonic@55.0 [start 1]": fitted(-10.0),
+        "harmonic@55.0 [start 2]": fitted(-10.0),
+        "whistles×5": fitted(-8.0),
+    }
+    odds = p01.compare(results)  # type: ignore[arg-type]
+    assert odds == pytest.approx({"harmonic@55.0": -2.0 + math.log(2)})
+
+
+def test_p01_stored_full_run_is_a_miss():
+    analysis = stored(p01.P01)
+    assert analysis.verdicts[0].passed is False
+    found = p01.by_tone(p01.P01, stored_outputs(p01.P01))
+    assert sorted(step for step, (_, _, margin) in found.items() if margin <= 0) == [6, 7]
+
+
+def test_p12_gives_the_four_steps():
+    pair = {"first": 1, "second": 6, "octave": 0, "harmonic_only": True}
+    assert p12.stimulus(pair).ndim == 1
+    names = [h.name for h in p12.hypotheses(pair, Model.default())]
+    assert names == ["harmonic up 77.8->110.0", "harmonic down 77.8->55.0"]
+    assert len(p12.hypotheses({"first": 1, "second": 6}, Model.default())) == 4  # whistles too
+
+
+def test_p12_p_up_is_the_mass_fitted_upward():
+    assert p12.p_up({"up": 0.0, "down": 0.0}, {"up": 0.5, "down": -0.5}) == pytest.approx(0.5)
+    assert p12.p_up({"up": math.log(3), "down": 0.0}, {"up": 0.5, "down": -0.5}) == pytest.approx(0.75)
+
+
+def test_p12_stored_full_run_is_a_miss():
+    assert stored(p12.P12).verdicts[0].passed is False
+    assert len(p12.by_pair(p12.P12, stored_outputs(p12.P12))) == 90

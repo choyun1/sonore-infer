@@ -12,6 +12,11 @@ paper's stimulus (``{"stimulus": "paper", "semitones": ..., "interval": ...}``) 
 Klump's (2014) starling stimulus (``{"stimulus": "time-shift", "a_freq": ..., "semitones":
 ...}``: 40 ms tones every 80 ms, 5 ms ramps, 65 dB; experiment N01).
 ``tools/grammar/compare_aba.py`` is its command line.
+
+The recipe's steps (design model-library K11, :mod:`sonore_infer.recipes.steps`):
+:func:`stimulus`, :func:`hypotheses`, :func:`fit` and :func:`compare`, which :func:`run`
+composes. :func:`tone_hypotheses` builds the hypotheses from explicit tone settings (the
+tools call it by that name, or as ``compare_aba.hypotheses``).
 """
 
 from __future__ import annotations
@@ -27,7 +32,9 @@ import torch
 from sonore_infer.model import Model
 from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import log_posterior, mean, signed, table
-from sonore_infer.scene import Scene, SceneTiming, evaluate
+from sonore_infer.recipes.steps import Hypothesis
+from sonore_infer.recipes.steps import log_odds as odds_against
+from sonore_infer.scene import Scene, SceneResult, SceneTiming, evaluate
 from sonore_infer.stimuli import bistability as ab
 from sonore_infer.stimuli import time_shift as ts
 
@@ -39,7 +46,7 @@ LEAD = 0.05
 Condition = dict[str, Any]
 
 
-def hypotheses(
+def tone_hypotheses(
     semitones: float,
     onset_interval: float,
     model: Model | None = None,
@@ -47,8 +54,8 @@ def hypotheses(
     tone_duration: float = ab.TONE_DURATION,
     level_db: float = ab.TONE_LEVEL_DB,
     ramp: float = ab.RAMP,
-) -> list[tuple[str, Scene, list[dict]]]:
-    """(label, scene, starts) for the two hypotheses of one stimulus, with the whistles of
+) -> list[Hypothesis]:
+    """The two hypotheses (name, scene, starts) of one stimulus, with the whistles of
     ``model`` (a ``Model``; default ``Model.default()``); the last four arguments default to the
     paper's tones (App. C.10)."""
     model = model or Model.default()
@@ -72,13 +79,14 @@ def hypotheses(
     a, a_start = whistle("w0", [tone for tone in tones if tone[1] == "A"])
     b, b_start = whistle("w1", [tone for tone in tones if tone[1] == "B"])
     return [
-        ("one", Scene((one,), timing), [one_start]),
-        ("two", Scene((a, b), timing), [a_start | b_start]),
+        Hypothesis("one", Scene((one,), timing), [one_start]),
+        Hypothesis("two", Scene((a, b), timing), [a_start | b_start]),
     ]
 
 
-def stimulus(condition: Condition) -> tuple[str, Any, float, float, dict[str, float]]:
-    """(name, sound, semitones, onset interval, ``hypotheses`` keyword arguments) of one condition."""
+def parts(condition: Condition) -> tuple[str, Any, float, float, dict[str, float]]:
+    """(name, sound, semitones, onset interval, :func:`tone_hypotheses` keyword arguments) of one
+    condition."""
     semitones = condition["semitones"]
     if condition["stimulus"] == "paper":
         interval = condition["interval"]
@@ -94,6 +102,57 @@ def stimulus(condition: Condition) -> tuple[str, Any, float, float, dict[str, fl
     }
     name = f"{a_freq:g} Hz {semitones:g} st {1000 * ts.ONSET_INTERVAL:g} ms"
     return name, sound, semitones, ts.ONSET_INTERVAL, tones
+
+
+def label(condition: Condition) -> str:
+    """The condition's name, e.g. ``6 st 100 ms``."""
+    return parts(condition)[0]
+
+
+def stimulus(condition: Condition) -> torch.Tensor:
+    """The waveform of one condition: 12 tones, ABA- repeated four times, in 3.1 s."""
+    return torch.tensor(parts(condition)[1].data[:, 0], dtype=DTYPE)
+
+
+def hypotheses(condition: Condition, model: Model | None = None) -> list[Hypothesis]:
+    """The two hypotheses compared on one condition (``one`` stream, ``two`` streams), each
+    started at the stimulus's own tones, with the whistles of ``model`` (default: the default
+    model)."""
+    _, _, semitones, interval, tones = parts(condition)
+    return tone_hypotheses(semitones, interval, model, **tones)
+
+
+def fit(
+    hypothesis: Hypothesis,
+    observed: torch.Tensor,
+    model: Model,
+    inference: Inference,
+    seed: int,
+    report: Callable[[str], None] | None = None,
+) -> SceneResult:
+    """One hypothesis fitted to ``observed`` (``model.observation()`` of the stimulus) with
+    ``inference``'s budget, the random numbers seeded by ``seed``."""
+    cochleagram: Any = model.observation()
+    result: SceneResult = evaluate(
+        hypothesis.scene,
+        hypothesis.starts,
+        observed,
+        cochleagram,
+        steps=inference.steps,
+        n_samples=inference.samples,
+        generator=torch.Generator().manual_seed(seed),
+        variational_steps=inference.variational_steps,
+        report=report,
+        tolerance=inference.tolerance,
+        sigma=model.likelihood_sd(cochleagram),
+    )
+    return result
+
+
+def compare(results: dict[str, SceneResult], estimate: str = "variational") -> dict[str, float]:
+    """The log posterior odds of ``two`` streams over ``one`` by ``estimate`` (laplace,
+    importance, elbo or variational); positive favors two streams."""
+    return odds_against(results, lambda name: name == "one", estimate)
 
 
 def status(prefix: str) -> Callable[[str], None]:
@@ -125,7 +184,6 @@ def run(
 
     time_shift = any(condition["stimulus"] == "time-shift" for condition in conditions)
     cochleagram: Any = model.observation()
-    sigma = model.likelihood_sd(cochleagram)
     tolerance = inference.tolerance
     write(
         ("Itatani & Klump (2014) stimuli, " if time_shift else "")
@@ -144,27 +202,16 @@ def run(
     )
     every: dict[str, dict[str, Any]] = {}
     for condition in conditions:
-        name, sound, semitones, interval, tones = stimulus(condition)
-        observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=DTYPE))
+        name = label(condition)
+        observed = cochleagram(stimulus(condition))
         results: dict[str, Any] = {}
         every[name] = results
-        for hypothesis, scene, starts in hypotheses(semitones, interval, model, **tones):
+        for found in hypotheses(condition, model):
+            hypothesis, starts = found.name, found.starts
             if hypothesis not in only:
                 continue
             begin = time.perf_counter()
-            result = evaluate(
-                scene,
-                starts,
-                observed,
-                cochleagram,
-                steps=inference.steps,
-                n_samples=inference.samples,
-                generator=torch.Generator().manual_seed(seed),
-                variational_steps=inference.variational_steps,
-                report=status(hypothesis),
-                tolerance=inference.tolerance,
-                sigma=sigma,
-            )
+            result = fit(found, observed, model, inference, seed, status(hypothesis))
             results[hypothesis] = result
             e = result.evidence
             n_params = sum(value.numel() for value in starts[0].values())
@@ -242,9 +289,12 @@ TEST = ReferenceTest(
 )
 
 
-def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
-    """The log odds of two streams over one in each cell of the grid (mean over seeds), and
-    reference test 2."""
+def by_cell(
+    recipe: Recipe, outputs: dict[str, dict[str, float | int]]
+) -> dict[tuple[float, float], list[float]]:
+    """From stored job outputs, the log odds of two streams over one (variational importance
+    estimate plus structure prior), one entry per seed, by (semitones, onset interval [s]) of
+    the paper's stimuli."""
     odds: dict[tuple[float, float], list[float]] = {}
     for job in recipe.jobs():
         c = job.condition
@@ -252,6 +302,13 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             v = outputs[job.name]
             cell = (c["semitones"], c["interval"])
             odds.setdefault(cell, []).append(log_posterior(v, "two") - log_posterior(v, "one"))
+    return odds
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """The log odds of two streams over one in each cell of the grid (mean over seeds), and
+    reference test 2."""
+    odds = by_cell(recipe, outputs)
     cells = {cell: mean(found) for cell, found in odds.items()}
     semitones = sorted({c["semitones"] for c in recipe.conditions})
     intervals = sorted({c["interval"] for c in recipe.conditions})

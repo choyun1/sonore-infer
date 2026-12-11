@@ -61,11 +61,11 @@ from sonore_infer.recipes.shepard_tone import (  # noqa: F401  (re-exported for 
     TIMING,
     harmonic_start,
     harmonic_starts,
-    hypotheses,
     run,
     status,
     whistle_start,
 )
+from sonore_infer.recipes.shepard_tone import tone_hypotheses as hypotheses  # noqa: F401
 from sonore_infer.scene import FREQUENCY_FLOOR_HZ
 
 
