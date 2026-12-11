@@ -1,3 +1,5 @@
+<!-- Built by tools/pages.py from notebooks/mistuned-harmonic.py: edit that file, then run `python tools/pages.py mistuned-harmonic`. -->
+
 # Mistuned harmonic
 
 <!-- nav: Mistuned harmonic -->
@@ -14,6 +16,13 @@ experiment keeps its ID as a section ([A01](#a01) to [A08](#a08),
 also ran 100 Hz harmonic 1 with the Gaussian-process hyperparameters
 inferred; its result is summarized [below](#c01), and its page stays because
 it also covers the octave of the two-notes experiments.
+
+Every table and figure that this page computes has the code that made it
+folded under it (**Code**), and the whole page is also a notebook,
+[notebooks/mistuned-harmonic.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/mistuned-harmonic.ipynb)
+([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/mistuned-harmonic.ipynb)),
+to rerun or change. The tables of A01 to A07, C01 and T01 and the October
+A08 run are older runs written out by hand.
 
 ## In short
 
@@ -436,6 +445,226 @@ python tools/bass/scene_mistuned_harmonic.py --f0 100 --harmonic 1 --variational
 
 ## A08. Ten seeds (reference test 1)
 
+A08 started (2026-10-12) as ten seeds of A07's run, to see whether the
+thresholds move with the [seed](README.md#seed); that run is described
+[below](#the-october-run). It is now the recipe `A08` (design
+model-library K1): A07's four conditions (100 Hz harmonic 1, 200 Hz
+harmonics 2 and 3, 400 Hz harmonic 3) at mistunings of 0 to 30% in steps
+of 5 × seeds 0 to 9 on today's default model, with each fit run to
+convergence (up to 15000 steps), 128 importance samples and 2000
+variational steps. This is [reference test 1](README.md#reference-tests):
+its thresholds are the model's answer for the mistuned harmonic.
+
+<a id="the-recipe-run"></a>
+
+### The recipe run (2026-12-08 to 2026-12-09)
+
+The full run took about a day on Cho's PC (AMD Ryzen 5 7600X3D, from main
+at commit adf7559); its 280 outputs are in
+[`data/A08/full/`](data/A08/full/). The code below reads them back and
+redraws the table with the recipe's own analysis, the same code as
+`python -m sonore_infer analyze A08`.
+
+```text
+Mistuned harmonic over seeds, on the default model
+28 sounds x 10 seeds = 280 jobs
+```
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+from IPython.display import Audio, Markdown, display
+
+from sonore_infer.erb import erb_to_freq
+from sonore_infer.model import Model
+from sonore_infer.recipes import get
+from sonore_infer.recipes import mistuned_harmonic as a08
+from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
+
+recipe = get("A08")
+model = Model.default()
+ear = model.observation()
+print(recipe.title)
+print(f"{len(recipe.conditions)} sounds x {len(recipe.seeds)} seeds = {len(recipe.jobs())} jobs")
+```
+
+</details>
+
+| Condition | 0% | 5% | 10% | 15% | 20% | 25% | 30% | Threshold (%) | Listeners (%) |
+|---|---|---|---|---|---|---|---|---|---|
+| 100/1 | -15.3 | -12.3 | -26.8 | -15.1 | -9.1 | -2.4 | +8.3 | 27.1 | 4.6 |
+| 200/2 | -18.2 | -12.1 | -17.9 | +4.4 | +28.2 | +56.9 | +80.0 | 12.6 | 1.9 |
+| 200/3 | -17.8 | -8.5 | -13.1 | -15.6 | -5.2 | +5.9 | +16.7 | 22.5 | 1.6 |
+| 400/3 | -11.1 | -19.8 | -5.6 | +12.0 | +40.5 | +72.7 | +106.5 | 12.5 | 1.4 |
+
+Log odds of two sources over one (variational importance estimate plus structure prior; positive favors two sources), mean over seeds. Threshold: Eqn 2 on the mean log odds; 30% means two sources were never preferred (not measurable).
+
+Reference test 1 (mistuned harmonic): MISS. Spearman correlation with listeners 0.80 (needs 1); 100/1 threshold 27.1% against listeners' 4.6% (needs 2.3 to 9.2).
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+display(Markdown(markdown(stored(recipe))))
+```
+
+</details>
+
+As [reference test 1](README.md#reference-tests) this is a **miss**,
+on both parts of the rule. Every threshold is 6 to 14 times the
+listeners': 27.1% at 100 Hz harmonic 1 against 4.6% (the rule asks for
+2.3 to 9.2%), and the lowest, 12.5% at 400 Hz harmonic 3, against 1.4%. The order differs from
+the listeners' too: 200 Hz harmonic 3 needs more mistuning than 200 Hz
+harmonic 2 here (22.5% against 12.6%), while listeners need slightly less
+(1.6% against 1.9%). The thresholds are within 0.3 points of the October
+run's (below), on a model that has changed since.
+
+The log odds by mistuning, with each point's spread over the ten seeds:
+
+![A08: mean ± SD over seeds 0 to 9](plots/pages/mistuned-harmonic/cell08-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+odds = a08.by_condition(recipe, stored_outputs(recipe))
+fig, ax = plt.subplots(figsize=(7, 3.5))
+for (f0, number), by_percent in sorted(odds.items()):
+    percents = sorted(by_percent)
+    found = [np.array(by_percent[p]) for p in percents]
+    ax.errorbar(
+        percents,
+        [f.mean() for f in found],
+        yerr=[f.std(ddof=1) for f in found],
+        marker="o",
+        capsize=3,
+        label=f"{f0:g} Hz, harmonic {number}",
+    )
+ax.axhline(0, color="gray", linewidth=0.8)
+ax.set(
+    xlabel="Mistuning (% of f0)",
+    ylabel="Log odds, two sources over one",
+    title="A08: mean ± SD over seeds 0 to 9",
+)
+ax.legend(fontsize=8)
+plt.tight_layout()
+```
+
+</details>
+
+### The stimuli, as the model's ear sees them
+
+100 Hz harmonic 1 in tune and mistuned by 25% (near its threshold), as a
+listener hears them and as the model's ear sees them: a cochleagram, the
+level in dB in each of 64 frequency channels over time.
+
+100 Hz, harmonic 1 at 0%:
+
+[cell10-1.flac (0.5 s)](sounds/pages/mistuned-harmonic/cell10-1.flac)
+
+100 Hz, harmonic 1 at 25%:
+
+[cell10-2.flac (0.5 s)](sounds/pages/mistuned-harmonic/cell10-2.flac)
+
+![100 Hz, harmonic 1 at 0%; 100 Hz, harmonic 1 at 25%](plots/pages/mistuned-harmonic/cell10-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+def show(observed, title, ax):
+    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    image = ax.imshow(
+        observed.numpy(),
+        origin="lower",
+        aspect="auto",
+        cmap="magma",
+        extent=(0, observed.shape[1] * ear.hop_dur, 0, observed.shape[0]),
+    )
+    ticks = range(0, len(ear.cfs), 12)
+    ax.set_yticks([t + 0.5 for t in ticks], [f"{float(ear.cfs[t]):.0f}" for t in ticks])
+    ax.set(title=title, xlabel="Time (s)", ylabel="Channel center (Hz)")
+    plt.colorbar(image, ax=ax, label="dB")
+
+
+in_tune = {"f0": 100.0, "harmonic": 1, "percent": 0.0}
+mistuned = {"f0": 100.0, "harmonic": 1, "percent": 25.0}
+fig, axes = plt.subplots(1, 2, figsize=(12, 3))
+for ax, condition in zip(axes, [in_tune, mistuned], strict=True):
+    label = f"100 Hz, harmonic 1 at {condition['percent']:g}%"
+    waveform = a08.stimulus(condition)
+    show(ear(waveform), label, ax)
+    display(Markdown(f"{label}:"), Audio(waveform.numpy(), rate=ear.fs))
+plt.tight_layout()
+```
+
+</details>
+
+### Fit one sound yourself
+
+The same four steps the command line runs: the stimulus, the two
+hypotheses (one harmonic source; the harmonic source plus a whistle at the
+mistuned frequency), a fit of each, and the log odds of two sources over
+one. Here at the quick budget (100 fit steps, 32 importance samples, 200
+variational steps), about a minute, so the numbers are rougher than the
+full run's. Use `recipe.inference` instead of `budget` for the full budget.
+The run fits both hypotheses from one random-number generator, so the
+cell passes one too.
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+budget = recipe.quick().inference
+observed = ear(a08.stimulus(mistuned))
+generator = torch.Generator().manual_seed(0)
+results = {}
+for hypothesis in a08.hypotheses(mistuned, model):
+    print(f"fitting {hypothesis.name}: sources {[s.name for s in hypothesis.scene.sources]}")
+    results[hypothesis.name] = a08.fit(hypothesis, observed, model, budget, seed=0, generator=generator)
+a08.compare(results)
+```
+
+The whistle of the two-source fit, as fitted: its frequency (the latent
+is on the ERB-number scale) and level. It starts at the mistuned
+frequency, 125 Hz.
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+params = results["two"].fit.params
+{
+    "whistle (Hz)": round(float(erb_to_freq(params["w0.freq_mean"])), 1),
+    "whistle level (dB)": round(float(params["w0.level_mean"]), 1),
+}
+```
+
+### Change the model and refit
+
+`changed` makes a variant of the model, and `differences` lists what
+changed with the row of methods.md's Options table that describes it.
+Here the likelihood's standard deviation goes from 10 to 5 dB, so the
+model trusts the sound's detail more. Edit the cell to try another option, or another
+sound.
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+variant = model.changed(noise={"sigma_db": 5.0})
+print(variant.differences())
+generator = torch.Generator().manual_seed(0)
+changed = {
+    h.name: a08.fit(
+        h, variant.observation()(a08.stimulus(mistuned)), variant, budget, seed=0, generator=generator
+    )
+    for h in a08.hypotheses(mistuned, variant)
+}
+{"two, 10 dB": round(a08.compare(results)["two"], 1), "two, 5 dB": round(a08.compare(changed)["two"], 1)}
+```
+
+<a id="the-october-run"></a>
+
+### The October run (2026-10-12)
+
 **Done** 2026-10-12. **Code:** `tools/run_seeds.py`, PRs
 [#30](https://github.com/choyun1/sonore-infer/pull/30) and
 [#33](https://github.com/choyun1/sonore-infer/pull/33); its comment on the
@@ -491,7 +720,8 @@ Bars are ± 1 SD over seeds. Above zero favors two sources.*
 - Against listeners every threshold here is at least 2.5 times higher
   (the lowest, 12.5%, against 5%). As reference test 1 this is a **miss**:
   the pass rule asks for 100/1 within 2 times the listeners' value, and
-  27.4% is more than 5 times the highest listener value.
+  27.4% is more than 5 times the highest listener value. The recipe run
+  [above](#the-recipe-run) gives the same verdict.
 
 **Reproduce.** The October run:
 
@@ -502,9 +732,8 @@ python tools/run_seeds.py --out seeds_out --seeds 0 1 2 3 4 5 6 7 8 9
 `data/A08/summary.txt` is made by a local averaging script (`average.py`,
 in the project files with the 550 raw outputs, 2.2 MB), not committed
 because it also computes BASS's threshold rule. The same experiment is now
-the recipe A08 (`python -m sonore_infer show A08`), which runs it on
-today's default model with fits to convergence; it is not the October run,
-and its full run has not been made yet.
+the recipe A08, [above](#the-recipe-run), which runs it on today's default
+model with fits to convergence; it is not the October run.
 
 **Open.** The same seed and code on two machines differ by more than the
 seed noise in a few cells (200/3 at 10%, 400/3 at 5% and 20%, where the
