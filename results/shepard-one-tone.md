@@ -1,3 +1,5 @@
+<!-- Built by tools/pages.py from notebooks/shepard-one-tone.py: edit that file, then run `python tools/pages.py shepard-one-tone`. -->
+
 # Shepard tones: what one tone is heard as
 
 <!-- nav: Shepard: one tone -->
@@ -21,14 +23,22 @@ earlier experiments is on [Relative-pitch options](relative-pitch-options.md).
 How every experiment is set up is in
 [how the experiments work](README.md#how-the-experiments-work).
 
+Every table and figure that this page computes has the code that made it
+folded under it (**Code**), and the whole page is also a notebook,
+[notebooks/shepard-one-tone.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/shepard-one-tone.ipynb)
+([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/shepard-one-tone.ipynb)),
+to rerun or change. The tables of the October P01 run and of P02, P05
+and P06 are older runs written out by hand.
+
 ## In short
 
-- **One tone, dense spectra (P01).** Whistles (one per component) beat one
-  harmonic tone by 9 to 20 in [log odds](README.md#log-odds) at 7 of 10
-  tones, and the octave the harmonic reading takes is set by the 87.5 Hz
-  floor, not by the envelope. Shepard's listeners hear one tone. As
-  reference test 8, a **miss** (still to be rerun on today's default
-  model).
+- **One tone, dense spectra (P01).** On today's default model (30 Hz
+  floor), one harmonic source beats the whistles (one per component) at 8
+  of 10 tones, by 8 to 27 in [log odds](README.md#log-odds), and loses at
+  tones 6 and 7, by 5 and 8. Shepard's listeners hear one tone at every
+  step, so as reference test 8 this is a **miss**. The October run, with
+  the f0 floor at 87.5 Hz, had whistles winning at 7 of 10 tones, and the
+  octave its harmonic reading took was set by that floor.
 - **Minor-third control, dense spectra (P02).** The model hears it as one
   low tone, by about 270 in log odds, where listeners hear a chord: the
   contrast with P01 is backwards.
@@ -46,7 +56,7 @@ How every experiment is set up is in
 ## P01. One Shepard tone alone
 
 **Rerun** with sparse spectra and a 30 Hz floor: [P05](#p05).
-**Status:** (page first committed 2026-10-18) first pass, one seed, all 10 tones; search on tone 1.
+**Status:** (page first committed 2026-10-18) first pass, one seed, all 10 tones; search on tone 1; rerun as the recipe P01 on the default model (2026-12-08 to 2026-12-09).
 **Paper target:** none in Cusimano et al.; listeners in Shepard (1964) §I.
 **Code:** `src/sonore_infer/stimuli/shepard.py`,
 `tools/relative_pitch/one_tone.py`, `tools/relative_pitch/search_tone.py`.
@@ -62,7 +72,203 @@ pair experiments (P03, P04) compare, and whether the spectrum prior has to
 change first (decision P3). This experiment is
 [reference test 8](README.md#reference-tests).
 
-### Setup
+<a id="the-recipe-run"></a>
+
+### The recipe run (2026-12-08 to 2026-12-09)
+
+The recipe `P01` (design model-library K1) fits the same hypotheses as
+the October run (described under [Setup](#setup) below) to each of the 10
+octave-spaced tones on today's default model, whose f0 and whistle
+frequency floor is 30 Hz, not 87.5 Hz: one harmonic source started at
+each component from 30 Hz up to 1300 Hz, and one whistle per component at
+or above 30 dB and 30 Hz (5 or 6 whistles). Each fit is run to
+convergence (up to 15000 steps), then 2000 variational steps and 128
+importance samples, seed 0. The full run took about a day on Cho's PC
+(from main at commit adf7559); its 10 outputs are in
+[`data/P01/full/`](data/P01/full/). The code below reads them back and
+redraws the table with the recipe's own analysis, the same code as
+`python -m sonore_infer analyze P01`.
+
+```text
+One Shepard tone at each of the 10 steps, on the default model
+10 tones x 1 seed = 10 jobs
+```
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+import re
+
+import matplotlib.pyplot as plt
+from IPython.display import Audio, Markdown, display
+
+from sonore_infer.model import Model
+from sonore_infer.recipes import get
+from sonore_infer.recipes import shepard_tone as p01
+from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
+from sonore_infer.stimuli import shepard
+
+recipe = get("P01")
+model = Model.default()
+ear = model.observation()
+print(recipe.title)
+print(f"{len(recipe.conditions)} tones x {len(recipe.seeds)} seed = {len(recipe.jobs())} jobs")
+```
+
+</details>
+
+| Tone | Best harmonic reading | Best whistles | Harmonic over whistles |
+|---|---|---|---|
+| 1 | harmonic@77.8 | whistles×6 | +22.6 |
+| 2 | harmonic@83.4 | whistles×6 | +27.1 |
+| 3 | harmonic@89.4 | whistles×6 | +20.2 |
+| 4 | harmonic@95.8 | whistles×6 | +22.1 |
+| 5 | harmonic@102.7 | whistles×5 | +9.7 |
+| 6 | harmonic@110.0 | whistles×5 | -5.1 |
+| 7 | harmonic@59.0 | whistles×5 | -8.3 |
+| 8 | harmonic@63.2 | whistles×6 | +16.0 |
+| 9 | harmonic@67.7 | whistles×6 | +8.4 |
+| 10 | harmonic@72.6 | whistles×6 | +13.4 |
+
+Log odds of the best harmonic reading over the best whistle hypothesis (variational importance estimate plus structure prior; positive favors one harmonic source).
+
+Reference test 8 (one Shepard tone): MISS. Whistles win at 2 of 10 tones (tones 6, 7).
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+display(Markdown(markdown(stored(recipe))))
+```
+
+</details>
+
+As [reference test 8](README.md#reference-tests) this is a **miss**:
+the test asks for one harmonic source preferred at every tone, and the
+whistles win at tones 6 and 7. With the 30 Hz floor the reading taken is
+the component between 59 and 110 Hz at every tone (left below), so, as in
+P05, the circle has a jump, between tones 6 and 7, where the reading
+drops from 110 to 59 Hz. The two losing tones are the two on either side
+of that jump. Shepard's listeners hear one
+tone at every step, and hear no such jump.
+
+![P01: the reading heard; P01: one tone or whistles](plots/pages/shepard-one-tone/cell08-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+found = p01.by_tone(recipe, stored_outputs(recipe))
+tones = sorted(found)
+fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.5))
+left.plot(tones, [float(re.sub("^harmonic@", "", found[t][0])) for t in tones], marker="o")
+left.set(xlabel="Tone", ylabel="f0 of the best reading (Hz)", title="P01: the reading heard", xticks=tones)
+margins = [found[t][2] for t in tones]
+right.bar(tones, margins, color=["tab:blue" if m > 0 else "tab:red" for m in margins])
+right.axhline(0, color="gray", linewidth=0.8)
+right.set(
+    xlabel="Tone", ylabel="Log odds, harmonic over whistles", title="P01: one tone or whistles", xticks=tones
+)
+plt.tight_layout()
+```
+
+</details>
+
+### The stimuli, as the model's ear sees them
+
+Tones 1 and 6, as a listener hears them and as the model's ear sees them:
+a cochleagram, the level in dB in each of 64 frequency channels over time,
+next to the tone's components (Shepard's Eqs. 1 to 3).
+
+Tone 1:
+
+[cell10-1.flac (0.2 s)](sounds/pages/shepard-one-tone/cell10-1.flac)
+
+Tone 6:
+
+[cell10-2.flac (0.2 s)](sounds/pages/shepard-one-tone/cell10-2.flac)
+
+![Tone 1: components; Tone 1: cochleagram; Tone 6: components; Tone 6: cochleagram](plots/pages/shepard-one-tone/cell10-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+def show(observed, title, ax):
+    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    image = ax.imshow(
+        observed.numpy(),
+        origin="lower",
+        aspect="auto",
+        cmap="magma",
+        extent=(0, observed.shape[1] * ear.hop_dur, 0, observed.shape[0]),
+    )
+    ticks = range(0, len(ear.cfs), 12)
+    ax.set_yticks([t + 0.5 for t in ticks], [f"{float(ear.cfs[t]):.0f}" for t in ticks])
+    ax.set(title=title, xlabel="Time (s)", ylabel="Channel center (Hz)")
+    plt.colorbar(image, ax=ax, label="dB")
+
+
+fig, axes = plt.subplots(2, 2, figsize=(11, 6), gridspec_kw={"width_ratios": [1, 2]})
+for row, step in zip(axes, [1, 6], strict=True):
+    freqs, levels = shepard.components(step)
+    row[0].stem(freqs, levels, basefmt=" ")
+    row[0].set(xscale="log", xlabel="Component (Hz)", ylabel="Level (dB)", title=f"Tone {step}: components")
+    waveform = p01.stimulus({"step": step})
+    show(ear(waveform), f"Tone {step}: cochleagram", row[1])
+    display(Markdown(f"Tone {step}:"), Audio(waveform.numpy(), rate=ear.fs))
+plt.tight_layout()
+```
+
+</details>
+
+### Fit one tone yourself
+
+The same four steps the command line runs: the stimulus, the hypotheses,
+a fit of each, and the log odds of each harmonic reading over the
+whistles. Here on tone 6, with the readings limited to those up to 120 Hz
+(55 and 110 Hz) to keep it short, at the quick budget (100 fit steps, 32
+importance samples, 200 variational steps): a few minutes, and the
+numbers are rougher than the full run's. Use `recipe.inference` instead
+of `budget` for the full budget (several minutes per hypothesis).
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+budget = recipe.quick().inference
+tone = {"step": 6, "highest": 120.0}
+observed = ear(p01.stimulus(tone))
+results = {}
+for hypothesis in p01.hypotheses(tone, model):
+    print(f"fitting {hypothesis.name}: {len(hypothesis.scene.sources)} source(s)")
+    results[hypothesis.name] = p01.fit(hypothesis, observed, model, budget, seed=0)
+p01.compare(results)
+```
+
+### Change the model and refit
+
+`changed` makes a variant of the model, and `differences` lists what
+changed with the row of methods.md's Options table that describes it.
+Here the f0 and whistle-frequency floor goes back to Table A.2's 87.5 Hz,
+the model of the October run, so the 55 Hz reading is no longer offered
+and the whistles lose the components below 87.5 Hz. Edit the cell to try
+another option (for example `harmonic={"sparse_spectrum": True}` for
+sparse spectra, as in P05), or another tone.
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+variant = model.changed(sources={"frequency_floor_hz": None})
+print(variant.differences())
+changed = {
+    h.name: p01.fit(h, variant.observation()(p01.stimulus(tone)), variant, budget, seed=0)
+    for h in p01.hypotheses(tone, variant)
+}
+{"default": p01.compare(results), "floor 87.5 Hz": p01.compare(changed)}
+```
+
+<a id="the-october-run"></a>
+
+### The October run (2026-10-18)
+
+#### Setup
 
 - **Stimuli.** Shepard's Eqs. 1–3 with his experiment's values: 10
   components an octave apart under a raised-cosine envelope in dB over log
@@ -99,7 +305,7 @@ Model as B02: FFT cochleagram with BASS's gain, fixed kernels, likelihood SD
 10 dB. One [seed](README.md#seed). Cloud CPU (4-core Xeon, 2.1 GHz); several runs shared it,
 so the times are rough.
 
-### Model
+#### Model
 
 ![P01: the model, with its differences from the default marked](plots/models/P01.svg)
 
@@ -109,7 +315,7 @@ How the model differs from the default (every quantity, its distribution and the
 
 Everything else as the default.
 
-### Results
+#### Results
 
 ![One tone against whistles, and the reading heard, by tone; P01 and P05](plots/P05-shepard-one-tone.svg)
 
@@ -146,7 +352,7 @@ reading (one tone at 155.6 Hz) and 28 above the four whistles.
 **Time per hypothesis**, fitted to convergence plus the variational fit:
 86 to 247 s; 11 to 15 min per tone for 4 or 5 hypotheses.
 
-### What it says
+#### What it says
 
 - **The octave the model hears is set by the prior floor, not by
   Shepard's envelope.** The best reading is always the lowest component
@@ -172,14 +378,14 @@ reading (one tone at 155.6 Hz) and 28 above the four whistles.
   prior floor (30 Hz) and a sparse-spectrum prior (decision P3 (B))
   together were run as [P05](#p05): one tone
   then wins at all 10 tones. The 30 Hz floor alone, which is the default
-  since 2026-11-06, has not been run on one Shepard tone.
+  since 2026-11-06, is [the recipe run](#the-recipe-run) above.
 - As [reference test 8](README.md#reference-tests) this is a **miss**:
   the pass rule asks for one harmonic source preferred over separate
   whistles, as Shepard's listeners hear one tone, and here whistles win at
-  7 of 10 tones. The test is still to be rerun on today's default model
-  (30 Hz floor, no sparse spectra; design model-library K3).
+  7 of 10 tones. On today's default model it is still a miss, at 2 of 10
+  tones ([the recipe run](#the-recipe-run) above).
 
-### Reproduce
+#### Reproduce
 
 Rebuilt on 2026-11-01 from the settings the outputs' headers and this experiment's
 setup record; the commands themselves were not recorded at the time and

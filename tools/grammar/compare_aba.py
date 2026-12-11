@@ -31,11 +31,11 @@ from sonore_infer.recipes import Inference
 from sonore_infer.recipes.aba import (  # noqa: F401  (re-exported for tools/samples, tools/grammar)
     DTYPE,
     LEAD,
-    hypotheses,
     log_odds,
     run,
     status,
 )
+from sonore_infer.recipes.aba import tone_hypotheses as hypotheses  # noqa: F401  (as tools/samples call it)
 from sonore_infer.stimuli import bistability as ab
 from sonore_infer.stimuli import time_shift as ts
 

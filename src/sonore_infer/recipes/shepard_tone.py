@@ -43,12 +43,15 @@ log 2). ``start_index`` fits one start only.
 Prints one line per fit and, per tone, the log posterior of each hypothesis
 relative to the best (0 is the best).
 
+The recipe's steps (design model-library K11): :func:`stimulus`, :func:`hypotheses` (one
+:class:`~sonore_infer.recipes.steps.Hypothesis` per start), :func:`fit` and :func:`compare`.
 ``tools/relative_pitch/one_tone.py`` is its command line.
 """
 
 from __future__ import annotations
 
 import math
+import re
 import sys
 import time
 from collections.abc import Callable, Sequence
@@ -63,7 +66,8 @@ from sonore_infer.priors import ABSENT_OFFSET_DB, F0_TRAJECTORY
 from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import hypotheses as names_of
 from sonore_infer.recipes.readout import log_posterior, signed, table
-from sonore_infer.scene import Scene, SceneTiming, evaluate
+from sonore_infer.recipes.steps import Hypothesis
+from sonore_infer.scene import Scene, SceneResult, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
 
 TOTAL = sh.DURATION + 2 * sh.PADDING
@@ -125,7 +129,7 @@ def whistle_start(whistle: Any, f: float, level: float) -> dict:
     )
 
 
-def hypotheses(
+def tone_hypotheses(
     step: int,
     components_per_octave: int,
     lowest: float,
@@ -177,6 +181,100 @@ def hypotheses(
     return out
 
 
+Condition = dict[str, Any]
+
+
+def per_octave(condition: Condition) -> int:
+    """Components per octave: 4 with ``minor_third`` in the condition, else 1."""
+    return 4 if condition.get("minor_third") else 1
+
+
+def stimulus(condition: Condition) -> torch.Tensor:
+    """The waveform of one condition: Shepard tone ``step`` (1 to 10), octave-spaced or, with
+    ``minor_third``, minor-third-spaced components."""
+    sound = sh.single_tone(condition["step"], components_per_octave=per_octave(condition))
+    return torch.tensor(sound.data[:, 0], dtype=DTYPE)
+
+
+def hypotheses(condition: Condition, model: Model | None = None) -> list[Hypothesis]:
+    """Every hypothesis fitted to one condition, with the sources of ``model`` (default: the
+    default model). A condition may set ``lowest`` and ``highest`` [Hz] (the readings tried;
+    ``lowest`` defaults to the model's frequency floor), ``whistle_floor`` [dB], ``mixed`` and
+    ``chord`` (see above). A hypothesis with two starts (sparse spectra) becomes two, named
+    ``label [start k]``; :func:`compare` adds their evidence back together."""
+    model = model if model is not None else Model.default()
+    floor = model.harmonic.frequency_floor_hz
+    out = []
+    for label, scene, starts in tone_hypotheses(
+        condition["step"],
+        per_octave(condition),
+        condition.get("lowest", floor or PRIOR_LOW_HZ),
+        condition.get("highest", 1300.0),
+        condition.get("whistle_floor", 30.0),
+        model,
+        condition.get("mixed", False),
+        condition.get("chord", False),
+    ):
+        for index, start in enumerate(starts):
+            name = f"{label} [start {index + 1}]" if len(starts) > 1 else label
+            out.append(Hypothesis(name, scene, [start]))
+    return out
+
+
+def fit(
+    hypothesis: Hypothesis,
+    observed: torch.Tensor,
+    model: Model,
+    inference: Inference,
+    seed: int,
+    report: Callable[[str], None] | None = None,
+) -> SceneResult:
+    """One hypothesis fitted to ``observed`` (``model.observation()`` of the stimulus) from its
+    start, with ``inference``'s budget, the random numbers seeded by ``seed``."""
+    cochleagram: Any = model.observation()
+    result: SceneResult = evaluate(
+        hypothesis.scene,
+        hypothesis.starts,
+        observed,
+        cochleagram,
+        steps=inference.steps,
+        tolerance=inference.tolerance,
+        n_samples=inference.samples,
+        generator=torch.Generator().manual_seed(seed),
+        variational_steps=inference.variational_steps,
+        report=report,
+        sigma=model.likelihood_sd(cochleagram),
+    )
+    return result
+
+
+def label_of(name: str) -> str:
+    """The hypothesis a fit belongs to: its name without `` [start k]``."""
+    return re.sub(r" \[start \d+\]$", "", name)
+
+
+def posteriors(results: dict[str, SceneResult], estimate: str | None = None) -> dict[str, float]:
+    """The log posterior of each hypothesis: its fits' evidence by ``estimate`` (laplace,
+    importance, elbo or variational; default variational where it was run, else Laplace) plus
+    the structure prior, summed over starts (log-sum-exp)."""
+    groups: dict[str, list[float]] = {}
+    for name, result in results.items():
+        chosen = estimate or ("variational" if result.variational else "laplace")
+        groups.setdefault(label_of(name), []).append(getattr(result, f"log_posterior_{chosen}"))
+    return {label: torch.logsumexp(torch.tensor(v, dtype=DTYPE), 0).item() for label, v in groups.items()}
+
+
+def compare(results: dict[str, SceneResult], estimate: str = "variational") -> dict[str, float]:
+    """The log posterior odds of each harmonic (or chord) hypothesis over the best whistle
+    hypothesis; positive favors that reading over separate whistles."""
+    found = posteriors(results, estimate)
+    whistles = [value for label, value in found.items() if label.startswith("whistles")]
+    if not whistles:
+        return {}
+    best = max(whistles)
+    return {label: value - best for label, value in found.items() if not label.startswith("whistles")}
+
+
 def status(prefix: str) -> Callable[[str], None]:
     return lambda message: print(f"status: {prefix}: {message}", file=sys.stderr, flush=True)
 
@@ -209,7 +307,7 @@ def run(
     floor = model.harmonic.frequency_floor_hz
     every: dict[int, dict[str, Any]] = {}
     results: dict[str, Any]
-    per_octave = 4 if minor_third else 1
+    components = 4 if minor_third else 1
     lowest = lowest if lowest is not None else (floor or PRIOR_LOW_HZ)
     cochleagram: Any = model.observation()
     emit(
@@ -225,13 +323,11 @@ def run(
         "  elbo  vi_importance  vi_ess  seconds"
     )
     for step in steps_of_circle:
-        sound = sh.single_tone(step, components_per_octave=per_octave)
-        observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=DTYPE))
-        posteriors: dict[str, float] = {}
+        observed = cochleagram(stimulus({"step": step, "minor_third": minor_third}))
         every[step] = results = {}
-        for label, scene, starts in hypotheses(
+        for label, scene, starts in tone_hypotheses(
             step,
-            per_octave,
+            components,
             lowest,
             highest,
             whistle_floor,
@@ -246,25 +342,19 @@ def run(
                 continue
             if start_index and len(starts) > 1:
                 starts = [starts[start_index - 1]]
-            per_start: list[float] = []
             for index, start in enumerate(starts):
                 begin = time.perf_counter()
-                result = evaluate(
-                    scene,
-                    [start],
+                name = f"{label} [start {index + 1}]" if len(starts) > 1 else label
+                result = fit(
+                    Hypothesis(name, scene, [start]),
                     observed,
-                    cochleagram,
-                    steps=inference.steps,
-                    tolerance=inference.tolerance,
-                    n_samples=inference.samples,
-                    generator=torch.Generator().manual_seed(seed),
-                    variational_steps=inference.variational_steps,
+                    model,
+                    inference,
+                    seed,
                     report=status(f"step {step} {label} start {index + 1}"),
-                    sigma=model.likelihood_sd(cochleagram),
                 )
                 e, v = result.evidence, result.variational
                 n_params = sum(value.numel() for value in start.values())
-                name = f"{label} [start {index + 1}]" if len(starts) > 1 else label
                 emit(
                     f"{step:4d}  {name:34s}  {n_params:5d}  {result.structure_log_prior:7.2f}"
                     f"  {e.log_joint_at_mode:9.1f}  {e.laplace:9.1f}"
@@ -273,11 +363,10 @@ def run(
                     flush=True,
                 )
                 results[name] = result
-                per_start.append(result.log_posterior_variational if v else result.log_posterior_laplace)
-            posteriors[label] = torch.logsumexp(torch.tensor(per_start, dtype=DTYPE), 0).item()
-        if posteriors:
-            best = max(posteriors.values())
-            text = ", ".join(f"{label} {value - best:.1f}" for label, value in posteriors.items())
+        found = posteriors(results)
+        if found:
+            best = max(found.values())
+            text = ", ".join(f"{label} {value - best:.1f}" for label, value in found.items())
             emit(f"step {step}: log posterior relative to the best: {text}", flush=True)
     return every
 
@@ -327,11 +416,11 @@ TEST = ReferenceTest(
 )
 
 
-def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
-    """Each tone's best harmonic reading and its log odds over the best whistle hypothesis, and
-    reference test 8."""
-    margins: dict[int, float] = {}
-    rows = []
+def by_tone(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> dict[int, tuple[str, str, float]]:
+    """For each tone run, from stored ``outputs`` (by job name): its best harmonic reading, its
+    best whistle hypothesis, and the log odds of the first over the second (variational
+    importance estimate plus structure prior; positive favors one harmonic source)."""
+    out: dict[int, tuple[str, str, float]] = {}
     for job in recipe.jobs():
         if job.name not in outputs:
             continue
@@ -342,8 +431,17 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         if not harmonic or not whistles:
             continue
         best = max(harmonic, key=lambda h: harmonic[h])
-        margins[step] = harmonic[best] - max(whistles.values())
-        rows.append([step, best, max(whistles, key=lambda h: whistles[h]), signed(margins[step])])
+        loud = max(whistles, key=lambda h: whistles[h])
+        out[step] = (best, loud, harmonic[best] - whistles[loud])
+    return out
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """Each tone's best harmonic reading and its log odds over the best whistle hypothesis, and
+    reference test 8."""
+    found = by_tone(recipe, outputs)
+    margins = {step: margin for step, (_, _, margin) in found.items()}
+    rows = [[step, best, loud, signed(margin)] for step, (best, loud, margin) in found.items()]
     text = table(["Tone", "Best harmonic reading", "Best whistles", "Harmonic over whistles"], rows)
     notes = (
         "Log odds of the best harmonic reading over the best whistle hypothesis (variational "

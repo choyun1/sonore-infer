@@ -8,6 +8,8 @@ A page's source is a script in percent format, ``notebooks/<page>.py``. Its cell
     # %% [slow]       code that takes minutes (a fit): not run when the page is built; the page
     #                 shows the code, unfolded, and the notebook runs it (CI runs it at the quick
     #                 budget, design K13)
+    # %% [manual]     as slow, but too slow for CI (tens of minutes): the notebook tags it
+    #                 skip-execution, so CI's nbmake skips it; run it by hand
     # %% [setup]      code for the notebook only (installing the package on Colab)
 
 From it this script writes ``results/<page>.md`` (the page the website and GitHub show), its
@@ -48,7 +50,7 @@ LINK = re.compile(r"(!?\[[^\]]*\]\()([^)\s]+)((?:\s+\"[^\"]*\")?\))")
 
 @dataclass
 class Cell:
-    kind: str  # markdown, code, slow or setup
+    kind: str  # markdown, code, slow, manual or setup
     source: str
 
 
@@ -177,6 +179,11 @@ def page_text(page: str, cells: list[Cell], assets: Path) -> str:
                     "*Not run when the page is built (it takes minutes): run it in the notebook.*"
                     "\n\n```python\n" + cell.source + "\n```"
                 )
+            elif cell.kind == "manual":
+                blocks.append(
+                    "*Not run when the page is built or by CI (it takes tens of minutes): run it in "
+                    "the notebook.*\n\n```python\n" + cell.source + "\n```"
+                )
             elif cell.kind == "code":
                 collector = Collector(page, number, assets)
                 run(cell.source, namespace, collector)
@@ -212,19 +219,22 @@ def notebook_text(page: str, cells: list[Cell]) -> str:
         f"([open in Colab]({COLAB}/{page}.ipynb)), built from `notebooks/{page}.py`. Run it from "
         "the top; cells that fit a model take a few minutes each."
     )
-    out = [("markdown", opening)]
+    out: list[tuple[str, str, dict]] = [("markdown", opening, {})]
     for cell in cells:
-        out.append(("markdown", links(cell.source)) if cell.kind == "markdown" else ("code", cell.source))
+        if cell.kind == "markdown":
+            out.append(("markdown", links(cell.source), {}))
+        else:
+            out.append(("code", cell.source, {"tags": ["skip-execution"]} if cell.kind == "manual" else {}))
     notebook = {
         "cells": [
             {
                 "cell_type": kind,
                 "id": f"cell-{index}",
-                "metadata": {},
+                "metadata": metadata,
                 "source": source.splitlines(keepends=True),
             }
             | ({"execution_count": None, "outputs": []} if kind == "code" else {})
-            for index, (kind, source) in enumerate(out)
+            for index, (kind, source, metadata) in enumerate(out)
         ],
         "metadata": {
             "colab": {"provenance": []},

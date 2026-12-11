@@ -64,3 +64,13 @@ def test_notebook_links_point_at_github(tmp_path: Path) -> None:
     kinds = [c["cell_type"] for c in notebook["cells"]]
     assert kinds == ["markdown", "markdown", "code", "code", "code"]
     assert all(c["outputs"] == [] for c in notebook["cells"] if c["cell_type"] == "code")
+
+
+def test_manual_cells_are_skipped_by_ci(tmp_path: Path) -> None:
+    path = tmp_path / "page.py"
+    path.write_text(SCRIPT + "\n# %% [manual]\nz = y * 10\n")
+    cells = pages.read_cells(path)
+    assert cells[-1].kind == "manual"
+    notebook = json.loads(pages.notebook_text("page", cells))
+    tagged = [c for c in notebook["cells"] if c["metadata"].get("tags") == ["skip-execution"]]
+    assert [c["source"] for c in tagged] == [["z = y * 10"]]

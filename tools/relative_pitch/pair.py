@@ -50,11 +50,11 @@ from sonore_infer.recipes import Inference
 from sonore_infer.recipes.shepard_pair import (  # noqa: F401  (re-exported for tools/samples)
     DTYPE,
     TIMING,
-    hypotheses,
     run,
     shift,
     status,
 )
+from sonore_infer.recipes.shepard_pair import pair_hypotheses as hypotheses  # noqa: F401
 from sonore_infer.scene import FREQUENCY_FLOOR_HZ
 from sonore_infer.stimuli import shepard as sh
 

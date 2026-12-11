@@ -61,5 +61,5 @@ def test_time_shift_set_names():
         for a_freq in (500.0, 2000.0)
         for semitones in (0, 12)
     ]
-    names = [aba.stimulus(condition)[0] for condition in conditions]
+    names = [aba.label(condition) for condition in conditions]
     assert names == ["500 Hz 0 st 80 ms", "500 Hz 12 st 80 ms", "2000 Hz 0 st 80 ms", "2000 Hz 12 st 80 ms"]

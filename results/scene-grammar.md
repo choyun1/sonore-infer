@@ -1,3 +1,5 @@
+<!-- Built by tools/pages.py from notebooks/scene-grammar.py: edit that file, then run `python tools/pages.py scene-grammar`. -->
+
 # Scene grammar: ABA streaming and search
 
 <!-- nav: ABA streaming and search -->
@@ -14,6 +16,13 @@ being told which hypotheses to compare. Each keeps its ID as a section, and
 its old page now points here. C02 is
 [reference test 2](README.md#reference-tests). C01 (inferred
 Gaussian-process settings) is on the [Two notes](two-notes.md#c01) page.
+
+Every table and figure that this page computes has the code that made it
+folded under it (**Code**), and the whole page is also a notebook,
+[notebooks/scene-grammar.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/scene-grammar.ipynb)
+([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/scene-grammar.ipynb)),
+to rerun or change. The tables of the October C02 run and of C03 are
+older runs written out by hand.
 
 ## In short
 
@@ -38,7 +47,8 @@ Gaussian-process settings) is on the [Two notes](two-notes.md#c01) page.
 ## C02. ABA sequences: one stream or two
 
 **Status:** map done (2026-10-14); seeds 0–4 for the two cells under 10
-done (2026-10-14). **Paper target:** Fig. 8D (right), App. C.10. **Code:**
+done (2026-10-14); rerun as the recipe C02 on the default model
+(2026-12-08 to 2026-12-09). **Paper target:** Fig. 8D (right), App. C.10. **Code:**
 `tools/grammar/compare_aba.py`, milestone (c) step 4. Design:
 [milestone (c)](../docs/design/milestone-c.md), decision C8.
 
@@ -51,7 +61,195 @@ frequency and as two isochronous streams when they are far apart and fast
 follow that pattern across the paper's 30 stimuli? This page is
 [reference test 2](README.md#reference-tests).
 
-### Setup
+<a id="the-recipe-run"></a>
+
+### The recipe run (2026-12-08 to 2026-12-09)
+
+The recipe `C02` (design model-library K1) runs the paper's 30 stimuli
+(described under [Setup](#setup) below: A at 1000 Hz, B 1 to 12 semitones
+higher, onset intervals of 67 to 150 ms, four ABA triplets in 3.1 s) with
+the same two hypotheses, one stream and two, on today's default model:
+each fit run to convergence (up to 15000 steps), 128 importance samples,
+2000 variational steps, seed 0. Today's default differs from the October
+run's model: the Gaussian processes' σ and ℓ are fixed, not inferred. The
+full run took about a day on Cho's PC (from main at commit adf7559); its
+30 outputs are in [`data/C02/full/`](data/C02/full/). The code below
+reads them back and redraws the table with the recipe's own analysis, the
+same code as `python -m sonore_infer analyze C02`.
+
+```text
+ABA streaming on the paper's grid, on the default model
+30 sounds x 1 seed = 30 jobs
+```
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+from IPython.display import Audio, Markdown, display
+
+from sonore_infer.model import Model
+from sonore_infer.recipes import aba as c02
+from sonore_infer.recipes import get
+from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
+
+recipe = get("C02")
+model = Model.default()
+ear = model.observation()
+print(recipe.title)
+print(f"{len(recipe.conditions)} sounds x {len(recipe.seeds)} seed = {len(recipe.jobs())} jobs")
+```
+
+</details>
+
+| Semitones | 67 ms | 83 ms | 100 ms | 117 ms | 134 ms | 150 ms |
+|---|---|---|---|---|---|---|
+| 1 | -17.3 | -21.1 | -18.9 | -18.3 | -19.8 | -18.5 |
+| 3 | +8.5 | +9.6 | +12.6 | +7.6 | +8.8 | +12.5 |
+| 6 | +90.3 | +94.5 | +97.4 | +92.0 | +92.4 | +97.6 |
+| 9 | +213.6 | +221.5 | +226.8 | +213.7 | +213.2 | +227.0 |
+| 12 | +377.8 | +382.3 | +385.5 | +378.1 | +374.1 | +386.4 |
+
+Log odds of two streams over one (variational importance estimate plus structure prior; positive favors two streams), mean over seeds.
+
+Reference test 2 (ABA streaming): PASS. Every scored cell has the right sign.
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+display(Markdown(markdown(stored(recipe))))
+```
+
+</details>
+
+As [reference test 2](README.md#reference-tests) this is a **pass**:
+one stream at 1 semitone (−17 to −21) and two from 6 semitones up (+90 and
+more), at every interval. 3 semitones, which the test does not score,
+prefers two streams by 8 to 13, as in October. Unlike October, the log
+odds change little across intervals at 6 to 12 semitones; they grow with
+the frequency separation.
+
+![C02: one point per stimulus, seed 0](plots/pages/scene-grammar/cell08-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+odds = c02.by_cell(recipe, stored_outputs(recipe))
+fig, ax = plt.subplots(figsize=(7, 3.5))
+for interval in sorted({i for _, i in odds}):
+    steps = sorted(st for st, i in odds if i == interval)
+    ax.plot(
+        steps, [np.mean(odds[(st, interval)]) for st in steps], marker="o", label=f"{1000 * interval:g} ms"
+    )
+ax.axhline(0, color="gray", linewidth=0.8)
+ax.set(
+    xlabel="B above A (semitones)",
+    ylabel="Log odds, two streams over one",
+    title="C02: one point per stimulus, seed 0",
+)
+ax.legend(title="Onset interval", fontsize=8)
+plt.tight_layout()
+```
+
+</details>
+
+### The stimuli, as the model's ear sees them
+
+1 and 6 semitones at 100 ms, as a listener hears them and as the model's
+ear sees them: a cochleagram, the level in dB in each of 64 frequency
+channels over time.
+
+1 st 100 ms:
+
+[cell10-1.flac (3.1 s)](sounds/pages/scene-grammar/cell10-1.flac)
+
+6 st 100 ms:
+
+[cell10-2.flac (3.1 s)](sounds/pages/scene-grammar/cell10-2.flac)
+
+![1 st 100 ms; 6 st 100 ms](plots/pages/scene-grammar/cell10-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+def show(observed, title, ax):
+    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    image = ax.imshow(
+        observed.numpy(),
+        origin="lower",
+        aspect="auto",
+        cmap="magma",
+        extent=(0, observed.shape[1] * ear.hop_dur, 0, observed.shape[0]),
+    )
+    ticks = range(0, len(ear.cfs), 12)
+    ax.set_yticks([t + 0.5 for t in ticks], [f"{float(ear.cfs[t]):.0f}" for t in ticks])
+    ax.set(title=title, xlabel="Time (s)", ylabel="Channel center (Hz)")
+    plt.colorbar(image, ax=ax, label="dB")
+
+
+near = {"stimulus": "paper", "semitones": 1.0, "interval": 0.1}
+far = {"stimulus": "paper", "semitones": 6.0, "interval": 0.1}
+fig, axes = plt.subplots(2, 1, figsize=(12, 6))
+for ax, condition in zip(axes, [near, far], strict=True):
+    waveform = c02.stimulus(condition)
+    show(ear(waveform), c02.label(condition), ax)
+    display(Markdown(f"{c02.label(condition)}:"), Audio(waveform.numpy(), rate=ear.fs))
+plt.tight_layout()
+```
+
+</details>
+
+### Fit one sound yourself
+
+The same four steps the command line runs: the stimulus, the two
+hypotheses (one whistle source with all 12 tones as its events; one with
+the 8 A tones and one with the 4 B tones), a fit of each, and the log odds
+of two streams over one. Here at the quick budget (100 fit steps, 32
+importance samples, 200 variational steps), several minutes, so the
+numbers are rougher than the full run's. Use `recipe.inference` instead
+of `budget` for the full budget (about an hour per hypothesis).
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+budget = recipe.quick().inference
+observed = ear(c02.stimulus(far))
+results = {}
+for hypothesis in c02.hypotheses(far, model):
+    print(f"fitting {hypothesis.name}: sources {[s.name for s in hypothesis.scene.sources]}")
+    results[hypothesis.name] = c02.fit(hypothesis, observed, model, budget, seed=0)
+c02.compare(results)
+```
+
+### Change the model and refit
+
+`changed` makes a variant of the model, and `differences` lists what
+changed with the row of methods.md's Options table that describes it.
+Here the Gaussian processes' σ and ℓ are inferred, as in the October run.
+Edit the cell to try another option, or another stimulus. At the quick
+budget it takes 10 to 20 minutes, so it is not run by CI.
+
+*Not run when the page is built or by CI (it takes tens of minutes): run it in the notebook.*
+
+```python
+variant = model.changed(sources={"infer_kernel": True})
+print(variant.differences())
+changed = {
+    h.name: c02.fit(h, variant.observation()(c02.stimulus(far)), variant, budget, seed=0)
+    for h in c02.hypotheses(far, variant)
+}
+{
+    "two, default": round(c02.compare(results)["two"], 1),
+    "two, kernel inferred": round(c02.compare(changed)["two"], 1),
+}
+```
+
+<a id="the-october-run"></a>
+
+### The October run (2026-10-14)
+
+#### Setup
 
 ![C02: the model, with its differences from the default marked](plots/models/C02.svg)
 
@@ -78,7 +276,7 @@ two-stream fits ran 300 steps, which is enough for them: on all 30 stimuli
 they gain 0.2 from 300 to 1000 steps (see "Fit steps" below). All runs on
 Cho's PC.
 
-### Results
+#### Results
 
 [Log odds](README.md#log-odds) of two streams over one, variational
 importance estimate (`data/C02/map.txt`; positive favors two streams):
@@ -100,7 +298,7 @@ stops at ±20: about −15 to −20 at 1 semitone, slightly negative (about −5
 at 3, slightly positive (about +5) at 6, and +10 to +20 or more at 9 and 12,
 with little change across intervals.
 
-### Seeds 0–4 on the two cells under 10
+#### Seeds 0–4 on the two cells under 10
 
 Two cells had margins under 10, so they were rerun with seeds 1 to 4
 (`data/C02/seeds/`), as the design asks (milestone-c.md §8). The seed
@@ -122,7 +320,7 @@ gives 6.0 and 5.4. Every seed prefers two streams, by 8 to 10.5, so the
 
 *Log odds of two streams over one, variational importance estimate, seed 0, from [`data/C02/`](data/C02/). Top: the map with its color scale stopping at ±20, as in the paper's Fig. 8D, for comparison by eye. Bottom: the same values on their full scale.*
 
-### What it says
+#### What it says
 
 - The sign follows the expected pattern at 1, 6, 9 and 12 semitones: one
   stream at 1 semitone, two from 6 up. At 3 semitones the model prefers two
@@ -142,7 +340,7 @@ gives 6.0 and 5.4. Every seed prefers two streams, by 8 to 10.5, so the
   not tested, because the listener data compared (Van Noorden, 1975, as
   shown in paper Fig. 8D) are a boundary, not graded judgments.
 
-### Fit steps
+#### Fit steps
 
 With 300 Adam steps, as milestones (a) and (b) used, the one-stream fit is
 far from its mode: at 6 semitones and 100 ms its log joint is −63313,
@@ -153,7 +351,7 @@ gives the same Laplace evidence as 15000 steps and variational evidence
 within 0.6, checked at 3 and 6 semitones, 100 ms
 (`data/C02/fit_steps_check/st*_one_*.txt`).
 
-### Reproduce
+#### Reproduce
 
 ```
 python tools/run_seeds.py --out aba_out --only aba --seeds 0          # both hypotheses, 300 steps
@@ -168,7 +366,7 @@ Cho's PC [measured]. `data/C02/cloud_1st/` holds four 1-semitone stimuli
 run in the cloud container at 300 steps: the same Laplace evidence as the
 PC, variational evidence within 5.
 
-### Open
+#### Open
 
 - The 3-semitone row prefers two streams, under all five seeds where it
   was closest; the paper's model and listeners lean to one.
