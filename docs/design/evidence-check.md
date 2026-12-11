@@ -159,6 +159,18 @@ PyMC would add a second framework for no gain in this check.
   at the other f0s, refitted with this hypothesis's harmonics), so that
   the chains do not all begin in the same region (see §"Foreseen
   problems", item 1);
+- **whitened Gaussian-process coordinates** (added 2026-12-11). Each
+  trajectory's 51 deviations have a Gaussian-process prior with a smooth
+  part (lengthscale 2.5 s for f0, 0.18 s for level), a constant offset
+  within the event, and independent jitter at each point (0.1 ERB, 0.5
+  dB) (`priors.TrajectoryPrior`). NUTS samples 51 independent standard
+  normals $\mathbf{z}$ instead, and the model computes the deviations as
+  $L\mathbf{z}$, with $L$ the prior's Cholesky factor (a
+  "non-centered" parameterization). The prior then has no correlations
+  for the sampler to follow. The change is of coordinates only: the
+  density gains the constant $\log|\det L|$, which is included, so the
+  evidence is unchanged (checked by the X7 test that compares Pyro's
+  density with `Scene.log_joint`);
 - a **dense mass matrix** adapted during warm-up (`full_mass=True`). The
   f0 and level trajectories are Gaussian processes whose values at
   neighboring times are strongly correlated; a diagonal mass matrix
