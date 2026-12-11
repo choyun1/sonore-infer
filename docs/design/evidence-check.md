@@ -2,7 +2,10 @@
 
 <!-- nav: MCMC check of the evidence; group: Model and testing -->
 
-Status: **proposed**, waiting for Cho's answers to X1 to X8. Written at
+Status: **accepted by Cho on 2026-12-11**: X1 to X8 as recommended,
+including the changes made that day (X4 now (B), scattered chain starts,
+whitened coordinates chosen by measurement, the threshold table in X6,
+the "Foreseen problems" section). Written at
 Cho's request (2026-12-11, project chat): explore NUTS (and PyMC) as a
 check on how we compute hypothesis odds today, not as a replacement.
 AI-assisted (Claude); code as of `75ef0b5`. Design only: no code changes
@@ -70,7 +73,7 @@ that I have not checked on our model.
 
 ## Decisions at a glance
 
-| Decision | Recommended | Main alternative |
+| Decision | Accepted (2026-12-11) | Main alternative |
 |---|---|---|
 | X1. What the result is used for | (A) A check only. Today's estimates stay the default; a disagreement is recorded, not acted on automatically | (B) Replace the evidence method if the check disagrees |
 | X2. Which sampler, in which library | (A) The No-U-Turn Sampler (NUTS) in Pyro, run on the existing `Scene.model()` | (B) NUTS in PyMC, through a custom PyTensor operation that calls our PyTorch code |
@@ -529,4 +532,6 @@ of 1 to 3 hours. On the PC's 6 cores, one chain per core, that is about
 
 ## Accepted
 
-Not yet.
+Cho accepted X1 to X8 as recommended on 2026-12-11 ("ok now i'm
+satisfied, accept all", project thread), after the changes listed under
+the status line. Next: X8 step 1, the code and the X7 tests.
