@@ -77,7 +77,7 @@ that I have not checked on our model.
 | X3. How to get hypothesis odds from MCMC | (C) Both: bridge sampling per hypothesis first, then a product-space (Carlin & Chib) sampler on one pair as a second, independent check | (A) Bridge sampling only; (B) product space only |
 | X4. Settings for the product-space sampler (changed 2026-12-11) | (B) Pseudo-priors fitted to each hypothesis's NUTS draws (the half not used by the bridge's proposal); working prior from the bridge estimates, corrected afterwards | (A) Laplace Gaussians as pseudo-priors, working prior from the variational estimate |
 | X5. Which stimuli | (A) B04's octave and just fifth at 0 ms asynchrony, one note against two notes | (B) Add the fifth's "note plus whistles" (542 parameters) |
-| X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs (X6) | (B) Judge after looking |
+| X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs, each number with its source (X6) | (B) Judge after looking |
 | X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test |
 | X8. Where it runs, where the code and the results go | (A) Code in `src/sonore_infer/mcmc.py` with a recipe for one job; runs on Cho's PC when it is free; results as experiment B05 on the two-notes page | (B) A tool script only |
 
@@ -344,41 +344,87 @@ correlogram term costs about 5.7 times as much per gradient.
 ## X6. When a run counts as converged, and what counts as agreement
 
 Written before any run, so that no criterion is chosen after seeing the
-numbers.
+numbers. Every number in this section is explained in the table at its
+end ("Where each number comes from"), with its source or the reasoning
+behind it.
+
+**Units.** Evidence and odds are compared on the natural-log scale. A
+difference of 1 **nat** between two log evidences (or two log odds) is a
+factor of $e \approx 2.72$ between the evidences (or odds) themselves; 3
+nats is a factor of about 20, 5 nats about 150. A log odds of 0 means the
+two hypotheses are equally probable.
+
+Read as a probability: with only two hypotheses, a log odds $L$ gives
+the second a posterior probability of $1/(1+e^{-L})$:
+
+| Log odds (nats) | 0 | 1 | 3 | 5 | 10 | 20 | 31 |
+|---|---|---|---|---|---|---|---|
+| Odds | 1 : 1 | 2.7 : 1 | 20 : 1 | 150 : 1 | 22 000 : 1 | 5 × 10⁸ : 1 | 3 × 10¹³ : 1 |
+| Probability of the favored hypothesis | 0.50 | 0.73 | 0.95 | 0.993 | 0.99995 | 1 − 2 × 10⁻⁹ | 1 − 3 × 10⁻¹⁴ |
+
+Kass & Raftery (1995, J. Am. Stat. Assoc. 90:773, §3.2) call a log
+Bayes factor of 1 to 3 nats "positive" evidence and 3 to 5 nats
+"strong". So an error of 3 nats in a log odds is large when the log
+odds is near 0 (it can move a probability from 0.5 to 0.95, which is
+where thresholds are decided), and negligible when the log odds is 20
+or more, as in this pilot (it moves a probability from 1 − 2 × 10⁻⁹ to
+1 − 10⁻⁷). The 27-nat difference between Laplace and the variational
+estimate at the octave is a factor of about 5 × 10¹¹.
 
 **Convergence of NUTS, per hypothesis** (Vehtari et al., 2021, Bayesian
 Analysis 16:667):
 
-- rank-normalized split $\hat R \le 1.01$ for every parameter ($\hat R$
-  compares the spread within each chain with the spread between chains;
-  near 1 means the four chains are drawing from the same distribution);
-- bulk effective sample size $\ge 400$ for every parameter;
-- no divergent transitions after warm-up (a divergence means the
-  simulated trajectory hit a region the step size cannot follow, and
-  the draws may miss part of the posterior).
+- rank-normalized split $\hat R \le 1.01$ for every parameter. $\hat R$
+  compares the spread of a parameter's draws within each chain with the
+  spread between chains; it is 1 when all chains are drawing from the
+  same distribution, and above 1 when they disagree;
+- bulk effective sample size $\ge 400$ for every parameter. Successive
+  NUTS draws are correlated; this ESS is the number of independent
+  draws they are worth for estimating the parameter's mean;
+- no divergent transitions after warm-up. A divergence means a simulated
+  trajectory reached a region where the step size is too large to
+  follow the density, and the draws may miss that region.
 
 If a hypothesis fails these, the run is repeated once with 4000 draws
-per chain. If it still fails, that is the result: the posterior is not
-one connected region NUTS can explore at this cost, which is itself
-evidence against any single-Gaussian estimate there. It is reported, and
-no evidence number is given for it.
+per chain. If it still fails, that is the result: NUTS could not explore
+that posterior at this cost, which is itself evidence against any
+single-Gaussian estimate there. It is reported, and no evidence number
+is given for it.
 
 **Precision of the bridge estimate**: standard error of $\log \hat Z_H$
-below 1 nat. **Precision of the product-space estimate**: standard error
-of the log odds below 2 nats, from batch means of the hypothesis
-indicator.
+at most 1 nat. **Precision of the product-space estimate**: standard
+error of the log odds at most 1.5 nats, from batch means of the
+hypothesis indicator (the sequence of which hypothesis the chain was in
+at each step, cut into blocks long enough to be nearly independent).
 
 **Agreement.** An existing estimate (Laplace, importance from Laplace,
 or variational) **agrees** with MCMC on a hypothesis if they differ by
-less than 3 nats, or by less than twice the combined standard error if
-that is larger. The variational estimate's standard error is taken as
-the SD over B04's ten seeds. 3 nats is a factor of 20 in the odds; it
-was chosen because no sign or threshold on the B04 page depends on a
-difference that small [measured: on the B04 page, the smallest
-absolute ten-seed mean log odds of two notes against one is 20.9 (octave,
-240 ms); the fifth's note-plus-whistles means go down to 6.1, but that
-hypothesis is not in the pilot]. For the log odds, the same rule is
-applied to the differences.
+at most 3 nats, or by at most twice their combined standard error if
+that is larger. Laplace has no standard error (it involves no random
+draws), so for Laplace the limit is 3 nats. For the variational
+estimate, the standard error is the SD of its log evidence over B04's
+ten seeds [measured from `results/data/B04/full/`: 0.4 and 2.1 nats for
+the octave's one-note and two-note hypotheses, 1.0 and 1.3 for the
+fifth's]. The same rule is applied to log odds, with the standard error
+of the log odds [measured the same way: SD 1.9 at the octave, 2.1 at the
+fifth].
+
+**Where each number comes from.**
+
+| Number | Value | Why this value |
+|---|---|---|
+| Chains, warm-up, kept draws | 4, 1000, 1000 | The defaults of Stan and of Vehtari et al. (2021). Four chains are the fewest for which $\hat R$ is a useful test |
+| Maximum tree depth | 8 (at most 255 gradients per draw) | A cap on cost: at 14 to 21 ms per gradient (X8), one draw costs at most about 5 s. Pyro's default is 10 (1023 gradients). How often a draw hits the cap is reported; frequent hits mean the posterior is hard to move through (foreseen problem 4) |
+| $\hat R$ | at most 1.01 | Vehtari et al. (2021), §4, who replace the older limit of 1.1 because 1.1 passed chains that had not mixed in their examples |
+| Bulk ESS | at least 400 | Vehtari et al. (2021): at least 100 per chain, so that $\hat R$ and the Monte Carlo error of the estimates are themselves reliable |
+| Divergences | 0 | Betancourt (2017, arXiv:1701.02434), §6: even a few divergences can mean a region of the posterior is not being sampled, so any number is treated as a failure, not a tolerance |
+| Draws on a repeat | 4000 per chain | Four times the draws halve the Monte Carlo error (it falls as one over the square root of the number of draws) |
+| Bridge standard error | at most 1 nat | So that the error of the check is smaller than the agreement limit: two hypotheses with 1 nat each give log odds with a standard error of about 1.4, and twice that (2.8) is still below 3 nats |
+| Product-space standard error | at most 1.5 nats | Twice 1.5 is 3, the agreement limit, so the product-space result alone cannot make a 3-nat disagreement look like agreement |
+| Agreement limit | 3 nats (a factor of 20) | Two reasons. Every log odds in the pilot has a size of 20 or more (octave about −31, fifth about +57 by the variational estimate; the smallest two-notes value on the whole B04 page is 20.9 at 240 ms), so a disagreement under 3 nats cannot change any verdict of the pilot. And 3 nats is about 1.5 times the seed-to-seed SD of the variational log odds (1.9 to 2.1), so a smaller limit would call ordinary seed noise a disagreement |
+| Visits before resetting the working prior | below 5% in one hypothesis | With the working prior set from the bridge estimates, the chain splits its visits 50:50 if those estimates are exact. 5:95 corresponds to a ratio of 19, about 3 nats: a bridge error as large as the agreement limit, which is worth a second run with the corrected working prior |
+| Scattered starts | Laplace covariance × 9 (three times its widths) | Starting points spread wider than the posterior, as Gelman & Rubin (1992, Statistical Science 7:457) recommend, so that chains approach the posterior from different sides. Three times is a judgment, not a measured value: wide enough to leave the Laplace Gaussian's region, not so wide that most starts are outside the prior's range |
+| PC run limit before asking Cho | one day | Practical: a longer run blocks the PC for other threads' reference tests |
 
 **What each outcome means for the project**, so that it is decided now:
 
