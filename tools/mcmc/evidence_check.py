@@ -1,0 +1,232 @@
+"""The MCMC check of the evidence on two-notes stimuli (design evidence-check X2-X8).
+
+One NUTS chain for one hypothesis of one stimulus, written to ``<out>/<stimulus>-<hypothesis>-
+<coordinates>-chain<n>.pt`` with its draws, the log density at each and the chain's statistics;
+progress goes to standard output::
+
+    python tools/mcmc/evidence_check.py chain --stimulus octave-0ms --hypothesis one@200 \\
+        --chain 0 --warmup 1000 --draws 1000 --out runs/B05
+
+``--whiten`` samples the Gaussian-process values in whitened coordinates (X2). Chain 0 starts at
+the posterior mode that B04's fit finds; other chains start at a draw from the Laplace Gaussian
+with three times its widths (X2), drawn with the chain's number as seed. The mode is fitted once
+and kept in ``<out>/<stimulus>-<hypothesis>-mode.pt`` for the other chains.
+
+``combine`` reads a hypothesis's chains and prints X6's convergence checks, the bridge estimate
+of the log evidence with its standard error, and the Laplace, importance and variational
+estimates of B04's stored full run (seed 0, and the variational spread over its ten seeds)::
+
+    python tools/mcmc/evidence_check.py combine --stimulus octave-0ms --hypothesis one@200 \\
+        --out runs/B05
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import statistics
+import sys
+import time
+from pathlib import Path
+
+import torch
+
+from sonore_infer import mcmc
+from sonore_infer.evidence import log_evidence
+from sonore_infer.model import Model
+from sonore_infer.provenance import record_run
+from sonore_infer.recipes import two_notes
+from sonore_infer.recipes.two_notes import B04
+from sonore_infer.scene import evaluate
+
+STIMULI = {
+    "octave-0ms": {"interval": "octave", "asynchrony": 0.0},
+    "just_fifth-0ms": {"interval": "just_fifth", "asynchrony": 0.0},
+}
+STORED = Path(__file__).resolve().parents[2] / "results" / "data" / "B04" / "full"
+
+
+def say(message: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {message}", flush=True)
+
+
+def setting(stimulus: str, hypothesis: str):
+    model = Model.default()
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
+    condition = STIMULI[stimulus]
+    observed = cochleagram(two_notes.stimulus_waveform(condition))
+    found = {name: (scene, starts) for name, scene, starts in two_notes.hypotheses(condition, model)}
+    if hypothesis not in found:
+        raise SystemExit(f"{stimulus} has no hypothesis {hypothesis!r}; it has {sorted(found)}")
+    scene, starts = found[hypothesis]
+    return model, cochleagram, sigma, observed, scene, starts
+
+
+def mode_of(out: Path, stimulus: str, hypothesis: str, scene, starts, observed, cochleagram, sigma) -> dict:
+    """The posterior mode as B04's full run finds it (its Adam settings), fitted once."""
+    path = out / f"{stimulus}-{hypothesis}-mode.pt"
+    if path.exists():
+        say(f"posterior mode read from {path}")
+        return torch.load(path)
+    inference = B04.inference
+    say(f"fitting the posterior mode (Adam, up to {inference.steps} steps, B04's settings)")
+    result = evaluate(
+        scene,
+        starts,
+        observed,
+        cochleagram,
+        steps=inference.steps,
+        n_samples=2,
+        tolerance=inference.tolerance,
+        sigma=sigma,
+        report=say,
+    )
+    mode = {k: v.detach() for k, v in result.fit.params.items()}
+    torch.save(mode, path)
+    say(f"log joint at the mode {result.fit.log_likelihood:.1f}; saved to {path}")
+    return mode
+
+
+def chain(args: argparse.Namespace) -> int:
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(1)
+    _, cochleagram, sigma, observed, scene, starts = setting(args.stimulus, args.hypothesis)
+    mode = mode_of(out, args.stimulus, args.hypothesis, scene, starts, observed, cochleagram, sigma)
+    coordinates = "white" if args.whiten else "plain"
+    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=mode, whiten=args.whiten)
+    start = target.to_vector(mode)
+    say(f"{target.dimension} coordinates; log density at the mode {float(target.log_density(start)):.1f}")
+    if args.chain > 0:
+        hessian = torch.autograd.functional.hessian(lambda x: -target.log_density(x), start)
+        eigenvalues, eigenvectors = torch.linalg.eigh(0.5 * (hessian + hessian.T))
+        widths = eigenvalues.abs().clamp_min(1e-6).rsqrt()
+        g = torch.Generator().manual_seed(args.chain)
+        start = start + eigenvectors @ (3 * widths * torch.randn(len(widths), generator=g, dtype=start.dtype))
+        say(f"scattered start (Laplace x 3 widths); log density there {float(target.log_density(start)):.1f}")
+    result = mcmc.nuts_chain(
+        target,
+        start,
+        warmup=args.warmup,
+        draws=args.draws,
+        max_tree_depth=args.max_tree_depth,
+        seed=args.chain,
+        report=say,
+    )
+    path = out / f"{args.stimulus}-{args.hypothesis}-{coordinates}-chain{args.chain}.pt"
+    gradients = result.gradients
+    summary = {
+        "stimulus": args.stimulus,
+        "hypothesis": args.hypothesis,
+        "coordinates": coordinates,
+        "chain": args.chain,
+        "dimension": target.dimension,
+        "warmup": args.warmup,
+        "draws": args.draws,
+        "divergences": result.divergences,
+        "at_max_depth": result.at_max_depth,
+        "mean_gradients_per_draw": sum(gradients) / len(gradients),
+        "step_size": result.step_size,
+        "warmup_seconds": result.warmup_seconds,
+        "seconds": result.seconds,
+        "mean_log_density": float(result.log_density.mean()),
+    }
+    torch.save({"summary": summary, "draws": result.draws, "log_density": result.log_density}, path)
+    say("chain done: " + json.dumps(summary))
+    say(f"saved to {path}")
+    return 0
+
+
+def stored(stimulus: str, hypothesis: str) -> dict:
+    """B04's full-run estimates for this hypothesis: seed 0's, and the variational estimate over
+    every seed."""
+    found: dict = {"vi_by_seed": []}
+    for seed in range(10):
+        path = STORED / f"{stimulus}-seed{seed}.txt"
+        if not path.exists():
+            continue
+        for line in path.read_text().splitlines():
+            if line.startswith("# values: "):
+                values = json.loads(line[len("# values: ") :])
+                if seed == 0:
+                    for key in ("laplace", "importance", "vi_importance", "elbo", "structure"):
+                        found[key] = values[f"{hypothesis}.{key}"]
+                found["vi_by_seed"].append(values[f"{hypothesis}.vi_importance"])
+    return found
+
+
+def combine(args: argparse.Namespace) -> int:
+    out = Path(args.out)
+    coordinates = "white" if args.whiten else "plain"
+    paths = sorted(out.glob(f"{args.stimulus}-{args.hypothesis}-{coordinates}-chain*.pt"))
+    if not paths:
+        raise SystemExit(f"no chains in {out} for {args.stimulus} {args.hypothesis} ({coordinates})")
+    loaded = [torch.load(p) for p in paths]
+    chains = [
+        mcmc.Chain(
+            d["draws"],
+            d["log_density"],
+            d["summary"]["divergences"],
+            [],
+            d["summary"]["at_max_depth"],
+            0,
+            0,
+            0,
+        )
+        for d in loaded
+    ]
+    for d in loaded:
+        say(f"chain {d['summary']['chain']}: " + json.dumps(d["summary"]))
+    check = mcmc.convergence(chains)
+    say(
+        f"X6 convergence: max R-hat {check.r_hat:.4f} (limit 1.01), min bulk ESS {check.bulk_ess:.0f} "
+        f"(limit 400), divergences {check.divergences} (limit 0): {'PASS' if check.passed else 'FAIL'}"
+    )
+    _, cochleagram, sigma, observed, scene, _ = setting(args.stimulus, args.hypothesis)
+    mode = torch.load(out / f"{args.stimulus}-{args.hypothesis}-mode.pt")
+    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=mode, whiten=args.whiten)
+    bridge = mcmc.bridge_evidence(target, chains, generator=torch.Generator().manual_seed(0))
+    say(
+        f"bridge log evidence {bridge.log_evidence:.2f} +- {bridge.standard_error:.2f} "
+        f"({bridge.n_posterior} posterior draws, effective {bridge.effective_posterior:.0f}; "
+        f"{bridge.n_proposal} proposal draws, {bridge.failed_proposals} failed; "
+        f"{bridge.iterations} iterations)"
+    )
+    # the same Laplace estimate in these coordinates, at the mode, as a check of the comparison
+    laplace_here = log_evidence(lambda p: target.log_density(p["x"]), {"x": target.to_vector(mode)}).laplace
+    b04 = stored(args.stimulus, args.hypothesis)
+    spread = statistics.stdev(b04["vi_by_seed"]) if len(b04["vi_by_seed"]) > 1 else math.nan
+    say(
+        f"B04 seed 0: Laplace {b04.get('laplace', math.nan):.2f}, "
+        f"importance {b04.get('importance', math.nan):.2f}, "
+        f"variational {b04.get('vi_importance', math.nan):.2f} (SD over {len(b04['vi_by_seed'])} seeds "
+        f"{spread:.2f}); Laplace recomputed in these coordinates {laplace_here:.2f}"
+    )
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("chain", "combine"):
+        command = commands.add_parser(name)
+        command.add_argument("--stimulus", choices=sorted(STIMULI), required=True)
+        command.add_argument("--hypothesis", required=True, help="e.g. one@200, two")
+        command.add_argument("--out", required=True)
+        command.add_argument("--whiten", action="store_true")
+    run = commands.choices["chain"]
+    run.add_argument("--chain", type=int, default=0)
+    run.add_argument("--warmup", type=int, default=1000)
+    run.add_argument("--draws", type=int, default=1000)
+    run.add_argument("--max-tree-depth", type=int, default=8)
+    args = parser.parse_args()
+    record_run()
+    return chain(args) if args.command == "chain" else combine(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
