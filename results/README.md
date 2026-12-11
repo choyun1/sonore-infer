@@ -261,7 +261,7 @@ as recipes keep model-testing.md's reading of the older result, marked
 | 3 | Buildup of streaming ([O01](online.md#o01)) | Log odds rise over the first seconds at 4 and 8 semitones | Pass (older run) |
 | 4 | Reset after silence ([O03](online.md#o03)) | After 1 s of silence, the log odds start again from where a fresh sequence starts | **Miss** for the model; pass only with E12's reset rule, an option (older run) |
 | 5 | ABA at 0 semitones stays one stream (no page yet) | Log odds negative after 60 triplets (about 19 s) | **Projected miss** (an estimate from the timing prior alone; not yet run) |
-| 6 | Shepard pairs ([P12](shepard-pairs.md#p12)) | P(up) at 5 steps within 0.1 of Group I's 0.53, and at most half of the 90 pairs at exactly 0 or 1 | **Miss** (0.40–0.43, most pairs 0 or 1) (older run) |
+| 6 | Shepard pairs ([P12](shepard-pairs.md#p12)) | P(up) at 5 steps within 0.1 of Group I's 0.53, and at most half of the 90 pairs at exactly 0 or 1 | **Miss** (2026-12-11: P(up) at 5 steps 0.40; 62 of 90 pairs at 0 or 1; [analysis](data/P12/full/analysis.md)) |
 | 7 | Two notes ([B04](two-notes.md#b04)) | Two notes for the fifth and tritones starting together, one for the octave | Pass (2026-12-09, all 10 seeds; a sanity check: no graded listener data; [analysis](data/B04/full/analysis.md)) |
 | 8 | One Shepard tone ([P01](shepard-one-tone.md#p01)) | One harmonic source preferred over separate whistles | **Miss** (2026-12-08: whistles win at 2 of 10 tones, 6 and 7; [analysis](data/P01/full/analysis.md)) |
 | 9 | Starlings' time-shift task ([N03](starlings.md#n03)) | 6-semitone threshold within 2x of the birds' 14 ms | **Miss** (46 ms) (older run) |
