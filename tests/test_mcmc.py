@@ -157,7 +157,7 @@ def test_scene_target_density_is_the_log_joint_plus_jacobians(whiten):
     observed = cochleagram(two_notes.stimulus_waveform(condition))
     name, scene, starts = next(h for h in two_notes.hypotheses(condition, model) if h[0] == "one@400")
     params = starts[0]
-    target = mcmc.scene_target(scene, observed, cochleagram, sigma, whiten=whiten)
+    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=params, whiten=whiten)
     vector = target.to_vector(params)
     back = target.to_params(vector)
     for key, value in params.items():

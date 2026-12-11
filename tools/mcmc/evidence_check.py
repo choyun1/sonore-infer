@@ -96,7 +96,7 @@ def chain(args: argparse.Namespace) -> int:
     _, cochleagram, sigma, observed, scene, starts = setting(args.stimulus, args.hypothesis)
     mode = mode_of(out, args.stimulus, args.hypothesis, scene, starts, observed, cochleagram, sigma)
     coordinates = "white" if args.whiten else "plain"
-    target = mcmc.scene_target(scene, observed, cochleagram, sigma, whiten=args.whiten)
+    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=mode, whiten=args.whiten)
     start = target.to_vector(mode)
     say(f"{target.dimension} coordinates; log density at the mode {float(target.log_density(start)):.1f}")
     if args.chain > 0:
@@ -185,7 +185,8 @@ def combine(args: argparse.Namespace) -> int:
         f"(limit 400), divergences {check.divergences} (limit 0): {'PASS' if check.passed else 'FAIL'}"
     )
     _, cochleagram, sigma, observed, scene, _ = setting(args.stimulus, args.hypothesis)
-    target = mcmc.scene_target(scene, observed, cochleagram, sigma, whiten=args.whiten)
+    mode = torch.load(out / f"{args.stimulus}-{args.hypothesis}-mode.pt")
+    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=mode, whiten=args.whiten)
     bridge = mcmc.bridge_evidence(target, chains, generator=torch.Generator().manual_seed(0))
     say(
         f"bridge log evidence {bridge.log_evidence:.2f} +- {bridge.standard_error:.2f} "
@@ -194,7 +195,6 @@ def combine(args: argparse.Namespace) -> int:
         f"{bridge.iterations} iterations)"
     )
     # the same Laplace estimate in these coordinates, at the mode, as a check of the comparison
-    mode = torch.load(out / f"{args.stimulus}-{args.hypothesis}-mode.pt")
     laplace_here = log_evidence(lambda p: target.log_density(p["x"]), {"x": target.to_vector(mode)}).laplace
     b04 = stored(args.stimulus, args.hypothesis)
     spread = statistics.stdev(b04["vi_by_seed"]) if len(b04["vi_by_seed"]) > 1 else math.nan

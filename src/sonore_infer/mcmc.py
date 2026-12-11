@@ -72,6 +72,7 @@ def scene_target(
     cochleagram: Cochleagram,
     sigma: float | torch.Tensor = 10.0,
     *,
+    at: Params,
     whiten: bool = False,
 ) -> Target:
     """The :class:`Target` of ``scene``'s posterior given ``observed``.
@@ -79,10 +80,14 @@ def scene_target(
     Built from :meth:`Scene.model` with Pyro's own transforms to unconstrained coordinates
     (bounded uniform priors through a scaled logistic), whose log Jacobians Pyro adds. With
     ``whiten``, the Gaussian-process deviations and spectra are sampled as standard normals
-    (X2). ``to_vector`` and ``to_params`` convert between the scene's parameters (as
+    (X2). Pyro's set-up pass evaluates the model at ``at`` (the scene's parameters, such as the
+    fit's start or mode) rather than at a draw from the prior, which can fail (a prior draw of
+    a very low f0 makes the spectrum's covariance singular). ``to_vector`` and ``to_params``
+    convert between the scene's parameters (as
     :meth:`Scene.log_joint` takes them) and the coordinates.
     """
     import pyro
+    from pyro.infer.autoguide.initialization import init_to_value
     from pyro.infer.mcmc.util import initialize_model
 
     sigma_value = sigma
@@ -92,7 +97,9 @@ def scene_target(
 
     pyro.clear_param_store()
     with pyro.validation_enabled(False):
-        init, potential_fn, transforms, trace = initialize_model(model, init_strategy=_init_to_median_safe)
+        init, potential_fn, transforms, _ = initialize_model(
+            model, max_plate_nesting=0, init_strategy=init_to_value(values=_sites(scene, at, whiten))
+        )
     names = sorted(init)
     shapes = [init[name].shape for name in names]
     sizes = [init[name].numel() for name in names]
@@ -113,13 +120,6 @@ def scene_target(
         return _from_sites(scene, constrained, whiten)
 
     return Target(safe(log_density), sum(sizes), to_vector, to_params)
-
-
-def _init_to_median_safe(site: dict) -> torch.Tensor:
-    """A starting value for Pyro's set-up pass; it is never used as a chain's start."""
-    from pyro.infer.autoguide.initialization import init_to_median
-
-    return init_to_median(site, num_samples=3)
 
 
 def _walk(scene: object, values: Params, whiten: bool, forward: bool) -> Params:
