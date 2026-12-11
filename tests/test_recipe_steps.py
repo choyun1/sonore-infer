@@ -1,12 +1,13 @@
-"""The four steps a scene recipe gives (design model-library K11), checked on B04."""
+"""The four steps a scene recipe gives (design model-library K11), checked on B04 and A08."""
 
 from types import SimpleNamespace
 
 import pytest
 
 from sonore_infer.model import Model
+from sonore_infer.recipes import mistuned_harmonic as a08
 from sonore_infer.recipes import two_notes as b04
-from sonore_infer.recipes.outputs import markdown, stored
+from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
 from sonore_infer.recipes.steps import Hypothesis, log_odds
 
 
@@ -48,3 +49,20 @@ def test_stored_full_run_reads_back():
     analysis = stored(b04.B04)
     assert analysis.verdicts and analysis.verdicts[0].passed is True
     assert "Reference test 7" in markdown(analysis)
+
+
+def test_a08_gives_the_four_steps():
+    condition = {"f0": 200.0, "harmonic": 3, "percent": 10.0}
+    assert a08.stimulus(condition).ndim == 1
+    one, two = a08.hypotheses(condition, Model.default())
+    assert (one.name, two.name) == ("one", "two")
+    assert len(one.starts) == 1 and len(two.starts) == 2
+    assert [s.name for s in two.scene.sources] == ["h0", "w0"]
+    sparse = a08.hypotheses(condition, Model.default().changed(harmonic={"sparse_spectrum": True}))
+    assert len(sparse[0].starts) == 2  # with the mistuned harmonic dropped too
+
+
+def test_a08_stored_full_run_is_a_miss():
+    analysis = stored(a08.A08)
+    assert analysis.verdicts[0].passed is False
+    assert set(a08.by_condition(a08.A08, stored_outputs(a08.A08))) == set(a08.LISTENERS)

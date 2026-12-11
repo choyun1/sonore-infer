@@ -45,9 +45,14 @@ def fit(
     inference: Inference,
     seed: int,
     report: Callable[[str], None] | None = None,
+    generator: torch.Generator | None = None,
+    sigma: float | torch.Tensor | None = None,
 ) -> SceneResult:
     """Fit ``hypothesis`` to the ``observed`` representation (``model.observation()`` of the
-    stimulus) with ``inference``'s budget, the random numbers seeded by ``seed``.
+    stimulus) with ``inference``'s budget, the random numbers seeded by ``seed``, or drawn from
+    ``generator`` when one is given (a recipe that fits several hypotheses from one generator,
+    as A08 does, passes it). ``sigma`` overrides the model's likelihood SD (the correlogram
+    term's SD depends on the observation; see :meth:`~sonore_infer.model.Model.likelihood_sd`).
 
     The best mode of the starts is kept, and its evidence estimated (Laplace, importance
     sampling and, with ``inference.variational_steps``, variational). With the model's sparse
@@ -66,10 +71,10 @@ def fit(
         cochleagram,
         steps=inference.steps,
         n_samples=inference.samples,
-        generator=torch.Generator().manual_seed(seed),
+        generator=generator if generator is not None else torch.Generator().manual_seed(seed),
         variational_steps=inference.variational_steps,
         tolerance=inference.tolerance,
-        sigma=model.likelihood_sd(cochleagram),
+        sigma=sigma if sigma is not None else model.likelihood_sd(cochleagram),
         report=report,
     )
     return result

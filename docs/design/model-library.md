@@ -1068,3 +1068,11 @@ and sounds, and holds the fit and changed-model cells. The older sections
 (B01 to B03, C01, the October B04 run) keep their hand-written tables,
 since their runs predate the recipes. The other eight pages follow after
 Cho has seen the sample.
+
+**Rollout.** Cho merged the sample (PR #170) on 2026-12-11 and asked for
+the rest. One pull request per page holding a reference test, each with
+its recipe split into the four steps (K11): the mistuned harmonic page
+(A08) first, then ABA (C02), the two Shepard pages (P01, P12), online
+(O01, O03) and starlings (N03). In A08's split, `run` still fits both
+hypotheses from one random-number generator, so its outputs are
+unchanged (`verify A08 --quick`: identical).

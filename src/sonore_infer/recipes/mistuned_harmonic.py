@@ -14,6 +14,13 @@ on its own (:mod:`sonore_infer.modes`). With a correlogram term (design timing-l
 and T5), each start is first fitted on the cochleagram alone and the fit with both terms
 continues from there (T7); ``two_source_start="direct"`` skips that for the
 harmonic-plus-whistle starts.
+
+The recipe's steps (design model-library K11, :mod:`sonore_infer.recipes.steps`):
+:func:`stimulus`, :func:`hypotheses`, :func:`fit` and :func:`compare`, which :func:`run`
+composes. :func:`run` fits both hypotheses from one random-number generator, one after the
+other, as it always has; a notebook can pass one ``generator`` to :func:`fit` to do the same.
+With both a correlogram term and sparse spectra, the warm start now comes before each start
+gets its sparse twin (it came after); no recorded run used that combination.
 """
 
 from __future__ import annotations
@@ -30,7 +37,7 @@ from sonore_infer.correlogram import WithCorrelogram
 from sonore_infer.erb import erb_to_freq
 from sonore_infer.fit import fit as fit_params
 from sonore_infer.model import Model
-from sonore_infer.modes import evaluate_modes, mode_lines, with_sparse_starts
+from sonore_infer.modes import mode_lines
 from sonore_infer.recipes import (
     Analysis,
     Inference,
@@ -41,11 +48,74 @@ from sonore_infer.recipes import (
     source_options,
 )
 from sonore_infer.recipes.readout import log_posterior, mean, signed, spearman, table
-from sonore_infer.scene import Scene, SceneTiming, evaluate
+from sonore_infer.recipes.steps import Hypothesis, log_odds
+from sonore_infer.recipes.steps import fit as fit_hypothesis
+from sonore_infer.scene import Scene, SceneResult, SceneTiming
 from sonore_infer.stimuli import mistuned_harmonic as mh
 from sonore_infer.thresholds import probability_from_log_odds, threshold
 
 TIMING = SceneTiming(fs=mh.FS, total_duration=mh.DURATION + 2 * mh.PADDING, ramp=mh.RAMP)
+DTYPE = torch.float64
+Condition = dict[str, Any]  # {"f0": Hz, "harmonic": number, "percent": mistuning, % of f0}
+
+
+def stimulus(condition: Condition) -> torch.Tensor:
+    """The waveform of one condition: a harmonic complex at ``f0`` with harmonic ``harmonic``
+    mistuned by ``percent`` of ``f0``."""
+    sound = mh.mistuned_harmonic_stimulus(condition["f0"], condition["harmonic"], condition["percent"])
+    return torch.tensor(sound.data[:, 0], dtype=DTYPE)
+
+
+def hypotheses(condition: Condition, model: Model | None = None) -> list[Hypothesis]:
+    """The two hypotheses compared on one condition, with the sources of ``model`` (default:
+    the default model): ``one``, one harmonic source started at the stimulus; ``two``, the
+    harmonic source plus a whistle at the mistuned frequency, from two starts (the mistuned
+    harmonic 30 dB down with the whistle at 60 dB, and 6 dB down with the whistle at 50 dB).
+    With sparse spectra, ``one`` also starts with the mistuned harmonic 30 dB down."""
+    model = model or Model.default()
+    f0, number, percent = condition["f0"], condition["harmonic"], condition["percent"]
+    harmonic = model.harmonic_source("h0", len(mh.harmonic_numbers(f0)))
+    whistle = model.whistle_source("w0")
+    one = Scene((harmonic,), TIMING)
+    two = Scene((harmonic, whistle), TIMING)
+    timing: dict[str, Any] = dict(onset=mh.PADDING, duration=mh.DURATION, dtype=DTYPE)
+    base = harmonic.initial(TIMING, f0=f0, level_db=mh.COMPONENT_LEVEL_DB, **timing)
+    mistuned_freq = number * f0 + f0 * percent / 100
+    two_starts = []
+    for drop_db, whistle_db in [(30.0, 60.0), (6.0, 50.0)]:
+        spectrum = base["h0.spectrum_db"].clone()
+        spectrum[number - 1] -= drop_db
+        two_starts.append(
+            base
+            | {"h0.spectrum_db": spectrum}
+            | whistle.initial(TIMING, freq=mistuned_freq, level_db=whistle_db, **timing)
+        )
+    one_starts = [base]
+    if model.harmonic.sparse_spectrum:
+        dropped = base["h0.spectrum_db"].clone()
+        dropped[number - 1] -= 30.0
+        one_starts = [base, base | {"h0.spectrum_db": dropped}]
+    return [Hypothesis("one", one, one_starts), Hypothesis("two", two, two_starts)]
+
+
+def fit(
+    hypothesis: Hypothesis,
+    observed: torch.Tensor,
+    model: Model,
+    inference: Inference,
+    seed: int,
+    report: Callable[[str], None] | None = None,
+    generator: torch.Generator | None = None,
+    sigma: float | torch.Tensor | None = None,
+) -> SceneResult:
+    """One hypothesis fitted to ``observed`` (see :func:`sonore_infer.recipes.steps.fit`)."""
+    return fit_hypothesis(hypothesis, observed, model, inference, seed, report, generator, sigma)
+
+
+def compare(results: dict[str, SceneResult], estimate: str = "variational") -> dict[str, float]:
+    """The log posterior odds of ``two`` (harmonic plus whistle) over ``one`` by ``estimate``
+    (laplace, importance, elbo or variational); positive favors two sources."""
+    return log_odds(results, lambda name: name == "one", estimate)
 
 
 def status(prefix: str) -> Callable[[str], None]:
@@ -105,6 +175,15 @@ def warm_start(
     ).params
 
 
+def warmed(hypothesis: Hypothesis, observed: Any, cochleagram: Any, settings: Any, label: str) -> Hypothesis:
+    """``hypothesis`` with each start replaced by its :func:`warm_start` on the cochleagram alone."""
+    starts = [
+        warm_start(hypothesis.scene, init, observed, cochleagram, settings, status(label))
+        for init in hypothesis.starts
+    ]
+    return hypothesis._replace(starts=starts)
+
+
 def run(
     f0: float,
     number: int,
@@ -125,15 +204,10 @@ def run(
         print(*values, file=stream, flush=True)
 
     results: dict[float, tuple[Any, Any]] = {}
-    dtype = torch.float64
     cochleagram = model.observation()
     timing_term = cochleagram.correlogram if isinstance(cochleagram, WithCorrelogram) else None
     level_cochleagram = cochleagram.cochleagram if isinstance(cochleagram, WithCorrelogram) else cochleagram
-    harmonic = model.harmonic_source("h0", len(mh.harmonic_numbers(f0)))
-    whistle = model.whistle_source("w0")
-    one = Scene((harmonic,), TIMING)
-    two = Scene((harmonic, whistle), TIMING)
-    timing: dict[str, Any] = dict(onset=mh.PADDING, duration=mh.DURATION, dtype=dtype)
+    one, two = (h.scene for h in hypotheses({"f0": f0, "harmonic": number, "percent": 0.0}, model))
     emit(
         f"f0 {f0:g} Hz, harmonic {number} mistuned; "
         f"{inference.steps} Adam steps"
@@ -174,83 +248,22 @@ def run(
     )
     for percent in percents:
         start = time.perf_counter()
-        sound = mh.mistuned_harmonic_stimulus(f0, number, percent)
-        waveform = torch.tensor(sound.data[:, 0], dtype=dtype)
+        condition = {"f0": f0, "harmonic": number, "percent": percent}
+        waveform = stimulus(condition)
         observed = cochleagram(waveform)
         sigma = model.likelihood_sd(cochleagram, observed, waveform.shape[-1])
-        base = harmonic.initial(TIMING, f0=f0, level_db=mh.COMPONENT_LEVEL_DB, **timing)
-        mistuned_freq = number * f0 + f0 * percent / 100
-        inits = []
-        for drop_db, whistle_db in [(30.0, 60.0), (6.0, 50.0)]:
-            spectrum = base["h0.spectrum_db"].clone()
-            spectrum[number - 1] -= drop_db
-            inits.append(
-                base
-                | {"h0.spectrum_db": spectrum}
-                | whistle.initial(TIMING, freq=mistuned_freq, level_db=whistle_db, **timing)
-            )
-        one_inits = [base]
-        if model.harmonic.sparse_spectrum:
-            dropped = base["h0.spectrum_db"].clone()
-            dropped[number - 1] -= 30.0
-            one_inits = with_sparse_starts(one, [base, base | {"h0.spectrum_db": dropped}])
-            inits = with_sparse_starts(two, inits)
-        fit: Callable[..., Any] = evaluate_modes if model.harmonic.sparse_spectrum else evaluate
+        h1, h2 = hypotheses(condition, model)
         if timing_term:
             level_observed = level_cochleagram(waveform)
-            one_inits = [
-                warm_start(
-                    one,
-                    init,
-                    level_observed,
-                    level_cochleagram,
-                    inference,
-                    status(f"{percent:g}%, one source"),
+            h1 = warmed(h1, level_observed, level_cochleagram, inference, f"{percent:g}%, one source")
+            if two_source_start != "direct":
+                h2 = warmed(
+                    h2, level_observed, level_cochleagram, inference, f"{percent:g}%, harmonic plus whistle"
                 )
-                for init in one_inits
-            ]
-            inits = (
-                inits
-                if two_source_start == "direct"
-                else [
-                    warm_start(
-                        two,
-                        init,
-                        level_observed,
-                        level_cochleagram,
-                        inference,
-                        status(f"{percent:g}%, harmonic plus whistle"),
-                    )
-                    for init in inits
-                ]
-            )
         generator = torch.Generator().manual_seed(seed)
-        r1 = fit(
-            one,
-            one_inits,
-            observed,
-            cochleagram,
-            steps=inference.steps,
-            n_samples=inference.samples,
-            generator=generator,
-            variational_steps=inference.variational_steps,
-            tolerance=inference.tolerance,
-            sigma=sigma,
-            report=status(f"{percent:g}%, one source"),
-        )
-        r2 = fit(
-            two,
-            inits,
-            observed,
-            cochleagram,
-            steps=inference.steps,
-            n_samples=inference.samples,
-            generator=generator,
-            variational_steps=inference.variational_steps,
-            tolerance=inference.tolerance,
-            sigma=sigma,
-            report=status(f"{percent:g}%, harmonic plus whistle"),
-        )
+        r1 = fit(h1, observed, model, inference, seed, status(f"{percent:g}%, one source"), generator, sigma)
+        report = status(f"{percent:g}%, harmonic plus whistle")
+        r2 = fit(h2, observed, model, inference, seed, report, generator, sigma)
         e1, e2 = r1.evidence, r2.evidence
         odds_laplace = r2.log_posterior_laplace - r1.log_posterior_laplace
         odds_is = r2.log_posterior_importance - r1.log_posterior_importance
@@ -332,15 +345,24 @@ TEST = ReferenceTest(
 )
 
 
-def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
-    """Mean log odds of two sources over one at each mistuning, each condition's threshold (Eqn 2),
-    and reference test 1."""
+def by_condition(
+    recipe: Recipe, outputs: dict[str, dict[str, float | int]]
+) -> dict[tuple[float, int], dict[float, list[float]]]:
+    """From stored job outputs, the log odds of two sources over one (variational importance
+    estimate plus structure prior), one entry per seed, by (f0, harmonic) and then percent."""
     odds: dict[tuple[float, int], dict[float, list[float]]] = {}
     for job in recipe.jobs():
         if job.name in outputs:
             c, v = job.condition, outputs[job.name]
             by_percent = odds.setdefault((c["f0"], c["harmonic"]), {})
             by_percent.setdefault(c["percent"], []).append(log_posterior(v, "two") - log_posterior(v, "one"))
+    return odds
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """Mean log odds of two sources over one at each mistuning, each condition's threshold (Eqn 2),
+    and reference test 1."""
+    odds = by_condition(recipe, outputs)
     percents = sorted({c["percent"] for c in recipe.conditions})
     conditions = sorted({(c["f0"], c["harmonic"]) for c in recipe.conditions})
     thresholds: dict[tuple[float, int], float] = {}
