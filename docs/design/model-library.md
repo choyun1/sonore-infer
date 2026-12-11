@@ -64,9 +64,9 @@ Intel MKL) that I have not checked on our code.
 | Decision | Recommendation |
 |---|---|
 | K10. A base model with parts swapped in, or one model with switches | **Accepted 2026-12-05: (A)**, one model with switches, gathered into one `Model` value (K2) and grouped by what they act on; methods.md rewritten, text only, as the base model first and then one section per option. (B), parts with interfaces, was recommended first and set aside for its cost to exploration |
-| K11. How a notebook user builds and runs a model | (A) The library itself, made composable: every recipe module gives the same four functions, `stimulus(condition)`, `hypotheses(condition, model)`, `fit(hypothesis, observed, model, inference, seed)` returning result objects, and `compare(results)` returning the log odds; the text a job writes becomes a separate formatter that the command line calls. No notebook-only module |
-| K12. What notebook code comes with each result | (A) One notebook per results page, `notebooks/<page>.ipynb`, with a paired plain-text copy (jupytext `py:percent`) so that changes show in diffs; it loads the stored full outputs and redraws the page's table, reruns one job at the quick budget, and has one marked cell where the model is changed and refitted |
-| K13. How the notebooks are kept working | (A) CI runs every notebook at the quick budget on each pull request (`pytest --nbmake`), with a time limit per notebook; outputs are stripped before commit, and each results page links its notebook (GitHub renders it, and an "Open in Colab" link runs it) |
+| K11. How a notebook user builds and runs a model | **Accepted 2026-12-11: (A)**, the library itself, made composable: every recipe module gives the same four functions, `stimulus(condition)`, `hypotheses(condition, model)`, `fit(hypothesis, observed, model, inference, seed)` returning result objects, and `compare(results)` returning the log odds; the text a job writes becomes a separate formatter that the command line calls. No notebook-only module |
+| K12. What notebook code comes with each result | **Accepted 2026-12-11: (A)**, one notebook per results page, `notebooks/<page>.ipynb`, with a paired plain-text copy (jupytext `py:percent`) so that changes show in diffs; it loads the stored full outputs and redraws the page's table, reruns one job at the quick budget, and has one marked cell where the model is changed and refitted |
+| K13. How the notebooks are kept working | **Accepted 2026-12-11: (A)**, CI runs every notebook at the quick budget on each pull request (`pytest --nbmake`), with a time limit per notebook; outputs are stripped before commit, and each results page links its notebook (GitHub renders it, and an "Open in Colab" link runs it) |
 | K1. What a recipe is in code | (A) A frozen dataclass in the package (`sonore_infer.recipes`), one per experiment ID, built from the library's parts, with every option written out by name |
 | K2. How the model is configured | (A) One `Model` value, passed down to every function that needs it, including the prior's numbers; `Model.default()` is G12's default. Its switches are grouped by what they act on (`model.ear`, `model.noise`, `model.harmonic`), and a test checks that every field has a row in methods.md's Options table |
 | K3. Which experiments become recipes | (A) The nine reference tests of G2 first, then any page when it is next rerun; older pages stay as records of the commit they were run at |
@@ -941,7 +941,7 @@ that miss each rule.
 **What is left of step 6.** Running the recipes in full on Cho's PC, then
 writing each page's "Today" column from `analyze`.
 
-## 14. Notebook code with each result (K11 to K13), proposed 2026-12-10
+## 14. Notebook code with each result (K11 to K13), accepted 2026-12-11
 
 **Why.** Cho asked (2026-12-10) how to build a model in a Jupyter notebook,
 and said that "code recipes" meant runnable notebook code shipped with each
@@ -1015,6 +1015,6 @@ or three pull requests, about one to two days); each notebook about an
 hour; CI time grows by one quick job per notebook (B04's two quick jobs
 took about 4 minutes together on the cloud machine, §9).
 
-**Status.** Proposed; B04's refactor and its notebook are built first (on
-a branch) so that Cho can judge the style before the rest.
+**Status.** Accepted by Cho on 2026-12-11 after reviewing B04's refactor and
+its notebook; the other eight recipes follow the same pattern.
 
