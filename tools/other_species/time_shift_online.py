@@ -38,12 +38,12 @@ from sonore_infer.recipes import Online
 from sonore_infer.recipes.time_shift import (  # noqa: F401  (re-exported for tools/samples)
     DTYPE,
     LEAD,
-    hypotheses,
     rhythm_log_prior,
     run,
     source_timing,
     task_drop,
 )
+from sonore_infer.recipes.time_shift import whistle_specs as hypotheses  # noqa: F401
 
 
 def main():

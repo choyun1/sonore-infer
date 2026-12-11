@@ -54,10 +54,10 @@ from sonore_infer.recipes import Online
 from sonore_infer.recipes.reset import (  # noqa: F401  (re-exported for tools/samples)
     DTYPE,
     LEAD,
-    hypotheses,
     part_grid,
     run,
 )
+from sonore_infer.recipes.reset import whistle_specs as hypotheses  # noqa: F401
 
 
 def main():

@@ -12,7 +12,10 @@ pass with :func:`sonore_infer.online.run_online`:
 triplet, the log odds of two streams over one from the online run and, with ``batch_steps``,
 from the batch method on the same prefix (O5 (A)): Adam from the tones, then Laplace.
 ``batch@online`` is the batch Laplace estimate at the online run's mode.
-``tools/online/online_buildup.py`` is its command line.
+The recipe's steps (design model-library K11): :func:`stimulus`, :func:`hypotheses`, :func:`fit`
+(one hypothesis run online, its step at each window end) and :func:`compare` (the log odds of
+two streams over one at each evidence time). ``tools/online/online_buildup.py`` is its command
+line.
 """
 
 from __future__ import annotations
@@ -20,23 +23,24 @@ from __future__ import annotations
 import math
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import IO, Any
 
 import torch
 
-from sonore_infer.fit import fit
+from sonore_infer.fit import fit as batch_fit
 from sonore_infer.model import Model
-from sonore_infer.online import Tone, WhistleSpec, batch_laplace, prefix_scene, run_online
+from sonore_infer.online import OnlineStep, Tone, WhistleSpec, batch_laplace, prefix_scene, run_online
 from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import signed, table
+from sonore_infer.recipes.steps import OnlineHypothesis
 from sonore_infer.stimuli import buildup as bu
 
 DTYPE = torch.float64
 LEAD = 0.05
 
 
-def hypotheses(semitones: float, triplets: int) -> dict[str, tuple[WhistleSpec, ...]]:
+def whistle_specs(semitones: float, triplets: int) -> dict[str, tuple[WhistleSpec, ...]]:
     """The whistle specs of ``one`` and ``two`` for the stimulus of ``triplets`` triplets."""
     freqs = bu.tone_freqs(semitones)
     onsets = bu.tone_onsets(triplets, LEAD)
@@ -48,6 +52,83 @@ def hypotheses(semitones: float, triplets: int) -> dict[str, tuple[WhistleSpec, 
             WhistleSpec("w1", tuple(tone for tone, kind in tones if kind == "B")),
         ),
     }
+
+
+Condition = dict[str, Any]
+
+
+def stimulus(condition: Condition) -> torch.Tensor:
+    """The waveform of one condition: ``triplets`` ABA triplets, B ``semitones`` above A."""
+    sound = bu.buildup_stimulus(condition["triplets"], condition["semitones"], lead=LEAD)
+    return torch.tensor(sound.data[:, 0], dtype=DTYPE)
+
+
+def hypotheses(condition: Condition, model: Model | None = None) -> list[OnlineHypothesis]:
+    """``one`` and ``two`` streams for one condition (``model`` is unused: online.py builds its
+    whistles with the default model's settings)."""
+    specs = whistle_specs(condition["semitones"], condition["triplets"])
+    return [OnlineHypothesis(name, sources) for name, sources in specs.items()]
+
+
+def schedule(condition: Condition, online: Online) -> tuple[list[float], list[float], list[float] | None]:
+    """The times [s] of a condition's run: each triplet's end, the window ends (multiples of the
+    window plus each triplet's end) and the evidence times (every ``evidence_every`` s plus each
+    triplet's end; None to take the evidence at every window)."""
+    triplets = condition["triplets"]
+    checkpoints = [round(bu.duration(n, LEAD), 9) for n in range(1, triplets + 1)]
+    total = bu.duration(triplets, LEAD)
+    grid = [round((k + 1) * online.window, 9) for k in range(int(total / online.window + 1e-9))]
+    ends = sorted(set(grid) | set(checkpoints))
+    evidence_ends = None
+    if online.evidence_every:
+        n_evidence = int(total / online.evidence_every + 1e-9)
+        every = [round((k + 1) * online.evidence_every, 9) for k in range(n_evidence)]
+        evidence_ends = sorted(set(every) | set(checkpoints))
+    return checkpoints, ends, evidence_ends
+
+
+def fit(
+    hypothesis: OnlineHypothesis,
+    waveform: torch.Tensor,
+    model: Model,
+    online: Online,
+    condition: Condition,
+    lag: float | None = None,
+    report: Callable[[OnlineStep], None] | None = None,
+) -> dict[float, OnlineStep]:
+    """One hypothesis run online over ``waveform`` (the condition's :func:`stimulus`) with
+    ``online``'s budget, at ``lag`` (default ``online.lag``), the ear of ``model``. Returns its
+    step at each window end [s]; the evidence is taken at the condition's evidence times."""
+    _, ends, evidence_ends = schedule(condition, online)
+    cochleagram: Any = model.observation()
+    return {
+        round(step.window.end, 9): step
+        for step in run_online(
+            waveform,
+            hypothesis.sources,
+            cochleagram,
+            fs=bu.FS,
+            ramp=bu.RAMP,
+            window=online.window,
+            lag=online.lag if lag is None else lag,
+            steps=online.steps,
+            patience=online.patience,
+            tolerance=online.tolerance,
+            heard=online.heard,
+            ends=ends,
+            evidence_ends=evidence_ends,
+            summarize_past=online.summarize_past,
+            report=report,
+        )
+    }
+
+
+def compare(results: dict[str, dict[float, OnlineStep]]) -> dict[float, float]:
+    """The log posterior odds of ``two`` streams over one at each window end [s] of both runs;
+    positive favors two streams. The evidence is updated only at the evidence times (each
+    triplet's end among them), so between them the odds carry the last value."""
+    one, two = results["one"], results["two"]
+    return {end: two[end].log_posterior - one[end].log_posterior for end in two if end in one}
 
 
 def run(
@@ -74,19 +155,10 @@ def run(
     torch.set_default_device(device)
     started = time.perf_counter()
     cochleagram: Any = model.observation()
-    sound = bu.buildup_stimulus(triplets, semitones, lead=LEAD)
-    waveform = torch.tensor(sound.data[:, 0], dtype=DTYPE)
-    specs = hypotheses(semitones, triplets)
-    checkpoints = [round(bu.duration(n, LEAD), 9) for n in range(1, triplets + 1)]
-    # window ends: multiples of the window, plus each triplet's end, so the odds can be read there
-    total = bu.duration(triplets, LEAD)
-    grid = [round((k + 1) * online.window, 9) for k in range(int(total / online.window + 1e-9))]
-    ends = sorted(set(grid) | set(checkpoints))
-    evidence_ends = None
-    if online.evidence_every:
-        n_evidence = int(total / online.evidence_every + 1e-9)
-        every = [round((k + 1) * online.evidence_every, 9) for k in range(n_evidence)]
-        evidence_ends = sorted(set(every) | set(checkpoints))
+    condition = {"semitones": semitones, "triplets": triplets}
+    waveform = stimulus(condition)
+    specs = whistle_specs(semitones, triplets)
+    checkpoints, ends, evidence_ends = schedule(condition, online)
     emit(
         f"{semitones:g} st, {triplets} triplets, window {1000 * online.window:g} ms, "
         f"{online.steps} Adam steps per window"
@@ -104,7 +176,7 @@ def run(
                 begin = time.perf_counter()
                 scene, init = prefix_scene(spec, end, bu.FS, bu.RAMP)
                 assert scene is not None
-                result = fit(
+                result = batch_fit(
                     scene.render,
                     init,
                     observed,
@@ -140,26 +212,7 @@ def run(
                     flush=True,
                 )
 
-            runs[name] = {
-                round(step.window.end, 9): step
-                for step in run_online(
-                    waveform,
-                    spec,
-                    cochleagram,
-                    fs=bu.FS,
-                    ramp=bu.RAMP,
-                    window=online.window,
-                    lag=lag,
-                    steps=online.steps,
-                    patience=online.patience,
-                    tolerance=online.tolerance,
-                    heard=online.heard,
-                    ends=ends,
-                    evidence_ends=evidence_ends,
-                    summarize_past=online.summarize_past,
-                    report=report,
-                )
-            }
+            runs[name] = fit(OnlineHypothesis(name, spec), waveform, model, online, condition, lag, report)
         emit("odds: lag  triplets  online  batch@online  batch  (log odds two vs one)")
         for n, end in enumerate(checkpoints, start=1):
             observed = cochleagram(waveform[: round(end * bu.FS)])

@@ -1086,4 +1086,8 @@ hypotheses named `label [start k]`, and its `compare` adds their evidence
 back together (log-sum-exp), as `run` always did. P12's split also leaves `run`'s outputs
 unchanged; its `compare` gives each hypothesis's log posterior relative to
 the best and P(up), the posterior mass of the hypotheses whose fit moves
-up.
+up. The online recipes (O01, O03, N03) give the
+same four steps with `OnlineHypothesis` values (a name and its whistle
+sources); their `fit` runs one hypothesis online over the waveform and
+returns its step at each window end, and `run`'s outputs are unchanged
+(`verify O01`, `O03` and `N03 --quick`: identical).

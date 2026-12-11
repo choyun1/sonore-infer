@@ -8,6 +8,10 @@ A recipe module gives four functions with the same names and arguments:
   :class:`~sonore_infer.scene.SceneResult`;
 - ``compare(results)``: the log odds of each hypothesis against the recipe's reference.
 
+An online recipe (O01, O03, N03) gives the same four, with :class:`OnlineHypothesis` values,
+and its ``fit`` runs one hypothesis online over the waveform, returning its
+:class:`~sonore_infer.online.OnlineStep` at each window end.
+
 The command line (``run_job``) and a notebook call the same four; the text a job writes is made
 from their results by the recipe's own formatter. :func:`fit` and :func:`log_odds` here are the
 shared versions the recipes use.
@@ -22,10 +26,19 @@ import torch
 
 from sonore_infer.model import Model
 from sonore_infer.modes import evaluate_modes, with_sparse_starts
+from sonore_infer.online import WhistleSpec
 from sonore_infer.recipes import Inference
 from sonore_infer.scene import Scene, SceneResult, evaluate
 
 ESTIMATES = ("laplace", "importance", "elbo", "variational")
+
+
+class OnlineHypothesis(NamedTuple):
+    """One hypothesis of an online recipe (O01, O03, N03): its ``name`` and its whistle
+    ``sources``, each with the tones it is started from (see :mod:`sonore_infer.online`)."""
+
+    name: str
+    sources: tuple[WhistleSpec, ...]
 
 
 class Hypothesis(NamedTuple):

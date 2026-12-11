@@ -136,3 +136,35 @@ def test_p12_p_up_is_the_mass_fitted_upward():
 def test_p12_stored_full_run_is_a_miss():
     assert stored(p12.P12).verdicts[0].passed is False
     assert len(p12.by_pair(p12.P12, stored_outputs(p12.P12))) == 90
+
+
+def test_online_recipes_give_the_four_steps():
+    from sonore_infer.recipes import buildup as o01
+    from sonore_infer.recipes import reset as o03
+    from sonore_infer.recipes import time_shift as n03
+
+    buildup = {"semitones": 8.0, "triplets": 2}
+    assert o01.stimulus(buildup).ndim == 1
+    assert [h.name for h in o01.hypotheses(buildup)] == ["one", "two"]
+    cusack = {
+        "study": "cusack",
+        "semitones": 6.0,
+        "silence": 1.0,
+        "test_duration": 1.0,
+        "first_duration": 1.0,
+    }
+    assert o03.stimulus(cusack).ndim == 1
+    assert [h.name for h in o03.hypotheses(cusack)] == ["one", "two", "one_restart", "two_restart"]
+    task = {"a_freq": 1000.0, "semitones": 6.0, "triplets": 2, "delay_ms": 36.0}
+    assert n03.stimulus(task).ndim == 1
+    assert [h.name for h in n03.hypotheses(task)] == ["one", "two"]
+
+
+def test_o01_compare_is_two_over_one_at_each_end():
+    from sonore_infer.recipes import buildup as o01
+
+    def steps(*totals: float) -> dict[float, SimpleNamespace]:
+        return {0.5 * (k + 1): SimpleNamespace(log_posterior=t) for k, t in enumerate(totals)}
+
+    odds = o01.compare({"one": steps(-1.0, -3.0), "two": steps(-2.0, 1.0)})  # type: ignore[arg-type]
+    assert odds == {0.5: -1.0, 1.0: 4.0}

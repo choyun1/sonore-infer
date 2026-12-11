@@ -34,7 +34,8 @@ import argparse
 from sonore_infer import provenance
 from sonore_infer.model import Model
 from sonore_infer.recipes import Online
-from sonore_infer.recipes.buildup import DTYPE, LEAD, hypotheses, run  # noqa: F401  (re-exported)
+from sonore_infer.recipes.buildup import DTYPE, LEAD, run  # noqa: F401  (re-exported)
+from sonore_infer.recipes.buildup import whistle_specs as hypotheses  # noqa: F401
 
 
 def main():
