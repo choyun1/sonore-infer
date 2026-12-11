@@ -170,7 +170,16 @@ PyMC would add a second framework for no gain in this check.
   for the sampler to follow. The change is of coordinates only: the
   density gains the constant $\log|\det L|$, which is included, so the
   evidence is unchanged (checked by the X7 test that compares Pyro's
-  density with `Scene.log_joint`);
+  density with `Scene.log_joint`). Whether it is faster here is not
+  known: the dense mass matrix below learns a linear correction anyway,
+  and when the data pin the trajectory much more tightly than the prior
+  does, prior-whitened coordinates can sample worse (Papaspiliopoulos,
+  Roberts & Sköld, 2007, Statistical Science 22:59). The short cloud run
+  (X8 step 2) runs both coordinate systems on the octave's one-note
+  hypothesis and the pilot uses the one with more effective draws per
+  second. Whitening matters most when the kernel settings are inferred
+  (option `infer_kernel`), where sigma and the deviations form a
+  funnel-shaped posterior that no mass matrix corrects;
 - a **dense mass matrix** adapted during warm-up (`full_mass=True`). The
   f0 and level trajectories are Gaussian processes whose values at
   neighboring times are strongly correlated; a diagonal mass matrix
