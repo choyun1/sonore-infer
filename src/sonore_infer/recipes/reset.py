@@ -39,7 +39,9 @@ core each, two runs on the cloud's four were 20 to 100 times slower per
 window than one alone, while capped at two threads each they ran as fast
 as one alone.
 
-``tools/online/online_reset.py`` is its command line.
+The recipe's steps (design model-library K11): :func:`stimulus`, :func:`hypotheses`, :func:`fit`
+(one hypothesis run online, its step at each window end) and :func:`compare` (the leaky log odds
+of two streams over one). ``tools/online/online_reset.py`` is its command line.
 """
 
 from __future__ import annotations
@@ -47,15 +49,16 @@ from __future__ import annotations
 import math
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import IO, Any
 
 import torch
 
 from sonore_infer.model import Model
-from sonore_infer.online import Tone, WhistleSpec, leaky_log_odds, run_online
+from sonore_infer.online import OnlineStep, Tone, WhistleSpec, leaky_log_odds, run_online
 from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import signed, table
+from sonore_infer.recipes.steps import OnlineHypothesis
 from sonore_infer.stimuli import reset
 from sonore_infer.stimuli.levels import FS
 
@@ -63,7 +66,7 @@ DTYPE = torch.float64
 LEAD = 0.05
 
 
-def hypotheses(stimulus: reset.ResetStimulus, restart: bool) -> dict[str, tuple[WhistleSpec, ...]]:
+def whistle_specs(stimulus: reset.ResetStimulus, restart: bool) -> dict[str, tuple[WhistleSpec, ...]]:
     """The whistle specs of each hypothesis (design E3)."""
     # Cusack et al.'s tones fill their 125 ms slots, so one source's events would touch, and the
     # scene needs a positive rest between them: such events start half a ramp shorter, centred
@@ -104,6 +107,109 @@ def part_grid(start: float, end: float, step: float) -> list[float]:
     return sorted({round(start + (k + 1) * step, 9) for k in range(n)} | {round(end, 9)})
 
 
+Condition = dict[str, Any]
+
+
+def reset_stimulus(condition: Condition) -> reset.ResetStimulus:
+    """The stimulus of one condition: ``study`` (``"bm"`` or ``"cusack"``), ``silence`` [s],
+    and for Cusack et al. ``semitones`` and ``test_duration`` [s]; ``first_duration`` [s] cuts
+    the first part."""
+    study, silence = condition["study"], condition["silence"]
+    first_duration = condition.get("first_duration")
+    if study == "bm":
+        inducer = reset.BM_INDUCER_TONES
+        if first_duration is not None:
+            inducer = int((first_duration - reset.BM_TONE_DURATION) / reset.BM_ONSET_INTERVAL + 1e-9) + 1
+        return reset.beauvois_meddis(silence, inducer_tones=inducer, lead=LEAD)
+    first = reset.CU_SEQUENCE_DURATION if first_duration is None else first_duration
+    assert silence is not None, "Cusack et al.'s stimulus has a silence"
+    return reset.cusack(
+        silence,
+        condition.get("semitones", 6.0),
+        test_duration=condition.get("test_duration", 4.0),
+        first_duration=first,
+        lead=LEAD,
+    )
+
+
+def stimulus(condition: Condition) -> torch.Tensor:
+    """The waveform of one condition (see :func:`reset_stimulus`)."""
+    return torch.tensor(reset_stimulus(condition).sound.data[:, 0], dtype=DTYPE)
+
+
+def hypotheses(condition: Condition, model: Model | None = None) -> list[OnlineHypothesis]:
+    """The hypotheses of one condition (design E3): ``one``, ``two`` and, unless the condition
+    sets ``restart`` False, ``one_restart`` and ``two_restart`` (``model`` is unused: online.py
+    builds its whistles with the default model's settings)."""
+    specs = whistle_specs(reset_stimulus(condition), condition.get("restart", True))
+    return [OnlineHypothesis(name, sources) for name, sources in specs.items()]
+
+
+def schedule(condition: Condition, online: Online) -> tuple[list[float], list[float]]:
+    """The window ends and evidence times [s] of a condition's run: each part on its own grid,
+    the silence one window (design E5)."""
+    stimulus = reset_stimulus(condition)
+    gap_start, gap_end = stimulus.gap
+    if not any(t.part == "first" for t in stimulus.tones):
+        whole = (0.0, stimulus.duration)
+        return part_grid(*whole, online.window), part_grid(*whole, online.evidence_every)
+    ends = sorted(
+        set(part_grid(0.0, gap_start, online.window))
+        | set(part_grid(gap_end, stimulus.duration, online.window))
+        | {round(gap_end, 9)}
+    )
+    evidence = sorted(
+        set(part_grid(0.0, gap_start, online.evidence_every))
+        | {round(gap_end, 9)}
+        | set(part_grid(gap_end, stimulus.duration, online.evidence_every))
+    )
+    return ends, evidence
+
+
+def fit(
+    hypothesis: OnlineHypothesis,
+    waveform: torch.Tensor,
+    model: Model,
+    online: Online,
+    condition: Condition,
+    report: Callable[[OnlineStep], None] | None = None,
+) -> dict[float, OnlineStep]:
+    """One hypothesis run online over ``waveform`` (the condition's :func:`stimulus`) with
+    ``online``'s budget and the ear of ``model``. Returns its step at each window end [s]."""
+    ends, evidence = schedule(condition, online)
+    cochleagram: Any = model.observation()
+    return {
+        round(step.window.end, 9): step
+        for step in run_online(
+            waveform,
+            hypothesis.sources,
+            cochleagram,
+            fs=FS,
+            ramp=reset_stimulus(condition).ramp,
+            window=online.window,
+            lag=online.lag,
+            steps=online.steps,
+            patience=online.patience,
+            tolerance=online.tolerance,
+            heard=online.heard,
+            ends=ends,
+            evidence_ends=evidence,
+            summarize_past=online.summarize_past,
+            report=report,
+        )
+    }
+
+
+def compare(results: dict[str, dict[float, OnlineStep]], tau: float = math.inf) -> dict[float, float]:
+    """The log odds of ``two`` streams over ``one`` at each window end [s] of both runs, from
+    their window terms without the structure prior: the full sum (``tau`` infinite), or the
+    leaky decision of design O10 with time constant ``tau`` [s] (the reference test reads
+    ``TAU``)."""
+    common = sorted(set(results["one"]) & set(results["two"]))
+    terms = {n: [results[n][e].window.term for e in common] for n in ("one", "two")}
+    return dict(zip(common, leaky_log_odds(common, terms["two"], terms["one"], tau), strict=True))
+
+
 def run(
     study: str,
     silence: float | None,
@@ -128,37 +234,21 @@ def run(
 
     taus = list(taus)
     started = time.perf_counter()
-    if study == "bm":
-        inducer = reset.BM_INDUCER_TONES
-        if first_duration is not None:
-            inducer = int((first_duration - reset.BM_TONE_DURATION) / reset.BM_ONSET_INTERVAL + 1e-9) + 1
-        stimulus = reset.beauvois_meddis(silence, inducer_tones=inducer, lead=LEAD)
-    else:
-        first = reset.CU_SEQUENCE_DURATION if first_duration is None else first_duration
-        assert silence is not None, "Cusack et al.'s stimulus has a silence"
-        stimulus = reset.cusack(
-            silence, semitones, test_duration=test_duration, first_duration=first, lead=LEAD
-        )
+    condition = {
+        "study": study,
+        "silence": silence,
+        "semitones": semitones,
+        "test_duration": test_duration,
+        "first_duration": first_duration,
+        "restart": restart,
+    }
+    stimulus = reset_stimulus(condition)
     waveform = torch.tensor(stimulus.sound.data[:, 0], dtype=DTYPE)
-    specs = hypotheses(stimulus, restart)
+    specs = whistle_specs(stimulus, restart)
     if only:
         specs = {name: spec for name, spec in specs.items() if name in only}
     gap_start, gap_end = stimulus.gap
-    has_first = any(t.part == "first" for t in stimulus.tones)
-    if has_first:
-        # each part on its own grid; the silence is one window, from the first part's end to the second's
-        first_ends = part_grid(0.0, gap_start, online.window)
-        ends = sorted(
-            set(first_ends) | set(part_grid(gap_end, stimulus.duration, online.window)) | {round(gap_end, 9)}
-        )
-        evidence = sorted(
-            set(part_grid(0.0, gap_start, online.evidence_every))
-            | {round(gap_end, 9)}
-            | set(part_grid(gap_end, stimulus.duration, online.evidence_every))
-        )
-    else:
-        ends = part_grid(0.0, stimulus.duration, online.window)
-        evidence = part_grid(0.0, stimulus.duration, online.evidence_every)
+    ends, evidence = schedule(condition, online)
     emit(
         f"{study}, silence {'none' if silence is None else f'{silence:g}'} s"
         + (f", {semitones:g} st, second sequence {test_duration:g} s" if study == "cusack" else "")
@@ -171,7 +261,6 @@ def run(
         + " fft-bass-gain cochleagram"
     )
     emit("window: hypothesis  end  n_free  term  total  structure  floored  log_joint  seconds  steps")
-    cochleagram: Any = model.observation()
     runs: dict[str, dict[float, Any]] = {}
     for name, spec in specs.items():
 
@@ -184,26 +273,7 @@ def run(
                 flush=True,
             )
 
-        runs[name] = {
-            round(step.window.end, 9): step
-            for step in run_online(
-                waveform,
-                spec,
-                cochleagram,
-                fs=FS,
-                ramp=stimulus.ramp,
-                window=online.window,
-                lag=online.lag,
-                steps=online.steps,
-                patience=online.patience,
-                tolerance=online.tolerance,
-                heard=online.heard,
-                ends=ends,
-                evidence_ends=evidence,
-                summarize_past=online.summarize_past,
-                report=report,
-            )
-        }
+        runs[name] = fit(OnlineHypothesis(name, spec), waveform, model, online, condition, report)
     names = list(runs)
     common = sorted(set.intersection(*(set(run) for run in runs.values())))
     emit(

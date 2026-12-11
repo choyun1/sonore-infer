@@ -24,7 +24,9 @@ are. After the last window it prints:
   if the fit finds the tones, which is what N11 checks;
 - the drop mixed over the structures by their posterior (a weighted mean).
 
-``tools/other_species/time_shift_online.py`` is its command line.
+The recipe's steps (design model-library K11): :func:`stimulus`, :func:`hypotheses`, :func:`fit`
+(one hypothesis run online, its step at each window end) and :func:`compare` (the log odds and
+the task variable at the end). ``tools/other_species/time_shift_online.py`` is its command line.
 """
 
 from __future__ import annotations
@@ -32,24 +34,25 @@ from __future__ import annotations
 import math
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import IO, Any
 
 import numpy as np
 import torch
 
 from sonore_infer.model import Model
-from sonore_infer.online import Tone, WhistleSpec, prefix_scene, run_online
+from sonore_infer.online import OnlineStep, Tone, WhistleSpec, prefix_scene, run_online
 from sonore_infer.priors import NormalGammaMarginal
 from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import signed, table
+from sonore_infer.recipes.steps import OnlineHypothesis
 from sonore_infer.stimuli import time_shift as ts
 
 DTYPE = torch.float64
 LEAD = 0.05
 
 
-def hypotheses(
+def whistle_specs(
     a_freq: float, semitones: float, triplets: int, delay: float
 ) -> dict[str, tuple[WhistleSpec, ...]]:
     """The paper's two hypotheses, started from the tones of the stimulus whose last triplet is the target."""
@@ -106,6 +109,97 @@ def task_drop(params: Any, structure: str, target: int) -> tuple[float, float, f
     return onsets[b], on_time, drop
 
 
+Condition = dict[str, Any]
+
+
+def total_duration(condition: Condition) -> float:
+    """The sound's duration [s]: the lead, then four slots per triplet."""
+    return LEAD + condition["triplets"] * 4 * ts.ONSET_INTERVAL
+
+
+def stimulus(condition: Condition) -> torch.Tensor:
+    """The waveform of one condition: ``triplets`` ABA- triplets, A at ``a_freq`` Hz, B
+    ``semitones`` higher, the last triplet's B ``delay_ms`` late."""
+    sound = ts.time_shift_stimulus(
+        condition["a_freq"],
+        condition["semitones"],
+        repeats=condition["triplets"],
+        total_duration=total_duration(condition),
+        lead=LEAD,
+        target=condition["triplets"] - 1,
+        delay=condition["delay_ms"] / 1000,
+    )
+    return torch.tensor(sound.data[:, 0], dtype=DTYPE)
+
+
+def hypotheses(condition: Condition, model: Model | None = None) -> list[OnlineHypothesis]:
+    """``one`` and ``two`` streams, started from the condition's own tones (``model`` is unused:
+    online.py builds its whistles with the default model's settings)."""
+    specs = whistle_specs(
+        condition["a_freq"], condition["semitones"], condition["triplets"], condition["delay_ms"] / 1000
+    )
+    return [OnlineHypothesis(name, sources) for name, sources in specs.items()]
+
+
+def schedule(condition: Condition, online: Online) -> tuple[list[float], list[float] | None]:
+    """The window ends and evidence times [s] of a condition's run (None: every window)."""
+    total = total_duration(condition)
+    n_windows = int(total / online.window + 1e-9)
+    ends = sorted({round((k + 1) * online.window, 9) for k in range(n_windows)} | {round(total, 9)})
+    evidence_ends = None
+    if online.evidence_every:
+        n_evidence = int(total / online.evidence_every + 1e-9)
+        evidence_ends = sorted(
+            {round((k + 1) * online.evidence_every, 9) for k in range(n_evidence)} | {round(total, 9)}
+        )
+    return ends, evidence_ends
+
+
+def fit(
+    hypothesis: OnlineHypothesis,
+    waveform: torch.Tensor,
+    model: Model,
+    online: Online,
+    condition: Condition,
+    report: Callable[[OnlineStep], None] | None = None,
+) -> dict[float, OnlineStep]:
+    """One hypothesis run online over ``waveform`` (the condition's :func:`stimulus`) with
+    ``online``'s budget and the ear of ``model``. Returns its step at each window end [s]."""
+    ends, evidence_ends = schedule(condition, online)
+    cochleagram: Any = model.observation()
+    steps = run_online(
+        waveform,
+        hypothesis.sources,
+        cochleagram,
+        fs=ts.FS,
+        ramp=ts.RAMP,
+        window=online.window,
+        lag=online.lag,
+        steps=online.steps,
+        patience=online.patience or None,
+        tolerance=online.tolerance,
+        heard=online.heard,
+        ends=ends,
+        evidence_ends=evidence_ends,
+        summarize_past=online.summarize_past,
+        report=report,
+    )
+    return {round(step.window.end, 9): step for step in steps}
+
+
+def compare(results: dict[str, dict[float, OnlineStep]], condition: Condition) -> dict[str, float]:
+    """At the end of the sound: the log odds of ``two`` streams over ``one`` (``log_odds``),
+    each structure's task variable (``drop.one``, ``drop.two``: the drop in the B source's
+    rhythm prior from the target B on time to where it was fitted) and the drops mixed by the
+    structures' posterior (``drop.mixed``)."""
+    target = condition["triplets"] - 1
+    final = {name: steps[max(steps)] for name, steps in results.items()}
+    out = {f"drop.{name}": task_drop(step.params, name, target)[2] for name, step in final.items()}
+    odds = final["two"].log_posterior - final["one"].log_posterior
+    p_two = 1 / (1 + math.exp(-odds)) if odds > -700 else 0.0
+    return {"log_odds": odds} | out | {"drop.mixed": p_two * out["drop.two"] + (1 - p_two) * out["drop.one"]}
+
+
 def run(
     a_freq: float,
     semitones: float,
@@ -128,27 +222,10 @@ def run(
     started = time.perf_counter()
     delay = delay_ms / 1000
     target = triplets - 1
-    cochleagram: Any = model.observation()
-    total = LEAD + triplets * 4 * ts.ONSET_INTERVAL
-    sound = ts.time_shift_stimulus(
-        a_freq,
-        semitones,
-        repeats=triplets,
-        total_duration=total,
-        lead=LEAD,
-        target=target,
-        delay=delay,
-    )
-    waveform = torch.tensor(sound.data[:, 0], dtype=DTYPE)
-    specs = hypotheses(a_freq, semitones, triplets, delay)
-    n_windows = int(total / online.window + 1e-9)
-    ends = sorted({round((k + 1) * online.window, 9) for k in range(n_windows)} | {round(total, 9)})
-    evidence_ends = None
-    if online.evidence_every:
-        n_evidence = int(total / online.evidence_every + 1e-9)
-        evidence_ends = sorted(
-            {round((k + 1) * online.evidence_every, 9) for k in range(n_evidence)} | {round(total, 9)}
-        )
+    condition = {"a_freq": a_freq, "semitones": semitones, "triplets": triplets, "delay_ms": delay_ms}
+    total = total_duration(condition)
+    waveform = stimulus(condition)
+    specs = whistle_specs(a_freq, semitones, triplets, delay)
     emit(
         f"Itatani & Klump (2014) time-shift task, A {a_freq:g} Hz, {semitones:g} st, "
         f"{triplets} triplets, target the last, B delayed {delay_ms:g} ms; "
@@ -174,24 +251,8 @@ def run(
             )
 
         begin = time.perf_counter()
-        steps = run_online(
-            waveform,
-            specs[name],
-            cochleagram,
-            fs=ts.FS,
-            ramp=ts.RAMP,
-            window=online.window,
-            lag=online.lag,
-            steps=online.steps,
-            patience=online.patience or None,
-            tolerance=online.tolerance,
-            heard=online.heard,
-            ends=ends,
-            evidence_ends=evidence_ends,
-            summarize_past=online.summarize_past,
-            report=report,
-        )
-        final[name] = steps[-1]
+        steps = fit(OnlineHypothesis(name, specs[name]), waveform, model, online, condition, report)
+        final[name] = steps[max(steps)]
         emit(f"seconds: {name}  {time.perf_counter() - begin:.0f}", flush=True)
 
     emit("task: hypothesis  fitted_b_onset  on_time_onset  drop  drop_at_stimulus_onsets")
