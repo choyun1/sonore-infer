@@ -166,7 +166,14 @@ def combine(args: argparse.Namespace) -> int:
     loaded = [torch.load(p) for p in paths]
     chains = [
         mcmc.Chain(
-            d["draws"], d["log_density"], d["summary"]["divergences"], [], d["summary"]["at_max_depth"], 0, 0, 0
+            d["draws"],
+            d["log_density"],
+            d["summary"]["divergences"],
+            [],
+            d["summary"]["at_max_depth"],
+            0,
+            0,
+            0,
         )
         for d in loaded
     ]
@@ -192,7 +199,8 @@ def combine(args: argparse.Namespace) -> int:
     b04 = stored(args.stimulus, args.hypothesis)
     spread = statistics.stdev(b04["vi_by_seed"]) if len(b04["vi_by_seed"]) > 1 else math.nan
     say(
-        f"B04 seed 0: Laplace {b04.get('laplace', math.nan):.2f}, importance {b04.get('importance', math.nan):.2f}, "
+        f"B04 seed 0: Laplace {b04.get('laplace', math.nan):.2f}, "
+        f"importance {b04.get('importance', math.nan):.2f}, "
         f"variational {b04.get('vi_importance', math.nan):.2f} (SD over {len(b04['vi_by_seed'])} seeds "
         f"{spread:.2f}); Laplace recomputed in these coordinates {laplace_here:.2f}"
     )
@@ -200,7 +208,9 @@ def combine(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("chain", "combine"):
         command = commands.add_parser(name)
