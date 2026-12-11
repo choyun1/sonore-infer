@@ -177,7 +177,11 @@ PyMC would add a second framework for no gain in this check.
   Roberts & Sköld, 2007, Statistical Science 22:59). The short cloud run
   (X8 step 2) runs both coordinate systems on the octave's one-note
   hypothesis and the pilot uses the one with more effective draws per
-  second. Whitening matters most when the kernel settings are inferred
+  second. The choice is made on effective draws per second and the
+  X6 convergence checks only, never on the evidence values. If the two
+  coordinate systems give log evidences that differ by more than 3 nats
+  (X6's agreement limit), that is reported as a failure of the sampler on
+  that hypothesis, not resolved by picking one. Whitening matters most when the kernel settings are inferred
   (option `infer_kernel`), where sigma and the deviations form a
   funnel-shaped posterior that no mass matrix corrects;
 - a **dense mass matrix** adapted during warm-up (`full_mass=True`). The
