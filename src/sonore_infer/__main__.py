@@ -54,6 +54,7 @@ from pathlib import Path
 
 from sonore_infer import provenance, recipes
 from sonore_infer.recipes import VALUES_PREFIX, Recipe
+from sonore_infer.recipes.outputs import TEXT, finished, read_outputs, read_values
 
 ROOT = Path(__file__).resolve().parents[2]
 # the record fields that must match for results to be bit-identical (model-library K4)
@@ -69,7 +70,6 @@ MACHINE_FIELDS = (
 TAIL_LINES = 15
 # how outputs are read: UTF-8, as the runner has them written, without failing on a file written
 # in another encoding (a stray character only spoils its own text, not the # values: line)
-TEXT = {"encoding": "utf-8", "errors": "replace"}
 
 
 def _recipe(args: argparse.Namespace) -> Recipe:
@@ -105,14 +105,6 @@ def _job(args: argparse.Namespace) -> int:
     print(VALUES_PREFIX + json.dumps(values), flush=True)
     print(provenance.end_line(start), flush=True)
     return 0
-
-
-def finished(path: Path) -> bool:
-    """Whether ``path`` holds a whole job's output (it ends with its ``# end:`` record)."""
-    if not path.exists():
-        return False
-    lines = path.read_text(**TEXT).splitlines()
-    return bool(lines) and lines[-1].startswith(provenance.END_PREFIX)
 
 
 def _environment() -> dict[str, str]:
@@ -170,15 +162,6 @@ def _run(args: argparse.Namespace) -> int:
     recipe = _recipe(args)
     out = Path(args.out) if args.out else Path("runs") / (recipe.id + ("-quick" if args.quick else ""))
     return 1 if run_jobs(recipe, out, args.quick, args.jobs) else 0
-
-
-def read_values(text: str) -> dict[str, float | int] | None:
-    """The ``# values:`` line of a job's output, or None if it has none."""
-    for line in text.splitlines():
-        if line.startswith(VALUES_PREFIX):
-            values: dict[str, float | int] = json.loads(line[len(VALUES_PREFIX) :])
-            return values
-    return None
 
 
 def same_machine(stored: dict, new: dict) -> list[str]:
@@ -248,16 +231,6 @@ def _verify(args: argparse.Namespace) -> int:
                 print("\n".join("    " + line for line in lines))
     print(f"{recipe.id}: " + ("verified" if not failures else f"{failures} job(s) failed"))
     return 1 if failures else 0
-
-
-def read_outputs(recipe: Recipe, folder: Path) -> dict[str, dict[str, float | int]]:
-    """The ``# values:`` numbers of every finished job of ``recipe`` in ``folder``, by job name."""
-    found = {}
-    for job in recipe.jobs():
-        path = folder / f"{job.name}.txt"
-        if finished(path) and (values := read_values(path.read_text(**TEXT))) is not None:
-            found[job.name] = values
-    return found
 
 
 def _analyze(args: argparse.Namespace) -> int:

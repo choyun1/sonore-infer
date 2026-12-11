@@ -14,9 +14,13 @@ points (decision B3):
 
 Every start takes its levels and timing from the stimulus: each harmonic's level is that of the
 stimulus component at its frequency (coinciding components add in phase), or 30 dB below the
-note's level where the stimulus has none. :func:`run` prints one line per fit and, per
-stimulus, the log posterior odds of ``two`` and ``whistles`` over the best ``one`` (positive
-favors the alternative). ``tools/bass/compare_two_notes.py`` is its command line.
+note's level where the stimulus has none.
+
+The module gives the four steps of every scene recipe (:mod:`sonore_infer.recipes.steps`):
+:func:`stimulus`, :func:`hypotheses`, :func:`fit` and :func:`compare` (the log posterior odds
+of ``two`` and ``whistles`` over the best ``one``; positive favors the alternative). :func:`run`
+calls them for the command line and prints one line per fit and the odds per stimulus.
+``tools/bass/compare_two_notes.py`` is also a command line for it.
 """
 
 from __future__ import annotations
@@ -30,7 +34,7 @@ from typing import IO, Any
 import torch
 
 from sonore_infer.model import Model
-from sonore_infer.modes import evaluate_modes, mode_lines, with_sparse_starts
+from sonore_infer.modes import mode_lines
 from sonore_infer.recipes import (
     Analysis,
     Inference,
@@ -42,7 +46,9 @@ from sonore_infer.recipes import (
 )
 from sonore_infer.recipes.readout import hypotheses as names_of
 from sonore_infer.recipes.readout import log_posterior, mean, signed, table
-from sonore_infer.scene import Scene, SceneTiming, evaluate
+from sonore_infer.recipes.steps import Hypothesis, log_odds
+from sonore_infer.recipes.steps import fit as fit_hypothesis
+from sonore_infer.scene import Scene, SceneResult, SceneTiming
 from sonore_infer.stimuli import two_notes as tn
 
 TIMING = SceneTiming(fs=tn.FS, total_duration=tn.DURATION + 2 * tn.PADDING, ramp=tn.RAMP)
@@ -87,9 +93,9 @@ def harmonic_start(source: Any, f0: float, onset: float, duration: float, levels
     )
 
 
-def hypotheses(condition: Condition, model: Model | None = None) -> list[tuple[str, Scene, list[dict]]]:
-    """(label, scene, starts) for every hypothesis fitted to this stimulus, with the sources of
-    ``model`` (default ``Model.default()``)."""
+def hypotheses(condition: Condition, model: Model | None = None) -> list[Hypothesis]:
+    """Every hypothesis fitted to this stimulus, with the sources of ``model`` (default
+    ``Model.default()``)."""
     model = model or Model.default()
     levels = components(condition)
     note_list = notes(condition)
@@ -99,7 +105,7 @@ def hypotheses(condition: Condition, model: Model | None = None) -> list[tuple[s
     for f0 in one_f0s:
         source = model.harmonic_source("h0", len(tn.harmonic_numbers(f0)))
         start = harmonic_start(source, f0, lower_onset, lower_duration, levels)
-        out.append((f"one@{f0:g}", Scene((source,), TIMING), [start]))
+        out.append(Hypothesis(f"one@{f0:g}", Scene((source,), TIMING), [start]))
     if len(note_list) == 1:
         # the note split into two sources an octave apart, which sum to it: the
         # lower with its even harmonics 6 dB down, the upper at those harmonics, 6 dB down
@@ -112,7 +118,7 @@ def hypotheses(condition: Condition, model: Model | None = None) -> list[tuple[s
         start = harmonic_start(lower, lower_f0, lower_onset, lower_duration, split) | harmonic_start(
             upper, 2 * lower_f0, lower_onset, lower_duration, half
         )
-        out.append(("two", Scene((lower, upper), TIMING), [start]))
+        out.append(Hypothesis("two", Scene((lower, upper), TIMING), [start]))
         return out
     upper_f0, falling, upper_onset, upper_duration = note_list[1]
     lower = model.harmonic_source("h0", len(tn.harmonic_numbers(lower_f0)))
@@ -128,7 +134,7 @@ def hypotheses(condition: Condition, model: Model | None = None) -> list[tuple[s
     start = harmonic_start(lower, lower_f0, lower_onset, lower_duration, lower_levels) | harmonic_start(
         upper, upper_f0, upper_onset, upper_duration, upper_levels
     )
-    out.append(("two", Scene((lower, upper), TIMING), [start]))
+    out.append(Hypothesis("two", Scene((lower, upper), TIMING), [start]))
     unshared = tn.unshared_upper_harmonics(condition["interval"])
     if len(unshared):
         whistles = [model.whistle_source(f"w{index}") for index in range(len(unshared))]
@@ -143,7 +149,7 @@ def hypotheses(condition: Condition, model: Model | None = None) -> list[tuple[s
                 duration=upper_duration,
                 dtype=DTYPE,
             )
-        out.append(("whistles", Scene((lower, *whistles), TIMING), [start]))
+        out.append(Hypothesis("whistles", Scene((lower, *whistles), TIMING), [start]))
     return out
 
 
@@ -180,12 +186,35 @@ def header(model: Model, inference: Inference, seed: int) -> list[str]:
     return [settings, columns]
 
 
-def stimulus_waveform(condition: Condition) -> torch.Tensor:
+def stimulus(condition: Condition) -> torch.Tensor:
+    """The waveform of one condition (a two-note interval or a one-note control)."""
     if condition["interval"] == "control":
         sound = tn.single_note_control(condition["f0"])
     else:
         sound = tn.two_notes_stimulus(condition["interval"], condition["asynchrony"])
     return torch.tensor(sound.data[:, 0], dtype=DTYPE)
+
+
+stimulus_waveform = stimulus  # the name the tools/samples scripts use
+
+
+def fit(
+    hypothesis: Hypothesis,
+    observed: torch.Tensor,
+    model: Model,
+    inference: Inference,
+    seed: int,
+    report: Callable[[str], None] | None = None,
+) -> SceneResult:
+    """One hypothesis fitted to ``observed`` (see :func:`sonore_infer.recipes.steps.fit`)."""
+    return fit_hypothesis(hypothesis, observed, model, inference, seed, report)
+
+
+def compare(results: dict[str, SceneResult], estimate: str = "variational") -> dict[str, float]:
+    """The log posterior odds of each hypothesis other than ``one@...`` over the best
+    ``one@...``, by ``estimate`` (laplace, importance, elbo or variational); empty if no
+    one-note hypothesis was fitted."""
+    return log_odds(results, lambda name: name.startswith("one@"), estimate)
 
 
 def run(
@@ -207,70 +236,51 @@ def run(
     for line in header(model, inference, seed):
         write(line)
     cochleagram = model.observation()
-    sigma = model.likelihood_sd(cochleagram)
-    sparse = model.harmonic.sparse_spectrum
     every: dict[str, dict[str, Any]] = {}
     for condition in conditions:
         name = label(condition)
-        observed = cochleagram(stimulus_waveform(condition))
+        observed = cochleagram(stimulus(condition))
         results: dict[str, Any] = {}
         every[name] = results
-        for hypothesis, scene, starts in hypotheses(condition, model):
-            if only and hypothesis not in only:
+        for hypothesis in hypotheses(condition, model):
+            if only and hypothesis.name not in only:
                 continue
             begin = time.perf_counter()
-            generator = torch.Generator().manual_seed(seed)
-            fit: Callable[..., Any] = evaluate
-            if sparse:
-                starts = with_sparse_starts(scene, starts)
-                fit = evaluate_modes
-            result = fit(
-                scene,
-                starts,
-                observed,
-                cochleagram,
-                steps=inference.steps,
-                n_samples=inference.samples,
-                generator=generator,
-                variational_steps=inference.variational_steps,
-                tolerance=inference.tolerance,
-                sigma=sigma,
-                report=status(hypothesis),
-            )
-            results[hypothesis] = result
-            e = result.evidence
-            n_params = sum(value.numel() for value in starts[0].values())
-            write(
-                f"{name:34s}  {hypothesis:9s}  {n_params:5d}  {result.structure_log_prior:7.2f}"
-                f"  {e.laplace:9.1f}  {e.importance:9.1f}  {e.effective_sample_size:4.0f}"
-                f"  {e.floored_eigenvalues:3d}"
-                f"  {e.log_joint_at_mode:9.1f}  {time.perf_counter() - begin:7.1f}"
-                + (
-                    f"  {result.variational.elbo:9.1f}  {result.variational.importance:9.1f}"
-                    f"  {result.variational.effective_sample_size:4.0f}"
-                    if result.variational
-                    else ""
-                )
-            )
-            if sparse:
+            result = fit(hypothesis, observed, model, inference, seed, report=status(hypothesis.name))
+            results[hypothesis.name] = result
+            write(row(name, hypothesis, result, time.perf_counter() - begin))
+            if model.harmonic.sparse_spectrum:
                 write("\n".join(mode_lines(result, " " * 36)))
-        ones = [r for h, r in results.items() if h.startswith("one@")]
-        if not ones:
+        if not any(h.startswith("one@") for h in results):
             continue
         estimates = ["laplace", "importance"] + (
             ["elbo", "variational"] if inference.variational_steps else []
         )
         for estimate in estimates:
-            best_one = max(getattr(r, f"log_posterior_{estimate}") for r in ones)
-            odds = {
-                h: getattr(r, f"log_posterior_{estimate}") - best_one
-                for h, r in results.items()
-                if not h.startswith("one@")
-            }
+            odds = compare(results, estimate)
             if odds:
                 text = ", ".join(f"{h} {value:.1f}" for h, value in odds.items())
                 write(f"{name:34s}  log odds vs best one ({estimate}): {text}")
     return every
+
+
+def row(name: str, hypothesis: Hypothesis, result: SceneResult, seconds: float) -> str:
+    """One fit's line of a job's output: the stimulus, the hypothesis, its number of latent
+    values, its structure prior, its evidence estimates and the fit's run time."""
+    e = result.evidence
+    n_params = sum(value.numel() for value in hypothesis.starts[0].values())
+    return (
+        f"{name:34s}  {hypothesis.name:9s}  {n_params:5d}  {result.structure_log_prior:7.2f}"
+        f"  {e.laplace:9.1f}  {e.importance:9.1f}  {e.effective_sample_size:4.0f}"
+        f"  {e.floored_eigenvalues:3d}"
+        f"  {e.log_joint_at_mode:9.1f}  {seconds:7.1f}"
+        + (
+            f"  {result.variational.elbo:9.1f}  {result.variational.importance:9.1f}"
+            f"  {result.variational.effective_sample_size:4.0f}"
+            if result.variational
+            else ""
+        )
+    )
 
 
 def values(results: dict[str, Any]) -> dict[str, float | int]:
@@ -329,11 +339,15 @@ TEST = ReferenceTest(
 SCORED = {"just_fifth": "two", "tritone": "two", "tritone_different_spectra": "two", "octave": "one"}
 
 
-def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
-    """Each stimulus's log odds of two notes, and of whistles, over the best one-note hypothesis
-    (mean over seeds), and reference test 7."""
-    posteriors: dict[str, dict[str, list[float]]] = {}
-    odds: dict[str, dict[str, list[float]]] = {}
+Seeded = dict[str, dict[str, list[float]]]
+
+
+def by_stimulus(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> tuple[Seeded, Seeded]:
+    """From stored job outputs, each stimulus's (``label``) log posterior of every hypothesis, one
+    entry per seed, and the log odds of every hypothesis but one note over the best one-note
+    hypothesis of the same seed (variational importance estimate plus structure prior)."""
+    posteriors: Seeded = {}
+    odds: Seeded = {}
     for job in recipe.jobs():
         if job.name not in outputs:
             continue
@@ -344,6 +358,13 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             posteriors.setdefault(name, {}).setdefault(h, []).append(value)
             if not h.startswith("one@"):
                 odds.setdefault(name, {}).setdefault(h, []).append(value - best_one)
+    return posteriors, odds
+
+
+def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
+    """Each stimulus's log odds of two notes, and of whistles, over the best one-note hypothesis
+    (mean over seeds), and reference test 7."""
+    posteriors, odds = by_stimulus(recipe, outputs)
     rows = []
     for condition in recipe.conditions:
         name = label(condition)

@@ -49,3 +49,19 @@ jobs:
           cache: pip
       - run: python -m pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu
       - run: python -m sonore_infer verify ${{ matrix.recipe }} --quick --jobs 2
+
+  # design model-library K13, K14: each results page built from code (notebooks/<page>.py) must
+  # match its committed page and notebook, and its notebook must run, at the quick budget, so that
+  # a change to the code that breaks one fails here
+  notebooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: python -m pip install -e ".[dev,notebooks]" --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: each page and notebook matches its script (fix with python tools/pages.py <page>)
+        run: python tools/pages.py --all --check
+      - run: python -m pytest -q --nbmake --nbmake-timeout=1800 $(ls notebooks/*.py | sed "s/\.py$/.ipynb/")
