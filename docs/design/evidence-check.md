@@ -1,0 +1,396 @@
+# Checking the evidence estimates with a Markov chain Monte Carlo sampler — design
+
+<!-- nav: MCMC check of the evidence; group: Model and testing -->
+
+Status: **proposed**, waiting for Cho's answers to X1 to X8. Written at
+Cho's request (2026-12-11, project chat): explore NUTS (and PyMC) as a
+check on how we compute hypothesis odds today, not as a replacement.
+AI-assisted (Claude); code as of `75ef0b5`. Design only: no code changes
+until Cho has answered the decisions below. The letter X ("cross-check")
+is used because D, B, T, C, O, S, E, L, R, P, N, G, V, M and K are taken,
+and H and Q already name a hypothesis and the Hessian in
+[methods.md](../methods.md).
+
+**Why.** Every log odds on the results pages is a difference of two
+estimates of the **evidence** $Z_H = p(\mathbf{y} \mid H)$, the
+probability of the observed cochleagram $\mathbf{y}$ under hypothesis $H$
+with all of $H$'s continuous parameters $\boldsymbol\theta$ integrated
+out (methods.md §3). All three estimates we have start from one point,
+the posterior mode $\boldsymbol\theta^*$ found by Adam, and from the
+Hessian there:
+
+- **Laplace** (methods §3.2): a Gaussian centered at the mode with the
+  Hessian's curvature, integrated in closed form.
+- **Importance sampling from the Laplace Gaussian** (§3.3), 128 draws.
+- **Importance sampling from a variational Gaussian** (§3.4), fitted by
+  maximizing the evidence lower bound (ELBO) in coordinates whitened by
+  the Hessian, 256 draws.
+
+None of them is checked against an estimate that does not assume the
+posterior is close to one Gaussian. Two measured facts say they need
+checking:
+
+1. **The estimates disagree by more than the effects we report.** In
+   experiment B04's stored full runs (`results/data/B04/full/`, Cho's PC,
+   2026-12-08), the log odds of two notes over the best one note for the
+   octave at 0 ms asynchrony is −4.3 by Laplace, −28.5 to −39.5 by
+   importance sampling from Laplace and −27.4 to −34.1 by importance
+   sampling from the variational fit (ranges over the ten seeds, which
+   change only the random draws; the fits are the same). For the just
+   fifth at 0 ms it is +68.2 by Laplace and +53.3 to +60.0 by the
+   variational estimate. Both estimates give the same sign here, but a
+   27-nat difference between methods (a factor of about $e^{27}$ in the
+   odds) is larger than many of the effects on the results pages.
+2. **The importance estimates rest on very few draws.** Their effective
+   sample size (ESS, methods §3.3; the number of equally weighted draws
+   the weighted draws are worth) is 1 to 15 out of 128 or 256 for every
+   hypothesis in those two runs. With an ESS near 1, an importance
+   estimate of $\log Z_H$ is in practice the log weight of the single best
+   draw, which tends to fall below the true value by an amount that is
+   unknown [inference: the log of an average of heavy-tailed weights is
+   biased downward when few weights dominate]. So the variational column, which the results pages use as
+   their main estimate since B02, is not shown to be right either.
+3. **Some results rest on the Laplace width alone.** In experiment T01
+   each log odds is about +200 from the fit at the mode minus about 210
+   from the Laplace width term (T01 page, check of 2026-12-05), so its
+   thresholds depend on the Hessian being a good description of the
+   posterior's spread.
+
+A Markov chain Monte Carlo (MCMC) sampler draws from the posterior
+$p(\boldsymbol\theta \mid \mathbf{y}, H)$ itself, wherever its mass is,
+with no Gaussian assumed. Its draws do not give $Z_H$ directly (X3 says
+how to get it from them), but they give an estimate whose errors are
+different from those of the three we have, and that can be made more
+accurate by running longer. That is what makes it a check.
+
+**How sources are marked.** [measured]: from a script, a results page or
+raw output in this repository, named next to it. [inference]: my
+reasoning, with its basis. [untested]: a property of a method or library
+that I have not checked on our model.
+
+## Decisions at a glance
+
+| Decision | Recommended | Main alternative |
+|---|---|---|
+| X1. What the result is used for | (A) A check only. Today's estimates stay the default; a disagreement is recorded, not acted on automatically | (B) Replace the evidence method if the check disagrees |
+| X2. Which sampler, in which library | (A) The No-U-Turn Sampler (NUTS) in Pyro, run on the existing `Scene.model()` | (B) NUTS in PyMC, through a custom PyTensor operation that calls our PyTorch code |
+| X3. How to get hypothesis odds from MCMC | (C) Both: bridge sampling per hypothesis first, then a product-space (Carlin & Chib) sampler on one pair as a second, independent check | (A) Bridge sampling only; (B) product space only |
+| X4. Settings for the product-space sampler | (A) Laplace Gaussians as pseudo-priors, a working prior over hypotheses set from the variational estimate, corrected afterwards | (B) Pseudo-priors fitted to per-hypothesis NUTS draws |
+| X5. Which stimuli | (A) B04's octave and just fifth at 0 ms asynchrony, one note against two notes | (B) Add the fifth's "note plus whistles" (542 parameters) |
+| X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs (X6) | (B) Judge after looking |
+| X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test |
+| X8. Where it runs, where the code and the results go | (A) Code in `src/sonore_infer/mcmc.py` with a recipe for one job; runs on Cho's PC when it is free; results as experiment B05 on the two-notes page | (B) A tool script only |
+
+## X1. What the result is used for
+
+**Options.**
+
+- **(A) A check.** The MCMC estimate is computed for a few hypotheses
+  and compared with the Laplace, importance and variational estimates
+  for the same fits. The default evidence method does not change. If
+  the MCMC estimate disagrees, the disagreement is written on the
+  results page with its size, and any change to the default comes back
+  to Cho as a separate decision (as model-testing G1 requires for any
+  change to the model or its inference).
+- **(B) A replacement candidate.** The same runs, with the intent of
+  switching every result to MCMC if it is better.
+
+**Recommendation: (A).** Cho asked for a check. MCMC also costs about
+10 to 100 times as much as the variational estimate per hypothesis
+[inference: X8's measured time per step], so running every results page
+with it is not practical on one PC; the useful outcome is knowing which
+of today's estimates to trust and on what kind of posterior.
+
+**Independence from the prior values.** The model's priors will later be
+measured from recordings (design sound-statistics.md). Nothing in this
+design reads a prior's value: every method below uses only the function
+$\theta \mapsto \log p(\mathbf{y}, \theta \mid H)$ that the scene already
+gives, and the sampler's own settings (step size, mass matrix) are tuned
+from the run itself. When the priors change, the same code runs
+unchanged. The test of X7 uses a model with different numbers to check
+this.
+
+## X2. Which sampler, in which library
+
+**NUTS** is Hamiltonian Monte Carlo (HMC) that chooses its own number of
+steps per draw: it follows the gradient of $\log p$ through parameter
+space with simulated momentum, and stops a trajectory when it starts to
+turn back (Hoffman & Gelman, 2014, JMLR 15:1593). It needs the gradient
+of the log density, which our PyTorch model already provides, and it
+needs every parameter to live on the whole real line, which ours do not:
+the f0 and level means and the first onset have uniform priors on an
+interval. A sampler handles this by working with transformed parameters
+(for example the log odds of the position inside the interval) and adding
+the log of the transform's derivative to the density, so that the
+evidence is unchanged.
+
+**Options.**
+
+- **(A) Pyro's NUTS on `Scene.model()`.** `Scene.model()` already writes
+  every hypothesis as a Pyro program (design milestone-c C7): each
+  parameter is a `pyro.sample` site with the same distribution that
+  `Scene.log_prior` scores, and the likelihood is a `pyro.factor`. Pyro
+  transforms the bounded parameters itself. Pyro is already an optional
+  dependency (`pyro` extra) and is in `uv.lock`. [measured: a 30-step
+  NUTS run on the octave's one-note hypothesis (118 parameters) ran and
+  returned draws of every site, on this cloud machine, 2026-12-11,
+  script `/tmp/pyrocheck.py`, not committed.]
+- **(B) PyMC.** PyMC's models are built from PyTensor operations. Our
+  cochleagram and sources are PyTorch code, so they would enter PyMC as
+  one custom operation (a PyTensor `Op` whose forward and gradient call
+  PyTorch). That works, but it means two automatic-differentiation
+  systems and a hand-written bridge between them, and the bounded
+  parameters' transforms would have to be written again in PyMC.
+- **(C) Our own HMC.** Short to write, but step-size and mass-matrix
+  tuning are where samplers go wrong, and Pyro's are tested.
+
+**Recommendation: (A).** It reuses the program the evidence code already
+scores, so the sampler and today's estimates use the same density by
+construction (§X7 checks this numerically: the Pyro density at the mode
+must equal `Scene.log_joint` there, apart from the transform terms).
+PyMC would add a second framework for no gain in this check.
+
+**Settings within (A)**, all standard and none tuned per stimulus:
+
+- start each chain at the Adam mode the existing fit found (or at a
+  draw from the Laplace Gaussian, for chains 2 to 4, so the chains do not
+  all start at one point);
+- a **dense mass matrix** adapted during warm-up (`full_mass=True`). The
+  f0 and level trajectories are Gaussian processes whose values at
+  neighboring times are strongly correlated; a diagonal mass matrix
+  would make NUTS take very small steps along those correlations
+  [inference];
+- 4 chains, 1000 warm-up steps and 1000 kept draws each; maximum tree
+  depth 8 (at most 255 gradient evaluations per draw).
+
+## X3. How to get hypothesis odds from MCMC
+
+MCMC draws from the posterior of $\theta$ given one $H$, but the
+normalizing constant $Z_H$ cancels in how it works, so it does not
+estimate $Z_H$ by itself. Two standard ways get evidence or odds from
+MCMC:
+
+- **Bridge sampling** (Meng & Wong, 1996, Statistica Sinica 6:831;
+  Gronau et al., 2017, J. Math. Psych. 81:80). For each hypothesis
+  separately: take the MCMC draws, fit a Gaussian $g$ to half of them
+  (their mean and covariance), draw as many points from $g$, and solve
+  the iterative bridge equation that uses both sets of draws to estimate
+  $Z_H$. Unlike importance sampling from $g$ alone, it does not need $g$
+  to cover the posterior's tails, only to overlap it. It gives
+  $\log \hat Z_H$ for each hypothesis, so it can be compared with the
+  Laplace, importance and variational columns one hypothesis at a time,
+  and it has a standard error from the draws (Frühwirth-Schnatter, 2004,
+  Econometrics Journal 7:143). The other half of the draws is kept out
+  of the fit of $g$ so that $g$ does not overfit the draws it is
+  scored on.
+- **Product space** (Carlin & Chib, 1995, JRSS B 57:473). One chain
+  moves over the pair (which hypothesis, all hypotheses' parameters). If
+  the current hypothesis is $H_k$, its parameters $\theta_k$ take a NUTS
+  step on its posterior, and every other hypothesis's parameters are
+  drawn from a fixed **pseudo-prior** $g_j$ (any distribution; it
+  affects only efficiency, not correctness). Then the hypothesis is
+  redrawn given all the parameters, with probability proportional to
+  $p(\mathbf{y}, \theta_k \mid H_k)\, p(H_k) \prod_{j \ne k} g_j(\theta_j)$.
+  The fraction of steps spent in each hypothesis estimates its posterior
+  probability, so the log odds come from visit counts. It never
+  computes a $Z_H$.
+
+**Options.** (A) bridge sampling only; (B) product space only; (C) both,
+bridge first on every pilot hypothesis, then product space on one pair.
+
+**Recommendation: (C).** Bridge sampling answers the question we
+actually have: which of the three columns is right for each hypothesis,
+not only for the odds. Its per-hypothesis numbers also show whether a
+disagreement comes from the one-note or the two-note side. The product
+space sampler is the method discussed in the project chat; it is useful
+as a second check because its error comes from a different place
+(mixing between hypotheses rather than the overlap of $g$ with the
+posterior), and it reuses the same NUTS step. Run on the octave pair
+only, it adds one run. If the two MCMC methods agree with each other,
+that agreement is the evidence that the check itself works on our model.
+
+Rejected: **thermodynamic integration or stepping-stone sampling** (a
+sequence of MCMC runs from prior to posterior, with the likelihood raised
+to powers between 0 and 1). It is the most robust of these, but it needs
+about 10 to 30 separate MCMC runs per hypothesis [inference: usual
+numbers of temperatures in the literature], and with the cochleagram
+likelihood the prior end of the path is far from the posterior.
+
+## X4. Settings for the product-space sampler
+
+The product-space sampler has two settings that change only its
+efficiency: the pseudo-priors $g_j$ and a **working prior** over
+hypotheses $\pi(H)$, which replaces $p(H)$ during the run and is divided
+out afterwards. With $\pi(H) = p(H)$, a hypothesis that is $e^{30}$
+times less probable would essentially never be visited and its odds
+could not be estimated from the visit counts.
+
+**Options.**
+
+- **(A) Laplace Gaussians as pseudo-priors**, and
+  $\log \pi(H_k) = -\log \hat Z^{\text{VI}}_{H_k}$ (the variational
+  estimate), so that if the variational estimate were exact the chain
+  would spend equal time in each hypothesis. After the run, the
+  posterior log odds are the log ratio of visit counts plus
+  $\log p(H_2) - \log p(H_1)$ minus $\log \pi(H_2) - \log \pi(H_1)$.
+  The correction is exact; the variational estimate only decides how
+  balanced the visits are.
+- **(B) Gaussians fitted to each hypothesis's NUTS draws** as
+  pseudo-priors. They match the posteriors better, but then the product
+  space run reuses the same Gaussians as the bridge estimate, and the
+  two checks are no longer independent.
+
+**Recommendation: (A).** Pseudo-priors and working prior both come from
+today's estimates, which is allowed because neither changes the answer,
+and it keeps the two MCMC checks separate. If visits are very unbalanced
+(less than 5% in one hypothesis), the working prior is reset from the
+first run's counts and the run is repeated once; this is written down
+now so that it is not a choice made after seeing the result.
+
+## X5. Which stimuli
+
+Experiment B04 (two notes) is the cheapest of the nine reference tests
+(model-testing G2) whose estimates disagree, and its hypotheses have 112
+to 232 parameters.
+
+**Options.**
+
+- **(A) Two stimuli, two hypotheses each.** The octave at 0 ms (one note
+  started at 200 Hz, 118 parameters, against two notes, 230), where the
+  estimates disagree by 27 nats and the variational log odds is about
+  −31; and the just fifth at 0 ms (one note started at 100 Hz, 130
+  parameters, against two notes, 232), where Laplace and the
+  variational estimate disagree by about 12 nats and both favor two
+  notes. The best one-note start is the one that won in every seed of
+  the stored runs; the other one-note starts are not sampled. These are
+  the stimuli the reference test's pass rule uses.
+- **(B) (A) plus the fifth's note-plus-whistles hypothesis.** 542
+  parameters, 3 floored Hessian eigenvalues, an importance estimate of
+  −476 505 (ESS 1) against −10 039 by Laplace. It is where today's
+  estimates fail most visibly, but at more than twice the dimension it
+  is the most expensive to sample and the most likely not to mix.
+
+**Recommendation: (A)**, with (B) as a follow-up only if (A) shows that
+the bridge estimate is reliable on our model. T01's mistuned-harmonic
+stimuli (the third measured fact in the introduction) are the natural
+next case; they are not in the pilot because each T01 fit with the
+correlogram term costs about 5.7 times as much per gradient.
+
+## X6. When a run counts as converged, and what counts as agreement
+
+Written before any run, so that no criterion is chosen after seeing the
+numbers.
+
+**Convergence of NUTS, per hypothesis** (Vehtari et al., 2021, Bayesian
+Analysis 16:667):
+
+- rank-normalized split $\hat R \le 1.01$ for every parameter ($\hat R$
+  compares the spread within each chain with the spread between chains;
+  near 1 means the four chains are drawing from the same distribution);
+- bulk effective sample size $\ge 400$ for every parameter;
+- no divergent transitions after warm-up (a divergence means the
+  simulated trajectory hit a region the step size cannot follow, and
+  the draws may miss part of the posterior).
+
+If a hypothesis fails these, the run is repeated once with 4000 draws
+per chain. If it still fails, that is the result: the posterior is not
+one connected region NUTS can explore at this cost, which is itself
+evidence against any single-Gaussian estimate there. It is reported, and
+no evidence number is given for it.
+
+**Precision of the bridge estimate**: standard error of $\log \hat Z_H$
+below 1 nat. **Precision of the product-space estimate**: standard error
+of the log odds below 2 nats, from batch means of the hypothesis
+indicator.
+
+**Agreement.** An existing estimate (Laplace, importance from Laplace,
+or variational) **agrees** with MCMC on a hypothesis if they differ by
+less than 3 nats, or by less than twice the combined standard error if
+that is larger. The variational estimate's standard error is taken as
+the SD over B04's ten seeds. 3 nats is a factor of 20 in the odds; it
+was chosen because no sign or threshold on the B04 page depends on a
+difference that small [measured: on the B04 page, the smallest
+absolute ten-seed mean log odds of two notes against one is 20.9 (octave,
+240 ms); the fifth's note-plus-whistles means go down to 6.1, but that
+hypothesis is not in the pilot]. For the log odds, the same rule is
+applied to the differences.
+
+**What each outcome means for the project**, so that it is decided now:
+
+- MCMC agrees with the variational estimate and not with Laplace: the
+  pages' main column is supported on B04; results where only Laplace
+  exists (T01) are marked as needing the same check.
+- MCMC agrees with neither: B04's numbers are kept and marked unverified
+  on its page; a decision on how to change the default evidence method
+  comes to Cho separately (X1).
+- MCMC agrees with Laplace: the variational estimate is the one that is
+  off, which would contradict A07 and B02; same separate decision.
+
+## X7. Proving the code right before using it
+
+**Options.**
+
+- **(A) A test model with known evidence.** Bayesian linear regression
+  with Gaussian noise and a Gaussian prior has $Z$ in closed form. Its
+  posterior is Gaussian, so Laplace is exact there and every method
+  should agree; to test the methods where Laplace is wrong, a second
+  test model has a known non-Gaussian posterior (a mixture of two
+  Gaussians in 20 dimensions, with known normalizer). Both are run
+  through the same bridge and product-space code as the scenes, in
+  `pytest`, with small budgets. A third test checks that Pyro's density
+  at the Adam mode equals `Scene.log_joint` plus the transform terms,
+  for one B04 hypothesis, to rounding.
+- **(B) No separate test**: trust Pyro and the published estimators.
+
+**Recommendation: (A).** The bridge and product-space code are new, and
+an error in them would look exactly like a finding about our model. The
+test models use numbers unrelated to ours, which also checks the
+independence from prior values asked in X1.
+
+## X8. Where it runs, where the code and the results go
+
+**Cost** [measured on this cloud machine, one thread, 2026-12-11, script
+`/tmp/timegrad.py`, not committed]: one gradient of the log joint takes
+14 ms for the octave's one-note hypothesis (118 parameters) and 21 ms
+for two notes (230); the 30-step Pyro run above took 1.9 s per NUTS
+step early in warm-up, when step sizes are not yet tuned. [inference:]
+With 2000 NUTS steps of 30 to 255 gradients each, one chain takes about
+1 to 3 hours here; Cho's PC is 1.3 to 2 times faster per evaluation
+(project measurements of 2026-10). The pilot is 4 hypotheses × 4 chains,
+plus one product-space run on the octave (4 chains), so about 20 chains
+of 1 to 3 hours. On the PC's 6 cores, one chain per core, that is about
+4 to 10 hours of wall time.
+
+**Options.**
+
+- **(A) Package module and recipe.** `src/sonore_infer/mcmc.py` holds
+  `nuts_draws` (Pyro NUTS on a scene, with the X2 settings),
+  `bridge_evidence` and `product_space_odds`, each documented with its
+  equation in methods.md (a new §3.5, marked as a check, not the
+  default). The pilot is a recipe that reuses B04's `stimulus` and
+  `hypotheses` (PR #170's composable steps, if merged by then; today's
+  `two_notes.hypotheses` otherwise), so a job is one command,
+  `python -m sonore_infer job B05 <stimulus>-<hypothesis>-chain<n>`, and
+  writes its draws' summary with the provenance record (design K5).
+  Results go on the two-notes page as **experiment B05**, with a "Model"
+  section (default model, no changes) and the X6 table.
+- **(B) One script in `tools/`**: quicker, but it would not be
+  reproducible by `run`/`verify` like the other reference tests.
+
+**Recommendation: (A).** Order of work after acceptance:
+
+1. Code and the X7 tests, on the cloud machine; PR for review.
+2. A short run (200 draws, one chain per hypothesis) on the cloud, to
+   measure the real time per step and tree depth, so the PC run's length
+   is known before it starts.
+3. The pilot on Cho's PC, only when no other PC run is in progress (the
+   library thread's online reference tests O01, O03 and N03 may need it;
+   checked with that thread first, and no branch switch while anything
+   runs). Run scripts call `.venv\Scripts\python.exe` explicitly and
+   print progress and errors to the console.
+4. B05 page section with the X6 table; then decide with Cho on X5 (B)
+   and T01.
+
+## Accepted
+
+Not yet.
