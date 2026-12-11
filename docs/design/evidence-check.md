@@ -75,7 +75,7 @@ that I have not checked on our model.
 | X1. What the result is used for | (A) A check only. Today's estimates stay the default; a disagreement is recorded, not acted on automatically | (B) Replace the evidence method if the check disagrees |
 | X2. Which sampler, in which library | (A) The No-U-Turn Sampler (NUTS) in Pyro, run on the existing `Scene.model()` | (B) NUTS in PyMC, through a custom PyTensor operation that calls our PyTorch code |
 | X3. How to get hypothesis odds from MCMC | (C) Both: bridge sampling per hypothesis first, then a product-space (Carlin & Chib) sampler on one pair as a second, independent check | (A) Bridge sampling only; (B) product space only |
-| X4. Settings for the product-space sampler | (A) Laplace Gaussians as pseudo-priors, a working prior over hypotheses set from the variational estimate, corrected afterwards | (B) Pseudo-priors fitted to per-hypothesis NUTS draws |
+| X4. Settings for the product-space sampler (changed 2026-12-11) | (B) Pseudo-priors fitted to each hypothesis's NUTS draws (the half not used by the bridge's proposal); working prior from the bridge estimates, corrected afterwards | (A) Laplace Gaussians as pseudo-priors, working prior from the variational estimate |
 | X5. Which stimuli | (A) B04's octave and just fifth at 0 ms asynchrony, one note against two notes | (B) Add the fifth's "note plus whistles" (542 parameters) |
 | X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs (X6) | (B) Judge after looking |
 | X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test |
@@ -152,9 +152,13 @@ PyMC would add a second framework for no gain in this check.
 
 **Settings within (A)**, all standard and none tuned per stimulus:
 
-- start each chain at the Adam mode the existing fit found (or at a
-  draw from the Laplace Gaussian, for chains 2 to 4, so the chains do not
-  all start at one point);
+- start chain 1 at the Adam mode the existing fit found, and chains 2
+  to 4 at scattered points: a draw from the Laplace Gaussian with its
+  covariance multiplied by 9 (three times its widths), and the end
+  points of the other starts' Adam fits (for one note, the fits started
+  at the other f0s, refitted with this hypothesis's harmonics), so that
+  the chains do not all begin in the same region (see §"Foreseen
+  problems", item 1);
 - a **dense mass matrix** adapted during warm-up (`full_mass=True`). The
   f0 and level trajectories are Gaussian processes whose values at
   neighboring times are strongly correlated; a diagonal mass matrix
@@ -230,22 +234,83 @@ could not be estimated from the visit counts.
 - **(A) Laplace Gaussians as pseudo-priors**, and
   $\log \pi(H_k) = -\log \hat Z^{\text{VI}}_{H_k}$ (the variational
   estimate), so that if the variational estimate were exact the chain
-  would spend equal time in each hypothesis. After the run, the
-  posterior log odds are the log ratio of visit counts plus
-  $\log p(H_2) - \log p(H_1)$ minus $\log \pi(H_2) - \log \pi(H_1)$.
-  The correction is exact; the variational estimate only decides how
-  balanced the visits are.
+  would spend equal time in each hypothesis.
 - **(B) Gaussians fitted to each hypothesis's NUTS draws** as
-  pseudo-priors. They match the posteriors better, but then the product
-  space run reuses the same Gaussians as the bridge estimate, and the
-  two checks are no longer independent.
+  pseudo-priors, from the half of the draws that the bridge estimate
+  does not use to fit its own Gaussian, and
+  $\log \pi(H_k) = -\log \hat Z^{\text{bridge}}_{H_k}$.
 
-**Recommendation: (A).** Pseudo-priors and working prior both come from
-today's estimates, which is allowed because neither changes the answer,
-and it keeps the two MCMC checks separate. If visits are very unbalanced
-(less than 5% in one hypothesis), the working prior is reset from the
-first run's counts and the run is repeated once; this is written down
-now so that it is not a choice made after seeing the result.
+In both, after the run the posterior log odds are the log ratio of visit
+counts plus $\log p(H_2) - \log p(H_1)$ minus
+$\log \pi(H_2) - \log \pi(H_1)$. The correction is exact; the working
+prior only decides how balanced the visits are.
+
+**Recommendation: (B)** (changed on 2026-12-11; the first draft
+recommended (A)). How often the sampler moves from $H_k$ to $H_j$
+depends on the ratio $p(\mathbf{y}, \theta_j \mid H_j) / g_j(\theta_j)$
+at a draw from $g_j$: the same ratio as an importance weight with $g_j$
+as the proposal. With the Laplace Gaussian as $g_j$, that ratio is what
+gives today's effective sample sizes of 1 to 15, so the chain would almost
+never switch and the visit counts would say nothing [inference]. Gaussians
+fitted to the posterior draws match the posterior better. The cost is
+independence: the two checks then use the same NUTS draws. They still
+differ where their errors come from (the bridge's from the overlap of its
+Gaussian with the draws; the product space's from how often it switches),
+and with the working prior set from the bridge estimates, unbalanced
+visit counts measure the bridge's error directly: if the bridge
+estimates were exact, each hypothesis would get half the visits. If
+visits are very unbalanced (less than 5% in one hypothesis), the working
+prior is reset from the first run's counts and the run is repeated once;
+this is written down now so that it is not a choice made after seeing
+the result.
+
+## Foreseen problems
+
+Ways this check can fail or mislead, and what is done about each, most
+serious first (added 2026-12-11 at Cho's request).
+
+1. **A posterior with several separate peaks.** If one hypothesis's
+   posterior has more than one region of high probability (for example
+   f0 trajectories with different alignments of harmonic phases; see
+   B01 on the rugged likelihood), four chains that start near the Adam
+   mode can agree with each other ($\hat R$ near 1) and all miss the
+   other regions; every estimate would then be too low by the missing
+   mass. *Done about it:* chains 2 to 4 start at scattered points (X2);
+   chains that settle in different regions are reported as such (their
+   $\hat R$ fails), with each region's log density, and no evidence
+   number is given for that hypothesis.
+2. **The product-space sampler not switching.** Explained under X4; the
+   reason X4 now recommends (B). If it still switches in under 5% of
+   steps after one reset, the product-space result is reported as
+   failed and only the bridge estimates stand.
+3. **Bridge sampling's Gaussian in 230 dimensions.** Its mean and
+   covariance (about 26 500 numbers for 230 parameters) come from about
+   2000 draws (half of 4 chains × 1000), so the covariance is noisy and
+   the overlap with the posterior can be poor, which shows as a large
+   standard error. *Done about it:* if the standard error is above the
+   1-nat target of X6, the run is repeated with 4000 draws per chain; if
+   still above, the estimate is reported with its standard error and
+   marked as not meeting X6.
+4. **A rugged likelihood making NUTS slow or unstable.** Rapid changes
+   in the log density from harmonic phase can give divergences or make
+   every draw use the maximum tree depth (255 gradients), which would
+   make X8's time estimate too low by up to about 8 times. *Done about
+   it:* the short cloud run (X8 step 2) measures tree depth and
+   divergences before any PC run; if a PC run would take more than a
+   day, the plan comes back to Cho before it starts.
+5. **Draws where the model fails, and corners in the density.** Some
+   parameter values make the renderer fail (an overflowing f0, caught
+   today in `evidence.py` as a `ValueError`), and the event gates have
+   points where the gradient is not continuous. *Done about it:* the
+   density given to NUTS returns minus infinity for a failed draw (NUTS
+   then rejects that trajectory), and the count of such draws is
+   reported; a test checks one failing draw.
+6. **What the check does not cover.** It estimates the evidence of each
+   hypothesis as specified. It does not check that the right hypotheses
+   were compared, the structure search (milestone (c)), the fit's
+   starting points, or whether the model is right for the sound. A
+   result on B04 may not hold for T01, whose likelihood has the
+   correlogram term, or for the online runs.
 
 ## X5. Which stimuli
 
