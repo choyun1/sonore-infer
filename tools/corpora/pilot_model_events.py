@@ -96,7 +96,8 @@ def main() -> None:
     params = result.fit.params
     source = scene.sources[0]
     onsets, durations = source.event_times(params, scene.timing)
-    print("events", [(round(float(o), 3), round(float(d), 3)) for o, d in zip(onsets, durations, strict=True)])
+    times = [(round(float(o), 3), round(float(d), 3)) for o, d in zip(onsets, durations, strict=True)]
+    print("events", times)
     f0 = erb_to_freq(source.f0_erb(params)).detach().numpy().ravel()
     print("f0 5th, 50th, 95th percentile [Hz]", np.round(np.percentile(f0, [5, 50, 95]), 1))
     with torch.no_grad():
