@@ -2,7 +2,7 @@
 
 <!-- nav: Priors from natural sound; group: Model and testing -->
 
-Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 to G17 accepted 2026-12-12.** Decisions G4 to G11, split from the
+Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 to G17 accepted 2026-12-12.** G18 proposed 2026-12-12. Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -93,6 +93,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G15. What ends an event (added and accepted 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Built with G16 |
 | G16. How to find an onset with no silence before it (added and accepted 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, threshold 4 dB chosen on the fit half of URMP | Prototype: URMP test-half note onsets found 0.51 to 0.83; over-splits noisy sounds (open item) |
 | G17. The shortest gap and event the detector resolves (added and accepted 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | As accepted |
+| G18. What counts as an event (added 2026-12-12; proposed, not accepted) | Recommended: (A) the events the model itself infers on a sample of clips from each corpus; the G15 to G17 rule becomes a fast stand-in, scored against them, for the bulk of the corpus | Feasibility pilot running |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -718,6 +719,117 @@ onsets may split some of these syllables anyway.
 
 **Accepted 2026-12-12: (A)** (Cho).
 
+### G18. What counts as an event (added 2026-12-12)
+
+**Why this decision.** Looking at the listening sheet, Cho found
+boundaries he could see in the cochleagram that the G15 to G17 rule
+misses or places doubtfully. Examples are the "s" between "was" and
+"four" in talker 2 near 1 s, and legato notes in the cello. What I
+measured for those two:
+
+- In talker 2, the rule does put an onset at 1.05 s, where the top 16
+  channels rise from 50 to 76 dB as the fricative starts.
+- In the cello, legato note changes give rises of 3.5 to 4.5 dB, right
+  at the 4 dB threshold, so some are missed. A pitch change with no new
+  attack raises some channels and lowers others, and the rule counts only
+  the rises.
+
+I also tried a rule that counts change in both directions: the mean over
+channels of the absolute level change over 30 ms, with its threshold,
+6 dB, chosen on URMP's fit half. On the test half it did not do better.
+It found 0.85 of note onsets against 0.83 for the rise rule, with
+precision 0.63 against 0.68, and found 80% of legato onsets against 75%
+[measured: scratch script, to be committed with the pilot].
+
+The literature has no agreed definition of an event. Four families of
+definition are in use:
+
+- **A discontinuity in the signal.** In music research, an onset is a
+  burst of energy, a sudden spectral change, or a change in the signal's
+  statistics (Bello et al. 2005, *IEEE Trans. Speech Audio Process.*
+  13(5):1035 [abstract]). In speech, Stevens' acoustic landmarks are
+  abrupt spectral changes (Stevens 2002, *JASA* 111(4):1872 [abstract]).
+- **A point where prediction fails.** Event segmentation theory puts
+  boundaries where prediction error rises (Zacks et al. 2007, *Psychol.
+  Bull.* 133(2):273 [abstract]). Listeners place boundaries at notes with
+  high surprisal in melodies (Pearce, Müllensiefen & Wiggins 2010,
+  *Perception* 39 [from memory]), and infants place word boundaries at
+  high-surprisal syllables (Saffran, Aslin & Newport 1996, *Science*
+  274:1926 [from memory]).
+- **Scene-analysis heuristics.** Bregman's continuity and old-plus-new
+  principles: an abrupt change signals a new sound [from memory].
+- **A hidden variable of a generative model.** In BASS, an event is a
+  stretch during which a source is on [paper §2].
+
+Each of these depends on an observer. A musician marks notes, a
+phonetician marks phones, and a starling may mark something else. The
+prior this pilot fits is the prior over the model's own event variables,
+so the events to measure are the ones the model would infer for the
+recording. The rule of G15 to G17 is a stand-in for that.
+
+- **(A) The model's inferred events as the reference, the rule as a
+  fast stand-in.**
+  1. Run the model's structure search (`search.py`, design C9 and C10)
+     on a sample of short clips from each corpus. The events of its best
+     explanation are the reference.
+  2. Score the rule against the reference on half the sample. Any change
+     to the rule is chosen on that half and checked on the other half.
+  3. Apply the rule to the whole corpus, and report its measured
+     disagreement with the reference next to every fitted number.
+  4. The inferred events depend on the timing prior used for the
+     inference. So infer with a broad prior, fit, and infer again
+     until the fitted prior stops changing. Then check that the result
+     does not depend on the starting prior. This is empirical Bayes:
+     choosing the prior that best explains the recordings under the
+     model's own likelihood. It is not tuning the prior to a result.
+- **(B) The rule alone**, as G15 to G17 stand, checked against human
+  labels (URMP notes, LibriSpeech words and phones). Those labels are
+  other observers' events, so a disagreement does not say which one is
+  wrong.
+- **(C) The model's inferred events alone**, fitting the prior only on
+  the clips the model can label.
+
+Known limits of (A), before any pilot:
+
+- **The search proposes events with its own hand-made detector**
+  (`detect.py`, rises across channels, design C9 (A)). It can merge or
+  drop the proposed events, and it finds new ones only in what the best
+  explanation leaves unexplained. So the model's events can only fall
+  where some detector proposed them.
+- **There is no noise source** (design C5 in
+  [milestone-c.md](milestone-c.md)). Fricatives, footsteps and scuffs
+  have to be explained with tones or harmonic sounds. Until a noise
+  source is built, the model's events for speech and everyday sounds
+  are not a sound reference.
+- **Cost.** The search takes 20 to 74 minutes per 0.5 s two-note
+  stimulus, and 5.7 to 9.2 hours per ABA sequence
+  ([results/scene-grammar.md](../../results/scene-grammar.md)).
+
+**Feasibility pilot (running 2026-12-12).** The search is running on two
+clips:
+
+- the cello at 33.3 to 35.8 s (URMP 01 Jupiter, about 4 notes);
+- talker 2 at 0.6 to 1.6 s ("was four", with the fricative).
+
+Results will be added here.
+
+**Recommendation: (A)**, if the pilot shows that the search gives
+sensible events on natural clips, at a cost that allows a sample of a few
+hundred clips. Otherwise this decision names what must be built first
+(the noise source, a faster search), and the pilot keeps the rule (B)
+for now.
+
+**What a result means for us:**
+
+- If the rule agrees with the model's events on the sample, the fitted
+  prior describes the model's own events, and G15 to G17 stand.
+- If they disagree in a consistent way, the rule is changed on the fit
+  half of the sample, not by eye. An example would be the rule splitting
+  noise that the model explains as one event.
+- If the fitted prior depends on the prior used to infer the events, the
+  corpus does not pin the prior down on its own, and that has to be
+  reported with the numbers.
+
 ## 3. What happens to current work (G10)
 
 ### G10. Current work
@@ -805,4 +917,9 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
 
 ## 7. Questions for Cho
 
-None open. Open item from G16: the rule over-splits noisy sounds.
+- G18: should the events the model itself infers be the reference for what
+  counts as an event, with the G15 to G17 rule as a fast stand-in
+  scored against them? Recommended: (A), once the feasibility pilot is
+  in.
+
+Open item from G16: the rule over-splits noisy sounds.
