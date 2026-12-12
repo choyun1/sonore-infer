@@ -1,6 +1,6 @@
 # Priors from natural sound statistics — design
 
-Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 accepted 2026-12-12; G16 and G17 proposed.** Decisions G4 to G11, split from the
+Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 and G16 accepted 2026-12-12; G17 proposed.** Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -663,6 +663,12 @@ from 28% to 75%. Not yet run on speech, birdsong or everyday sounds.
 then listened to on the other corpora before any rest statistic is
 computed.
 
+**Accepted 2026-12-12: (A)** (Cho). Open item: on the listening sheet,
+θ = 4 dB splits noisy sounds. Each footstep gets 2 to 5 added onsets
+from small flickers in the scuff noise, and talker 1 gets about 6 onsets
+per second. Any change to the rule for noisy sounds will be proposed as
+its own decision, not made by retuning θ.
+
 ### G17. The shortest gap and event the detector resolves (added 2026-12-12)
 
 The detector measures level in 25 ms windows every 10 ms, the model's
@@ -761,8 +767,8 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
   of xeno-canto) may be published in the repository; no audio is
   committed.
 - 2026-12-05: G4 to G11 accepted, all as recommended. G13 accepted as recommended.
-- 2026-12-12: G15 accepted, option (B): a new onset with no silence before it also ends an event.
+- 2026-12-12: G15 accepted, option (B): a new onset with no silence before it also ends an event. G16 accepted, option (A): onsets from a rise across the cochleagram's channels.
 
 ## 7. Questions for Cho
 
-- G16 and G17 (proposed 2026-12-12).
+- G17 (proposed 2026-12-12).
