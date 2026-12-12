@@ -2,7 +2,7 @@
 
 <!-- nav: Priors from natural sound; group: Model and testing -->
 
-Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). Decisions G4 to G11, split from the
+Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 to G17 accepted 2026-12-12.** Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -28,9 +28,11 @@ the listener's own exposure later (G9); current work unchanged (G10); and
 the order of work (G11). G13 adds a second candidate, the prior on the
 number of sources and how long each lasts. *What came of it:* the
 recording lists are committed (`corpora/`, made by `tools/corpora/`). The
-event detector is drafted and waits on Cho's listening verdict, because
-what counts as an event shapes every statistic after it. No prior has
-been fitted yet.
+event detector is settled by G15 to G17 (2026-12-12): an event ends at a
+silence or at a sudden rise in level across the cochleagram's channels,
+measured with the model's own 25 ms window. One open item remains: the
+rise rule splits noisy sounds such as footsteps. No prior has been fitted
+yet.
 
 "Result N" below means reference test N in
 [model-testing.md §3](model-testing.md#3-the-reference-tests-g2-g3).
@@ -80,14 +82,17 @@ tests and the register of the model's parts are in model-testing.md.
 | Decision | Accepted (2026-12-05) | What came of it |
 |---|---|---|
 | G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses | Not fitted yet |
-| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it | Detector drafted; waiting on Cho's listening verdict |
+| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it | Detector settled by G15 to G17 (2026-12-12); checked on LibriSpeech and all 149 URMP tracks (`corpora/detector-check.md`) |
 | G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed | Recording lists in `corpora/`: LibriSpeech, URMP, FSD50K, xeno-canto starlings |
 | G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half | Not started |
 | G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus | Not started |
 | G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Later, as accepted |
 | G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | As accepted |
-| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Corpora gathered; the detector next |
+| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Corpora gathered; detector settled; fits next |
 | G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Waits for the timing fits |
+| G15. What ends an event (added and accepted 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Built with G16 |
+| G16. How to find an onset with no silence before it (added and accepted 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, threshold 4 dB chosen on the fit half of URMP | Prototype: URMP test-half note onsets found 0.51 to 0.83; over-splits noisy sounds (open item) |
+| G17. The shortest gap and event the detector resolves (added and accepted 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | As accepted |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -629,6 +634,90 @@ corpus (license to check), and annotated fixed-site soundscapes (G9).
   number of sources should be modeled as sources present at once, not
   as a count that grows with the clip.
 
+### G15. What ends an event (added 2026-12-12)
+
+The fixed detector of G5 (B) ends an event only at a quiet gap: at least
+20 ms with the level 30 dB or more below the recording's loud parts.
+The URMP check ([corpora/detector-check.md](../../corpora/detector-check.md),
+Check 2) showed what that misses: 48% of URMP's notes (14137 of 29481)
+start less than 20 ms after the previous note ends, so a legato phrase
+or a slurred run comes out as one long event. The same happens to
+syllables joined without a stop closure in speech, and to fast trills in
+birdsong.
+
+Why it matters for the model: within one event, the model's frequency
+follows a smooth curve (the frequency GP, lengthscale 2.5 s; methods.md
+§1.3), so a step from one note to the next fits poorly inside a single
+event. The model can only follow a melody played legato by starting a
+new event at each note, with a very short rest between them [reasoning
+from the model's definition, not yet tested by running the model]. A
+timing prior measured with silence-only events would say that rests of
+about 10 ms are rare, and so would count against that reading.
+
+- **(A) Silence only**, as the detector stands.
+- **(B) Silence, or a new onset.** An event also ends where a new note,
+  syllable or re-attack starts with no silence before it. The rest
+  before such an onset is recorded as one 10 ms frame, the shortest the
+  model's cochleagram can represent (the model's rests are log-normal,
+  so a rest of zero is not allowed).
+- **(C) Decide after a model check:** run the model on a few legato
+  clips and see whether it prefers one event or one per note.
+
+**Accepted 2026-12-12: (B)** (Cho). The model check of (C) is still
+worth running once G16 is settled, to confirm the reasoning above.
+
+### G16. How to find an onset with no silence before it (added 2026-12-12)
+
+- **(A) A rise across cochleagram channels.** For each 10 ms frame of
+  the model's cochleagram, take the mean over channels of how much each
+  channel's level rose over the previous 30 ms (falls count as zero). A
+  peak of at least θ dB, at most one per 50 ms, is an onset; an event is
+  split there if the onset is more than 50 ms from the event's start and
+  end. θ is chosen once, on the fit half of URMP, and checked on the
+  test half. Works for any sound, pitched or not.
+- **(B) A jump in a pitch tracker's output.** Only works for pitched
+  sounds, so it would treat footsteps, knocks and noisy bird calls
+  differently from notes and vowels, against G5's one rule for every
+  corpus.
+
+Prototype of (A) (detector-check.md, Check 3): θ = 4 dB was the best of
+1 to 6 dB on the fit half (65 tracks). On the test half (84 tracks),
+the share of note onsets with a detected onset within 50 ms rose from
+0.51 to 0.83, the share of detected onsets within 50 ms of a note onset
+went from 0.66 to 0.68, and the share of legato note onsets found rose
+from 28% to 75%. Not yet run on speech, birdsong or everyday sounds.
+
+**Recommendation: (A)**, with θ = 4 dB fixed from the URMP fit half,
+then listened to on the other corpora before any rest statistic is
+computed.
+
+**Accepted 2026-12-12: (A)** (Cho). Open item: on the listening sheet,
+θ = 4 dB splits noisy sounds. Each footstep gets 2 to 5 added onsets
+from small flickers in the scuff noise, and talker 1 gets about 6 onsets
+per second. Any change to the rule for noisy sounds will be proposed as
+its own decision, not made by retuning θ.
+
+### G17. The shortest gap and event the detector resolves (added 2026-12-12)
+
+The detector measures level in 25 ms windows every 10 ms, the model's
+own cochleagram frame. A gap much shorter than the window is smeared,
+so it reads shallower than it is. On the listening sheet (2026-12-05)
+the chaffinch's trill syllables merge into events 2 to 4 s long: the
+level dips by only about 10 dB between syllables, which does not reach
+the threshold. How much of that shallowness is the window, and how much
+is background noise filling the gaps, was not measured. G16's rise
+onsets may split some of these syllables anyway.
+
+- **(A) Keep the model's window.** The prior then describes events the
+  model can separate; events closer together than the window are ones
+  the model's cochleagram cannot separate either.
+- **(B) A finer window** (for example 5 ms), so trills split. The prior
+  would then describe rests the model cannot resolve in its input.
+
+**Recommendation: (A).**
+
+**Accepted 2026-12-12: (A)** (Cho).
+
 ## 3. What happens to current work (G10)
 
 ### G10. Current work
@@ -673,6 +762,7 @@ corpus (license to check), and annotated fixed-site soundscapes (G9).
 3. The event detector (G5 (B)), its settings fixed, checked against
    LibriSpeech's word and phone timings and URMP's or MAESTRO's note
    times.
+   LibriSpeech check done 2026-12-05: [corpora/detector-check.md](https://github.com/choyun1/sonore-infer/blob/main/corpora/detector-check.md).
 4. Fits and held-out comparison of forms (G7), per corpus, with
    bootstraps. A results page, its ID to be assigned.
 5. Closed-form checks of results 5 and 9 with each corpus's prior,
@@ -711,7 +801,8 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
   of xeno-canto) may be published in the repository; no audio is
   committed.
 - 2026-12-05: G4 to G11 accepted, all as recommended. G13 accepted as recommended.
+- 2026-12-12: G15 accepted, option (B): a new onset with no silence before it also ends an event. G16 accepted, option (A): onsets from a rise across the cochleagram's channels. G17 accepted, option (A): the model's 25 ms window.
 
 ## 7. Questions for Cho
 
-None open.
+None open. Open item from G16: the rule over-splits noisy sounds.

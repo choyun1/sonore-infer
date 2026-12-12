@@ -22,6 +22,17 @@ talker, performer or uploader in both (G7 (A)).
 | Everyday sounds | FSD50K (Fonseca et al., 2022), Zenodo 4060432 | 429 clips, listed in [`fsd50k_single_source.csv`](fsd50k_single_source.csv): footsteps 145, knocking 143, hammering 99, dripping 42 | Per clip, set by the Freesound uploader: listed clips are CC0 or CC BY only. The dataset as a whole is CC BY | By uploader (column `half`): 225 fit, 204 test | None (FSD50K labels whole clips, not events) | Ready |
 | Birdsong | xeno-canto, *Sturnus vulgaris*, queried 2026-12-05 through API v3 | 893 of 2497 recordings, listed in [`xeno_canto_sturnus_vulgaris.csv`](xeno_canto_sturnus_vulgaris.csv): quality A or B, no other species named, no playback. 280 recordists, 32.7 h, of which 400 recordings (25.7 h) have "song" in their type | Per recording, set by the recordist, from the API's `lic` field: CC BY-NC-SA 746, CC BY-NC-ND 128, CC0 11, CC BY-SA 5, CC BY 2, CC BY-NC 1 | By recordist (column `half`): 514 fit, 379 test | None of the 893 has an annotation set | Ready |
 
+## Where the recordings are kept
+
+On Cho's PC, outside the repository checkout so they can never be
+committed, in one folder with one subfolder per corpus, for example
+`C:\Users\choyu\Data\corpora\URMP\` (the 44 piece folders directly inside).
+Scripts find that folder through the environment variable
+`SONORE_CORPORA`.
+
+The event detector and its check against labels are in
+[detector-check.md](detector-check.md).
+
 ## How the xeno-canto list was made
 
 [`tools/corpora/list_xeno_canto.py`](../tools/corpora/list_xeno_canto.py)
