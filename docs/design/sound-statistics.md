@@ -93,7 +93,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G15. What ends an event (added and accepted 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Built with G16 |
 | G16. How to find an onset with no silence before it (added and accepted 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, threshold 4 dB chosen on the fit half of URMP | Prototype: URMP test-half note onsets found 0.51 to 0.83; over-splits noisy sounds (open item) |
 | G17. The shortest gap and event the detector resolves (added and accepted 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | As accepted |
-| G18. What counts as an event (added 2026-12-12; proposed, not accepted) | Recommended: (A) the events the model itself infers on a sample of clips from each corpus; the G15 to G17 rule becomes a fast stand-in, scored against them, for the bulk of the corpus | Pilot 2026-12-12: the search cannot yet label natural recordings (proposer, no noise source, cost) |
+| G18. What counts as an event (added 2026-12-12; proposed, not accepted) | Recommended: (A) the events the model itself infers on a sample of clips from each corpus; the G15 to G17 rule becomes a fast stand-in, scored against them, for the bulk of the corpus | Pilots 2026-12-12: the search cannot yet label natural recordings; with events proposed, the model prefers one event over two legato cello notes, but its fits are poor |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -827,6 +827,51 @@ What I found:
   (2.5 s and 1 s, with 34 and 20 rounds) was lost when the cloud machine
   restarted after 14 minutes. Neither run finished, so there are no
   inferred events to compare with the rule.
+
+**Second pilot (2026-12-12): events proposed, the model judges.** This
+follows the paper's own route for fitting priors to natural sound
+(App. A: one source per 2 s clip, with events fixed at the dataset's
+annotated onsets and offsets). Here, events are proposed, one harmonic
+source is fitted with events at those times, and the hypotheses are
+compared by Laplace log posterior (the Laplace estimate of the log
+evidence, plus the log structure prior).
+
+The cut is the cello at 33.44 to 34.60 s, scaled to 65 dB SPL. On this
+cut, the G15 to G17 rule's onsets (33.462 and 34.092 s) match the two
+URMP notes (33.454 s at 123 Hz and 34.110 s at 185 Hz). The variants
+were:
+- one event over the whole cut;
+- two events at the notes, which here is also the rule's proposal;
+- three events, with note 1 split in the middle.
+
+| Harmonics | 1 event | 2 events (notes = rule) | 3 events |
+|---|---|---|---|
+| 20 | −27428 | −27931 | −28057 |
+| 60 | −25340 | −25422 | not run |
+
+The model prefers one event, by 82 log units with 60 harmonics. The fits
+are poor, though:
+- The one-event fit puts f0 at about 146 Hz throughout, which is neither
+  note.
+- The two-event fit's second note stops near 165 Hz instead of 185 Hz.
+- The two-event fit took 26 minutes for 1.16 s of sound.
+
+Three things in the model work against splitting a legato phrase into
+notes:
+- **One spectrum per source.** The spectrum is fixed by harmonic number,
+  so two notes with different f0s share one spectrum.
+- **A forced rest between events.** The rest must be greater than zero,
+  and each event has a 10 ms ramp, so the rendering goes silent at the
+  junction, where the recording does not.
+- **A smooth f0 within an event**, which can still drift between notes
+  when the spectrum fits poorly.
+
+So on this cut the model, as it stands, does not take a legato note
+change as an event boundary. That is the opposite of the reasoning
+behind G15 (B), which was not tested by running the model. One cut and
+poor fits are not enough to reverse G15, but they mean the model cannot
+yet act as the judge for legato boundaries.
+Scripts: `tools/corpora/pilot_model_events.py`.
 
 So, as built, the model cannot label natural recordings. Three things
 stand in the way:
