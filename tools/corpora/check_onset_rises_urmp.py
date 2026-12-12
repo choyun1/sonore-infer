@@ -132,7 +132,8 @@ def main() -> None:
     for th in THETAS:
         print(f"  + rise onsets, {th:3.1f} dB:   " + line.format(*score(fit, th)))
     print(f"\ntest half ({len(test)} tracks), theta {best} dB chosen on the fit half")
-    groups = [("all", test)] + [(f, [t for t in test if t["family"] == f]) for f in ("strings", "woodwinds", "brass")]
+    families = ("strings", "woodwinds", "brass")
+    groups = [("all", test)] + [(f, [t for t in test if t["family"] == f]) for f in families]
     for name, group in groups:
         print(f"  {name} ({len(group)} tracks)")
         print("    fixed detector only: " + line.format(*score(group, None)))
