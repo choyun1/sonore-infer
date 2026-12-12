@@ -2,7 +2,7 @@
 
 <!-- nav: Priors from natural sound; group: Model and testing -->
 
-Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). Decisions G4 to G11, split from the
+Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G14 proposed 2026-12-12.** Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -26,7 +26,9 @@ the prior by how well they predict the other half (G7); fit each corpus
 separately and count a prediction only if every corpus gives it (G8);
 the listener's own exposure later (G9); current work unchanged (G10); and
 the order of work (G11). G13 adds a second candidate, the prior on the
-number of sources and how long each lasts. *What came of it:* the
+number of sources and how long each lasts. G14 (proposed) adds a check:
+estimate the timing prior a second time, from listeners' judgments alone,
+and report how close it is to the corpus prior. *What came of it:* the
 recording lists are committed (`corpora/`, made by `tools/corpora/`). The
 event detector is drafted and waits on Cho's listening verdict, because
 what counts as an event shapes every statistic after it. No prior has
@@ -87,6 +89,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Later, as accepted |
 | G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | As accepted |
 | G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Corpora gathered; the detector next |
+| G14. Check the corpus prior against a prior estimated from listeners (proposed 2026-12-12) | (A) Fit the same timing-prior forms to listeners' rhythm reproductions alone and report how close they are to the corpus fits; the listener fit never sets the model | Proposed |
 | G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Waits for the timing fits |
 
 ## 1. What the paper already measured from sound, and what it showed
@@ -629,6 +632,116 @@ corpus (license to check), and annotated fixed-site soundscapes (G9).
   number of sources should be modeled as sources present at once, not
   as a count that grows with the clip.
 
+### G14. Check the corpus prior against a prior estimated from listeners
+
+Proposed 2026-12-12, after the literature survey of other senses
+(kept outside the repository, lesson L4); Cho asked
+for it to be written up as a decision.
+
+**What other fields did.** In vision, two studies estimated the same
+prior twice, independently:
+
+- Girshick, Landy & Simoncelli (2011), *Nat Neurosci* 14:926 [abstract]:
+  the prior over edge orientation, (a) from the distribution of local
+  orientations in photographs and (b) from observers' biases and
+  variability in orientation judgments. Both peak at horizontal and
+  vertical, and they match.
+- Burge, Fowlkes & Banks (2010), *J Neurosci* 30:7269 [abstract]: the
+  depth difference across convex and concave edges, (a) measured in
+  natural scenes with a range finder and (b) estimated from observers'
+  depth judgments. The two distributions resemble each other.
+
+Stocker & Simoncelli (2006), *Nat Neurosci* 9:578 [abstract], did (b)
+alone for visual speed: they estimated the speed prior and the internal
+noise from discrimination data.
+
+**Why this is a stronger test than ours as planned.** As accepted, the
+pilot sets the timing prior from recordings (G7) and then compares the
+model's output with listeners on the reference tests. If a reference
+test then misses, the miss could come from the prior, the likelihood, or
+the inference, and the test cannot say which. If the prior is also
+estimated from listeners' judgments and that estimate differs from the
+corpus estimate, the difference points at the prior; if the two agree
+and the reference test still misses, the cause is elsewhere.
+
+**Which listener data.** The data must measure listeners' expectations
+about rests directly and must not be one of the nine reference tests
+(model-testing.md G2), so that the reference tests stay a test.
+Candidates:
+
+- *Iterated reproduction of rhythms* (Jacoby & McDermott, 2017, *Current
+  Biology* 27(3):359 [abstract]; Jacoby et al., 2024, *Nature Human
+  Behaviour*, 39 groups in 15 countries [abstract]). A listener hears a
+  random rhythm of 3 intervals, taps it back, and the tapped rhythm is
+  played to them as the next stimulus. After several rounds the
+  reproductions settle where the listener's prior is high, so the
+  rhythms they settle on are approximately draws from the listener's
+  prior over rhythms of 3 intervals [the papers' own argument]. US
+  listeners' settled rhythms cluster at small integer ratios (1:1:2 and
+  so on); with spoken phrases the results differed. Whether trial-level
+  data are public is not checked; if not, we ask the authors.
+- *Reproduction of single intervals* (for example Jazayeri & Shadlen,
+  2010, *Nat Neurosci* 13:1020 [from memory, not reread]). Reproductions
+  are biased toward the intervals of the session, so the prior these
+  studies reveal is mostly the one the experiment set, not one learned
+  from everyday sound. Not recommended as the main data.
+
+**How to compare the two estimates.** For each candidate form of G7 (the
+order-ignored form of §2.1, and the repeating-pattern form M2), the
+settings θ are fitted twice: θ_corpus on the fitting half of each corpus
+(G7), and θ_listener by maximum likelihood on the listeners' settled
+rhythms (each rhythm's 3 intervals treated as the rests of one source).
+Closeness is reported two ways:
+
+1. *On sound:* the held-out score $\bar L$ (G7, nats per rest) of each
+   corpus's test half, computed with θ_listener and with θ_corpus. A
+   difference of 0.1 nats per rest means θ_corpus gives the recorded
+   rests, on average, e^0.1 = 1.1 times the density θ_listener gives.
+2. *On listeners:* the same comparison the other way: the log likelihood
+   per rhythm of held-out listeners' settled rhythms (split by listener),
+   under θ_corpus and under θ_listener.
+
+A bootstrap over recordings and over listeners gives the uncertainty of
+each difference.
+
+- **(A) Estimate the prior from listeners as a check only.** Fit
+  θ_listener as above, for each form, and report both comparisons on
+  the pilot's results page next to the corpus fits. θ_listener never
+  sets the model: the model's prior stays θ_corpus, as model-testing.md
+  G1 (A) requires (priors set only from recordings).
+- **(B) Use the reference tests as the listener data.** Fit θ to the
+  listener results of reference tests 4, 5 and 9 (the ones the timing
+  prior affects). Rejected: those results are what the model is tested
+  on, so a prior fitted to them can no longer be tested by them.
+- **(C) Not now.** Keep the pilot as accepted; add this later.
+
+**Recommendation: (A).** It costs one extra fit per form on data that
+already exist (if the trial data can be obtained), and it separates
+"the prior is wrong" from "something else is wrong" when a reference
+test misses.
+
+**What a result means for us:**
+
+- *θ_listener close to θ_corpus* (differences within the bootstrap
+  spread): listeners' timing expectations follow the statistics of the
+  recordings, as orientation priors follow photographs in Girshick et
+  al. A reference-test miss that remains is then due to the likelihood,
+  the inference, or the form of the prior, not to its settings.
+- *θ_listener close to one corpus and far from the others* (for example,
+  close to music and far from speech): listeners' rhythm prior reflects
+  that kind of sound more than the others. That bears on G8's question of
+  which corpus to trust, and Jacoby & McDermott's speech result suggests
+  this may happen.
+- *θ_listener far from every corpus:* either the corpora do not
+  represent what listeners heard (G9), or listeners' rhythm prior is not
+  learned from sound statistics alone. The report says which corpus is
+  nearest and by how much; it does not choose between the two reasons.
+- *The repeating-pattern form fits listeners much better than the
+  order-ignored form*: listeners expect repeated rest patterns. That is
+  supporting evidence for M2, but under G1 (A) a change of structure
+  still needs the reason about sound (G7's held-out test on recordings);
+  the listener result alone does not change the model.
+
 ## 3. What happens to current work (G10)
 
 ### G10. Current work
@@ -674,7 +787,9 @@ corpus (license to check), and annotated fixed-site soundscapes (G9).
    LibriSpeech's word and phone timings and URMP's or MAESTRO's note
    times.
 4. Fits and held-out comparison of forms (G7), per corpus, with
-   bootstraps. A results page, its ID to be assigned.
+   bootstraps. A results page, its ID to be assigned. If G14 (A) is
+   accepted, the same page reports the listener-estimated prior and its
+   distance from each corpus fit.
 5. Closed-form checks of results 5 and 9 with each corpus's prior,
    expected outcomes written first.
 6. Code: the fitted prior as an option, off by default (as PR #119's M7
@@ -699,6 +814,25 @@ corpus (license to check), and annotated fixed-site soundscapes (G9).
 - Roeske, Tchernichovski, Poeppel & Jacoby (2020), *Current Biology*
   30(18):3544 [abstract].
 - Bendixen et al. (2010), JASA 128(6):3658 [abstract, via PR #119].
+
+Related work found later, in a literature survey of other senses (2026-12-11,
+kept outside the repository; abstracts only):
+
+- Parise, Knorre & Ernst (2014), "Natural auditory scene statistics
+  shapes human spatial hearing", *PNAS* 111:6104 [abstract,
+  [PMC4000839](https://pmc.ncbi.nlm.nih.gov/articles/PMC4000839)].
+  In recordings of natural sounds, higher-frequency sounds tend to come
+  from higher elevations; the filtering of the outer ear and listeners'
+  biases in judging elevation follow the same mapping. As far as we
+  know, it is the one earlier case in hearing where a perceptual bias
+  was traced to a statistic measured in a corpus of natural sound, which
+  is what this note does for event timing. It measured a mapping
+  between two stimulus features, not a prior inside a generative model
+  of sources.
+- Girshick, Landy & Simoncelli (2011), Burge, Fowlkes & Banks (2010) and
+  Stocker & Simoncelli (2006): vision; see G14.
+- Jacoby et al. (2024), *Nature Human Behaviour* [abstract]: the
+  iterated-reproduction rhythm prior in 39 groups; see G14.
 
 sonore already measures several statistics of this kind: texture
 statistics, modulation spectra (after Singh & Theunissen, 2003), room
