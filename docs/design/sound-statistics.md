@@ -63,7 +63,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Accepted |
 | G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Accepted |
 | G15. What ends an event (added 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Accepted |
-| G16. How to find an onset with no silence before it (added 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, its threshold chosen on the fit half of URMP and checked on the test half | Proposed |
+| G16. How to find an onset with no silence before it (added 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, its threshold chosen on the fit half of URMP and checked on the test half | Accepted |
 | G17. The shortest gap and event the detector resolves (added 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | Proposed |
 
 ## 1. What the paper already measured from sound, and what it showed
