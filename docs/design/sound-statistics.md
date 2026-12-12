@@ -93,7 +93,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G15. What ends an event (added and accepted 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Built with G16 |
 | G16. How to find an onset with no silence before it (added and accepted 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, threshold 4 dB chosen on the fit half of URMP | Prototype: URMP test-half note onsets found 0.51 to 0.83; over-splits noisy sounds (open item) |
 | G17. The shortest gap and event the detector resolves (added and accepted 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | As accepted |
-| G18. What counts as an event (added 2026-12-12; proposed, not accepted) | Recommended: (A) the events the model itself infers on a sample of clips from each corpus; the G15 to G17 rule becomes a fast stand-in, scored against them, for the bulk of the corpus | Feasibility pilot running |
+| G18. What counts as an event (added 2026-12-12; proposed, not accepted) | Recommended: (A) the events the model itself infers on a sample of clips from each corpus; the G15 to G17 rule becomes a fast stand-in, scored against them, for the bulk of the corpus | Pilot 2026-12-12: the search cannot yet label natural recordings (proposer, no noise source, cost) |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -805,19 +805,36 @@ Known limits of (A), before any pilot:
   stimulus, and 5.7 to 9.2 hours per ABA sequence
   ([results/scene-grammar.md](../../results/scene-grammar.md)).
 
-**Feasibility pilot (running 2026-12-12).** The search is running on two
-clips:
+**Feasibility pilot (2026-12-12): not feasible as built.** I ran the
+search on two short cuts, scaled to 65 dB SPL:
 
-- the cello at 33.3 to 35.8 s (URMP 01 Jupiter, about 4 notes);
-- talker 2 at 0.6 to 1.6 s ("was four", with the fricative).
+- the cello at 33.3 to 34.6 s (URMP 01 Jupiter), which holds 2 labelled
+  notes, at 33.45 s (123 Hz) and 34.11 s (185 Hz);
+- talker 2 at 0.9 to 1.35 s, the "s" and the start of "four".
 
-Results will be added here.
+What I found:
 
-**Recommendation: (A)**, if the pilot shows that the search gives
-sensible events on natural clips, at a cost that allows a sample of a few
-hundred clips. Otherwise this decision names what must be built first
-(the noise source, a faster search), and the pilot keeps the rule (B)
-for now.
+- **The proposer fires far too often on natural sound.** The search's
+  detector (`detect.py`) proposes 20 onset groups for the cello's 2
+  notes, and 8 for 0.45 s of speech. Most of these are bow noise,
+  vibrato and formant movement.
+- **The candidates it offers are mostly wrong.** For the cello, most are
+  pure tones (20, 35, 146, 167 Hz, ...). The harmonic candidates are at
+  f0s that match neither note, for example 495, 897 and 374 Hz. Neither
+  note's f0 was offered as a harmonic candidate.
+- **It is too slow.** After 20 minutes the cello run was at round 7 of
+  20 and the speech run at round 2 of 8. A first run on longer cuts
+  (2.5 s and 1 s, with 34 and 20 rounds) was lost when the cloud machine
+  restarted after 14 minutes. Neither run finished, so there are no
+  inferred events to compare with the rule.
+
+So, as built, the model cannot label natural recordings. Three things
+stand in the way:
+
+1. a proposer that works on natural sound (the paper used a trained
+   segmentation network; our design C1 ruled out a learned proposer);
+2. a noise source (design C5);
+3. a search fast enough for hundreds of clips.
 
 **What a result means for us:**
 
