@@ -1,6 +1,6 @@
 # Priors from natural sound statistics — design
 
-Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 and G16 accepted 2026-12-12; G17 proposed.** Decisions G4 to G11, split from the
+Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 to G17 accepted 2026-12-12.** Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -64,7 +64,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Accepted |
 | G15. What ends an event (added 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Accepted |
 | G16. How to find an onset with no silence before it (added 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, its threshold chosen on the fit half of URMP and checked on the test half | Accepted |
-| G17. The shortest gap and event the detector resolves (added 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | Proposed |
+| G17. The shortest gap and event the detector resolves (added 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | Accepted |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -688,6 +688,8 @@ onsets may split some of these syllables anyway.
 
 **Recommendation: (A).**
 
+**Accepted 2026-12-12: (A)** (Cho).
+
 ## 3. What happens to current work (G10)
 
 ### G10. Current work
@@ -767,8 +769,8 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
   of xeno-canto) may be published in the repository; no audio is
   committed.
 - 2026-12-05: G4 to G11 accepted, all as recommended. G13 accepted as recommended.
-- 2026-12-12: G15 accepted, option (B): a new onset with no silence before it also ends an event. G16 accepted, option (A): onsets from a rise across the cochleagram's channels.
+- 2026-12-12: G15 accepted, option (B): a new onset with no silence before it also ends an event. G16 accepted, option (A): onsets from a rise across the cochleagram's channels. G17 accepted, option (A): the model's 25 ms window.
 
 ## 7. Questions for Cho
 
-- G17 (proposed 2026-12-12).
+None open. Open item from G16: the rule over-splits noisy sounds.
