@@ -2,8 +2,12 @@
 
 Every design document follows the same pattern: the problem, numbered
 decisions with options and a recommendation, and a closing section recording
-what Cho accepted and when. Code and docstrings cite decisions by their
-number (for example "design C3 (B)"). Every document, design or
+what Cho accepted and when. Code and docstrings state the
+reason for a design choice in plain words, so they read without the design
+documents; the decision's label may follow the reason as a pointer, with
+its document named, for example "(milestone-c.md, C3 (B))" (Cho,
+2026-12-12, the same rule as in sonore and sonore-sketch). A bare label in
+place of a reason is rewritten when its file is next edited. Every document, design or
 results, follows the [writing rule](#writing-rule-every-claim-says-what-it-means) below.
 A design document that introduces an experiment also has a **Stimuli**
 section: each stimulus it will use (or, for a sweep, both ends and one in
