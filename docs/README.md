@@ -61,6 +61,7 @@ has its own design documents, tools and results.
 | | [design/bass-code-check.md](design/bass-code-check.md): three items from design-v1 §1.1 checked against BASS's code at 48e3755 | none | n/a |
 | | [design/milestone-b.md](design/milestone-b.md): milestone (b), two simultaneous notes | B1-B6 | 2026-10-07 |
 | **Our own scene grammar** | [design/milestone-c.md](design/milestone-c.md): milestone (c), several events per source, inferred GP kernels, search over structures, ABA streaming | C1-C11 | 2026-10-11 |
+| | [design/proposer.md](design/proposer.md): candidate events for the search on natural recordings, from a network trained on samples of our own model; how it is judged; speed work after it | F1-F7 | proposed |
 | **Online inference** | [design/online.md](design/online.md): evidence accumulated window by window, and a phone-app roadmap | O1-O10 | 2026-10-13, O10 2026-10-14 |
 | | [design/online-realtime.md](design/online-realtime.md): what real time would take, measured on the buildup runs | none | n/a |
 | | [design/online-speed.md](design/online-speed.md): faster online inference, each change checked against O1 | S1-S6 | 2026-10-15 |
@@ -94,7 +95,7 @@ has its own design documents, tools and results.
   B (milestone-b), R (source-reverb), C (milestone-c), O (online),
   S (online-speed), E (order-effects, E1-E7; order-effects-reset, E8-E13), L (live-input), P (relative-pitch),
   N (other-species), T (timing-likelihood), G (model-testing, G1-G3 and G12; sound-statistics, G4-G11 and G13),
-  V (listening-samples), K (model-library), X (evidence-check).
+  V (listening-samples), K (model-library), X (evidence-check), F (proposer).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, N01, N03,
   O01–O03, P01–P13, R01, R02, T01; pages in [`results/`](../results/README.md)) and share
   letters with decision numbers, which have none (B1),
