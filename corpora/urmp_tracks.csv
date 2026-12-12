@@ -32,7 +32,7 @@ piece,composition,track,instrument,half,duration_s,folder,audio,notes
 14,Waltz,3,cl,test,93,14_Waltz_fl_fl_cl,AuSep_3_cl_14_Waltz.wav,Notes_3_cl_14_Waltz.txt
 15,Surprise,1,tpt,fit,53,15_Surprise_tpt_tpt_tbn,AuSep_1_tpt_15_Surprise.wav,Notes_1_tpt_15_Surprise.txt
 15,Surprise,2,tpt,fit,53,15_Surprise_tpt_tpt_tbn,AuSep_2_tpt_15_Surprise.wav,Notes_2_tpt_15_Surprise.txt
-15,Surprise,3,tbn,fit,53,15_Surprise_tpt_tpt_tbn,AuSep_3_tbn_15_Surprise.wav,Notes_3_tbn_15_Surprise.txt
+15,Surprise,3,tpt,fit,53,15_Surprise_tpt_tpt_tbn,AuSep_3_tpt_15_Surprise.wav,Notes_3_tpt_15_Surprise.txt
 16,Surprise,1,tpt,fit,53,16_Surprise_tpt_tpt_sax,AuSep_1_tpt_16_Surprise.wav,Notes_1_tpt_16_Surprise.txt
 16,Surprise,2,tpt,fit,53,16_Surprise_tpt_tpt_sax,AuSep_2_tpt_16_Surprise.wav,Notes_2_tpt_16_Surprise.txt
 16,Surprise,3,sax,fit,53,16_Surprise_tpt_tpt_sax,AuSep_3_sax_16_Surprise.wav,Notes_3_sax_16_Surprise.txt
@@ -143,8 +143,8 @@ piece,composition,track,instrument,half,duration_s,folder,audio,notes
 43,Chorale,3,hn,fit,53,43_Chorale_tpt_tpt_hn_tbn_tba,AuSep_3_hn_43_Chorale.wav,Notes_3_hn_43_Chorale.txt
 43,Chorale,4,tbn,fit,53,43_Chorale_tpt_tpt_hn_tbn_tba,AuSep_4_tbn_43_Chorale.wav,Notes_4_tbn_43_Chorale.txt
 43,Chorale,5,tba,fit,53,43_Chorale_tpt_tpt_hn_tbn_tba,AuSep_5_tba_43_Chorale.wav,Notes_5_tba_43_Chorale.txt
-44,K515,1,vn,fit,225,44_K515_vn_vn_va_va_db,AuSep_1_vn_44_K515.wav,Notes_1_vn_44_K515.txt
-44,K515,2,vn,fit,225,44_K515_vn_vn_va_va_db,AuSep_2_vn_44_K515.wav,Notes_2_vn_44_K515.txt
-44,K515,3,va,fit,225,44_K515_vn_vn_va_va_db,AuSep_3_va_44_K515.wav,Notes_3_va_44_K515.txt
-44,K515,4,va,fit,225,44_K515_vn_vn_va_va_db,AuSep_4_va_44_K515.wav,Notes_4_va_44_K515.txt
-44,K515,5,db,fit,225,44_K515_vn_vn_va_va_db,AuSep_5_db_44_K515.wav,Notes_5_db_44_K515.txt
+44,K515,1,vn,fit,225,44_K515_vn_vn_va_va_vc,AuSep_1_vn_44_K515.wav,Notes_1_vn_44_K515.txt
+44,K515,2,vn,fit,225,44_K515_vn_vn_va_va_vc,AuSep_2_vn_44_K515.wav,Notes_2_vn_44_K515.txt
+44,K515,3,va,fit,225,44_K515_vn_vn_va_va_vc,AuSep_3_va_44_K515.wav,Notes_3_va_44_K515.txt
+44,K515,4,va,fit,225,44_K515_vn_vn_va_va_vc,AuSep_4_va_44_K515.wav,Notes_4_va_44_K515.txt
+44,K515,5,vc,fit,225,44_K515_vn_vn_va_va_vc,AuSep_5_vc_44_K515.wav,Notes_5_vc_44_K515.txt

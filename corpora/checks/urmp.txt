@@ -1,0 +1,195 @@
+[  1/149] AuSep_1_vn_01_Jupiter.wav: 92 notes, 78 events
+[  2/149] AuSep_2_vc_01_Jupiter.wav: 54 notes, 13 events
+[  3/149] AuSep_1_vn_02_Sonata.wav: 82 notes, 36 events
+[  4/149] AuSep_2_vn_02_Sonata.wav: 50 notes, 17 events
+[  5/149] AuSep_1_fl_03_Dance.wav: 254 notes, 285 events
+[  6/149] AuSep_2_cl_03_Dance.wav: 194 notes, 215 events
+[  7/149] AuSep_1_fl_04_Allegro.wav: 778 notes, 487 events
+[  8/149] AuSep_2_fl_04_Allegro.wav: 414 notes, 602 events
+[  9/149] AuSep_1_tpt_05_Entertainer.wav: 258 notes, 131 events
+[ 10/149] AuSep_2_tpt_05_Entertainer.wav: 214 notes, 137 events
+[ 11/149] AuSep_1_sax_06_Entertainer.wav: 258 notes, 39 events
+[ 12/149] AuSep_2_sax_06_Entertainer.wav: 219 notes, 152 events
+[ 13/149] AuSep_1_tpt_07_GString.wav: 284 notes, 104 events
+[ 14/149] AuSep_2_tbn_07_GString.wav: 284 notes, 123 events
+[ 15/149] AuSep_1_fl_08_Spring.wav: 110 notes, 68 events
+[ 16/149] AuSep_2_vn_08_Spring.wav: 94 notes, 96 events
+[ 17/149] AuSep_1_tpt_09_Jesus.wav: 218 notes, 177 events
+[ 18/149] AuSep_2_vn_09_Jesus.wav: 482 notes, 196 events
+[ 19/149] AuSep_1_tpt_10_March.wav: 296 notes, 209 events
+[ 20/149] AuSep_2_sax_10_March.wav: 245 notes, 108 events
+[ 21/149] AuSep_1_ob_11_Maria.wav: 110 notes, 138 events
+[ 22/149] AuSep_2_vc_11_Maria.wav: 361 notes, 39 events
+[ 23/149] AuSep_1_vn_12_Spring.wav: 429 notes, 342 events
+[ 24/149] AuSep_2_vn_12_Spring.wav: 339 notes, 233 events
+[ 25/149] AuSep_3_vc_12_Spring.wav: 272 notes, 254 events
+[ 26/149] AuSep_1_vn_13_Hark.wav: 76 notes, 115 events
+[ 27/149] AuSep_2_vn_13_Hark.wav: 73 notes, 52 events
+[ 28/149] AuSep_3_va_13_Hark.wav: 70 notes, 85 events
+[ 29/149] AuSep_1_fl_14_Waltz.wav: 294 notes, 204 events
+[ 30/149] AuSep_2_fl_14_Waltz.wav: 215 notes, 154 events
+[ 31/149] AuSep_3_cl_14_Waltz.wav: 274 notes, 273 events
+[ 32/149] AuSep_1_tpt_15_Surprise.wav: 122 notes, 98 events
+[ 33/149] AuSep_2_tpt_15_Surprise.wav: 103 notes, 92 events
+[ 34/149] AuSep_3_tpt_15_Surprise.wav: 65 notes, 65 events
+[ 35/149] AuSep_1_tpt_16_Surprise.wav: 122 notes, 98 events
+[ 36/149] AuSep_2_tpt_16_Surprise.wav: 103 notes, 92 events
+[ 37/149] AuSep_3_sax_16_Surprise.wav: 65 notes, 146 events
+[ 38/149] AuSep_1_vn_17_Nocturne.wav: 138 notes, 130 events
+[ 39/149] AuSep_2_fl_17_Nocturne.wav: 108 notes, 42 events
+[ 40/149] AuSep_3_cl_17_Nocturne.wav: 94 notes, 101 events
+[ 41/149] AuSep_1_vn_18_Nocturne.wav: 136 notes, 130 events
+[ 42/149] AuSep_2_fl_18_Nocturne.wav: 108 notes, 42 events
+[ 43/149] AuSep_3_tpt_18_Nocturne.wav: 94 notes, 86 events
+[ 44/149] AuSep_1_cl_19_Pavane.wav: 211 notes, 22 events
+[ 45/149] AuSep_2_vn_19_Pavane.wav: 211 notes, 135 events
+[ 46/149] AuSep_3_vc_19_Pavane.wav: 242 notes, 134 events
+[ 47/149] AuSep_1_tpt_20_Pavane.wav: 214 notes, 15 events
+[ 48/149] AuSep_2_vn_20_Pavane.wav: 211 notes, 135 events
+[ 49/149] AuSep_3_vc_20_Pavane.wav: 242 notes, 134 events
+[ 50/149] AuSep_1_cl_21_Rejouissance.wav: 228 notes, 197 events
+[ 51/149] AuSep_2_tbn_21_Rejouissance.wav: 216 notes, 118 events
+[ 52/149] AuSep_3_tba_21_Rejouissance.wav: 206 notes, 118 events
+[ 53/149] AuSep_1_sax_22_Rejouissance.wav: 227 notes, 156 events
+[ 54/149] AuSep_2_tbn_22_Rejouissance.wav: 216 notes, 118 events
+[ 55/149] AuSep_3_tba_22_Rejouissance.wav: 206 notes, 118 events
+[ 56/149] AuSep_1_cl_23_Rejouissance.wav: 228 notes, 197 events
+[ 57/149] AuSep_2_sax_23_Rejouissance.wav: 216 notes, 110 events
+[ 58/149] AuSep_3_tba_23_Rejouissance.wav: 206 notes, 118 events
+[ 59/149] AuSep_1_vn_24_Pirates.wav: 133 notes, 67 events
+[ 60/149] AuSep_2_vn_24_Pirates.wav: 87 notes, 52 events
+[ 61/149] AuSep_3_va_24_Pirates.wav: 135 notes, 97 events
+[ 62/149] AuSep_4_vc_24_Pirates.wav: 178 notes, 83 events
+[ 63/149] AuSep_1_vn_25_Pirates.wav: 133 notes, 67 events
+[ 64/149] AuSep_2_vn_25_Pirates.wav: 87 notes, 52 events
+[ 65/149] AuSep_3_va_25_Pirates.wav: 135 notes, 97 events
+[ 66/149] AuSep_4_sax_25_Pirates.wav: 175 notes, 42 events
+[ 67/149] AuSep_1_vn_26_King.wav: 229 notes, 166 events
+[ 68/149] AuSep_2_vn_26_King.wav: 211 notes, 219 events
+[ 69/149] AuSep_3_va_26_King.wav: 217 notes, 159 events
+[ 70/149] AuSep_4_vc_26_King.wav: 144 notes, 121 events
+[ 71/149] AuSep_1_vn_27_King.wav: 229 notes, 166 events
+[ 72/149] AuSep_2_vn_27_King.wav: 211 notes, 219 events
+[ 73/149] AuSep_3_va_27_King.wav: 217 notes, 159 events
+[ 74/149] AuSep_4_sax_27_King.wav: 143 notes, 180 events
+[ 75/149] AuSep_1_fl_28_Fugue.wav: 245 notes, 354 events
+[ 76/149] AuSep_2_ob_28_Fugue.wav: 253 notes, 282 events
+[ 77/149] AuSep_3_cl_28_Fugue.wav: 215 notes, 218 events
+[ 78/149] AuSep_4_bn_28_Fugue.wav: 187 notes, 134 events
+[ 79/149] AuSep_1_fl_29_Fugue.wav: 234 notes, 340 events
+[ 80/149] AuSep_2_fl_29_Fugue.wav: 254 notes, 149 events
+[ 81/149] AuSep_3_ob_29_Fugue.wav: 213 notes, 170 events
+[ 82/149] AuSep_4_cl_29_Fugue.wav: 187 notes, 122 events
+[ 83/149] AuSep_1_fl_30_Fugue.wav: 234 notes, 340 events
+[ 84/149] AuSep_2_fl_30_Fugue.wav: 254 notes, 149 events
+[ 85/149] AuSep_3_ob_30_Fugue.wav: 213 notes, 170 events
+[ 86/149] AuSep_4_sax_30_Fugue.wav: 187 notes, 66 events
+[ 87/149] AuSep_1_tpt_31_Slavonic.wav: 272 notes, 201 events
+[ 88/149] AuSep_2_tpt_31_Slavonic.wav: 247 notes, 223 events
+[ 89/149] AuSep_3_hn_31_Slavonic.wav: 244 notes, 216 events
+[ 90/149] AuSep_4_tbn_31_Slavonic.wav: 219 notes, 192 events
+[ 91/149] AuSep_1_vn_32_Fugue.wav: 244 notes, 145 events
+[ 92/149] AuSep_2_vn_32_Fugue.wav: 253 notes, 51 events
+[ 93/149] AuSep_3_va_32_Fugue.wav: 214 notes, 358 events
+[ 94/149] AuSep_4_vc_32_Fugue.wav: 185 notes, 74 events
+[ 95/149] AuSep_1_tpt_33_Elise.wav: 69 notes, 27 events
+[ 96/149] AuSep_2_tpt_33_Elise.wav: 80 notes, 31 events
+[ 97/149] AuSep_3_hn_33_Elise.wav: 36 notes, 36 events
+[ 98/149] AuSep_4_tbn_33_Elise.wav: 67 notes, 23 events
+[ 99/149] AuSep_1_tpt_34_Fugue.wav: 246 notes, 173 events
+[100/149] AuSep_2_tpt_34_Fugue.wav: 254 notes, 244 events
+[101/149] AuSep_3_hn_34_Fugue.wav: 216 notes, 245 events
+[102/149] AuSep_4_tbn_34_Fugue.wav: 189 notes, 71 events
+[103/149] AuSep_1_vn_35_Rondeau.wav: 478 notes, 393 events
+[104/149] AuSep_2_vn_35_Rondeau.wav: 218 notes, 217 events
+[105/149] AuSep_3_va_35_Rondeau.wav: 216 notes, 239 events
+[106/149] AuSep_4_db_35_Rondeau.wav: 162 notes, 183 events
+[107/149] AuSep_1_vn_36_Rondeau.wav: 478 notes, 393 events
+[108/149] AuSep_2_vn_36_Rondeau.wav: 218 notes, 217 events
+[109/149] AuSep_3_va_36_Rondeau.wav: 216 notes, 239 events
+[110/149] AuSep_4_vc_36_Rondeau.wav: 163 notes, 159 events
+[111/149] AuSep_1_fl_37_Rondeau.wav: 484 notes, 376 events
+[112/149] AuSep_2_vn_37_Rondeau.wav: 218 notes, 217 events
+[113/149] AuSep_3_va_37_Rondeau.wav: 216 notes, 239 events
+[114/149] AuSep_4_cl_37_Rondeau.wav: 162 notes, 160 events
+[115/149] AuSep_1_vn_38_Jerusalem.wav: 171 notes, 198 events
+[116/149] AuSep_2_vn_38_Jerusalem.wav: 179 notes, 188 events
+[117/149] AuSep_3_va_38_Jerusalem.wav: 167 notes, 239 events
+[118/149] AuSep_4_vc_38_Jerusalem.wav: 140 notes, 76 events
+[119/149] AuSep_5_db_38_Jerusalem.wav: 122 notes, 88 events
+[120/149] AuSep_1_vn_39_Jerusalem.wav: 171 notes, 198 events
+[121/149] AuSep_2_vn_39_Jerusalem.wav: 179 notes, 188 events
+[122/149] AuSep_3_va_39_Jerusalem.wav: 167 notes, 239 events
+[123/149] AuSep_4_sax_39_Jerusalem.wav: 141 notes, 23 events
+[124/149] AuSep_5_db_39_Jerusalem.wav: 122 notes, 88 events
+[125/149] AuSep_1_fl_40_Miserere.wav: 31 notes, 36 events
+[126/149] AuSep_2_fl_40_Miserere.wav: 33 notes, 34 events
+[127/149] AuSep_3_ob_40_Miserere.wav: 34 notes, 45 events
+[128/149] AuSep_4_cl_40_Miserere.wav: 34 notes, 12 events
+[129/149] AuSep_5_bn_40_Miserere.wav: 29 notes, 10 events
+[130/149] AuSep_1_fl_41_Miserere.wav: 31 notes, 36 events
+[131/149] AuSep_2_fl_41_Miserere.wav: 33 notes, 34 events
+[132/149] AuSep_3_ob_41_Miserere.wav: 34 notes, 45 events
+[133/149] AuSep_4_sax_41_Miserere.wav: 35 notes, 7 events
+[134/149] AuSep_5_bn_41_Miserere.wav: 29 notes, 10 events
+[135/149] AuSep_1_tpt_42_Arioso.wav: 353 notes, 102 events
+[136/149] AuSep_2_tpt_42_Arioso.wav: 207 notes, 179 events
+[137/149] AuSep_3_hn_42_Arioso.wav: 227 notes, 174 events
+[138/149] AuSep_4_tbn_42_Arioso.wav: 200 notes, 97 events
+[139/149] AuSep_5_tba_42_Arioso.wav: 172 notes, 228 events
+[140/149] AuSep_1_tpt_43_Chorale.wav: 116 notes, 73 events
+[141/149] AuSep_2_tpt_43_Chorale.wav: 119 notes, 71 events
+[142/149] AuSep_3_hn_43_Chorale.wav: 121 notes, 62 events
+[143/149] AuSep_4_tbn_43_Chorale.wav: 72 notes, 31 events
+[144/149] AuSep_5_tba_43_Chorale.wav: 73 notes, 18 events
+[145/149] AuSep_1_vn_44_K515.wav: 615 notes, 249 events
+[146/149] AuSep_2_vn_44_K515.wav: 451 notes, 538 events
+[147/149] AuSep_3_va_44_K515.wav: 463 notes, 247 events
+[148/149] AuSep_4_va_44_K515.wav: 515 notes, 376 events
+[149/149] AuSep_5_vc_44_K515.wav: 360 notes, 258 events
+
+URMP: 149 tracks read, 0 missing; tolerance 50 ms
+
+all: 4.60 h, 29481 notes, 14137 joined to the note before
+  labels   15344 events, 0.93 per second
+  detector 22388 events, 1.35 per second
+  onsets matching label onsets: precision 0.508, recall 0.742
+  label rests found: 0.794
+  onset lag [ms], percentiles 10 25 50 75 90: -268 -17 2 15 113
+  label rests        n  15195  log10 quartiles  -1.39  -1.12  -0.79  (   75 ms median)
+  detector rests     n  22239  log10 quartiles  -1.40  -1.15  -0.77  (   70 ms median)
+  label durations    n  15344  log10 quartiles  -0.66  -0.39  -0.05  (  408 ms median)
+  detector durations n  22388  log10 quartiles  -0.96  -0.64  -0.26  (  230 ms median)
+
+strings: 1.93 h, 13301 notes, 7038 joined to the note before
+  labels   6263 events, 0.90 per second
+  detector 10372 events, 1.50 per second
+  onsets matching label onsets: precision 0.390, recall 0.646
+  label rests found: 0.750
+  onset lag [ms], percentiles 10 25 50 75 90: -358 -24 4 27 294
+  label rests        n   6202  log10 quartiles  -1.46  -1.17  -0.90  (   67 ms median)
+  detector rests     n  10311  log10 quartiles  -1.40  -1.10  -0.80  (   80 ms median)
+  label durations    n   6263  log10 quartiles  -0.63  -0.35  -0.04  (  447 ms median)
+  detector durations n  10372  log10 quartiles  -1.05  -0.68  -0.30  (  210 ms median)
+
+woodwinds: 1.38 h, 8954 notes, 4412 joined to the note before
+  labels   4542 events, 0.91 per second
+  detector 7282 events, 1.47 per second
+  onsets matching label onsets: precision 0.519, recall 0.831
+  label rests found: 0.853
+  onset lag [ms], percentiles 10 25 50 75 90: -64 -8 8 16 26
+  label rests        n   4494  log10 quartiles  -1.39  -1.03  -0.68  (   93 ms median)
+  detector rests     n   7234  log10 quartiles  -1.40  -1.15  -0.80  (   70 ms median)
+  label durations    n   4542  log10 quartiles  -0.72  -0.44  -0.09  (  366 ms median)
+  detector durations n   7282  log10 quartiles  -1.05  -0.70  -0.31  (  200 ms median)
+
+brass: 1.29 h, 7226 notes, 2687 joined to the note before
+  labels   4539 events, 0.98 per second
+  detector 4734 events, 1.02 per second
+  onsets matching label onsets: precision 0.751, recall 0.784
+  label rests found: 0.794
+  onset lag [ms], percentiles 10 25 50 75 90: -282 -17 -3 4 12
+  label rests        n   4499  log10 quartiles  -1.39  -1.15  -0.78  (   70 ms median)
+  detector rests     n   4694  log10 quartiles  -1.40  -1.10  -0.70  (   80 ms median)
+  label durations    n   4539  log10 quartiles  -0.63  -0.40  -0.06  (  400 ms median)
+  detector durations n   4734  log10 quartiles  -0.74  -0.46  -0.09  (  350 ms median)
