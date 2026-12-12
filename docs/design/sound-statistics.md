@@ -2,7 +2,7 @@
 
 <!-- nav: Priors from natural sound; group: Model and testing -->
 
-Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G14 proposed 2026-12-12.** Decisions G4 to G11, split from the
+Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G14 accepted 2026-12-12** (Cho, as recommended). Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -26,7 +26,7 @@ the prior by how well they predict the other half (G7); fit each corpus
 separately and count a prediction only if every corpus gives it (G8);
 the listener's own exposure later (G9); current work unchanged (G10); and
 the order of work (G11). G13 adds a second candidate, the prior on the
-number of sources and how long each lasts. G14 (proposed) adds a check:
+number of sources and how long each lasts. G14 (accepted) adds a check:
 estimate the timing prior a second time, from listeners' judgments alone,
 and report how close it is to the corpus prior. *What came of it:* the
 recording lists are committed (`corpora/`, made by `tools/corpora/`). The
@@ -89,7 +89,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Later, as accepted |
 | G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | As accepted |
 | G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Corpora gathered; the detector next |
-| G14. Check the corpus prior against a prior estimated from listeners (proposed 2026-12-12) | (A) Fit the same timing-prior forms to listeners' rhythm reproductions alone and report how close they are to the corpus fits; the listener fit never sets the model | Proposed |
+| G14. Check the corpus prior against a prior estimated from listeners (accepted 2026-12-12) | (A) Fit the same timing-prior forms to listeners' rhythm reproductions alone and report how close they are to the corpus fits; the listener fit never sets the model | Accepted; reported with the G7 fits |
 | G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Waits for the timing fits |
 
 ## 1. What the paper already measured from sound, and what it showed
@@ -634,7 +634,7 @@ corpus (license to check), and annotated fixed-site soundscapes (G9).
 
 ### G14. Check the corpus prior against a prior estimated from listeners
 
-Proposed 2026-12-12, after the literature survey of other senses
+Proposed and accepted (A) 2026-12-12, after the literature survey of other senses
 (kept outside the repository, lesson L4); Cho asked
 for it to be written up as a decision.
 
@@ -787,9 +787,8 @@ test misses.
    LibriSpeech's word and phone timings and URMP's or MAESTRO's note
    times.
 4. Fits and held-out comparison of forms (G7), per corpus, with
-   bootstraps. A results page, its ID to be assigned. If G14 (A) is
-   accepted, the same page reports the listener-estimated prior and its
-   distance from each corpus fit.
+   bootstraps. A results page, its ID to be assigned. The same page reports the listener-estimated prior and its
+   distance from each corpus fit (G14).
 5. Closed-form checks of results 5 and 9 with each corpus's prior,
    expected outcomes written first.
 6. Code: the fitted prior as an option, off by default (as PR #119's M7
@@ -845,6 +844,7 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
   of xeno-canto) may be published in the repository; no audio is
   committed.
 - 2026-12-05: G4 to G11 accepted, all as recommended. G13 accepted as recommended.
+- 2026-12-12: G14 accepted as recommended (A).
 
 ## 7. Questions for Cho
 
