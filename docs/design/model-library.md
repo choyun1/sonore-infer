@@ -2,35 +2,65 @@
 
 <!-- nav: Experiments as recipes; group: Model and testing -->
 
-Status: **accepted by Cho on 2026-12-05**: K1 to K9 as recommended
-(option (A) each), and K10 as option (A), one model with switches (see
-§4). K10 was added the same day from Cho's question on methods.md. Written at Cho's request: "is there
-anything stopping this repo from becoming a model building library the
-same way sonore is a sound or stimuli building library, with each expt
-basically being a recipe? if we do that, we should be including code to
-reproduce exactly". AI-assisted (Claude); code as of `1e87667`. Design
-only: no code changes until Cho has answered the decisions below.
+Status: **accepted by Cho**: K1 to K10 on 2026-12-05 (K10 as option (A),
+one model with switches; K1 to K9 as recommended, option (A) each), and K11
+to K14 on 2026-12-11 (§14 and §15; K14 replaced part of K12). Built in steps
+1 to 6 of §3 between 2026-12-05 and 2026-12-11 (§5 to §15); step 7 (K9) and
+the full runs of the reference tests on Cho's PC are still to do. Written at
+Cho's request: "is there anything stopping this repo from becoming a model
+building library the same way sonore is a sound or stimuli building
+library, with each expt basically being a recipe? if we do that, we should
+be including code to reproduce exactly". AI-assisted (Claude); §1 describes
+the code as of `1e87667`.
 
-**Why.** Today an experiment is defined by a command line for one of 49
-scripts in `tools/`, by lists of conditions written inside those scripts,
-and by the defaults of the package at the time of the run. The package's
-defaults have changed four times (methods.md, "Changes to the default
-over time"), so the same command on today's code can run a different
-model from the one on the results page. Run outputs carry no record of
-the commit, package versions or machine that made them. The accepted
-design [model-testing G12](model-testing.md#g12-what-the-model-is) says
-"the model" is the default configuration at a named commit, and
-[G2](model-testing.md#g2-the-reference-tests) says nine reference tests
-are rerun after every change to the model. Both need an experiment to be
-something that can be rerun exactly, on a stated model, with one command.
-This document says what that takes.
+This is the document rewritten on 2026-12-12 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means):
+an "In short" summary, the terms gathered in one place, and a "What came of
+it" column in the table of decisions. No decision, option or number
+changed. The text before this rewrite is kept at
+[commit ddb7d07](https://github.com/choyun1/sonore-infer/blob/ddb7d07/docs/design/model-library.md).
+
+## In short
+
+**The problem.** In December 2026 an experiment was a command line for one
+of 49 scripts in `tools/`, with its conditions written inside the script and
+its model set by whatever the package's defaults were on the day it ran.
+The defaults had changed four times since October, so rerunning a results
+page's Reproduce commands on later code could run a different model, and no
+raw output recorded the commit, package versions or machine that made it.
+The project's own rules ([model-testing](model-testing.md) G2 and G12) need
+the nine reference tests to be rerun, exactly and on a stated model, after
+every change to the model.
+
+**What was decided.** Each experiment becomes a recipe: a value in the
+package (`sonore_infer.recipes`) that names its stimuli, hypotheses, model,
+inference settings and seeds, run and checked with one command (K1, K7,
+K8). Every switch of the model is gathered into one `Model` value, grouped
+by what it acts on (K2, K10). "Exactly" means bit-identical on the same
+machine and within a measured tolerance across machines (K4). Every raw
+output records what made it (K5), and the environment is fixed by a lock
+file (K6). Later, every recipe was split into four functions a notebook
+can call (K11), and each results page is built from one runnable script
+that also becomes its notebook (K14, with K13's CI check).
+
+**What came of it.** All nine reference tests are recipes: A08, B04, C02,
+O01 (two tests), O03, P01, P12 and N03, each with `run`, `verify` and an
+`analyze` that prints its page's table and pass or miss. The same job
+gives bit-identical numbers twice on one machine, but never across Cho's
+PC and the cloud, with or without PyTorch's determinism settings, which
+were dropped (§5). CI verifies every recipe at a short budget against
+stored references. Five results pages (mistuned harmonic, two notes, ABA,
+both Shepard pages) are built from code, with the online and starling
+pages next. The full runs of the reference tests on today's default model,
+and moving the analysis scripts kept outside the repository (K9), are
+still to do.
 
 **How sources are marked.** [measured]: from a script, results page or
 raw output in this repository, named next to it. [inference]: my
 reasoning, with its basis. [untested]: a property of a library (PyTorch,
 Intel MKL) that I have not checked on our code.
 
-**Terms.**
+## Terms
 
 - **Recipe**: everything needed to run one experiment and turn its raw
   output into the numbers on its results page: the stimuli, the
@@ -61,22 +91,22 @@ Intel MKL) that I have not checked on our code.
 
 ## Decisions at a glance
 
-| Decision | Recommendation |
-|---|---|
-| K10. A base model with parts swapped in, or one model with switches | **Accepted 2026-12-05: (A)**, one model with switches, gathered into one `Model` value (K2) and grouped by what they act on; methods.md rewritten, text only, as the base model first and then one section per option. (B), parts with interfaces, was recommended first and set aside for its cost to exploration |
-| K11. How a notebook user builds and runs a model | **Accepted 2026-12-11: (A)**, the library itself, made composable: every recipe module gives the same four functions, `stimulus(condition)`, `hypotheses(condition, model)`, `fit(hypothesis, observed, model, inference, seed)` returning result objects, and `compare(results)` returning the log odds; the text a job writes becomes a separate formatter that the command line calls. No notebook-only module |
-| K12. What notebook code comes with each result | **Accepted 2026-12-11: (A)**, one notebook per results page, `notebooks/<page>.ipynb`, with a paired plain-text copy (jupytext `py:percent`) so that changes show in diffs; it loads the stored full outputs and redraws the page's table, reruns one job at the quick budget, and has one marked cell where the model is changed and refitted |
-| K13. How the notebooks are kept working | **Accepted 2026-12-11: (A)**, CI runs every notebook at the quick budget on each pull request (`pytest --nbmake`), with a time limit per notebook; outputs are stripped before commit, and each results page links its notebook (GitHub renders it, and an "Open in Colab" link runs it) |
-| K14. How a results page shows its code | **Accepted 2026-12-11: (A)**, as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`; `tools/pages.py` runs it and writes the page (each table, figure and sound with the code that made it folded under it) and the notebook (the same cells, with an "Open in Colab" link). Code that reads stored runs runs at every build; fits are shown, not run, on the page and run at the quick budget in the notebook. Replaces K12's jupytext pairing |
-| K1. What a recipe is in code | (A) A frozen dataclass in the package (`sonore_infer.recipes`), one per experiment ID, built from the library's parts, with every option written out by name |
-| K2. How the model is configured | (A) One `Model` value, passed down to every function that needs it, including the prior's numbers; `Model.default()` is G12's default. Its switches are grouped by what they act on (`model.ear`, `model.noise`, `model.harmonic`), and a test checks that every field has a row in methods.md's Options table |
-| K3. Which experiments become recipes | (A) The nine reference tests of G2 first, then any page when it is next rerun; older pages stay as records of the commit they were run at |
-| K4. What "reproduce exactly" means | (A) Bit-identical on the same machine and environment; across machines, within a tolerance measured for each quantity, after first measuring whether PyTorch's and MKL's determinism settings remove the difference |
-| K5. What every raw output records | (A) A header with the recipe's full configuration, the git commit (and whether the tree had uncommitted changes), the environment, the machine and the thread count; no output is transcribed by hand |
-| K6. How the environment is fixed | (A) A lock file committed in the repository (`uv.lock`), covering Linux and Windows |
-| K7. How a stored result is checked | (A) A `verify` command that reruns chosen jobs and compares them with the stored raw outputs; a small set in CI, the full set on Cho's PC when asked |
-| K8. How a recipe is run | (A) `python -m sonore_infer run <ID>`: resumable, one job per thread, progress and errors printed to the console |
-| K9. What cannot be reproduced from the repository | (A) Listed on each page and in each recipe: BASS's own code (A06, and the BASS-rule column of A07, A08, C01), restricted recordings (the corpus pilot G4 to G11); any analysis script now kept only in the project files moves into the repository |
+| Decision | Accepted | What came of it |
+|---|---|---|
+| K10. A base model with parts swapped in, or one model with switches | 2026-12-05: (A), one model with switches, gathered into one `Model` value and grouped by what they act on. (B), parts with interfaces, was recommended first and set aside for its cost to free exploration | `Model` with groups `ear`, `noise`, `harmonic`, `whistle` (§6); methods.md rewritten as the default model first, then one section per option (§8) |
+| K1. What a recipe is in code | 2026-12-05: (A), a frozen dataclass in `sonore_infer.recipes`, one per experiment ID, built from the library's parts | Recipes for all nine reference tests (§9 to §12) |
+| K2. How the model is configured | 2026-12-05: (A), one `Model` value passed to every function that needs it, the prior's numbers included; `Model.default()` is G12's default; a test checks that every field has a row in methods.md's Options table | `Model` (§6) and `Priors`, the prior's numbers as one named value (§7); 22 short jobs gave byte-identical outputs before and after |
+| K3. Which experiments become recipes | 2026-12-05: (A), the nine reference tests first, then any page when it is next rerun; older pages stay as records of their commit | The nine are recipes, each on today's default model, not on the model of its original run (§9, following Cho's 2026-12-04 decision that past experiments need no reruns) |
+| K4. What "reproduce exactly" means | 2026-12-05: (A), bit-identical on the same machine and environment; across machines within a tolerance measured per quantity, after measuring whether determinism settings remove the difference | Same machine: bit-identical. Across machines: never bit-identical, with or without the settings, so the settings were dropped; differences start near 1e-12 relative and grow where a Hessian eigenvalue is floored or the importance sample's effective size is small (§5) |
+| K5. What every raw output records | 2026-12-05: (A), a header with the configuration, git commit, environment, machine and threads | `# run:` and `# end:` records in every experiment tool (`provenance.py`), and a `# values:` line with full-precision numbers in recipe outputs |
+| K6. How the environment is fixed | 2026-12-05: (A), a lock file for Linux and Windows | `uv.lock`; `uv sync --frozen --extra dev` |
+| K7. How a stored result is checked | 2026-12-05: (A), a `verify` command; a small set in CI, the full set on Cho's PC when asked | `python -m sonore_infer verify <ID> [--quick]`; CI verifies all eight recipes at the quick budget against stored references (strict on the machine that made them, report-only elsewhere). Full set on the PC: not yet run |
+| K8. How a recipe is run | 2026-12-05: (A), `python -m sonore_infer run <ID>`, resumable, one job per thread, progress and errors on the console | `list`, `show`, `run`, `job`, `verify`, and `analyze` (§13), which prints the page's table and each reference test's pass, miss or "not judged" |
+| K9. What cannot be reproduced from the repository | 2026-12-05: (A), listed on each page and in each recipe (BASS's own code, restricted recordings); analysis scripts kept in the project files move into the repository | Not yet done (§3, step 7) |
+| K11. How a notebook user builds and runs a model | 2026-12-11: (A), every recipe module gives four functions, `stimulus`, `hypotheses`, `fit` and `compare`, returning Python objects; the text a job writes is a separate formatter | All eight recipe modules split into the four steps, each checked to leave `run`'s outputs identical (§15, Rollout) |
+| K12. What notebook code comes with each result | 2026-12-11: (A), one notebook per results page, paired with a plain-text copy | Its pairing was replaced by K14 the same day; its content (stored outputs redrawn, one job at the quick budget, one cell to change the model) is what K14's scripts hold |
+| K13. How the notebooks are kept working | 2026-12-11: (A), CI runs every notebook at the quick budget on each pull request | CI runs `pytest --nbmake` on every notebook, with a 30-minute limit each |
+| K14. How a results page shows its code | 2026-12-11: (A), as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`, from which `tools/pages.py` writes the page and its notebook | Built so far: mistuned harmonic, two notes, ABA, and both Shepard pages; online and starlings next (§15) |
 
 ## 1. What stands in the way today
 
@@ -105,15 +135,15 @@ recorded. Each item below names what was checked.
    C02 (5 gaps × 6 intervals) are lists inside `tools/run_seeds.py`
    (`ABA_SEMITONES`, `ABA_INTERVALS`); C02's Reproduce block is five
    commands in a set order, the third of which merges the outputs of the
-   first two. [measured: `results/C02-aba-streaming.md`, "Reproduce"]
+   first two. [measured: `results/scene-grammar.md`, C02, "Reproduce"]
 4. **Old Reproduce blocks run a different model on today's code.** C02
    ran with the f0 floor at 87.5 Hz (its Model section says so), but the
    default became 30 Hz on 2026-11-06 and `compare_aba.py` has no
    `--paper-floor` flag, so C02 cannot be rerun as it was on today's
    main. P13 says the same of its ABA runs. Runs before 2026-10-11 also
    predate the n! labeling term in the structure prior (decision C6,
-   +0.69 to two sources' log odds). [measured: `results/C02-aba-streaming.md`,
-   "Model"; `results/P13-earlier-experiments-alone.md` line 152;
+   +0.69 to two sources' log odds). [measured: C02's "Model" list in
+   `results/scene-grammar.md`; P13's in `results/relative-pitch-options.md`;
    `tools/grammar/compare_aba.py`]
 5. **Raw outputs do not say what made them.** A raw output opens with a
    line of prose listing the settings (for example T01's "6000 Adam steps
@@ -136,8 +166,8 @@ recorded. Each item below names what was checked.
    differs by 10 (56.0 against 66.1) and the octave at 0 ms by 5; in
    milestone (a), three cells move by 1 to 7. Results from the two
    machines are therefore not pooled. [measured:
-   `results/B04-two-notes-seeds.md`, "Open"; `results/A08-ten-seeds.md`,
-   "Open"] Same-machine reruns of a whole job have not been compared
+   B04's "Open" in `results/two-notes.md`; A08's in
+   `results/mistuned-harmonic.md`] Same-machine reruns of a whole job have not been compared
    bit by bit; the one bit-level check on record is that every stimulus
    was bit-identical across sonore 0.8.0 and 0.10.0
    (`tools/measurements/sonore_stimuli.py`, PR #89).
