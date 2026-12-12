@@ -1,6 +1,6 @@
 # Proposing candidate events on natural recordings — design
 
-<!-- nav: Proposals on natural sound; group: Our own scene grammar -->
+<!-- nav: Proposals on natural sound; group: Scene grammar -->
 
 Status: **proposed**, F1 to F7 for Cho to accept or change. Written
 2026-12-12 at Cho's request (thread "Make the search work on natural
