@@ -1,0 +1,7 @@
+rt0.4-time-reversed-stimulus	stimulus, time reversed room, RT60 0.4 s (T20 x 3 0.06 s)	0.0
+# rt0.4-time-reversed: RT60 5/50/95% 0.770 0.782 0.796 s, 36 RT60 points, 426 s; picture scale -10 to 55 dB (stimulus peak 56.0 dB)
+# rt0.4-time-reversed: best point RT60 0.779 s (mass 0.14), band correlation 27.8 ERB, time correlation 126 ms, sd 23.3 dB (truth 8.78, 154, 14.1)
+rt0.4-time-reversed-fit	best fit in a room of RT60 0.779 s	5.5
+rt0.4-time-reversed-fit-source	best fit: the source alone (dry)	5.4
+rt0.4-time-reversed-posterior-0	posterior draw 0: RT60 point 0.771 s, levels from its Laplace Gaussian	0.4
+rt0.4-time-reversed-posterior-1	posterior draw 1: RT60 point 0.776 s, levels from its Laplace Gaussian	2.4

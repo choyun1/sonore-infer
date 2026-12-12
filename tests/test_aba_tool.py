@@ -6,6 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from sonore_infer.model import Model
+
+INFERRED = Model.default().changed(sources=dict(infer_kernel=True))
 PATH = Path(__file__).parent.parent / "tools" / "grammar" / "compare_aba.py"
 
 
@@ -20,7 +23,8 @@ def compare_aba():
 def starts(compare_aba, **tones):
     interval = tones.pop("interval")
     return {
-        label: (scene, start[0]) for label, scene, start in compare_aba.hypotheses(6, interval, True, **tones)
+        label: (scene, start[0])
+        for label, scene, start in compare_aba.hypotheses(6, interval, INFERRED, **tones)
     }
 
 
@@ -49,11 +53,13 @@ def test_time_shift_tones(compare_aba):
     np.testing.assert_allclose(start["w1.onset"].item(), compare_aba.LEAD + 0.080)
 
 
-def test_time_shift_set_names(compare_aba):
-    class Args:
-        stimulus = "time-shift"
-        a_freqs = [500.0, 2000.0]
-        semitones = [0, 12]
+def test_time_shift_set_names():
+    from sonore_infer.recipes import aba
 
-    names = [name for name, *_ in compare_aba.stimuli(Args)]
+    conditions = [
+        {"stimulus": "time-shift", "a_freq": a_freq, "semitones": semitones}
+        for a_freq in (500.0, 2000.0)
+        for semitones in (0, 12)
+    ]
+    names = [aba.label(condition) for condition in conditions]
     assert names == ["500 Hz 0 st 80 ms", "500 Hz 12 st 80 ms", "2000 Hz 0 st 80 ms", "2000 Hz 12 st 80 ms"]

@@ -1,12 +1,61 @@
 # Order effects: why the model resets wrongly after silence — design
 
+<!-- nav: Reset after silence; group: Online and order effects -->
+
 Status: **E8–E11 accepted by Cho, 2026-11-02**, as recommended. E8's run
 then showed the rhythm prior is the model's only push towards a reset, so
 Cho dropped E9 the same day and asked for E10 to be designed: §6, decisions
 E12 and E13, **accepted by Cho as recommended, 2026-11-02**. Written 2026-11-01. Follows experiment O03
-(`results/O03-order-effects.md`) and continues the numbering of
+(`results/online.md#o03`) and continues the numbering of
 [order-effects.md](order-effects.md) (E8 onwards). AI-assisted (Claude);
 code as of `0bd1aa3`.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/order-effects-reset.md).
+
+## In short
+
+**The problem.** On [O03](../../results/online.md#o03) the online
+model did not reset after silence as listeners do. After a gap it kept
+the lean of the first sequence, and the first triplet after a gap pushed
+towards one stream harder after longer gaps. The suspected cause was the
+rhythm prior: after 10 s of regular tones, one long rest across the gap
+is very improbable, and every source that crosses it pays.
+
+**What was decided.** First check the cause with one diagnostic run that
+leaves the long rest out of the rhythm prior (E8). That run showed the
+rhythm prior is the model's only push towards a reset, so a heavier-tailed
+rest prior (E9) was dropped. Instead, a reset rule: after 0.5 s or more of
+silence, the decision is emptied and the sources end, so what follows is
+heard afresh (E12). It is a readout and structure rule, not part of the
+generative model, and is reported as a departure. Beauvois & Meddis's
+inducer effect is recorded as out of reach (E13), and the two-stream
+baseline on their test set aside (E11).
+
+**What came of it.** With the reset rule, on O03, the second sequence
+builds up as a fresh one does at 6 semitones, and at 4 semitones within
+3.5 of a fresh one once both are fitted with 6000 Adam steps, matching
+Cusack et al.'s listeners. Reset after silence is a reference test that
+the model misses and passes only with E12. Beauvois & Meddis's gradual
+decay of the inducer's bias is still not reproduced.
+
+## Terms
+
+- **Rhythm prior**, **restart hypothesis**, **leaky decision**, **window
+  terms**: as in [order-effects.md, Terms](order-effects.md#terms).
+- **Heavy-tailed rest prior**: a prior on rests that gives occasional
+  long rests much more probability than a log-normal does.
+- **Gate** (option B of E12): the leaky decision emptied after a silence,
+  with the sources continuing; **gate and restart** (option C): the
+  decision emptied and the sources ended, so new sources start after the
+  silence.
+- **Departure**: a part of the model or readout that is not in the paper,
+  labeled as such ([methods.md, Register of parts](../methods.md#register-of-parts)).
+- **Adaptation**: the decline of a neural response to a repeated sound,
+  a likely cause of the inducer's effect that the model does not have.
 
 **How numbers and sources are marked** (as in order-effects.md).
 
@@ -23,18 +72,18 @@ E8–E11 accepted by Cho on 2026-11-02 (reasons in §3); E9 dropped and E10
 replaced by E12 the same day. E12 and E13 accepted as recommended the
 same day (§6).
 
-| Decision | Status |
-|---|---|
-| E8. Check the cause first | (B) One diagnostic run with the long rest left out of the rhythm prior, before any model change |
-| E9. Rhythm across a silence | ~~(C) A heavy-tailed rest prior~~ dropped after E8: it would remove the model's only push towards a reset |
-| E10. The decision across a silence | Replaced by E12 |
-| E11. The two-stream baseline on Beauvois & Meddis's test | (A) Set aside with the ABA margins against graded listener data |
-| E12. Reset after silence | Accepted: (C) after a silence of 0.5 s or more, the decision is emptied and the sources end, so what follows is heard afresh; a readout and structure rule, reported as a departure, with (B) beside it |
-| E13. Beauvois & Meddis's inducer effect | Accepted: (A) out of reach of E12; recorded as a gap, its likely cause (adaptation) left for later |
+| Decision | Status | What came of it |
+|---|---|---|
+| E8. Check the cause first | (B) One diagnostic run with the long rest left out of the rhythm prior, before any model change | Run: without the long rest the model gives more two-stream evidence after a gap than for a fresh sequence |
+| E9. Rhythm across a silence | ~~(C) A heavy-tailed rest prior~~ dropped after E8: it would remove the model's only push towards a reset | Dropped |
+| E10. The decision across a silence | Replaced by E12 | Replaced |
+| E11. The two-stream baseline on Beauvois & Meddis's test | (A) Set aside with the ABA margins against graded listener data | Still set aside |
+| E12. Reset after silence | Accepted: (C) after a silence of 0.5 s or more, the decision is emptied and the sources end, so what follows is heard afresh; a readout and structure rule, reported as a departure, with (B) beside it | On O03: fresh buildup at 6 st, within 3.5 of fresh at 4 st with 6000 steps; an option, not the default |
+| E13. Beauvois & Meddis's inducer effect | Accepted: (A) out of reach of E12; recorded as a gap, its likely cause (adaptation) left for later | Still a gap |
 
 ---
 
-## 1. What O3 found
+## 1. What O03 found
 
 With one run per stimulus [measured: `results/data/O03/`]:
 
@@ -63,12 +112,12 @@ pooled rests are tight, so one long rest across the gap is very unlikely,
 and every source that crosses the gap pays for it. Two streams have two
 sources crossing a Cusack gap, one stream has one.
 
-Evaluated at the tones' nominal times [measured: the calculation in O3's
+Evaluated at the tones' nominal times [measured: the calculation in O03's
 "Why" section], this prior alone moves the two-over-one log odds by −36,
-−51 and −70 for 1, 2 and 5 s gaps against no gap, and favours restarting
-by +19, +36 and +58. That matches the sign and roughly the size of O3's
+−51 and −70 for 1, 2 and 5 s gaps against no gap, and favors restarting
+by +19, +36 and +58. That matches the sign and roughly the size of O03's
 post-gap drops and restart gains. It also gives −33 for Beauvois &
-Meddis at 0 s, where O3 measured −34, but it does not explain their
+Meddis at 0 s, where O03 measured −34, but it does not explain their
 other silences.
 
 So a silence acts on the model through rhythm, as a cost that grows with
@@ -90,7 +139,7 @@ involve different mechanisms [paper].
   other new-source costs.
 
 **Recommendation: (B).** §2 is checked only at nominal times. One run of
-a few hours on the cloud [estimate: O3's 5 s runs per hypothesis, cut to
+a few hours on the cloud [estimate: O03's 5 s runs per hypothesis, cut to
 a 2 s first part] settles it before the model changes.
 
 ### E9. Rhythm across a silence
@@ -114,7 +163,7 @@ a 2 s first part] settles it before the model changes.
 from the paper's prior, so it would be reported as one. **Prediction**
 [inference]: the post-gap drop disappears, so after 1 s the second
 sequence starts from the leak's carry-over (still wrong, see E10), and
-restart stops winning at 5 s unless other new-source costs favour it.
+restart stops winning at 5 s unless other new-source costs favor it.
 
 ### E10. The decision across a silence
 
@@ -146,10 +195,10 @@ conditions.
 
 ## 4. Order of work
 
-1. E8 (B): the diagnostic run; a short note on the O3 page.
-2. If §2 holds: E9 (C) as an option, with a test; O3's Cusack runs at
+1. E8 (B): the diagnostic run; a short note on the O03 page.
+2. If §2 holds: E9 (C) as an option, with a test; O03's Cusack runs at
    1, 2 and 5 s rerun with it on Cho's PC (two at a time,
-   `OMP_NUM_THREADS=2`); page O3 updated.
+   `OMP_NUM_THREADS=2`); page O03 updated.
 3. E10 revisited with those results.
 
 ## 5. Questions for Cho
@@ -161,13 +210,13 @@ E12 (C) and E13 (A) accepted as recommended, 2026-11-02.
 
 ## 6. After E8: resetting after silence (E12, E13)
 
-E8 [measured: `results/O03-order-effects.md`, "Checked: the long rest left
+E8 [measured: `results/online.md#o03`, "Checked: the long rest left
 out"] showed that without the long rest in the rhythm prior the model
 gives *more* two-stream evidence after a gap than for a fresh sequence. A
 reset therefore has to come from somewhere else. E10 had one candidate,
 a gate on the decision; E12 sets it out with a stronger form.
 
-Every option below can be computed from O3's outputs with no new
+Every option below can be computed from O03's outputs with no new
 inference, because the window terms are logged per hypothesis
 [measured: `tools/online/reset_summary.py results/data/O03/cu*.txt`, rows
 "gated" and "restart"]. Leaky decision (τ 2.5 s) at times after the
@@ -218,7 +267,7 @@ only option without a Gap × Time interaction. It also needs no new
 inference: the restart hypotheses already exist. It is a rule built in,
 not something the model infers, so it would be reported as a departure
 from the paper's model and from the model's own evidence, which prefers
-to continue after gaps under 5 s (O3). Whether a model can come to
+to continue after gaps under 5 s (O03). Whether a model can come to
 restart on its own, for example with a structure prior that ends sources
 at long silences, is left for later.
 
@@ -242,6 +291,6 @@ leaves the test's baseline wrong.
 
 1. Cho decides E12 and E13.
 2. With (C) or (B): the gated readout (and for (C) the restart rule) in
-   `tools/online/reset_summary.py`, already computing both; O3's page
+   `tools/online/reset_summary.py`, already computing both; O03's page
    gets the table above and a plot; no new runs.
 3. A line in `docs/methods.md` on the readout rule.

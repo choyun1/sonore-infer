@@ -1,22 +1,67 @@
 # Relative pitch: Shepard pairs on other seeds — design
 
+<!-- nav: Other seeds; group: Relative pitch -->
+
 Status: **started on Cho's go-ahead, 2026-11-01** ("let's start ... other
-seeds"); P27 (A) as recommended, run done 2026-11-03, results
-[P12](../../results/P12-shepard-seeds.md). Every Shepard
-page so far ([P03](../../results/P03-shepard-pairs.md) to
-[P09](../../results/P09-shepard-listener-noise.md)) is one seed. Group III's
-rise at 9 steps is a separate design (relative-pitch-group-iii.md, P24 to
-P26); this note takes P27. AI-assisted (Claude); code as of
+seeds"); P27 (A) as recommended; run done 2026-11-03, results
+[P12](../../results/shepard-pairs.md#p12). Group III's rise at 9 steps is
+a separate design ([relative-pitch-group-iii.md](relative-pitch-group-iii.md),
+P24 to P26); this note takes P27. AI-assisted (Claude); code as of
 `752f48b`.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/relative-pitch-seeds.md).
+
+## In short
+
+**The problem.** Every Shepard page from
+[P03](../../results/shepard-pairs.md#p03) to
+[P09](../../results/shepard-pairs.md#p09) used one random seed,
+and P09's estimates of evidence were noisy (effective sample sizes of 1
+to 7). Whether its conclusions about Shepard's listeners hold on other
+seeds was unknown.
+
+**What was decided.** Rerun P09's 459 fits on seeds 0, 1 and 2 on Cho's
+PC, fitting the mode once per pair and repeating only the sampling per
+seed; seed 0 is rerun too, so that the effect of the machine can be told
+apart from that of the seed (P27).
+
+**What came of it.** On [P12](../../results/shepard-pairs.md#p12), the
+log odds of a pair vary by about 3 across seeds (up to 9.6). Group I's
+model-based fit is 13 to 26 behind the curve in steps alone (P09's seed:
+12), and the change-over from "up" to "down" is early on every seed
+(P(up) 0.40 to 0.43 at 5 steps, against listeners' 0.53). Group III and
+P11's finding are unchanged. Seeds 3 and 4 (option B) were not run.
+
+## Terms
+
+- **Seed**: the starting value of the random number generator. Here it
+  sets the random draws of the importance sampling and of the variational
+  fit, and nothing else.
+- **Mode fit**: the Adam optimization to the most probable values of the
+  latents (the posterior mode), which starts from fixed values and uses no
+  random draws ([methods.md §3.1](../methods.md#31-posterior-mode)).
+- **Laplace, importance and ELBO estimates**: three estimates of a
+  hypothesis's evidence, from a Gaussian at the mode, from random draws
+  weighted by the posterior, and from a fitted approximate posterior
+  ([results index, Terms](../../results/README.md#laplace)).
+- **Effective sample size (ESS)**: how many independent draws a set of
+  weighted draws is worth. An ESS of 1 to 7 out of 256 means one or a few
+  draws carry almost all the weight, so the estimate is noisy.
+- **L**: the model's log odds of up against down for one pair, as in
+  [relative-pitch.md, Terms](relative-pitch.md#terms).
 
 **How numbers are marked** (as in relative-pitch.md): **[measured]** from a
 script, with its path; **[estimate]** my estimate, with its basis.
 
 ## Decisions at a glance
 
-| Decision | Recommended |
-|---|---|
-| P27. Other seeds | (A) Seeds 0, 1 and 2 for P09's 459 fits on Cho's PC, the mode fitted once and the sampling once per seed |
+| Decision | Chosen (2026-11-01) | What came of it |
+|---|---|---|
+| P27. Other seeds | (A) Seeds 0, 1 and 2 for P09's 459 fits on Cho's PC, the mode fitted once and the sampling once per seed | Run 2026-11-01 to 11-03; results on P12 |
 
 ---
 

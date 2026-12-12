@@ -111,10 +111,11 @@ def circle_element(kind, x, y, radius, tip=None):
     return f'<circle class="{kind}" cx="{x:.1f}" cy="{y:.1f}" r="{radius}">{title}</circle>'
 
 
-def diamond(x, y, size, tip):
+def diamond(x, y, size, tip, filled=False):
+    fill = ' style="fill: var(--diamond)"' if filled else ""
     return (
-        f'<path class="diamond" d="M{x:.1f} {y - size:.1f}L{x + size:.1f} {y:.1f}L{x:.1f} {y + size:.1f}'
-        f'L{x - size:.1f} {y:.1f}Z"><title>{escape(tip)}</title></path>'
+        f'<path class="diamond"{fill} d="M{x:.1f} {y - size:.1f}L{x + size:.1f} {y:.1f}'
+        f'L{x:.1f} {y + size:.1f}L{x - size:.1f} {y:.1f}Z"><title>{escape(tip)}</title></path>'
     )
 
 
@@ -219,7 +220,7 @@ def legend_entries(entries, width):
         elif kind == "dot":
             parts.append(circle_element(f"marker {color}", x + 8, y - 4, 4))
         else:
-            parts.append(diamond(x + 8, y - 4, 5, name))
+            parts.append(diamond(x + 8, y - 4, 5, name, filled=kind == "filled"))
         parts.append(text_element("legend", x + 26, y, name))
         x += entry_width
     return "".join(parts), y + 8
@@ -279,81 +280,6 @@ def laplace_threshold(rows):
     mistunings = sorted(rows)
     value = threshold(mistunings, probability_from_log_odds([rows[m][0] for m in mistunings]))
     return None if value >= NOT_MEASURABLE else value
-
-
-def mistuning_grid(experiment):
-    conditions = load_milestone_a(experiment)
-    panels = []
-    for f0 in (100, 200, 400):
-        for harmonic in (1, 2, 3):
-            rows = conditions[(f0, harmonic)]
-            panel = Panel(210, 160, (0, 50), (0, 1), top=34)
-            panel.axes(
-                [0, 10, 20, 30, 40, 50],
-                [0, 0.5, 1],
-                title=f"{f0} Hz, harmonic {harmonic}",
-                x_label="mistuning (% of f0)" if f0 == 400 else "",
-                y_label="p(two)" if harmonic == 1 else "",
-            )
-            paper = PAPER[(f0, harmonic)]
-            panel.vertical(paper, "s2", dash=True)
-            ours = laplace_threshold(rows)
-            panel.vertical(ours, "s3")
-            panel.line(
-                [(m, logistic(rows[m][0])) for m in sorted(rows)],
-                "s1",
-                tip=lambda x, y, rows=rows: f"{x:g}%: log odds {rows[x][0]:+.1f}, p(two) {y:.2f}",
-            )
-            ours_text = f"{ours:.1f}" if ours else "n.m."
-            paper_text = f"~{paper}" if paper else "n.m."
-            panel.text(panel.left, 27, f"ours {ours_text} · paper {paper_text}")
-            panels.append(panel)
-    legend = [
-        ("s1", "p(two sources), Laplace", "line"),
-        ("s3", "our threshold (Eqn 2)", "line"),
-        ("s2", "paper's model (Fig. 7D, by eye)", "dash"),
-    ]
-    return figure(panels, f"{experiment}: p(two) against mistuning", legend, columns=3)
-
-
-def threshold_ladder():
-    conditions = [(f0, harmonic) for f0 in (100, 200, 400) for harmonic in (1, 2, 3)]
-    experiments = ["A01", "A02", "A03", "A04", "A05"]
-    loaded = {experiment: load_milestone_a(experiment) for experiment in experiments}
-    row_height, top = 26, 30
-    panel = Panel(
-        640, top + row_height * len(conditions) + 40, (0, 52), (0, 1), left=118, right=20, top=top, bottom=40
-    )
-    parts = []
-    for value in (0, 10, 20, 30, 40, 50):
-        x = panel.x(value)
-        parts.append(line_element("grid", x, x, top - 6, panel.plot_bottom))
-        parts.append(text_element("tick", x, panel.plot_bottom + 15, value, "middle"))
-    parts.append(text_element("tick", panel.x(50), top - 12, "n.m.", "middle"))
-    middle_x = (panel.left + panel.plot_right) / 2
-    parts.append(text_element("label", middle_x, panel.height - 6, "threshold (% of f0)", "middle"))
-    for index, (f0, harmonic) in enumerate(conditions):
-        y = top + row_height * index + row_height / 2
-        parts.append(text_element("tick", panel.left - 10, y + 4, f"{f0} Hz, h{harmonic}", "end"))
-        parts.append(line_element("grid", panel.left, panel.plot_right, y, y))
-        paper = PAPER[(f0, harmonic)]
-        tip = "Paper: not measurable" if paper is None else f"Paper: about {paper}"
-        parts.append(diamond(panel.x(50 if paper is None else paper), y, 7, tip))
-        for order, experiment in enumerate(experiments):
-            value = laplace_threshold(loaded[experiment][(f0, harmonic)])
-            text = "n.m." if value is None else f"{value:.1f}%"
-            x = panel.x(50 if value is None else value)
-            parts.append(circle_element(f"marker q{order + 1}", x, y, 4.5, f"{experiment}: {text}"))
-    panel.items = parts
-    legend = [
-        ("q1", "A01 gammatone", "dot"),
-        ("q2", "A02 FFT", "dot"),
-        ("q3", "A03 + whistle timing", "dot"),
-        ("q4", "A04 + BASS gain", "dot"),
-        ("q5", "A05 full model", "dot"),
-        ("", "paper (by eye)", "diamond"),
-    ]
-    return figure([panel], "Milestone (a) thresholds by experiment", legend)
 
 
 def bass_own_code():
@@ -515,15 +441,6 @@ def asynchrony_panel(series, title, y_range, y_ticks, asynchronies=ASYNCHRONIES,
     return panel
 
 
-def two_notes(experiment, estimate, asynchronies):
-    odds = summary_odds(experiment, estimate)
-    series = [(odds.get(key, []), color, name, None) for key, name, color in INTERVALS]
-    panel = asynchrony_panel(series, "", (-40, 90), [-40, -20, 0, 20, 40, 60, 80], asynchronies, height=260)
-    panel.text(panel.x(len(asynchronies) - 1) - 4, panel.y(0) - 5, "above: two sources", anchor="end")
-    legend = [(color, name, "line") for _, name, color in INTERVALS]
-    return figure([panel], f"{experiment}: log odds of two notes over one", legend)
-
-
 def octave_odds(paths, estimate="variational"):
     fits, floored = two_notes_summary.read(sorted(paths))
     table = two_notes_summary.odds(fits, floored, estimate)
@@ -532,24 +449,6 @@ def octave_odds(paths, estimate="variational"):
         for stimulus, values in table.items()
         if stimulus.startswith("octave") and "two" in values
     )
-
-
-def octave_sigma5():
-    sd10 = octave_odds(glob.glob(data("B02", "octave*.txt")))
-    sd5 = octave_odds(glob.glob(data("B03", "octave_*.txt")))
-    sd5_elbo = octave_odds(glob.glob(data("B03", "octave_*.txt")), "elbo")
-    series = [
-        (sd10, "s1", "SD 10 dB (B02)", None),
-        (sd5, "s2", "SD 5 dB", None),
-        (sd5_elbo, "s3", "SD 5 dB, ELBO", None),
-    ]
-    panel = asynchrony_panel(series, "Octave", (-90, 10), [-80, -60, -40, -20, 0])
-    legend = [
-        ("s1", "likelihood SD 10 dB (B02), variational", "line"),
-        ("s2", "SD 5 dB, variational", "line"),
-        ("s3", "SD 5 dB, ELBO", "line"),
-    ]
-    return figure([panel], "B03: octave log odds by likelihood SD", legend)
 
 
 def two_notes_seeds():
@@ -570,44 +469,25 @@ def two_notes_seeds():
     return figure([panel], "B04: log odds over ten seeds", legend)
 
 
-def kernel_inferred():
-    inferred = numeric_rows(data("C01", "f0-100_h1.txt"))
-    fixed = numeric_rows(data("A07", "f0-100_h1.txt"))
-    mistuned = Panel(380, 230, (0, 50), (-30, 30), left=46)
-    mistuned.axes(
-        [0, 10, 20, 30, 40, 50],
-        [-30, -15, 0, 15, 30],
-        x_label="mistuning (% of f0)",
-        y_label="log odds, two vs one",
-        title="100 Hz, harmonic 1",
+def two_notes_octave():
+    """The octave's log odds of two notes over one at every step of the two-notes work."""
+    with open(data("A08", "summary.txt"), encoding="utf-8") as file:
+        text = file.read().split("== (b)")[1]
+    pattern = r"^octave (\d+) ms\s+variational\s+two\s+(-?[\d.]+) ±\s+([\d.]+)"
+    seeds = sorted(
+        (float(a), float(mean), float(sd)) for a, mean, sd in re.findall(pattern, text, re.MULTILINE)
     )
-    mistuned.horizontal(0)
-    mistuned.vertical(PAPER[(100, 1)], "s5", dash=True)
-    mistuned.line(
-        [(float(row[0]), float(row[17])) for row in fixed], "s1", tip=lambda x, y: f"fixed {x:g}%: {y:+.1f}"
-    )
-    mistuned.line(
-        [(float(row[0]), float(row[-1])) for row in inferred],
-        "s2",
-        tip=lambda x, y: f"inferred {x:g}%: {y:+.1f}",
-    )
-    octave = asynchrony_panel(
-        [
-            (octave_odds(glob.glob(data("B02", "octave*.txt"))), "s1", "kernel fixed (B02)", None),
-            (octave_odds(glob.glob(data("C01", "octave_*.txt"))), "s2", "kernel inferred", None),
-        ],
-        "Octave",
-        (-50, 5),
-        [-40, -20, 0],
-        width=380,
-        height=230,
-    )
-    legend = [
-        ("s1", "kernel fixed (A07, B02)", "line"),
-        ("s2", "kernel inferred", "line"),
-        ("s5", "paper's 100/1 threshold (by eye)", "dash"),
+    series = [
+        (summary_odds("B01", "laplace")["octave"], "s5", "B01, Laplace (3000 steps)", None),
+        (octave_odds(glob.glob(data("B02", "octave*.txt"))), "s1", "B02, variational", None),
+        (octave_odds(glob.glob(data("B03", "octave_*.txt"))), "s2", "B03, likelihood SD 5 dB", None),
+        ([(a, mean) for a, mean, _ in seeds], "s3", "B04, mean of 10 seeds ± SD", seeds),
+        (octave_odds(glob.glob(data("C01", "octave_*.txt"))), "s4", "C01, GP kernel inferred", None),
     ]
-    return figure([mistuned, octave], "C01: log odds with the GP kernel fixed and inferred", legend)
+    panel = asynchrony_panel(series, "", (-70, 10), [-60, -40, -20, 0], height=260)
+    panel.text(panel.x(len(ASYNCHRONIES) - 1) - 4, panel.y(0) - 5, "above: two notes", anchor="end")
+    legend = [(color, name, "line") for _, color, name, _ in series]
+    return figure([panel], "Octave: log odds of two notes over one, every step", legend)
 
 
 ABA_SEMITONES = (1, 3, 6, 9, 12)
@@ -1737,21 +1617,100 @@ def t01_thresholds():
     return figure([panel], "T01 thresholds against listeners", legend)
 
 
+def t01_threshold(rows):
+    """A T01 threshold and whether the term never reached two sources on its grid."""
+    mistunings = sorted(rows)
+    value = threshold(mistunings, probability_from_log_odds([rows[m][0] for m in mistunings]))
+    return value, all(rows[m][0] < 0 for m in mistunings)
+
+
+def a08_thresholds():
+    """{(f0, harmonic): Eqn 2 threshold from the ten-seed mean variational log odds}."""
+    with open(data("A08", "summary.txt"), encoding="utf-8") as file:
+        text = file.read().split("== (b)")[0]
+    pattern = r"f0-(\d+)_h(\d) variational\n(?:.*\n)*?\s+threshold from mean log odds: Eqn 2\s+([\d.]+)"
+    found = re.findall(pattern, text)
+    return {(int(f0), int(harmonic)): float(value) for f0, harmonic, value in found}
+
+
+def mistuned_harmonic_thresholds():
+    """Every step of the mistuned-harmonic work in one log-axis dot plot, with the paper and listeners."""
+    conditions = [(f0, harmonic) for f0 in (100, 200, 400) for harmonic in (1, 2, 3)]
+    ladder = ["A01", "A02", "A03", "A04", "A05"]
+    loaded = {experiment: load_milestone_a(experiment) for experiment in ladder}
+    seeds = a08_thresholds()
+    rectified = t01_conditions("heldout", "*_autocorrelation_*.txt")
+    rectified[(200, 1)] = t01_conditions("sweep", "*_autocorrelation_sigma4.txt")[(200, 1)]
+    never_x, row_height, top = 62, 34, 26
+    panel = Panel(
+        700,
+        top + row_height * len(conditions) + 40,
+        (0.7, 75),
+        (0, 1),
+        left=118,
+        right=20,
+        top=top,
+        bottom=40,
+        x_scale=math.log10,
+    )
+    parts = []
+    for value in (1, 2, 5, 10, 20, 50):
+        x = panel.x(value)
+        parts.append(line_element("grid", x, x, top - 6, panel.plot_bottom))
+        parts.append(text_element("tick", x, panel.plot_bottom + 15, value, "middle"))
+    parts.append(text_element("tick", panel.x(never_x), top - 12, "never", "middle"))
+    middle_x = (panel.left + panel.plot_right) / 2
+    parts.append(
+        text_element("label", middle_x, panel.height - 6, "threshold (% of f0, log scale)", "middle")
+    )
+    for index, (f0, harmonic) in enumerate(conditions):
+        y = top + row_height * index + row_height / 2
+        parts.append(text_element("tick", panel.left - 10, y + 4, f"{f0} Hz, h{harmonic}", "end"))
+        parts.append(line_element("grid", panel.left, panel.plot_right, y, y))
+        listeners = T01_LISTENERS[(f0, harmonic)]
+        mean = math.exp(sum(map(math.log, listeners)) / len(listeners))
+        parts.append(diamond(panel.x(mean), y, 6, f"Listeners: geometric mean {mean:.1f}%", filled=True))
+        paper = PAPER[(f0, harmonic)]
+        tip = "BASS paper's model: " + ("never two sources" if paper is None else f"about {paper}%")
+        parts.append(diamond(panel.x(never_x if paper is None else paper), y, 7, tip))
+        for order, experiment in enumerate(ladder):  # the milestone (a) steps, upper half of the row
+            value = laplace_threshold(loaded[experiment][(f0, harmonic)])
+            text = "never two sources" if value is None else f"{value:.1f}%"
+            x = panel.x(never_x if value is None else value)
+            parts.append(circle_element(f"marker q{order + 1}", x, y - 6, 4.5, f"{experiment}: {text}"))
+        if (f0, harmonic) in seeds:
+            value = seeds[(f0, harmonic)]
+            tip = f"A08, mean of 10 seeds: {value:.1f}%"
+            parts.append(circle_element("marker s5", panel.x(value), y + 6, 4.5, tip))
+        value, never = t01_threshold(rectified[(f0, harmonic)])
+        top_level = max(rectified[(f0, harmonic)])
+        text = f"never two sources up to {top_level:g}%" if never else f"{value:.1f}%"
+        x = panel.x(top_level * 1.1 if never else value)
+        parts.append(circle_element("marker s2", x, y + 6, 4.5, f"T01 rectified correlogram: {text}"))
+        if never:
+            parts.append(text_element("note", x + 8, y + 9, f"over {top_level:g}"))
+    panel.items = parts
+    legend = [
+        ("q1", "A01", "dot"),
+        ("q2", "A02", "dot"),
+        ("q3", "A03", "dot"),
+        ("q4", "A04", "dot"),
+        ("q5", "A05", "dot"),
+        ("s5", "A08 (10 seeds)", "dot"),
+        ("s2", "T01 correlogram", "dot"),
+        ("", "BASS paper's model", "diamond"),
+        ("", "listeners", "filled"),
+    ]
+    return figure([panel], "Mistuned harmonic: thresholds at every step", legend)
+
+
 PLOTS = {
-    "milestone-a-thresholds": threshold_ladder,
-    "A01-gammatone-baseline": lambda: mistuning_grid("A01"),
-    "A02-fft-cochleagram": lambda: mistuning_grid("A02"),
-    "A03-whistle-timing": lambda: mistuning_grid("A03"),
-    "A04-bass-gain": lambda: mistuning_grid("A04"),
-    "A05-full-model": lambda: mistuning_grid("A05"),
+    "mistuned-harmonic-thresholds": mistuned_harmonic_thresholds,
     "A06-bass-own-code": bass_own_code,
     "A07-variational-evidence": variational_evidence,
     "A08-ten-seeds": ten_seeds,
-    "B01-two-notes-laplace": lambda: two_notes("B01", "laplace", [0, 10, 20, 40, 80]),
-    "B02-two-notes-variational": lambda: two_notes("B02", "variational", ASYNCHRONIES),
-    "B03-octave-sigma5": octave_sigma5,
     "B04-two-notes-seeds": two_notes_seeds,
-    "C01-kernel-inferred": kernel_inferred,
+    "two-notes-octave": two_notes_octave,
     "C02-aba-streaming": aba_streaming,
     "N01-starling-time-shift": starling_time_shift,
     "N03-task-variable": n03_task,

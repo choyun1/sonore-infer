@@ -1,5 +1,7 @@
 # Testing and changing the model — design
 
+<!-- nav: Testing and changing the model; group: Model and testing -->
+
 Status: **accepted by Cho on 2026-12-04** (G1, G2, G3 and G12, each as
 recommended; see §5). Written 2026-12-03 and 2026-12-04 at Cho's request.
 Split out of the design note on priors from natural sound statistics,
@@ -8,9 +10,30 @@ recordings) follow as their own design. Decision numbers are kept from
 that note, so they are not consecutive here. AI-assisted (Claude); code
 as of `9d2dcc5`. Design only.
 
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/model-testing.md).
+
+**In short.** *The problem:* parts of the model had been changed after
+results missed, and different experiments ran with different options on,
+so no single model was being tested. *What was decided:* "the model" is
+the default configuration at a named commit, with a register of its
+parts (G12); a change needs one of three allowed reasons, never one
+result's miss (G1); nine existing results are the reference tests, each
+with a pass rule written in advance (G2); and a change that turns any
+pass into a miss is not kept (G3). *What came of it:* the register is in
+[methods.md](../methods.md#register-of-parts) and the nine tests, with
+their verdicts (three pass; six miss, one of them projected), are in the
+[results index](../../results/README.md#reference-tests). Recipes that
+rerun them exactly are being built ([model-library.md](model-library.md),
+B04 first), and the first change to go by G1's route is the corpus pilot
+for the timing prior ([sound-statistics.md](sound-statistics.md)).
+
 **Why.** Until now parts of the model have been changed after a result
-missed: first a timing likelihood, then a proposed new rhythm prior (PR
-#119, decisions M1 to M8, on hold). When a model is changed after each
+missed: first a timing likelihood, then a proposed new rhythm prior 
+(PR #119, decisions M1 to M8, on hold). When a model is changed after each
 miss until it fits, the fit says nothing about whether the model is right,
 because the change was chosen to produce it. Different experiments also
 ran with different options switched on, so no single model was being
@@ -38,12 +61,12 @@ its basis next to it.
 
 ## Decisions at a glance
 
-| Decision | Accepted (2026-12-04) |
-|---|---|
-| G12. What "the model" is | (A) The default configuration at a named commit. A register lists every part, marked BASS or added by us, with its kind, its reason and whether that reason was written before or after a miss, and its status; an added part stays marked as added after it becomes default |
-| G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason; never because one result missed; expected results written down before each test |
-| G2. The reference tests | (A) Nine existing results, rerun after every change to the model (other results stay as recorded), each with its listener data and a pass rule written in advance, including the four that miss today |
-| G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept |
+| Decision | Accepted (2026-12-04) | What came of it |
+|---|---|---|
+| G12. What "the model" is | (A) The default configuration at a named commit. A register lists every part, marked BASS or added by us, with its kind, its reason and whether that reason was written before or after a miss, and its status; an added part stays marked as added after it becomes default | Register of parts in methods.md, kept up to date there |
+| G1. What may justify a change to the model | (A) Three kinds of change (structure, priors, listener settings), each with one allowed reason; never because one result missed; expected results written down before each test | The route the corpus pilot follows (sound-statistics.md) |
+| G2. The reference tests | (A) Nine existing results, rerun after every change to the model (other results stay as recorded), each with its listener data and a pass rule written in advance, including the four that miss today | The nine listed with pass rules and verdicts in the results index; recipes to rerun them under way |
+| G3. How a change is judged | (A) Pass or miss on each of the nine, with the numbers. A change that turns any pass into a miss is not kept | No change has been judged by it yet |
 
 ## 1. What "the model" is (G12)
 
@@ -65,7 +88,9 @@ correlogram term). Each results page says which options it used. So
   default only by G1's route, after which all nine reference tests are
   rerun with it.
 
-  One table (below; to be moved to `methods.md`) lists every
+  One table (below; moved to methods.md's
+  [Register of parts](../methods.md#register-of-parts) on 2026-12-07,
+  which is now the one kept up to date) lists every
   part of the model and every option, with:
   - **Origin:** *BASS* (in the paper or BASS's code) or *added* (ours).
     An added part stays marked *added* after it becomes default, so the
@@ -85,38 +110,10 @@ correlogram term). Each results page says which options it used. So
 **Recommendation: (A).** Under (B), each result is from a different
 model, and no single model is being tested.
 
-**Draft register.** From `methods.md` and the design documents. "Before"
-or "after" a miss is my reading of each design document's history; Cho
-should check it.
-
-| Part | Origin | Kind | Reason, and when written | Status |
-|---|---|---|---|---|
-| Sources, events, GP trajectories, harmonic and whistle types, timing prior, Poisson number of sources, likelihood SD 10 dB | BASS | sound and listener | The paper's model | Default |
-| FFT cochleagram and its uncalibrated channel gain | BASS (code) | implementation | Each moved our thresholds toward the paper's (A02, A04); not a claim about the ear (methods.md §1.7) | Default |
-| Number of sources scored per the paper, not BASS's code | BASS (paper) | implementation | Follow the paper where it and the code differ | Default |
-| Noise sources not implemented | BASS, missing | implementation | Not needed for the stimuli so far (design C5) | Default |
-| Smooth onset and offset gates instead of sigmoid ramps | added | implementation | So timing can be fitted by gradient | Default |
-| GP kernel σ and ℓ fixed at Table A.2's medians | added (a simplification of BASS) | implementation | Cost; BASS infers them | Default |
-| GP kernel σ and ℓ inferred (`infer_kernel`) | BASS | sound | The paper's own model (C01, C02) | Option |
-| Number of harmonics K set per experiment | added | implementation | Cost | Default |
-| f0 floor 30 Hz instead of 87.5 Hz | added | listener (near the lower limit of pitch) | After P01's miss (one Shepard tone); P13 found no change elsewhere | Default since 2026-11-06 |
-| Evidence by Laplace and by a variational fit from the posterior mode | added | search | The paper's variational fits are from its proposals; A07 found the same thresholds | Default |
-| Search over structures from a hand-built detector | added | search | No trained proposal network (design C9, C10) | Default where search is used |
-| Several f0 starts | added | search | After C03's fifth came out as a note and a whistle | Option |
-| Online inference, window by window | added | listener (sound heard as it arrives) | Before any miss (design O1 to O10, 2026-10-13) | Default for online runs |
-| Summarizing the past (S4) | added | search | Speed; checked to move odds by 0.07 or less | Default for online runs |
-| Leaky decision, τ_D 2.5 s (O10) | added | listener (memory fades) | Before any miss (2026-10-14) | Reported beside the full sum |
-| Reset after 0.5 s of silence (E12), applied in O03's analysis | added | sound (a source has usually ended after 0.5 s of quiet) | After O03's miss | Analysis rule, not in the model code |
-| Sparse harmonic spectra | added | sound (harmonics can be missing) | After P01's miss | Option, off (decision P13) |
-| Threshold of hearing | added | listener | After P09's miss | Option, off (decision P13) |
-| Spectral dominance | added | listener | After P09's miss | Option, off (decision P13) |
-| Correlogram term in the likelihood | added | listener (the ear keeps periodicity) | Planned 2026-10-18 for a physiological reason; also aimed at misses (100 Hz harmonic 1, P06) | Option |
-| Rhythm prior: periodic, independent mean, fading memory (PR #119) | added | sound | After O03's and N03's misses | Proposed, on hold |
-
-Rows marked "after a miss" are candidates under G1 even where they are
-already the default (the 30 Hz floor): their reason was written after
-the result they changed, so they have not yet been tested by the route
-G1 asks for.
+**Register.** The register now lives in
+[methods.md, "Register of parts"](../methods.md#register-of-parts)
+(moved 2026-12-07, design model-library §3 step 4), so that it changes
+with the model it describes.
 
 ## 2. What may justify a change (G1)
 
@@ -210,15 +207,15 @@ rule fixed in advance at a factor of 2, it is a miss.
 
 | # | Result (page) | Reference data | Pass rule | Today (to be rechecked on the default configuration, G12) |
 |---|---|---|---|---|
-| 1 | Mistuned harmonic, 9 conditions: how far a harmonic must be mistuned before it is heard as a separate tone ([A08](../../results/A08-ten-seeds.md)) | Moore, Glasberg & Peters (1986), as shown in paper Fig. 7D: about 1–5% of f0 | Thresholds in the same rank order as listeners' (Spearman correlation, as the paper uses), and the 100 Hz, harmonic 1 threshold within 2x of listeners' | Rank order near the paper's model; **100 Hz harmonic 1 at 25% against about 1–5%: miss** |
-| 2 | ABA streaming: one stream or two by tone gap and rate ([C02](../../results/C02-aba-streaming.md)) | van Noorden (1975), as shown in paper Fig. 8D | Log odds negative (one stream) at 1 st, positive (two) from 6 st. 3 st not scored: listeners are near the boundary there | Pass |
-| 3 | Buildup: two streams become more likely as an ABA sequence goes on ([O01](../../results/O01-online-buildup.md)) | Listeners in paper Fig. 8F | Log odds rise over the first seconds at 4 and 8 st | Pass |
-| 4 | Reset: after a silence, buildup starts again ([O03](../../results/O03-order-effects.md)) | Cusack et al. (2004), Exp. 3; Beauvois & Meddis (1997) | After 1 s of silence, the log odds start again from where a fresh sequence starts | Pass only with E12's reset rule; without it, miss |
+| 1 | Mistuned harmonic, 4 conditions: how far a harmonic must be mistuned before it is heard as a separate tone ([A08](../../results/mistuned-harmonic.md#a08)) | Moore, Glasberg & Peters (1986), as shown in paper Fig. 7D: about 1–5% of f0 | Thresholds in the same rank order as listeners' (Spearman correlation, as the paper uses), and the 100 Hz, harmonic 1 threshold within 2x of listeners' | Rank order near the paper's model; **100 Hz harmonic 1 at 25% against about 1–5%: miss** |
+| 2 | ABA streaming: one stream or two by tone gap and rate ([C02](../../results/scene-grammar.md#c02)) | van Noorden (1975), as shown in paper Fig. 8D | Log odds negative (one stream) at 1 st, positive (two) from 6 st. 3 st not scored: listeners are near the boundary there | Pass |
+| 3 | Buildup: two streams become more likely as an ABA sequence goes on ([O01](../../results/online.md#o01)) | Listeners in paper Fig. 8F | Log odds rise over the first seconds at 4 and 8 st | Pass |
+| 4 | Reset: after a silence, buildup starts again ([O03](../../results/online.md#o03)) | Cusack et al. (2004), Exp. 3; Beauvois & Meddis (1997) | After 1 s of silence, the log odds start again from where a fresh sequence starts | Pass only with E12's reset rule; without it, miss |
 | 5 | Identical tones (ABA at 0 st) stay one stream | Common sense, and Bendixen et al. (2010) [abstract]: a regular rhythm does not by itself split a sequence | Log odds negative at 60 triplets (about 19 s) | **Projected miss**: the timing prior alone gives +228 for two streams at 60 triplets, and the full model is projected to flip to two streams after about 30 s (PR #119 §2, an estimate) |
-| 6 | Shepard pairs: is the step between two Shepard tones heard as up or down ([P12](../../results/P12-shepard-seeds.md)) | Shepard (1964), Group I listeners | P(up) at 5 steps within 0.1 of listeners' 0.53, and at most half of the 90 pairs with P(up) exactly 0 or 1 | P(up) 0.40–0.43, and **too certain (most pairs 0 or 1): miss** |
-| 7 | Two simultaneous notes ([B04](../../results/B04-two-notes-seeds.md)) | No graded listener data; common sense | Two notes for the fifth and the tritones starting together; one for the octave | Pass (a sanity check, not a listener comparison) |
-| 8 | One Shepard tone alone ([P01](../../results/P01-shepard-one-tone.md)) | Shepard (1964) §I: heard as one tone | One harmonic source preferred over separate whistles | **Miss**: whistles win at 7 of 10 tones |
-| 9 | Starlings' time-shift task ([N03](../../results/N03-starling-task.md)) | Itatani & Klump (2014), Fig. 1B: delay thresholds about 11, 14, 16 ms at 0, 6, 12 st | 6 st threshold within 2x of 14 ms, with the criterion set at 0 st (N10) | **46 ms: miss** |
+| 6 | Shepard pairs: is the step between two Shepard tones heard as up or down ([P12](../../results/shepard-pairs.md#p12)) | Shepard (1964), Group I listeners | P(up) at 5 steps within 0.1 of listeners' 0.53, and at most half of the 90 pairs with P(up) exactly 0 or 1 | P(up) 0.40–0.43, and **too certain (most pairs 0 or 1): miss** |
+| 7 | Two simultaneous notes ([B04](../../results/two-notes.md#b04)) | No graded listener data; common sense | Two notes for the fifth and the tritones starting together; one for the octave | Pass (a sanity check, not a listener comparison) |
+| 8 | One Shepard tone alone ([P01](../../results/shepard-one-tone.md#p01)) | Shepard (1964) §I: heard as one tone | One harmonic source preferred over separate whistles | **Miss**: whistles win at 7 of 10 tones |
+| 9 | Starlings' time-shift task ([N03](../../results/starlings.md#n03)) | Itatani & Klump (2014), Fig. 1B: delay thresholds about 11, 14, 16 ms at 0, 6, 12 st | 6 st threshold within 2x of 14 ms, with the criterion set at 0 st (N10) | **46 ms: miss** |
 
   Results that are not reference tests are kept as they are. Each page stays in
   `results/`, with the commit of the model it was run with. They are
@@ -253,7 +250,7 @@ beside the table.
 Rerun cost is not known yet. The first full rerun records the PC hours for
 each result. Results 5 and 9 can also be computed in closed form (directly from
 the timing prior at the stimulus's tone times, without fitting), in
-seconds [measured: PR #119 §2 and §4].
+seconds [measured: PR #119 §2 and §4; `tools/rhythm/rhythm_prior_candidates.py`].
 
 ## 4. Next steps
 
@@ -261,7 +258,7 @@ seconds [measured: PR #119 §2 and §4].
    some pages used options (P12 with sparse spectra, threshold of hearing
    and dominance; O03 with the reset rule). Where a result has no run on
    the default configuration, the column says so.
-2. Move the register of §1 to `methods.md`.
+2. Move the register of §1 to `methods.md` (done 2026-12-07).
 3. The corpus pilot (G4 to G11) as its own design document.
 
 ## 5. Cho's answers

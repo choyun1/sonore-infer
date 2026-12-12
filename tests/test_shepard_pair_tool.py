@@ -5,6 +5,10 @@ from pathlib import Path
 
 import pytest
 
+from sonore_infer.model import Model
+
+SPARSE = Model.default().changed(harmonic=dict(sparse_spectrum=True))
+
 PATH = Path(__file__).parent.parent / "tools" / "relative_pitch" / "pair.py"
 
 
@@ -18,15 +22,17 @@ def pair():
 
 @pytest.mark.parametrize("sparse", [False, True])
 def test_starts_move_as_labelled(pair, sparse):
-    for label, _scene, start, names in pair.hypotheses(1, 3, None, sparse, 30.0, 30.0):
+    for label, _scene, start, names in pair.hypotheses(
+        1, 3, None, SPARSE if sparse else Model.default(), 30.0
+    ):
         moved = pair.shift(start, names)
         assert (moved > 0) == (" up" in label), (label, moved)
 
 
 def test_octave_moves_the_reading_and_respects_the_floor(pair):
-    base = {label.split()[1]: label for label, *_ in pair.hypotheses(1, 5, None, True, 30.0, 30.0, 0, True)}
-    lower = [label for label, *_ in pair.hypotheses(1, 5, None, True, 30.0, 30.0, -1, True)]
-    upper = [label for label, *_ in pair.hypotheses(1, 5, None, True, 30.0, 30.0, 1, True)]
+    base = {label.split()[1]: label for label, *_ in pair.hypotheses(1, 5, None, SPARSE, 30.0, 0, True)}
+    lower = [label for label, *_ in pair.hypotheses(1, 5, None, SPARSE, 30.0, -1, True)]
+    upper = [label for label, *_ in pair.hypotheses(1, 5, None, SPARSE, 30.0, 1, True)]
     reading = float(base["up"].split()[2].split("->")[0])
     starts = [float(label.split()[2].split("->")[0]) for label in upper]
     assert starts == pytest.approx([reading * 2] * len(upper), rel=0.01)

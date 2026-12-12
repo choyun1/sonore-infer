@@ -23,6 +23,8 @@ from pathlib import Path
 
 import numpy as np
 
+from sonore_infer import provenance
+
 ROW = re.compile(
     r"(?P<head>\s*\d+\s+\d+\s+\d+\s+\S.*?\s{2,}\d+\s+\S+\s+\S+\s+\S+)"
     r"\s+(?P<elbo>\S+)\s+(?P<importance>\S+)\s+(?P<ess>\S+)\s+(?P<shift>\S+)\s+(?P<seconds>\S+)$"
@@ -78,7 +80,8 @@ def main():
     steps_of = {}
     for name in names:
         per_seed = [rows(folder / name) for folder in args.folders]
-        header = (args.folders[0] / name).read_text(encoding="utf-8").splitlines()[:2]
+        first_seed = provenance.strip_records((args.folders[0] / name).read_text(encoding="utf-8"))
+        header = first_seed.splitlines()[:2]
         lines = [*header]
         for index, (row, label) in enumerate(per_seed[0]):
             matches = [seed_rows[index] for seed_rows in per_seed]

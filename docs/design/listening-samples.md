@@ -1,10 +1,55 @@
 # Sounds and spectrograms on the results pages — design
 
+<!-- nav: Sounds on the pages; group: Model and testing -->
+
 Status: **accepted by Cho on 2026-12-04** (V1 to V9 as recommended; see
 the last section). Decisions are numbered
 V1 to V9 (V9 added the same day at Cho's request). A pilot built as recommended is on the
-[A05 page](../../results/A05-full-model.md#listen); nothing else is built.
+[A05 page](../../results/mistuned-harmonic.md#listen) (now part of the mistuned-harmonic page); nothing else is built.
 AI-assisted (Claude); code as of `8c3f772`.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/listening-samples.md).
+
+## In short
+
+**The problem.** A results page gave numbers (log odds, thresholds) and
+plots of them, but a reader could not hear whether the scene the model
+settled on sounds like the stimulus, whether the losing hypothesis really
+cannot produce the sound, or whether the prior makes sounds like the
+stimulus at all.
+
+**What was decided.** Each page gets a Listen section with, for two or
+three stimuli near its threshold or boundary: the stimulus, each
+hypothesis's best fit and each of its sources alone, and two posterior
+draws per hypothesis; and once per page, 12 prior draws (V1, V3, V4, V5).
+Every sound comes with the model's own cochleagram on one dB scale per
+page (V2), at one fixed gain (V6), in Markdown tables the website gives a
+player (V7). A05 first, then the rest family by family (V8). And every
+new experiment's stimuli are heard by Cho before it is run (V9).
+
+**What came of it.** Every results page has a Listen section, the last
+added in PR #137, in FLAC (lossless compression) rather than WAV, by
+Cho's choice of 2026-12-05, which kept every page under its 1 MB budget
+with full-length sounds.
+
+## Terms
+
+- **Best fit**: the scene at a hypothesis's posterior mode, the values
+  of its latents that the page's evidence was computed from, rendered as
+  sound.
+- **Posterior draw**: a scene drawn from the model's approximate
+  posterior given the stimulus; **prior draw**: a scene drawn from the
+  hypothesis's prior, before any sound is heard.
+- **Importance-sampling proposal**, **effective sample size**: as in the
+  [results index, Terms](../../results/README.md#importance-sampling)
+  and [relative-pitch-seeds.md, Terms](relative-pitch-seeds.md#terms).
+- **Cochleagram**: as in [design-v1.md, Terms](design-v1.md#terms).
+- **Clipping**: a sample beyond the file format's largest value, which
+  distorts the sound.
 
 **Why.** Cho (2026-12-04): every experiment page should let the reader hear
 draws from the generative process, with spectrograms of typical draws, so
@@ -22,17 +67,17 @@ next to it. **[estimate]**: my estimate, with its basis.
 
 ## Decisions at a glance
 
-| Decision | Accepted |
-|---|---|
-| V1. What each page gives | (A) For a few stimuli of the experiment: the stimulus; per hypothesis, the best-fit scene and each of its sources alone; per hypothesis, two posterior draws. Once per page: prior draws of each hypothesis |
-| V2. Which spectrogram | (A) The model's own cochleagram (the representation its likelihood compares), on one dB scale per page |
-| V3. Which prior draws, and how many | (A) Seeds 0 to 11, none chosen, as one sheet of 12 pictures, the first 3 also as sounds; draws that cannot be rendered are named, not replaced |
-| V4. Posterior draws | (B) Resampled from the importance-sampling proposal by its weights, with the effective sample size stated |
-| V5. Which stimuli | (A) Two or three per page: on either side of the page's threshold or decision boundary, and at it |
-| V6. Sound files and level | (A) 16-bit mono WAV at the model's sampling rate (FLAC since 2026-12-05, see the amendment under V6), one fixed gain for every file; a file that would clip is turned down and the page says by how much |
-| V7. How the page shows them | (A) A "Listen" section of Markdown tables (sound, picture, link to the sound file); the website adds a player to each link |
-| V8. Rollout | (A) After A05 is reviewed, one page per model family next, then the rest family by family; fitted parameters saved by the experiment scripts from now on |
-| V9. Listening before a run | (A) Every new experiment's design document carries its stimuli as sounds and cochleagrams, and the experiment is not run until Cho has listened to them and said so |
+| Decision | Accepted (2026-12-04) | What came of it |
+|---|---|---|
+| V1. What each page gives | (A) For a few stimuli of the experiment: the stimulus; per hypothesis, the best-fit scene and each of its sources alone; per hypothesis, two posterior draws. Once per page: prior draws of each hypothesis | On every results page |
+| V2. Which spectrogram | (A) The model's own cochleagram (the representation its likelihood compares), on one dB scale per page | As accepted |
+| V3. Which prior draws, and how many | (A) Seeds 0 to 11, none chosen, as one sheet of 12 pictures, the first 3 also as sounds; draws that cannot be rendered are named, not replaced | As accepted |
+| V4. Posterior draws | (B) Resampled from the importance-sampling proposal by its weights, with the effective sample size stated | As accepted, the effective sample size stated |
+| V5. Which stimuli | (A) Two or three per page: on either side of the page's threshold or decision boundary, and at it | As accepted |
+| V6. Sound files and level | (A) 16-bit mono WAV at the model's sampling rate (FLAC since 2026-12-05, see the amendment under V6), one fixed gain for every file; a file that would clip is turned down and the page says by how much | FLAC since 2026-12-05; every page under 1 MB |
+| V7. How the page shows them | (A) A "Listen" section of Markdown tables (sound, picture, link to the sound file); the website adds a player to each link | As accepted |
+| V8. Rollout | (A) After A05 is reviewed, one page per model family next, then the rest family by family; fitted parameters saved by the experiment scripts from now on | Done 2026-12-05, last page in PR #137 |
+| V9. Listening before a run | (A) Every new experiment's design document carries its stimuli as sounds and cochleagrams, and the experiment is not run until Cho has listened to them and said so | In force for new experiments |
 
 ---
 
@@ -181,8 +226,8 @@ durations]. Recommended budget: at most 1 MB per page, met by fewer
 stimuli or shorter excerpts where needed, and about 30 MB for all pages
 [estimate, 37 pages]. results/data is 18 MB now.
 
-**Amendment, 2026-12-05: FLAC instead of WAV.** The first rollout (PR
-#126) went over the budget on the long stimuli: C02 (3.1 s sequences)
+**Amendment, 2026-12-05: FLAC instead of WAV.** The first rollout 
+(PR #126) went over the budget on the long stimuli: C02 (3.1 s sequences)
 2.9 MB with the silence after the last tone cut, N03 (7.41 s) 4.6 MB.
 Cho asked whether compression was available. FLAC is lossless: it stores
 the same 16-bit samples as the WAV file, so it does not have option (C)'s

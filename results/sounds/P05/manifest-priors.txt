@@ -1,0 +1,12 @@
+prior-harmonic77.8-0	prior draw, harmonic77.8, seed 0	13.3
+prior-harmonic77.8-1	prior draw, harmonic77.8, seed 1	0.0
+prior-harmonic77.8-2	prior draw, harmonic77.8, seed 2	0.0
+# prior-harmonic77.8-sheet: seeds 0 to 11, not rendered: [9]
+prior-harmonic155.6-plus-whistle77.8-0	prior draw, harmonic155.6-plus-whistle77.8, seed 0	0.0
+prior-harmonic155.6-plus-whistle77.8-1	prior draw, harmonic155.6-plus-whistle77.8, seed 1	0.0
+prior-harmonic155.6-plus-whistle77.8-2	prior draw, harmonic155.6-plus-whistle77.8, seed 2	0.0
+# prior-harmonic155.6-plus-whistle77.8-sheet: seeds 0 to 11, not rendered: [9]
+prior-whistlesx6-0	prior draw, whistlesx6, seed 0	18.8
+prior-whistlesx6-1	prior draw, whistlesx6, seed 1	19.1
+prior-whistlesx6-2	prior draw, whistlesx6, seed 2	8.5
+# prior-whistlesx6-sheet: seeds 0 to 11, not rendered: []

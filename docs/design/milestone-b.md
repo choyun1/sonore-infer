@@ -1,20 +1,79 @@
 # Milestone (b): two simultaneous notes — design
 
+<!-- nav: Milestone (b): two notes; group: Reproducing the paper -->
+
 Status: accepted by Cho on 2026-10-07, all as recommended except B2, where Cho
 chose to include option (B) as well. Follows design v1, D3 (b‴).
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/milestone-b.md).
+
+## In short
+
+**The problem.** The paper never tested two harmonic notes at unrelated
+pitches sounding together. Can the model tell two notes from one, and
+does it find the harder intervals harder: a tritone, a just fifth (where
+the notes share harmonics), and an octave (where every harmonic of the
+upper note is also one of the lower)?
+
+**What was decided.** Four intervals, each with the upper note starting
+0 to 80 ms late, plus single-note controls (B1); three hypotheses, one
+harmonic source, two, and one plus whistles, the third added by Cho (B2);
+fits started from the true values and the known alternatives (B3); a
+general scene module in the package (B4); log odds and onset-asynchrony
+thresholds as the measure, with no comparison with listeners (B5); and
+BASS not run on these stimuli (B6).
+
+**What came of it.** With variational evidence
+([B02](../../results/two-notes.md#b02)), the model hears two
+notes for both tritones and the just fifth even when they start together,
+and one source for the octave at every asynchrony up to 240 ms; the
+controls are one source. The octave never reached two sources, so the
+expected threshold for it was not found. Over 10 seeds every sign holds
+([B04](../../results/two-notes.md#b04), a reference test the model
+passes as a sanity check: there are no graded listener data). The scene
+module (B4) became `src/sonore_infer/scene.py`, used by every later
+experiment.
+
+## Terms
+
+- **Log odds** of two sources over one: the difference in log posterior
+  (evidence plus structure prior) between the hypotheses, in nats
+  ([results index, Terms](../../results/README.md#log-odds)). Positive
+  favors two notes.
+- **Onset asynchrony**: how much later the upper note starts than the
+  lower; both end together.
+- **Threshold**: the smallest asynchrony at which the model prefers two
+  sources, read off by Eqn 2 or BASS's rule, as in milestone (a)
+  ([results index, Terms](../../results/README.md#threshold)).
+- **Just fifth**: two notes with f0 in the ratio 3:2 (200 and 300 Hz),
+  so every third harmonic of the lower note is every second of the
+  upper, and all components are harmonics of 100 Hz.
+- **Whistle**: the paper's source of one frequency component that can
+  glide; "one harmonic source plus whistles" explains the upper note's
+  non-shared components as separate whistles.
+- **h, hw, hwq**: the hypotheses the paper's code compared in milestone
+  (a): a harmonic source alone, plus a whistle, and plus a whistle and a
+  noise.
+- **MAP fits, Laplace and importance-sampling evidence**: as in
+  [design-v1.md, Terms](design-v1.md#terms).
 
 ## Decisions at a glance
 
 What Cho accepted on 2026-10-07. The options and reasons are in §2.
 
-| Decision | Accepted |
-|---|---|
-| B1. Stimuli | Four intervals (tritone with different spectra, tritone, just fifth, octave) at onset asynchronies of 0 to 80 ms, plus four single-note controls |
-| B2. Hypotheses | Three: one harmonic source, two, and one plus whistles. Cho added the whistles to the recommended two |
-| B3. Starting points | The true parameters plus the known alternatives (100 Hz at the fifth, octave errors) |
-| B4. Scene code | A general scene in the package (`scene.py`); tools only build stimuli and hypotheses |
-| B5. Success | Log odds and asynchrony thresholds per interval, by both rules from (a); no comparison with listeners |
-| B6. BASS on the same stimuli | Not in this milestone |
+| Decision | Accepted | What came of it |
+|---|---|---|
+| B1. Stimuli | Four intervals (tritone with different spectra, tritone, just fifth, octave) at onset asynchronies of 0 to 80 ms, plus four single-note controls | As accepted; the octave extended to 120, 160 and 240 ms on B02 |
+| B2. Hypotheses | Three: one harmonic source, two, and one plus whistles. Cho added the whistles to the recommended two | Whistles lose to two notes at the tritones; at the fifth they are about as good as one source |
+| B3. Starting points | The true parameters plus the known alternatives (100 Hz at the fifth, octave errors) | As accepted; the search over structures later checked them ([C03](../../results/scene-grammar.md#c03)) |
+| B4. Scene code | A general scene in the package (`scene.py`); tools only build stimuli and hypotheses | `scene.py`, which reproduced milestone (a) exactly |
+| B5. Success | Log odds and asynchrony thresholds per interval, by both rules from (a); no comparison with listeners | Thresholds 0 ms for the tritones and the fifth; none within 240 ms for the octave |
+| B6. BASS on the same stimuli | Not in this milestone | Not run |
+
 
 ## 1. Goal
 

@@ -1,9 +1,63 @@
 # Source and room inference: design document
 
+<!-- nav: Source and room; group: Source and room -->
+
 Status: **accepted by Cho on 2026-10-10** (R1 to R8 as recommended; see §7). Written 2026-10-10; R1 updated the same day for sonore's `gaussian_spectrogram`. AI-assisted (Claude), from
 HANDOFF-source-reverb.md, the 2017-18 archive, McDermott, Wrobleski & Oxenham
 (2011) and the evaluation of the same date. No library code until Cho accepts
 this.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/source-reverb.md).
+
+## In short
+
+**The problem.** One source plays in one room, and the listener hears
+only the result. Can the model infer both the source's statistics and
+the room's reverberation time (RT60) from that one sound? An earlier
+attempt (2017-18) failed, mainly because a random draw in the room's
+impulse response was redrawn at every evaluation.
+
+**What was decided.** A source whose log power is a Gaussian process over
+frequency bands and time (R1); rooms made by sonore, with the model using
+only their expected band energy (R2, R3); a likelihood on band power in
+dB (R4); a grid over RT60 and the source's settings, the source's
+spectrogram integrated out at each point (R5); new PyTorch modules (R6);
+two experiments, recovery and atypical rooms, with listeners optional
+(R7); and an RT60 prior fitted to a published survey of real rooms (R8).
+
+**What came of it.** On [R01](../../results/source-room.md#r01), the
+model recovers RT60 within 3%, but its 90% intervals cover the true value
+only 66% of the time, so it is overconfident. The posterior turned out
+far narrower than the planned grid, so the grid is refined around the
+peak, a departure from R5. On [R02](../../results/source-room.md#r02),
+rooms that do not decay exponentially bias the model's RT60 the same way
+as the standard acoustic measure (Schroeder T20 × 3), and time-reversed
+rooms do not fit. Listeners were not compared.
+
+## Terms
+
+- **RT60**: the time a room's reverberation takes to decay by 60 dB.
+- **Impulse response (IR)**: the sound a room returns from a click; a
+  sound in the room is the source convolved with it.
+- **Spectrotemporal source**: a noise whose log power on a grid of ERB
+  bands by time windows is a Gaussian process, after McDermott,
+  Wrobleski & Oxenham (2011).
+- **Expected band power**: the band power averaged over the random
+  carrier noise of the source and of the IR, so the model predicts no
+  random draw.
+- **DRR**: the direct-to-reverberant ratio, the level of the direct sound
+  relative to the reverberation, in dB.
+- **Laplace** (integrating out): approximating an integral over latents
+  by a Gaussian at their most probable values
+  ([methods.md §5](../methods.md#5-the-source-and-room-model)).
+- **T20 × 3**: the standard estimate of RT60 from an IR: the decay time
+  from −5 to −25 dB, times 3.
+- **S1 to S5** (§2): points settled with Cho before this design, not
+  decisions of online-speed.md.
 
 **How numbers are marked.**
 
@@ -22,16 +76,16 @@ this.
 What Cho accepted on 2026-10-10. The options and reasons are in §4, and the
 answers in §7.
 
-| Decision | Accepted |
-|---|---|
-| R1. Source model | McDermott, Wrobleski & Oxenham's spectrotemporal source (log power a Gaussian process on an ERB band by time-window grid); natural sounds later, as an out-of-model test |
-| R2. Room model | `sonore.synth_ir` for observations; core reimplements only its expected band energy |
-| R3. Forward model | Expected band power: the source's band power convolved with the room's expected band energy |
-| R4. Likelihood | Block band power in dB, a new class; σ from the measured model-to-render residual, the floor a parameter |
-| R5. Inference | A grid over the source's hyperparameters and RT60, the source integrated out by Laplace at each point |
-| R6. Placement | PyTorch; new modules `spectrotemporal.py`, `room.py`, `blockpower.py`; milestone (b)'s modules reused unchanged |
-| R7. Experiments | (a) recovery over seeds, RT60s and source settings; (b) atypical rooms; (c) listeners, optional |
-| R8. Priors | A gamma RT60 prior fitted to the survey's IRs; the survey files are not redistributed |
+| Decision | Accepted | What came of it |
+|---|---|---|
+| R1. Source model | McDermott, Wrobleski & Oxenham's spectrotemporal source (log power a Gaussian process on an ERB band by time-window grid); natural sounds later, as an out-of-model test | `spectrotemporal.py`, checked against sonore's `gaussian_spectrogram`; natural sounds not tried |
+| R2. Room model | `sonore.synth_ir` for observations; core reimplements only its expected band energy | `room.py` |
+| R3. Forward model | Expected band power: the source's band power convolved with the room's expected band energy | As accepted |
+| R4. Likelihood | Block band power in dB, a new class; σ from the measured model-to-render residual, the floor a parameter | `blockpower.py` |
+| R5. Inference | A grid over the source's hyperparameters and RT60, the source integrated out by Laplace at each point | The posterior was far narrower than the grid, so the grid is refined around the peak and the source settings integrated in closed form plus Laplace (a departure) |
+| R6. Placement | PyTorch; new modules `spectrotemporal.py`, `room.py`, `blockpower.py`; milestone (b)'s modules reused unchanged | As accepted, with `sourceroom.py` for inference |
+| R7. Experiments | (a) recovery over seeds, RT60s and source settings; (b) atypical rooms; (c) listeners, optional | (a) R01: RT60 within 3%, overconfident; (b) R02; (c) not done |
+| R8. Priors | A gamma RT60 prior fitted to the survey's IRs; the survey files are not redistributed | Gamma, shape 1.97, scale 0.220 s (median 0.362 s), fitted on Cho's PC |
 
 ---
 

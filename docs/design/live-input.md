@@ -1,21 +1,68 @@
 # Live input: what sonore 0.10.0's streams give this project
 
+<!-- nav: Live input; group: Online and order effects -->
+
 Status: **accepted by Cho, 2026-10-29** (all three recommendations, L1 to
 L3), written with the move from sonore 0.8.0 to 0.10.0 (PR #89).
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/live-input.md).
 
 Every number below is measured, with the script that printed it, or
 labeled an estimate with its basis. Measurements are on the cloud CPU
 (Intel Xeon, 2.8 GHz, 4 threads).
 
+## In short
+
+**The question.** sonore 0.10.0, the library that makes this project's
+stimuli, can now compute views of sound (spectrogram, cochleagram, F0
+track) block by block as samples arrive, and read blocks from a
+microphone. What does that change here, and should the online model take
+live input now?
+
+**What was found.** Nothing in our results changes: every stimulus is
+bit-identical, or differs by rounding, under the new version. sonore's
+streamed cochleagram, pooled into our time windows, matches ours within
+0.1 dB except in the two lowest channels on a Shepard pair (up to
+0.79 dB), and it runs at about a sixth of real time. The inference, not
+the front end, is what is slow: about 175 times slower than real time.
+
+**What was decided, and what came of it.** Add a test of our cochleagram
+against sonore's streamed one, which reaches the same result by another
+method (L1; done, in `tests/test_cochleagram.py`). Do not feed live input
+to the online model until it is within a few times real time (L2; still
+waiting). Use sonore's F0 track to propose new sources once online
+structure search exists (L3; not yet).
+
+## Terms
+
+- **Stream**: sonore's way of computing a view one block of sound at a
+  time, with a state carried between blocks; joining the blocks' outputs
+  gives exactly the whole-sound view.
+- **Block**: a short stretch of samples handed to a stream, here 10 ms.
+- **Front end**: the part that turns sound into the observation, here the
+  cochleagram, as against the inference that fits hypotheses to it.
+- **Real time**: computing at least as fast as the sound arrives; "a
+  sixth of real time" means 1 s of sound takes about 0.17 s.
+- **Bit-identical**: the same numbers to the last bit.
+- **Proposal**: a cheap bottom-up guess of a new source, which the
+  generative model then tests by its evidence.
+
 ## Decisions at a glance
 
 All three accepted by Cho on 2026-10-29. The options and reasons are in §5.
 
-| Decision | Accepted |
-|---|---|
-| L1. A second check of the cochleagram | Yes: a test that our `Cochleagram` agrees with sonore's streamed gammatone envelopes, beside the existing FFT check |
-| L2. Live input to `online.py` now | No: wait until an online run is within a few times real time; the front end is not what is slow |
-| L3. sonore's F0 track as a proposal for new sources | Later, with online structure search (O1 (C)); noted here so it is not lost |
+| Decision | Accepted | What came of it |
+|---|---|---|
+| L1. A second check of the cochleagram | Yes: a test that our `Cochleagram` agrees with sonore's streamed gammatone envelopes, beside the existing FFT check | Done: within 0.15 dB above 50 Hz and 1 dB in every channel |
+| L2. Live input to `online.py` now | No: wait until an online run is within a few times real time; the front end is not what is slow | Still waiting; online runs remain far from real time |
+| L3. sonore's F0 track as a proposal for new sources | Later, with online structure search (O1 (C)); noted here so it is not lost | Not started; online structure search not built |
+
+
+---
 
 ## 1. What sonore 0.10.0 adds
 
@@ -81,7 +128,7 @@ sonore promises. One 10 ms block (64 channels at 20 kHz) takes a median
 
 What is slow is the inference. With 100 ms windows and S4, the 8 st
 buildup case took 527 s of window time for its two hypotheses
-[`results/O02-online-speed.md`, S4 table], for about 3 s of sound: roughly
+[`results/online.md#o02`, S4 table], for about 3 s of sound: roughly
 175 times slower than real time [estimate: 527 s / 3 s]. Live input would
 not change that: the predicted cochleagram must stay in PyTorch, because
 the fit differentiates through it, and sonore's streams are NumPy.

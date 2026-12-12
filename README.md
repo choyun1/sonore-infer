@@ -12,6 +12,7 @@ The aim is a model of auditory perception, tested on humans and other
 species: one that reproduces listening experiments, including listeners'
 errors. Research code, pre-alpha.
 This project is developed with AI assistance (Claude).
+[docs/overview.md](docs/overview.md) describes the project in a page.
 
 ## Install and test
 
@@ -26,14 +27,37 @@ This project is developed with AI assistance (Claude).
 oracle; the core never imports it (`tests/test_layers.py` checks this). CI
 runs the same commands on Linux and Windows, Python 3.11 and 3.14.
 
+For a run whose results go on a results page, install the exact versions in
+`uv.lock` instead (design [model-library](docs/design/model-library.md) K6),
+resolved for Linux and Windows:
+
+    uv sync --frozen --extra dev
+
+Every experiment tool prints a `# run:` line before its results (the command,
+git commit, package versions, lock file, processor and threads) and a `# end:`
+line after them (`src/sonore_infer/provenance.py`, decision K5).
+
+Each of the nine reference tests is a recipe (A08, B04, C02, O01, O03, P01,
+P12, N03; O01 holds two tests), run, checked and analyzed by its ID
+(`src/sonore_infer/recipes/`, decisions K1, K7, K8). `analyze` prints the
+page's table and the reference test's pass or miss:
+
+    python -m sonore_infer list
+    python -m sonore_infer run B04 --out runs/B04 --jobs 6
+    python -m sonore_infer verify B04 --quick
+    python -m sonore_infer analyze B04 --out runs/B04
+
 ## Directions
 
-The work runs in six directions, each with its own design documents in
+The work runs in seven directions, each with its own design documents in
 `docs/design/`: reproducing the paper's model (BASS) and testing it on new
 stimuli (milestones (a) and (b)); our own scene grammar (milestone (c));
 online inference; relative pitch from Shepard tones; inferring a source
-together with its room; and other species, starting with starlings hearing
-ABA sequences.
+together with its room; timing in the likelihood (a correlogram term);
+and other species, starting with starlings hearing ABA sequences. Four
+further documents cut across them: how the model is tested and changed,
+priors measured from natural sound, sounds on the results pages, and
+experiments as recipes.
 [docs/README.md](docs/README.md) lists the documents by direction.
 
 ## Where things are
@@ -43,14 +67,17 @@ ABA sequences.
 | `docs/` | [overview.md](docs/overview.md): the project in a page; [methods.md](docs/methods.md): the models and inference, defined mathematically. |
 | `docs/design/` | Design documents: each lists numbered decisions, the options, and what Cho accepted. Start with [docs/README.md](docs/README.md). |
 | `src/sonore_infer/` | The package (map below). |
-| `src/sonore_infer/stimuli/` | Stimuli made with sonore: from App. C of the paper (mistuned harmonic, asynchronous onsets, ABA bistability and buildup), milestone (b)'s two notes, Shepard tones, and the reset-after-silence sequences of two listening studies. |
-| `tests/` | One test file per module, plus `tests/stimuli/`. |
+| `src/sonore_infer/stimuli/` | Stimuli made with sonore: from App. C of the paper (mistuned harmonic, asynchronous onsets, ABA bistability and buildup), milestone (b)'s two notes, Shepard tones, the reset-after-silence sequences of two listening studies, and the starlings' time-shift sequences (Itatani & Klump, 2014). |
+| `tests/` | Tests of the package's modules and of some experiment tools, plus `tests/stimuli/` for the stimuli. |
 | `tools/` | Standalone scripts: experiment runners and measurements, one folder per direction. Every number in the design documents comes from one of them or is marked as an estimate. Index: [tools/README.md](tools/README.md). |
 | `website/` | Builds the project website from this Markdown ([website/README.md](website/README.md)). |
-| `notebooks/` | `appendix_c_stimuli.ipynb`: listen to and plot the stimuli. |
+| `notebooks/` | `appendix_c_stimuli.ipynb`: listen to and plot the stimuli. `<page>.py` (so far `two-notes.py`, `mistuned-harmonic.py`, `scene-grammar.py`, `shepard-one-tone.py`, `shepard-pairs.py`): the source of a results page, which `tools/pages.py` builds into `results/<page>.md` (each table and figure with its code folded under it) and into `<page>.ipynb` (the same page as a notebook, from the stored full run to a refit on a changed model); CI checks both are current and runs the notebook. |
 
 The package holds two models that share no code beyond the ERB scale
-(`erb.py`, sonore's conversions written for torch too):
+(`erb.py`, sonore's conversions written for torch too). Both use
+`provenance.py`, which writes the `# run:` and `# end:` records around
+every experiment tool's output (command, commit, package versions,
+machine; design model-library K5).
 
 **Harmonic and whistle sources heard through a cochleagram** (milestones (a)
 to (c), online inference and relative pitch: mistuned harmonic, two notes,
@@ -62,6 +89,7 @@ ABA streaming, Shepard tones)
 | `hearing.py` | Threshold of hearing and spectral dominance (Terhardt, Stoll & Seewann, 1982), options on the cochleagram and likelihood, off by default |
 | `correlogram.py` | Correlogram (rectified autocorrelation or YIN's difference function per channel) as a second likelihood term, an option off by default (design timing-likelihood) |
 | `sources.py` | Renderers: harmonic tone, whistle, events with inferred timing, trajectories |
+| `model.py` | The `Model` value: every switch of the model in one place, grouped by what it acts on (ear, noise, harmonic, whistle), and the sources and likelihood it builds; `Model.default()` is the default model (design model-library K2) |
 | `priors.py` | The paper's priors (App. A, Tables A.1-A.2) |
 | `scene.py` | A hypothesis as a list of sources; fitting and evidence for it |
 | `detect.py` | Candidate events from the cochleagram: onsets, spectral peaks, harmonic f0s |
@@ -70,6 +98,8 @@ ABA streaming, Shepard tones)
 | `evidence.py` | Marginal likelihood: Laplace, importance sampling, variational |
 | `thresholds.py` | Thresholds from posterior probabilities (the paper's Eqn 2) |
 | `online.py` | The scene's evidence accumulated window by window, with a fixed lag |
+| `modes.py` | Sparse-spectrum starts and scoring of each posterior mode on its own |
+| `recipes/` | Experiments as values (`Recipe`), run and verified by `python -m sonore_infer` |
 
 **A random spectrogram heard through a room** (source and room inference,
 `docs/design/source-reverb.md`)
@@ -83,9 +113,21 @@ ABA streaming, Shepard tones)
 
 ## Results
 
-[`results/`](results/README.md) has one page per experiment, with the
-committed outputs each number comes from. These pages are under review
-and may change.
+[`results/`](results/README.md) holds the experiments' pages, with the
+committed outputs each number comes from, one page per phenomenon: the
+[mistuned harmonic](results/mistuned-harmonic.md) (A01 to A08 and T01),
+[two notes](results/two-notes.md) (B01 to B04 and C01),
+[ABA streaming and search](results/scene-grammar.md) (C02 and C03),
+[online inference](results/online.md) (O01 to O03), Shepard tones
+([one tone](results/shepard-one-tone.md): P01, P02, P05, P06;
+[pairs](results/shepard-pairs.md): P03, P08, P09, P11, P12;
+[the options on earlier experiments](results/relative-pitch-options.md):
+P07, P10, P13), [starlings](results/starlings.md) (N01, N03) and
+[source and room](results/source-room.md) (R01, R02). Nine results with listener
+data are the model's
+[reference tests](results/README.md#reference-tests), rerun after every
+change to the model: today 3 pass and 6 miss (one of the misses is a
+projection, not yet run). These pages are under review and may change.
 
 ## License
 

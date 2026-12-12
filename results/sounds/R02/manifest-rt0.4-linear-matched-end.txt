@@ -1,0 +1,7 @@
+rt0.4-linear-matched-end-stimulus	stimulus, linear matched end room, RT60 0.4 s (T20 x 3 0.70 s)	0.0
+# rt0.4-linear-matched-end: RT60 5/50/95% 0.578 0.599 0.620 s, 36 RT60 points, 724 s; picture scale -10 to 55 dB (stimulus peak 57.3 dB)
+# rt0.4-linear-matched-end: best point RT60 0.600 s (mass 0.13), band correlation 7.6 ERB, time correlation 196 ms, sd 12.6 dB (truth 8.78, 154, 14.1)
+rt0.4-linear-matched-end-fit	best fit in a room of RT60 0.600 s	0.0
+rt0.4-linear-matched-end-fit-source	best fit: the source alone (dry)	0.0
+rt0.4-linear-matched-end-posterior-0	posterior draw 0: RT60 point 0.580 s, levels from its Laplace Gaussian	0.0
+rt0.4-linear-matched-end-posterior-1	posterior draw 1: RT60 point 0.588 s, levels from its Laplace Gaussian	0.0

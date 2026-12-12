@@ -53,19 +53,12 @@ from sonore_infer.erb import erb_to_freq, freq_to_erb_float
 from sonore_infer.evidence import Evidence, VariationalEvidence, log_evidence, variational_evidence
 from sonore_infer.fit import FitResult, fit
 from sonore_infer.priors import (
-    F0_KERNEL,
-    F0_TRAJECTORY,
     GRID_STEP,
-    HARMONIC_LEVEL_KERNEL,
-    HARMONIC_LEVEL_TRAJECTORY,
-    SPECTRUM_KERNEL,
-    SPECTRUM_LENGTHSCALE_ERB,
-    SPECTRUM_SIGMA_DB,
-    WHISTLE_LEVEL_KERNEL,
-    WHISTLE_LEVEL_TRAJECTORY,
+    PRIORS,
     BoundedUniform,
     KernelParameterPrior,
     NormalGammaMarginal,
+    Priors,
     StandardLogistic,
     TrajectoryPrior,
     log_duration_distribution,
@@ -190,15 +183,17 @@ class _Events:
         """Each event's onset and duration [s], from the source's timing sites [App. A.2, Eqns A.8-A.12]:
         the first onset uniform over the scene, then log durations and log rests
         whose shared (mu, lambda) are integrated out (design C2, C3 (D))."""
-        key = source.key
+        key, prior = source.key, source.priors.event_timing
         onset = sample(key("onset"), BoundedUniform(0.0, timing.total_duration, dtype), TERM_TIMING)
         if source.n_events == 1:
-            log_duration = sample(key("log_duration"), log_duration_distribution(dtype), TERM_TIMING)
+            log_duration = sample(key("log_duration"), log_duration_distribution(dtype, prior), TERM_TIMING)
             return [onset], [log_duration.exp()]
         durations = sample(
-            key("log_duration"), NormalGammaMarginal(source.n_events, dtype), TERM_TIMING
+            key("log_duration"), NormalGammaMarginal(source.n_events, dtype, prior), TERM_TIMING
         ).exp()
-        rests = sample(key("log_rest"), NormalGammaMarginal(source.n_events - 1, dtype), TERM_TIMING).exp()
+        rests = sample(
+            key("log_rest"), NormalGammaMarginal(source.n_events - 1, dtype, prior), TERM_TIMING
+        ).exp()
         onsets = [onset]
         for j in range(source.n_events - 1):
             onsets.append(onsets[-1] + durations[j] + rests[j])
@@ -274,12 +269,21 @@ class _Source:
     n_events: int
     infer_kernel: bool
     frequency_floor_hz: float | None
+    priors: Priors
     RATES: ClassVar[dict[str, float]]
-    TRAJECTORIES: ClassVar[dict[str, TrajectoryPrior]]
-    # each Gaussian process: its fixed (sigma, lengthscale), the priors on them, and its prior term
-    KERNELS: ClassVar[dict[str, tuple[KernelValues, tuple[KernelParameterPrior, ...], int]]]
     # step size of a kernel latent (its free coordinate)
     KERNEL_RATE: ClassVar[float] = 5e-2
+
+    @property
+    def trajectories(self) -> dict[str, TrajectoryPrior]:
+        """Each Gaussian process over time, by name, from :attr:`priors`."""
+        raise NotImplementedError
+
+    @property
+    def kernels(self) -> dict[str, tuple[KernelValues, tuple[KernelParameterPrior, ...], int]]:
+        """Each Gaussian process: its fixed (sigma, lengthscale), the priors on them, and its
+        prior term, from :attr:`priors`."""
+        raise NotImplementedError
 
     def key(self, parameter: str) -> str:
         """The full name of one of this source's parameters, ``"<source name>.<parameter>"``."""
@@ -288,7 +292,7 @@ class _Source:
     def _kernel_names(self) -> list[str]:
         if not self.infer_kernel:
             return []
-        return [f"{gp}_{which}_free" for gp in self.KERNELS for which in ("sigma", "lengthscale")]
+        return [f"{gp}_{which}_free" for gp in self.kernels for which in ("sigma", "lengthscale")]
 
     def _parameter_names(self) -> list[str]:
         names = [name for name in self.RATES if name != "log_rest"]
@@ -304,13 +308,13 @@ class _Source:
         for name in self._kernel_names():
             gp, which, _ = name.rsplit("_", 2)
             index = 0 if which == "sigma" else 1
-            fixed, priors = self.KERNELS[gp][0][index], self.KERNELS[gp][1][index]
+            fixed, priors = self.kernels[gp][0][index], self.kernels[gp][1][index]
             values[name] = torch.tensor(priors.free(float(fixed)), dtype=dtype)
         return values
 
     def _kernel(self, sample: Sample, gp: str, dtype: torch.dtype) -> tuple:
         """The GP's (sigma, lengthscale): fixed, or drawn through ``sample`` when inferred."""
-        fixed, priors, term = self.KERNELS[gp]
+        fixed, priors, term = self.kernels[gp]
         if not self.infer_kernel:
             return fixed
         return tuple(
@@ -327,7 +331,7 @@ class _Source:
         dtype: torch.dtype,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """The GP trajectory's mean and deviations on the grid, through ``sample``."""
-        prior, term = self.TRAJECTORIES[gp], self.KERNELS[gp][2]
+        prior, term = self.trajectories[gp], self.kernels[gp][2]
         if gp in ("f0", "freq") and self.frequency_floor_hz is not None:
             low = freq_to_erb_float(self.frequency_floor_hz)
             prior = dataclasses.replace(prior, mean_range=(low, prior.mean_range[1]))
@@ -399,17 +403,8 @@ class Harmonic(_Source):
     infer_kernel: bool = False
     sparse_spectrum: bool = False
     frequency_floor_hz: float | None = FREQUENCY_FLOOR_HZ
+    priors: Priors = PRIORS
     kind: ClassVar[str] = "harmonic"
-    TRAJECTORIES: ClassVar = {"f0": F0_TRAJECTORY, "level": HARMONIC_LEVEL_TRAJECTORY}
-    KERNELS: ClassVar = {
-        "f0": ((F0_TRAJECTORY.sigma, F0_TRAJECTORY.lengthscale), F0_KERNEL, TERM_FREQUENCY),
-        "level": (
-            (HARMONIC_LEVEL_TRAJECTORY.sigma, HARMONIC_LEVEL_TRAJECTORY.lengthscale),
-            HARMONIC_LEVEL_KERNEL,
-            TERM_LEVEL,
-        ),
-        "spectrum": ((SPECTRUM_SIGMA_DB, SPECTRUM_LENGTHSCALE_ERB), SPECTRUM_KERNEL, TERM_SPECTRUM),
-    }
     # step sizes, in ERB number, dB, seconds and log seconds (those of milestone (a))
     RATES: ClassVar[dict[str, float]] = {
         "f0_mean": 5e-3,
@@ -484,6 +479,19 @@ class Harmonic(_Source):
             return names
         return [name for name in names if name not in ("spectrum_offset_db", "presence_logit")]
 
+    @functools.cached_property
+    def trajectories(self) -> dict[str, TrajectoryPrior]:
+        return {"f0": self.priors.f0_trajectory, "level": self.priors.harmonic_level_trajectory}
+
+    @functools.cached_property
+    def kernels(self) -> dict[str, tuple[KernelValues, tuple[KernelParameterPrior, ...], int]]:
+        f0, level, p = self.priors.f0_trajectory, self.priors.harmonic_level_trajectory, self.priors
+        return {
+            "f0": ((f0.sigma, f0.lengthscale), p.f0_kernel, TERM_FREQUENCY),
+            "level": ((level.sigma, level.lengthscale), p.harmonic_level_kernel, TERM_LEVEL),
+            "spectrum": ((p.spectrum_sigma_db, p.spectrum_lengthscale_erb), p.spectrum_kernel, TERM_SPECTRUM),
+        }
+
     def spectrum(self, params: Params) -> torch.Tensor:
         """Each harmonic's level relative to the source's [dB]: the spectrum, plus the offsets if sparse."""
         spectrum = params[self.key("spectrum_db")]
@@ -492,13 +500,13 @@ class Harmonic(_Source):
     def f0_erb(self, params: Params) -> torch.Tensor:
         """The f0 trajectory [ERB number] on the grid."""
         key = self.key
-        return F0_TRAJECTORY.trajectory(params[key("f0_mean")], params[key("f0_deviation")])
+        return self.priors.f0_trajectory.trajectory(params[key("f0_mean")], params[key("f0_deviation")])
 
     def render(self, params: Params, timing: SceneTiming, start: int = 0) -> torch.Tensor:
         """The source's waveform: every event's harmonics, summed (``start``: see :meth:`Scene.render`)."""
         key = self.key
         f0 = erb_to_freq(self.f0_erb(params))
-        level = HARMONIC_LEVEL_TRAJECTORY.trajectory(
+        level = self.priors.harmonic_level_trajectory.trajectory(
             params[key("level_mean")], params[key("level_deviation")]
         )
         spectrum = self.spectrum(params)
@@ -513,12 +521,22 @@ class Harmonic(_Source):
         self._trajectory(sample, "level", timing, memberships, dtype)
         # at the f0 the source actually has (its trajectory's mean, in ERB number),
         # not the mean of its prior
-        f0 = erb_to_freq(F0_TRAJECTORY.trajectory(f0_mean, f0_deviation).mean())
-        spectrum = spectrum_distribution(self.n_harmonics, f0, *self._kernel(sample, "spectrum", dtype))
+        f0 = erb_to_freq(self.priors.f0_trajectory.trajectory(f0_mean, f0_deviation).mean())
+        sigma, lengthscale = self._kernel(sample, "spectrum", dtype)
+        spectrum = spectrum_distribution(
+            self.n_harmonics, f0, sigma, lengthscale, self.priors.spectrum_jitter_db
+        )
         sample(self.key("spectrum_db"), spectrum, TERM_SPECTRUM)
         if self.sparse_spectrum:
             presence_logit = sample(self.key("presence_logit"), StandardLogistic(dtype), TERM_SPECTRUM)
-            offsets = presence_offset_distribution(self.n_harmonics, presence_logit)
+            p = self.priors
+            offsets = presence_offset_distribution(
+                self.n_harmonics,
+                presence_logit,
+                p.present_offset_sd_db,
+                p.absent_offset_db,
+                p.absent_offset_sd_db,
+            )
             sample(self.key("spectrum_offset_db"), offsets, TERM_SPECTRUM)
 
 
@@ -530,16 +548,8 @@ class Whistle(_Source):
     n_events: int = 1
     infer_kernel: bool = False
     frequency_floor_hz: float | None = FREQUENCY_FLOOR_HZ
+    priors: Priors = PRIORS
     kind: ClassVar[str] = "whistle"
-    TRAJECTORIES: ClassVar = {"freq": F0_TRAJECTORY, "level": WHISTLE_LEVEL_TRAJECTORY}
-    KERNELS: ClassVar = {
-        "freq": ((F0_TRAJECTORY.sigma, F0_TRAJECTORY.lengthscale), F0_KERNEL, TERM_FREQUENCY),
-        "level": (
-            (WHISTLE_LEVEL_TRAJECTORY.sigma, WHISTLE_LEVEL_TRAJECTORY.lengthscale),
-            WHISTLE_LEVEL_KERNEL,
-            TERM_LEVEL,
-        ),
-    }
     RATES: ClassVar[dict[str, float]] = {
         "freq_mean": 5e-3,
         "freq_deviation": 2e-3,
@@ -549,6 +559,18 @@ class Whistle(_Source):
         "log_duration": 1e-3,
         "log_rest": 1e-3,
     }
+
+    @functools.cached_property
+    def trajectories(self) -> dict[str, TrajectoryPrior]:
+        return {"freq": self.priors.f0_trajectory, "level": self.priors.whistle_level_trajectory}
+
+    @functools.cached_property
+    def kernels(self) -> dict[str, tuple[KernelValues, tuple[KernelParameterPrior, ...], int]]:
+        freq, level = self.priors.f0_trajectory, self.priors.whistle_level_trajectory
+        return {
+            "freq": ((freq.sigma, freq.lengthscale), self.priors.f0_kernel, TERM_FREQUENCY),
+            "level": ((level.sigma, level.lengthscale), self.priors.whistle_level_kernel, TERM_LEVEL),
+        }
 
     def initial(
         self,
@@ -587,8 +609,12 @@ class Whistle(_Source):
     def render(self, params: Params, timing: SceneTiming, start: int = 0) -> torch.Tensor:
         """The source's waveform: every event's tone, summed (``start``: see :meth:`Scene.render`)."""
         key = self.key
-        freq = erb_to_freq(F0_TRAJECTORY.trajectory(params[key("freq_mean")], params[key("freq_deviation")]))
-        level = WHISTLE_LEVEL_TRAJECTORY.trajectory(params[key("level_mean")], params[key("level_deviation")])
+        freq = erb_to_freq(
+            self.priors.f0_trajectory.trajectory(params[key("freq_mean")], params[key("freq_deviation")])
+        )
+        level = self.priors.whistle_level_trajectory.trajectory(
+            params[key("level_mean")], params[key("level_deviation")]
+        )
         return self._render_events(params, timing, freq[None], level[None], start)
 
     def program(self, sample: Sample, timing: SceneTiming, dtype: torch.dtype = torch.float64) -> None:
@@ -613,6 +639,13 @@ class Scene:
         names = [source.name for source in self.sources]
         if len(set(names)) != len(names):
             raise ValueError(f"source names must be unique, got {names}")
+        if any(source.priors != self.sources[0].priors for source in self.sources[1:]):
+            raise ValueError("every source of a scene must have the same priors")
+
+    @property
+    def priors(self) -> Priors:
+        """The numbers of the scene's prior, its sources' (all the same)."""
+        return self.sources[0].priors
 
     def render(self, params: Params, start: int = 0) -> torch.Tensor:
         """The scene's waveform: its sources' waveforms, summed.
@@ -640,11 +673,19 @@ class Scene:
             [source.kind for source in self.sources],
             self.timing.total_duration,
             [source.n_events for source in self.sources],
+            self.priors.sources_per_second,
+            self.priors.events_geometric_p,
         )
 
     @classmethod
     def sample(
-        cls, timing: SceneTiming, seed: int, *, n_harmonics: int = 10, infer_kernel: bool = False
+        cls,
+        timing: SceneTiming,
+        seed: int,
+        *,
+        n_harmonics: int = 10,
+        infer_kernel: bool = False,
+        priors: Priors = PRIORS,
     ) -> tuple[Scene, Params]:
         """A scene and its parameters drawn from the prior, from the same
         distributions that :meth:`log_prior` and :meth:`structure_log_prior` score.
@@ -654,14 +695,17 @@ class Scene:
         ``n_harmonics`` harmonics, a simplification: the paper's have every
         harmonic below the Nyquist frequency. With ``infer_kernel`` the GPs'
         sigma and lengthscale are drawn too; otherwise they are the medians.
+        ``priors`` gives the numbers of the prior.
         """
         with torch.random.fork_rng():
             torch.manual_seed(seed)
-            structure = sample_structure(timing.total_duration, exclude=("noise",))
+            structure = sample_structure(
+                timing.total_duration, ("noise",), priors.sources_per_second, priors.events_geometric_p
+            )
             sources = tuple(
-                Harmonic(f"h{i}", n_harmonics, n_events, infer_kernel)
+                Harmonic(f"h{i}", n_harmonics, n_events, infer_kernel, priors=priors)
                 if kind == "harmonic"
-                else Whistle(f"w{i}", n_events, infer_kernel)
+                else Whistle(f"w{i}", n_events, infer_kernel, priors=priors)
                 for i, (kind, n_events) in enumerate(structure)
             )
             recorder = _Recorder()
@@ -673,7 +717,8 @@ class Scene:
         self,
         observed: torch.Tensor | None = None,
         cochleagram: Cochleagram | None = None,
-        sigma: float = 10.0,
+        sigma: float | torch.Tensor = 10.0,
+        whiten: bool = False,
     ) -> Params:
         """The scene as a Pyro model: every latent is a ``pyro.sample`` site named as
         in the parameters, with the distribution :meth:`log_prior` scores, and the
@@ -683,10 +728,23 @@ class Scene:
         :meth:`structure_log_prior` is not a site; a trace's log density is
         :meth:`log_prior` (plus the likelihood), not the hypothesis's whole
         log joint (design C6, C7).
+
+        With ``whiten`` (design evidence-check X2), each Gaussian-process
+        deviation ``<name>`` is instead the site ``<name>_white``, standard
+        normal, and the deviation is ``loc + L z`` with ``L`` the
+        distribution's Cholesky factor: the same model in other coordinates.
         """
         import pyro
 
-        recorder = _Recorder(lambda name, distribution: pyro.sample(name, _for_pyro(distribution)))
+        def draw(name: str, distribution: torch.distributions.Distribution) -> torch.Tensor:
+            if whiten and isinstance(distribution, torch.distributions.MultivariateNormal):
+                loc, scale_tril = distribution.loc, distribution.scale_tril
+                standard = pyro.distributions.Normal(torch.zeros_like(loc), torch.ones_like(loc)).to_event(1)
+                white = pyro.sample(f"{name}_white", standard)
+                return loc + (scale_tril @ white.unsqueeze(-1)).squeeze(-1)
+            return pyro.sample(name, _for_pyro(distribution))
+
+        recorder = _Recorder(draw)
         for source in self.sources:
             source.program(recorder, self.timing)
         if observed is not None:

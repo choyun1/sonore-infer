@@ -1,12 +1,70 @@
 # Relative pitch: Group III's errors at small steps — design
 
-Status: **accepted by Cho on 2026-11-02** (P24 to P26 as recommended; see §4). Other seeds
-for the Shepard pairs are a separate design (decision P27, Cho's split of
-2026-11-02).
-Follows [P09](../../results/P09-shepard-listener-noise.md) and
-[P10](../../results/P10-earlier-experiments-hearing.md). Decisions continue
+<!-- nav: Group III's errors; group: Relative pitch -->
+
+Status: **accepted by Cho on 2026-11-02** (P24 to P26 as recommended; see
+§4). Other seeds for the Shepard pairs are a separate design
+([relative-pitch-seeds.md](relative-pitch-seeds.md), decision P27, Cho's
+split of 2026-11-02). Follows
+[P09](../../results/shepard-pairs.md#p09) and
+[P10](../../results/relative-pitch-options.md#p10). Decisions continue
 the numbering of [relative-pitch-dominance.md](relative-pitch-dominance.md)
 (P19 to P23). AI-assisted (Claude); code as of `752f48b`.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/relative-pitch-group-iii.md).
+
+## In short
+
+**The problem.** Shepard's Group III, his 14 least accurate listeners on
+pure tones, judged the second tone "higher" more often at 9 steps
+clockwise (0.40) than at 8 (0.26). The decision noise of P09 cannot give
+this rise, because it acts on the model's log odds, which are most
+negative at 9 steps. Read as accuracy, the rise is one end of a dip at
+the smallest step in both directions (9 steps clockwise is 1 step
+counterclockwise): Group III is less accurate at 1 step than at 3, where
+the model is most sure.
+
+**What was decided.** Explain the dip at the smallest steps, not the
+9-step point alone (P24); describe it as Gaussian noise on the heard
+interval, after the scene model, fitted per group with no new fits (P25);
+and report it as P09 did, with a curve of interval noise on the nominal
+steps as a second baseline (P26).
+
+**What came of it.** On [P11](../../results/shepard-pairs.md#p11),
+interval noise of SD 1.95 steps (about 2.3 semitones) on the nominal
+steps, with no scene model, describes Group III best (held-out log
+likelihood −738.3, against P09's −749.7) and gives both the dip at 1 step
+and the rise at 9. Group I has no such noise. So for Group III the scene
+model adds nothing beyond the number of steps. The finding held on three
+seeds ([P12](../../results/shepard-pairs.md#p12)). The check that noise
+inside the model (P25 (B)) cannot give the dip was not run.
+
+## Terms
+
+- **Log odds L**, **steps clockwise**, **P(up)**: as in
+  [relative-pitch.md, Terms](relative-pitch.md#terms). Experiments have
+  two-digit IDs (P09), decisions one digit (P9).
+- **β and λ**: the inverse decision temperature and the lapse rate fitted
+  on P09 ([relative-pitch-listeners.md, Terms](relative-pitch-listeners.md#terms)).
+- **Accuracy**: the fraction of presentations answered the shorter way
+  round the circle: "higher" at 1 to 4 steps clockwise, "lower" at 6 to 9.
+- **Interval noise**: the listener hears the interval between the two
+  tones as the true number of steps plus Gaussian noise of SD s (in
+  steps), wrapped on the circle of 10 steps, and answers "higher" when the
+  heard interval is under 5 steps clockwise.
+- **Nominal steps**: the number of steps the stimulus was built with, as
+  against the model's own reading of the pair.
+- **Log likelihood** and **held out**: the binomial log likelihood of
+  Shepard's counts under a fitted curve, and the same when each step is
+  predicted from a fit to the other eight
+  ([relative-pitch-listeners.md, Terms](relative-pitch-listeners.md#terms)).
+  Only differences between log likelihoods on the same data mean anything.
+- **Standard error**: the SD of an estimated fraction across repeated
+  experiments, here $\sqrt{p(1-p)/n}$ for n independent trials.
 
 **How numbers and sources are marked** (as in relative-pitch.md).
 
@@ -18,11 +76,11 @@ the numbering of [relative-pitch-dominance.md](relative-pitch-dominance.md)
 
 ## Decisions at a glance
 
-| Decision | Accepted |
-|---|---|
-| P24. What to explain | (A) Group III's lower accuracy at the smallest steps in both directions, with the 9-step rise as one end of it |
-| P25. Mechanism | (A) Noise on the interval between the two pitches, after the scene model, fitted per group; no new fits |
-| P26. What to report | (A) As P9, plus a curve of interval noise on the nominal steps as a second baseline and a rough size of the effect |
+| Decision | Accepted (2026-11-02) | What came of it |
+|---|---|---|
+| P24. What to explain | (A) Group III's lower accuracy at the smallest steps in both directions, with the 9-step rise as one end of it | As accepted; fits use all nine steps |
+| P25. Mechanism | (A) Noise on the interval between the two pitches, after the scene model, fitted per group; no new fits | P11: SD 1.95 steps fits Group III best; Group I needs none; P25 (B) not run |
+| P26. What to report | (A) As P09, plus a curve of interval noise on the nominal steps as a second baseline and a rough size of the effect | As accepted on P11, with both groups |
 
 ---
 
@@ -32,7 +90,7 @@ Shepard's Group III (his 14 least accurate listeners on pure tones) judged
 the second tone higher in 0.74, 0.78, 0.83, 0.75, 0.52, 0.29, 0.24, 0.26
 and 0.40 of presentations at 1 to 9 steps clockwise [Shepard Fig. 3]. The
 model, with the threshold and dominance options, gets the shape of Group I
-roughly right but misses this rise from 0.26 at 8 steps to 0.40 at 9. P9
+roughly right but misses this rise from 0.26 at 8 steps to 0.40 at 9. P09
 said in advance that its noise fit could not produce it, because the
 predicted fraction is monotone in the model's log odds L, and L is most
 negative at 9 steps.
@@ -68,10 +126,10 @@ reports it in words, and it is what separates his groups.
 
 ### A first look on the published numbers
 
-Done for this note on Fig. 3's fractions and P9's log odds, no new fits
+Done for this note on Fig. 3's fractions and P09's log odds, no new fits
 [measured, `circ.py` and `combo.py` with outputs in the project files under
 `relative-pitch/group-iii/`]. Same binomial likelihood and trial counts as
-P9, so only differences between log likelihoods mean anything.
+P09, so only differences between log likelihoods mean anything.
 
 - **Interval noise on the nominal steps.** The listener hears the interval
   as the true number of steps plus Gaussian noise of SD s, wrapped on the
@@ -79,24 +137,24 @@ P9, so only differences between log likelihoods mean anything.
   clockwise. One parameter.
 - **Interval noise on the model's log odds.** The same noise moves each
   pair along the model's own L as a function of steps (interpolated between
-  pairs from the same starting tone), then P9's β and λ apply. Three
-  parameters; s = 0 is P9's fit.
+  pairs from the same starting tone), then P09's β and λ apply. Three
+  parameters; s = 0 is P09's fit.
 
 | Group III | Parameters | Log likelihood | Held out (leave one step out) | Fitted fractions at 1 to 9 steps |
 |---|---|---|---|---|
 | Fig. 3 | | | | 0.74 0.78 0.83 0.75 0.52 0.29 0.24 0.26 0.40 |
-| P9, β and λ on L (both options) | 2 | −745.1 | −749.7 | 0.75 0.75 0.75 0.65 0.44 0.30 0.25 0.25 0.25 |
-| P9 baseline in steps | 3 | −740.1 | −756.8 | 0.74 0.74 0.74 0.73 0.52 0.27 0.26 0.26 0.26 |
+| P09, β and λ on L (both options) | 2 | −745.1 | −749.7 | 0.75 0.75 0.75 0.65 0.44 0.30 0.25 0.25 0.25 |
+| P09 baseline in steps | 3 | −740.1 | −756.8 | 0.74 0.74 0.74 0.73 0.52 0.27 0.26 0.26 0.26 |
 | Interval noise on nominal steps, s = 1.94 steps | 1 | **−736.7** | **−738.5** | 0.68 0.79 0.79 0.68 0.50 0.32 0.21 0.21 0.32 |
 | Interval noise on L, s = 1.09, β = 2.05, λ = 0.35 | 3 | −741.2 | −753.2 | 0.68 0.78 0.76 0.64 0.46 0.30 0.21 0.21 0.32 |
 
 - **For Group III, noise on the interval is the best description so far,
-  with one parameter**, better than every fit in P9 including held out. It
+  with one parameter**, better than every fit in P09 including held out. It
   gives the dip at 1 step and a rise at 9 (0.32 against Shepard's 0.40).
   An SD of 1.94 steps is 0.19 octave, about 2.3 semitones, on the interval
   between two 1/8 s tones.
-- **Put on the model's log odds, it gains 3.8 over P9 but loses held
-  out**, because the model's crossover is slightly early (P9) and the noise
+- **Put on the model's log odds, it gains 3.8 over P09 but loses held
+  out**, because the model's crossover is slightly early (P09) and the noise
   then carries that error to the neighbouring steps.
 - **Group I is the opposite case.** Interval noise on nominal steps fits it
   very badly (−817.5 against the baseline's −704.6; it predicts a dip to
@@ -129,10 +187,10 @@ Group III's errors at 1 step clockwise are about as common.
 - **(A) Noise on the interval, after the scene model.** The model infers
   each pair as now. The listener then holds the interval with Gaussian
   noise of SD s per group (in steps, that is in log frequency), as in §1:
-  on nominal steps and on the model's L, with β and λ as in P9. This reads
+  on nominal steps and on the model's L, with β and λ as in P09. This reads
   as noise in remembering or comparing the first tone's pitch, which a
   scene model of the sound does not include. No new fits: a few seconds on
-  P9's log odds.
+  P09's log odds.
 - **(B) Per-trial noise in the sensory representation.** Add noise to each
   presentation's cochleagram and refit, so that P(judged up) is the
   fraction of noisy presentations where the model says up. This is the
@@ -159,7 +217,7 @@ unless the answer to (A) makes it matter.
 
 ### P26. What to report
 
-- **(A) As P9**: the fit, the baseline in steps, leave one step out, and
+- **(A) As P09**: the fit, the baseline in steps, leave one step out, and
   the adjacent-pair check (Group III 63 to 82% per pair [Shepard §IV]),
   plus interval noise on nominal steps as a second baseline, and the size
   of the effect as in §1 with its caveats. Both groups, so the page shows

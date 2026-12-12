@@ -1,10 +1,78 @@
 # Milestone (c): scene grammar — design
 
+<!-- nav: Milestone (c): scene grammar; group: Scene grammar -->
+
 Status: **accepted by Cho on 2026-10-11** (C1 to C10 as recommended, C7 as
 revised for Pyro; see §7). Written 2026-10-10. AI-assisted (Claude),
 from design v1 (D3, D5, D8), milestone (b)'s design and results, the scene
 module (`src/sonore_infer/scene.py`, `priors.py`) and Appendices A–C of
 the paper.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/milestone-c.md).
+
+## In short
+
+**The problem.** In milestones (a) and (b) every hypothesis was written
+by hand, each source had one event, and the source parameters were fixed.
+The paper's full model is a scene grammar: a prior over how many sources
+there are, of which kind, with how many events each, and with which
+source parameters. It is what lets hypotheses with different numbers of
+sources and events be compared, and it is the space a search over
+structures moves through.
+
+**What was decided.** Build the grammar, then a search with hand-built
+proposals and no learned network (C1); several events per source (C2);
+infer each Gaussian process's SD and lengthscale, and integrate the
+timing parameters out exactly (C3); a smooth version of the paper's
+event-membership rule (C4); no noise source yet (C5); count the
+relabelings of a hypothesis's sources in its prior (C6); priors written so
+that Pyro can use them (C7); ABA streaming as the first test (C8); a
+search from detected events and residuals, as the paper's rounds and beam
+(C9); and variational evidence for the final decision (C10).
+
+**What came of it.** On ABA streaming
+([C02](../../results/scene-grammar.md#c02), a reference test the model
+passes), the model hears one stream at 1 semitone and two from 3 up,
+where the paper's model hears two only from about 6. Inferring the kernel
+parameters left the mistuned-harmonic gap and the octave unchanged
+([C01](../../results/two-notes.md#c01)); C02 ran with them
+inferred, and in today's default model they are fixed, with inference an
+option. The search ([C03](../../results/scene-grammar.md#c03)) finds
+the same structure as the hand-written hypotheses on all 7 stimuli tried,
+once given five f0 starts. Buildup of streaming became the online work
+([online.md](online.md), [O01](../../results/online.md#o01)). The
+noise source (C5) has not been built.
+
+## Terms
+
+- **Scene grammar**: the prior over scenes, [paper Eqn A.2], written out
+  in §1 and in [methods.md §1.1](../methods.md#11-prior-on-the-structure).
+- **Event**: one stretch of sound of a source, with an onset and a
+  duration; **rest**: the silence between two events of one source.
+- **Source parameters** Θ: per source, the SD σ and lengthscale ℓ of each
+  Gaussian process (GP) trajectory, and (μ, λ) of the normal-gamma prior
+  on its log rests and log durations.
+- **Lengthscale ℓ**: how long a GP trajectory takes to change by about
+  its SD σ.
+- **Integrated out in closed form**: summed exactly over a latent's prior,
+  so the latent need not be fitted.
+- **Non-stationary kernel term**: the part of the trajectory covariance,
+  β², shared by time points in the same event, which lets a trajectory
+  jump between events ([paper Eqn A.17]).
+- **Relabelings** (n!): the same scene with its sources numbered in
+  another order.
+- **Pyro**: a probabilistic programming library on PyTorch.
+- **ABA streaming**: a repeated A-B-A tone triplet, heard as one stream
+  (a galloping rhythm) or as two (A tones and B tones apart), depending on
+  the frequency difference and the tempo.
+- **Beam**: the number of best hypotheses kept after each round of a
+  search.
+- **Log odds**, **evidence**, **Laplace**, **variational**: as in the
+  [results index, Terms](../../results/README.md#log-odds).
 
 **How numbers are marked.**
 
@@ -20,18 +88,18 @@ the paper.
 What Cho accepted on 2026-10-11. The options and reasons are in §3, the
 answers in §7, and what changed while implementing in §8.
 
-| Decision | Accepted |
-|---|---|
-| C1. Scope | The grammar, then search with hand-built proposals; no learned network |
-| C2. Events | Several events per source, set by rests and durations as in the paper |
-| C3. Source parameters | Infer each GP's σ and ℓ; integrate out the rests' and durations' (μ, λ) exactly |
-| C4. Event membership | Soft membership in the non-stationary kernel, a labeled departure from the paper |
-| C5. Noise type | Left for later |
-| C6. Counting sources | Count the n! labelings of a hypothesis, which changes (b)'s log odds slightly |
-| C7. Code | Pyro-ready priors (named `torch.distributions` sites, an optional `Scene.model()`), Pyro an optional extra. This option was added at Cho's request |
-| C8. Test stimuli | ABA bistability first, buildup of streaming after |
-| C9. Search | Detector plus residual proposals, with the paper's rounds and beam |
-| C10. Evidence during search | Screen by MAP and Laplace, decide by variational evidence |
+| Decision | Accepted | What came of it |
+|---|---|---|
+| C1. Scope | The grammar, then search with hand-built proposals; no learned network | Both built; no learned network |
+| C2. Events | Several events per source, set by rests and durations as in the paper | Used from C02 on |
+| C3. Source parameters | Infer each GP's σ and ℓ; integrate out the rests' and durations' (μ, λ) exactly | Both built; inferring σ and ℓ changed neither the 100 Hz gap nor the octave (C01); C02 ran with it; it is an option, off in the default model ([methods.md §2.1](../methods.md#21-inferred-gp-kernels)) |
+| C4. Event membership | Soft membership in the non-stationary kernel, a labeled departure from the paper | Built, labeled as a departure |
+| C5. Noise type | Left for later | Not built; the type prior still counts it |
+| C6. Counting sources | Count the n! labelings of a hypothesis, which changes (b)'s log odds slightly | In the structure prior ([methods.md §1.1](../methods.md#11-prior-on-the-structure)) |
+| C7. Code | Pyro-ready priors (named `torch.distributions` sites, an optional `Scene.model()`), Pyro an optional extra. This option was added at Cho's request | Built; Pyro an optional extra |
+| C8. Test stimuli | ABA bistability first, buildup of streaming after | C02: one stream at 1 semitone, two from 3 up (paper: from about 6); buildup became O01 |
+| C9. Search | Detector plus residual proposals, with the paper's rounds and beam | C03: the enumerated structure on 7 of 7 stimuli with five f0 starts |
+| C10. Evidence during search | Screen by MAP and Laplace, decide by variational evidence | As accepted on C03 |
 
 ---
 
@@ -154,7 +222,7 @@ reproduce exactly.
 - The (b) octave is a second test case for (B). At SD 5 and 10 dB it stays
   one source, and one source follows about half of the upper note's late
   6 dB step through its level trajectory [measured:
-  results/two_notes/sigma5/README.md]. A shorter level-GP ℓ would make that
+  results/two_notes/sigma5/README.md at the time, now [B03](../../results/two-notes.md#b03)]. A shorter level-GP ℓ would make that
   cheaper, so inferring ℓ should push the octave further toward one source.
   That is the (b) thread's reading and has not been run.
 - (D), because it is exact, removes two latents per pair, and is what the
@@ -472,7 +540,7 @@ option (C), and Cho chose it.
   and it stays there to 15000. The two-stream fit gains only 0.2 from 300
   to 1000 steps on all 30 stimuli [measured: `tools/grammar/aba_fit_steps.py`,
   `results/data/C02/fit_steps_check/`]. The online work found the same
-  for its batch reference (`results/O01-online-buildup.md`). So ABA fits
+  for its batch reference (`results/online.md#o01`). So ABA fits
   run until the best log joint rises by less than 0.5 over 1000 steps
   (`fit`'s `patience=1000, tolerance=0.5`, the rule added with the online
   work), at most 15000 steps. At 3 and 6 semitones (100 ms), stopping

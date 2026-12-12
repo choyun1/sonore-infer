@@ -2,7 +2,8 @@
 package's module-level imports must form no cycle (as sonore's own
 tests/test_layers.py requires).
 
-sonore is allowed only in the modules that make stimuli or plots. Every other
+sonore is allowed only in the modules that make stimuli or plots, and in the
+recipes, which run experiments on those stimuli. Every other
 module is imported in a fresh interpreter, and the test fails if that pulls
 sonore in.
 """
@@ -16,7 +17,7 @@ from pathlib import Path
 import sonore_infer
 
 # Modules allowed to import sonore, by dotted name prefix.
-SONORE_ALLOWED = ("sonore_infer.stimuli",)
+SONORE_ALLOWED = ("sonore_infer.stimuli", "sonore_infer.recipes.")
 
 
 def _core_modules() -> list[str]:

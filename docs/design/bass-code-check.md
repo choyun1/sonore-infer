@@ -1,5 +1,7 @@
 # BASS code check against design-v1.md
 
+<!-- nav: BASS code check; group: Reproducing the paper -->
+
 Checked 2026-10-04 against https://github.com/mcusi/bass at commit `48e3755`
 ("Update README.md"), cloned from this environment (github.com was reachable).
 The repository has no LICENSE file, so only short excerpts are quoted below and
@@ -7,6 +9,53 @@ nothing was copied into the project. Line numbers are at that commit.
 
 Scope: the two items design-v1.md §1.1 marks "check in code" (items 1 and 7),
 plus item 8, which compares the paper with the earlier code reading.
+
+This is the check rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no finding changed. The text as written is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/bass-code-check.md).
+
+## In short
+
+**The question.** Three places where the paper's text and an earlier
+reading of BASS's code might disagree: the prior on the number of
+sources, the variational objective, and how many harmonics a harmonic
+source renders.
+
+**What was found.** (1) BASS samples the number of sources at 1 per
+second of sound, conditioned on at least one, but scores hypotheses with
+Poisson(1) per scene, whatever its length; the paper describes the first.
+(7) The loss is written as an importance-weighted bound, but every
+shipped configuration uses one importance sample, which is the ordinary
+ELBO the paper describes; the number used to compare hypotheses is an
+importance-sampling estimate of the evidence, though the code calls it
+`elbo`. (8) A harmonic source renders harmonics 1 to 199, not 200, with a
+1 kHz linear roll-off below 10 kHz rather than a hard cut.
+
+**What came of it.** The project follows the paper on item 1, the same
+prior for sampling and scoring (design-v1 D8;
+[methods.md §1.1](../methods.md#11-prior-on-the-structure), which notes
+the difference from BASS's code). On item 7 it fits with the ordinary
+ELBO and compares hypotheses by importance-sampling estimates
+([methods.md §3.3, §3.4](../methods.md#33-importance-sampling)). Item 8
+matters only for a sample-by-sample comparison with BASS's renders, which
+has not been made.
+
+## Terms
+
+- **Poisson(λ)**: the distribution of a count with mean λ. "Rate 1 per
+  second" means λ = 1 × the scene's duration in seconds.
+- **Zero-truncated**: conditioned on a count of at least one.
+- **Sampling** the prior generates random scenes (here, to train BASS's
+  proposal network); **scoring** evaluates the prior's probability of a
+  given hypothesis during inference.
+- **ELBO**: the evidence lower bound, the objective of variational
+  inference, averaged over K samples from the approximate posterior per
+  step; with **K importance samples** combined inside a log-sum-exp it
+  becomes the importance-weighted bound of Burda et al.; with K = 1 the
+  two are the same.
+- **Nyquist frequency**: half the sampling rate, 10 kHz at 20 kHz; no
+  component above it can be represented.
 
 ## Item 1. Number of sources: is the Poisson rate scaled by scene duration?
 

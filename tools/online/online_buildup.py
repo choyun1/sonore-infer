@@ -24,34 +24,18 @@ printed only at the evidence times, with the seconds and steps since the
 last. ``--evidence-every 0`` takes it at every window, as the O01 runs did.
 
     python tools/online/online_buildup.py --semitones 8 --triplets 6 --lag inf 1 --batch-steps 300
+
+The experiment's code is ``sonore_infer.recipes.buildup``; this tool is its command line, and
+``python -m sonore_infer run O01`` runs it as recipe O01.
 """
 
 import argparse
-import math
-import time
 
-import torch
-
-from sonore_infer.cochleagram import FFTCochleagram
-from sonore_infer.fit import fit
-from sonore_infer.online import Tone, WhistleSpec, batch_laplace, prefix_scene, run_online
-from sonore_infer.stimuli import buildup as bu
-
-DTYPE = torch.float64
-LEAD = 0.05
-
-
-def hypotheses(semitones: float, triplets: int) -> dict:
-    freqs = bu.tone_freqs(semitones)
-    onsets = bu.tone_onsets(triplets, LEAD)
-    tones = [(Tone(onset, bu.TONE_DURATION, freqs[kind], bu.TONE_LEVEL_DB), kind) for onset, kind in onsets]
-    return {
-        "one": (WhistleSpec("w0", tuple(tone for tone, _ in tones)),),
-        "two": (
-            WhistleSpec("w0", tuple(tone for tone, kind in tones if kind == "A")),
-            WhistleSpec("w1", tuple(tone for tone, kind in tones if kind == "B")),
-        ),
-    }
+from sonore_infer import provenance
+from sonore_infer.model import Model
+from sonore_infer.recipes import Online
+from sonore_infer.recipes.buildup import DTYPE, LEAD, run  # noqa: F401  (re-exported)
+from sonore_infer.recipes.buildup import whistle_specs as hypotheses  # noqa: F401
 
 
 def main():
@@ -101,109 +85,28 @@ def main():
     )
     parser.add_argument("--device", default="cpu", help="torch device, e.g. cuda (design online-speed S5)")
     args = parser.parse_args()
-    torch.set_default_device(args.device)
-    started = time.perf_counter()
-    cochleagram = FFTCochleagram()
-    sound = bu.buildup_stimulus(args.triplets, args.semitones, lead=LEAD)
-    waveform = torch.tensor(sound.data[:, 0], dtype=DTYPE)
-    specs = hypotheses(args.semitones, args.triplets)
-    checkpoints = [round(bu.duration(n, LEAD), 9) for n in range(1, args.triplets + 1)]
-    # window ends: multiples of the window, plus each triplet's end, so the odds can be read there
-    total = bu.duration(args.triplets, LEAD)
-    grid = [round((k + 1) * args.window, 9) for k in range(int(total / args.window + 1e-9))]
-    ends = sorted(set(grid) | set(checkpoints))
-    evidence_ends = None
-    if args.evidence_every:
-        n_evidence = int(total / args.evidence_every + 1e-9)
-        every = [round((k + 1) * args.evidence_every, 9) for k in range(n_evidence)]
-        evidence_ends = sorted(set(every) | set(checkpoints))
-    print(
-        f"{args.semitones:g} st, {args.triplets} triplets, window {1000 * args.window:g} ms, "
-        f"{args.steps} Adam steps per window"
-        + (f", evidence every {args.evidence_every:g} s and at each triplet's end" if evidence_ends else "")
-        + (", past summarized" if args.summarize_past else "")
-        + f", fft-bass-gain cochleagram, all timing inferred, {args.device}"
+    # online.py builds its whistles and likelihood with the default model's settings
+    model = Model.default()
+    provenance.record_run(model=model)
+    online = Online(
+        window=args.window,
+        steps=args.steps,
+        patience=args.window_patience,
+        tolerance=args.window_tolerance,
+        heard=args.heard,
+        evidence_every=args.evidence_every,
+        summarize_past=args.summarize_past,
     )
-
-    batch = {}
-    if args.batch_steps:
-        print("batch: triplets  hypothesis  laplace  structure  log_joint  seconds  steps")
-        for n, end in enumerate(checkpoints, start=1):
-            observed = cochleagram(waveform[: round(end * bu.FS)])
-            for name, spec in specs.items():
-                begin = time.perf_counter()
-                scene, init = prefix_scene(spec, end, bu.FS, bu.RAMP)
-                result = fit(
-                    scene.render,
-                    init,
-                    observed,
-                    cochleagram,
-                    learning_rates=scene.learning_rates(),
-                    steps=args.batch_steps,
-                    log_prior=scene.log_prior,
-                    patience=args.patience,
-                )
-                state = batch_laplace(scene, result.params, observed, cochleagram)
-                batch[n, name] = state.value + scene.structure_log_prior()
-                print(
-                    f"batch: {n}  {name}  {state.value:10.2f}  {scene.structure_log_prior():6.2f}"
-                    f"  {state.peak:10.2f}  {time.perf_counter() - begin:6.1f}  {len(result.history) - 1}",
-                    flush=True,
-                )
-
-    for lag in args.lag:
-        print(f"lag {lag:g} s")
-        print(
-            "window: lag  hypothesis  end  n_free  term  total  structure  floored  log_joint  seconds  steps"
-        )
-        runs = {}
-        for name, spec in specs.items():
-
-            def report(step, name=name, lag=lag):
-                w = step.window
-                print(
-                    f"window: {lag:g}  {name}  {w.end:.3f}  {w.n_free:4d}  {w.term:9.2f}"
-                    f"  {w.total:10.2f}  {step.structure_log_prior:6.2f}  {w.floored:2d}"
-                    f"  {w.log_joint:10.2f}  {w.seconds:6.2f}  {w.adam_steps}",
-                    flush=True,
-                )
-
-            runs[name] = {
-                round(step.window.end, 9): step
-                for step in run_online(
-                    waveform,
-                    spec,
-                    cochleagram,
-                    fs=bu.FS,
-                    ramp=bu.RAMP,
-                    window=args.window,
-                    lag=lag,
-                    steps=args.steps,
-                    patience=args.window_patience,
-                    tolerance=args.window_tolerance,
-                    heard=args.heard,
-                    ends=ends,
-                    evidence_ends=evidence_ends,
-                    summarize_past=args.summarize_past,
-                    report=report,
-                )
-            }
-        print("odds: lag  triplets  online  batch@online  batch  (log odds two vs one)")
-        for n, end in enumerate(checkpoints, start=1):
-            observed = cochleagram(waveform[: round(end * bu.FS)])
-            at_online = {}
-            for name, spec in specs.items():
-                scene, _ = prefix_scene(spec, end, bu.FS, bu.RAMP)
-                state = batch_laplace(scene, runs[name][end].params, observed, cochleagram)
-                at_online[name] = state.value + scene.structure_log_prior()
-            online = runs["two"][end].log_posterior - runs["one"][end].log_posterior
-            batch_odds = batch[n, "two"] - batch[n, "one"] if batch else math.nan
-            print(
-                f"odds: {lag:g}  {n}  {online:9.2f}  {at_online['two'] - at_online['one']:9.2f}"
-                f"  {batch_odds:9.2f}",
-                flush=True,
-            )
-    print(f"wall {time.perf_counter() - started:.0f} s")
+    run(
+        args.semitones,
+        args.triplets,
+        model,
+        online,
+        args.lag,
+        batch_steps=args.batch_steps,
+        batch_patience=args.patience,
+        device=args.device,
+    )
 
 
 if __name__ == "__main__":

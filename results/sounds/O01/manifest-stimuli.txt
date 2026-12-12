@@ -1,0 +1,2 @@
+4st-stimulus	stimulus, 4 st, 6 triplets	0.0
+8st-stimulus	stimulus, 8 st, 6 triplets	0.0

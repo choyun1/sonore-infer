@@ -1,5 +1,7 @@
 # Timing in the likelihood — design
 
+<!-- nav: Correlogram term; group: Timing in the likelihood -->
+
 Status: **accepted by Cho on 2026-12-01** (T1 to T7 as recommended; see §7).
 Drafted 2026-11-05; T2 (A2) and the explanation in T5 added 2026-12-01.
 Nothing is built or run beyond the probe in §3. Follows the "Timing in
@@ -8,6 +10,69 @@ the likelihood" entry under [Planned](../../results/README.md#planned)
 which reserved a timing likelihood and named Shepard tones as a test case
 for it. Decisions are numbered T1 to T7. AI-assisted (Claude); code as of
 `9ba1a5c`.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/timing-likelihood.md).
+
+## In short
+
+**The problem.** The model compares sounds through a cochleagram: energy
+per frequency channel, pooled over 25 ms windows. That keeps where along
+the frequency axis energy falls, but drops the timing of the waveform
+within each channel, which listeners use for pitch. On the mistuned
+harmonic, the model's thresholds are at or above listeners' and rise with
+harmonic number faster than theirs.
+
+**What was decided.** Add a second term to the likelihood built from a
+correlogram, the autocorrelation of each channel's rectified output,
+which shows the periods present in each channel (T2). Test it first on
+the mistuned harmonic, all 9 conditions, and on Shepard's minor-third
+complex (T1). Run a control without rectification, which by the
+Wiener–Khinchin theorem holds finer frequency but no timing, so a gain can
+be put down to one or the other (T3). Use the gammatone cochleagram as the
+base (T4). Give the new term its own noise SD, set from one listener
+threshold, with the other conditions held out (T5). Keep phases fixed
+(T6), and make the term an option, off by default (T7).
+
+**What came of it.** On [T01](../../results/mistuned-harmonic.md#t01),
+the correlogram term brings the held-out thresholds at 200 and 400 Hz to
+1 to 4% of f0 (listeners 1.3 to 1.9%; the cochleagram alone 4 to 13%),
+but not at 100 Hz harmonics 2 and 3 (7.5% or more, against 2 to 3%). The
+control without rectification does as well, so the gain is not shown to
+come from timing. Each log odds there is a large fit term minus a large
+Laplace width term, and variational evidence on 4 conditions kept every
+sign except one unreliable in-tune row. The minor-third complex (P06) has not been run;
+new options wait for the model-library work.
+
+## Terms
+
+- **Cochleagram**: as in [design-v1.md, Terms](design-v1.md#terms);
+  **gammatone cochleagram**: the version with gammatone filters, half an
+  ERB wide ([A01](../../results/mistuned-harmonic.md#a01)), as against
+  BASS's FFT version.
+- **Correlogram**: for each frequency channel and each time window, the
+  autocorrelation of the channel's output over a range of lags (here 0 to
+  35 ms). A peak at lag τ means the channel's output repeats every τ.
+- **Half-wave rectification**: setting the negative half of each
+  channel's waveform to zero, a crude model of the inner hair cell. It
+  turns the beating of unresolved harmonics into energy at f0, so the
+  correlogram shows f0 there.
+- **Wiener–Khinchin theorem**: the autocorrelation of a signal is the
+  inverse Fourier transform of its power spectrum, so without the
+  rectification a correlogram holds no information beyond a spectrum.
+- **Resolved and unresolved harmonics**: harmonics far enough apart that
+  each has its own channel, or close enough that several share one.
+- **σ_r**: the SD of the Gaussian noise assumed on the correlogram term,
+  in the same role as the cochleagram's 10 dB.
+- **Held out**: conditions not used to set σ_r, so their thresholds are
+  predictions.
+- **YIN**: a pitch estimator whose difference function, normalized, is an
+  alternative to the autocorrelation (de Cheveigné & Kawahara, 2002).
+- **Threshold**, **Laplace**, **variational**, **unreliable**: as in the
+  [results index, Terms](../../results/README.md#threshold).
 
 **How numbers and sources are marked** (as in relative-pitch.md).
 
@@ -20,15 +85,15 @@ for it. Decisions are numbered T1 to T7. AI-assisted (Claude); code as of
 
 ## Decisions at a glance
 
-| Decision | Accepted |
-|---|---|
-| T1. First target | (A) The mistuned harmonic (all 9 conditions) and P06's minor-third complex: both existing stimuli where the model hears one tone and listeners hear more |
-| T2. Representation | (A) A correlogram: per channel, from the half-wave rectified gammatone output, lags 0 to 35 ms; (A1) the normalized autocorrelation first, with (A2) YIN's normalized difference function per channel as a flag on the same code |
-| T3. A control for fine frequency | (A) Yes: the same tests with the correlogram computed without rectification, which by Wiener–Khinchin holds fine frequency but no timing, so a gain can be put down to one or the other |
-| T4. Base cochleagram | (A) The gammatone cochleagram (A01), not BASS's FFT one; both the baseline and the new runs on it |
-| T5. Noise and weight of the new term | (A) A second Gaussian sum added to the cochleagram's, over the correlogram's channels, windows and lags (subsampled to every 0.25 ms), with its own SD σ_r fitted to one listener threshold (200 Hz, harmonic 1) and the other conditions held out |
-| T6. Phase of rendered components | (A) Keep phases fixed, not inferred, with the renderer's start phase set to the stimulus's (cosine for the mistuned harmonic, sine for Shepard tones) |
-| T7. Scope and fitting | (A) An option, off by default; fit with the cochleagram first, then add the correlogram term from that mode |
+| Decision | Accepted (2026-12-01) | What came of it |
+|---|---|---|
+| T1. First target | (A) The mistuned harmonic (all 9 conditions) and P06's minor-third complex: both existing stimuli where the model hears one tone and listeners hear more | Mistuned harmonic on T01; P06 not run |
+| T2. Representation | (A) A correlogram: per channel, from the half-wave rectified gammatone output, lags 0 to 35 ms; (A1) the normalized autocorrelation first, with (A2) YIN's normalized difference function per channel as a flag on the same code | Built, with YIN's function as a flag; T01 uses the autocorrelation (A1) |
+| T3. A control for fine frequency | (A) Yes: the same tests with the correlogram computed without rectification, which by Wiener–Khinchin holds fine frequency but no timing, so a gain can be put down to one or the other | Run: the linear control does as well as the rectified term, so the gain is not shown to be timing |
+| T4. Base cochleagram | (A) The gammatone cochleagram (A01), not BASS's FFT one; both the baseline and the new runs on it | As accepted |
+| T5. Noise and weight of the new term | (A) A second Gaussian sum added to the cochleagram's, over the correlogram's channels, windows and lags (subsampled to every 0.25 ms), with its own SD σ_r fitted to one listener threshold (200 Hz, harmonic 1) and the other conditions held out | σ_r = 4 (rectified) and 8 (linear) |
+| T6. Phase of rendered components | (A) Keep phases fixed, not inferred, with the renderer's start phase set to the stimulus's (cosine for the mistuned harmonic, sine for Shepard tones) | As accepted |
+| T7. Scope and fitting | (A) An option, off by default; fit with the cochleagram first, then add the correlogram term from that mode | An option, off by default ([methods.md §2.7](../methods.md#27-correlogram-term)) |
 
 ---
 
@@ -46,7 +111,7 @@ discards it. Three things go:
    4 / 25 ms = 160 Hz wide), sharpened by the filter shapes. BASS's FFT
    cochleagram is coarser still below 600 Hz, where its channels are 2 to
    3.6 times wider than half-ERB filters
-   ([A02](../../results/A02-fft-cochleagram.md)).
+   ([A02](../../results/mistuned-harmonic.md#a02)).
 2. **Fast envelope modulation.** Squared envelopes are averaged over 25 ms,
    so modulation above a few tens of Hz is smoothed away. In channels where
    harmonics are unresolved, the envelope repeats at f0 (100 Hz and up for
@@ -75,11 +140,11 @@ and the rectification, and only the second is "timing". T3 separates them.
 
 | Mismatch | Now | Could timing help? |
 |---|---|---|
-| Mistuned harmonic, all 9 conditions (Fig. 7D) | Model thresholds at or above listeners' (about 1–5%, by eye): 2.5–15% on the gammatone cochleagram ([A01](../../results/A01-gammatone-baseline.md)), up to 25–30% on the FFT one ([A08](../../results/A08-ten-seeds.md)); they rise with harmonic number faster than listeners' | **Yes, the clearest case.** Listeners' detection of a mistuned low harmonic is usually explained by its fine structure or by the beats it makes with its neighbors [from memory: Moore, Glasberg & Peters (1986); Hartmann, McAdams & Smith (1990)] |
+| Mistuned harmonic, all 9 conditions (Fig. 7D) | Model thresholds at or above listeners' (about 1–5%, by eye): 2.5–15% on the gammatone cochleagram ([A01](../../results/mistuned-harmonic.md#a01)), up to 25–30% on the FFT one ([A08](../../results/mistuned-harmonic.md#a08)); they rise with harmonic number faster than listeners' | **Yes, the clearest case.** Listeners' detection of a mistuned low harmonic is usually explained by its fine structure or by the beats it makes with its neighbors [from memory: Moore, Glasberg & Peters (1986); Hartmann, McAdams & Smith (1990)] |
 | The 100 Hz harmonic 1 gap | 25% Eqn 2 / 30% BASS's rule on the FFT cochleagram, against about 45% in the paper and 1–5% for listeners | **Mostly not a timing question.** On the gammatone cochleagram the same condition is at 6.7% (A01). The gap to the paper comes from the FFT front end and BASS's code (A06), and is not chased; what is left to listeners is the same question as the row above |
-| Minor-third complex heard as one tone ([P06](../../results/P06-shepard-minor-third-sparse.md)) | With sparse spectra and a 30 Hz floor, still one low tone, about 100 ahead of a chord; Shepard's listeners hear a chord | **Possibly.** Components a minor third apart share no period short enough to be a pitch, which a correlogram shows directly; but a finer spectrum may show it too (T3) |
-| Shepard pairs: early crossover ([P12](../../results/P12-shepard-seeds.md)) | P(up) 0.40–0.43 at 5 steps on three seeds, against listeners' 0.53 | **Not expected.** The fault traced to faint energy in the lowest channels (P09). A correlogram of octave-spaced components peaks at the lowest one's period and its multiples, so an f0 an octave lower predicts much the same; it should not settle the octave better than place does. Kept as a late check, as P2 (C) asked |
-| Shepard tone heard as one tone (P01) | Fixed by sparse spectra ([P05](../../results/P05-shepard-one-tone-sparse.md)) | Nothing left to fix; a check that the new term does not undo it |
+| Minor-third complex heard as one tone ([P06](../../results/shepard-one-tone.md#p06)) | With sparse spectra and a 30 Hz floor, still one low tone, about 100 ahead of a chord; Shepard's listeners hear a chord | **Possibly.** Components a minor third apart share no period short enough to be a pitch, which a correlogram shows directly; but a finer spectrum may show it too (T3) |
+| Shepard pairs: early crossover ([P12](../../results/shepard-pairs.md#p12)) | P(up) 0.40–0.43 at 5 steps on three seeds, against listeners' 0.53 | **Not expected.** The fault traced to faint energy in the lowest channels (P09). A correlogram of octave-spaced components peaks at the lowest one's period and its multiples, so an f0 an octave lower predicts much the same; it should not settle the octave better than place does. Kept as a late check, as P2 (C) asked |
+| Shepard tone heard as one tone (P01) | Fixed by sparse spectra ([P05](../../results/shepard-one-tone.md#p05)) | Nothing left to fix; a check that the new term does not undo it |
 | Pitch of unresolved harmonics | Not tested. With the cochleagram, a harmonic source whose harmonics are all unresolved has no f0 the likelihood can see | **Yes, by construction**, but needs new stimuli and listener data [from memory: Houtsma & Smurzynski (1990)]. A second test once T1 is done |
 | Co-modulation masking release at 50 Hz [paper App. C.4] | Not run here: the scene model has no noise source (`scene.py` has harmonic and whistle sources only) | Later: needs noise sources first |
 | Periodic everyday sounds heard as noise [paper Fig. G.7] | Not run here | Out of scope (everyday sounds) |

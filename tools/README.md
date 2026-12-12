@@ -17,7 +17,12 @@ repository root, for example `python tools/grammar/compare_aba.py`.
 | `source_room/` | Source and room |
 | `online/` | Online inference |
 | `measurements/` | Measurements of the cochleagram and the machine, and readings of the paper |
-| (top level) | `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md), which serve several directions |
+| `relative_pitch/` | Relative pitch from Shepard tones |
+| `other_species/` | Other species: the starlings' time-shift task |
+| `rhythm/` | Candidate timing (rhythm) priors scored in closed form |
+| `corpora/` | Lists of the recordings for the corpus pilot (sound-statistics G4 to G11); no audio |
+| `samples/` | Sounds and cochleagram pictures for the results pages' Listen sections and the design documents' Stimuli sections |
+| (top level) | `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md, and each experiment's model with its differences from the default marked, in `results/plots/models/<ID>.svg`), which serve several directions |
 
 In sonore's terms (its docs/design/philosophy.md), the scripts that import
 `sonore_infer` measure what this package does; none of them is an
@@ -72,15 +77,21 @@ not import the package.
 | `samples/mistuned_harmonic_samples.py` | Sounds (FLAC) and cochleagram pictures for A05's Listen section, in `results/sounds/A05/`: stimuli, best fits, posterior and prior draws (design listening-samples) |
 | `samples/constant_mistuned_samples.py` | The same for A01 to A04 (the mistuned harmonic with constant-frequency sources, each page's cochleagram and whistle timing), in `results/sounds/<ID>/` |
 | `samples/two_notes_samples.py` | The same for B04 (octave 0 and 240 ms, just fifth 0 ms), one process per stimulus, in `results/sounds/B04/`; with `--steps`, `--sigma` and `--variational-steps 0`, for B01 and B03 |
-| `samples/aba_samples.py` | The same for C02 (ABA sequences), one process per stimulus and hypothesis, in `results/sounds/C02/` |
-| `samples/shepard_pair_samples.py` | The same for P03 (Shepard pairs from tone 1), one process per pair and hypothesis family, in `results/sounds/P03/` |
-| `samples/source_room_samples.py` | The same for R01 (source and room), one process per true RT60, with band-energy pictures instead of cochleagrams, in `results/sounds/R01/` |
+| `samples/aba_samples.py` | The same for C02 (ABA sequences), one process per stimulus and hypothesis, in `results/sounds/C02/`; with `--a-freq`, for N01 (the birds' triplets) |
+| `samples/shepard_pair_samples.py` | The same for P03 (Shepard pairs from tone 1), one process per pair and hypothesis family, in `results/sounds/P03/`; with `--octave`, for P08 |
+| `samples/shepard_tone_samples.py` | The same for P01, P02, P05 and P06 (one Shepard tone): the ten tones, and chosen hypotheses of `relative_pitch/one_tone.py` fitted with its options |
+| `samples/source_room_samples.py` | The same for R01 (source and room), one process per true RT60, with band-energy pictures instead of cochleagrams, in `results/sounds/R01/`; with `--room`, for R02's atypical rooms |
 | `samples/time_shift_samples.py` | The same for N03 (the starlings' time-shift task, run online): stimuli, the final online fit per hypothesis and prior draws, in `results/sounds/N03/` |
+| `samples/online_samples.py` | The same for O01 and O02 (buildup of streaming, run online at O02's defaults), in `results/sounds/O01/` |
+| `samples/order_samples.py` | The same for O03 (reset after silence): the stimuli, and the online fits of Beauvois & Meddis's test alone, in `results/sounds/O03/` |
+| `samples/correlogram_samples.py` | The same for T01 (a correlogram term in the likelihood), one process per mistuning and term, in `results/sounds/T01/` |
+| `samples/search_samples.py` | The same for C03: runs the structure search on one stimulus and renders its five finalists, in `results/sounds/C03/` |
 | `samples/listen_tables.py` | Prints a Listen section's Markdown tables from the manifests in `results/sounds/<ID>/` |
 | `samples/listening.py` | What the sample scripts share: prior draws by seed, posterior draws picked by importance weight, and the writer of sounds, pictures, sheets and manifests |
 | `samples/prior_census.py` | Counts how much of each prior draw of the mistuned harmonic's hypotheses the model can see, and how many would clip |
 | `samples/preview_stimulus.py` | One stimulus from any stimulus function as a FLAC file and a cochleagram picture, for a design document's Stimuli section before a run (design listening-samples V9) |
 | `samples/sound_files.py` | The FLAC, cochleagram-picture and contact-sheet writers the sample scripts use |
+| `samples/option_mistuned_samples.py` | The same for P07, P10 and P13 (the mistuned harmonic with the relative-pitch and hearing options), in `results/sounds/<ID>/` |
 
 ## Relative pitch (docs/design/relative-pitch.md)
 
@@ -149,9 +160,30 @@ with the target last and with one more triplet, hours per run):
 
     python tools/other_species/n03_summary.py n03/n03
 
+## Rhythm prior (closed form)
+
+`rhythm/rhythm_prior_candidates.py` scores candidate timing priors at the
+tones' nominal onsets, with no fitting: the present prior, and the
+periodic, independent-mean, floored and fading-memory forms that PR #119
+proposed and sound-statistics G7 compares on corpus data. The `aba` table
+gives the timing prior's log odds of two streams over one for regular
+ABA- triplets; the `n03` table gives N03's criterion and the two-stream
+delay that reaches it.
+
+    python tools/rhythm/rhythm_prior_candidates.py aba --triplets 4 23 60
+    python tools/rhythm/rhythm_prior_candidates.py n03 --triplets 24 --memory 4
+
+## Corpus pilot (docs/design/sound-statistics.md)
+
+| Script | What it does |
+|---|---|
+| `corpora/list_xeno_canto.py` | Lists the xeno-canto birdsong recordings for the timing corpus (one species; quality A or B, focal, no playback), each with its license and its half, fit or test, by recordist (G6, G7). Needs a personal API key in `XC_API_KEY`; downloads no audio |
+| `corpora/select_fsd50k.py` | Selects the FSD50K clips with a single labeled source (footsteps, knocking, dripping, hammering) for the everyday-sound timing corpus, CC0 or CC BY only, split fit or test by uploader (G5 to G7); reads the ground truth and metadata, no audio |
+
 ## Machine and timing
 
 | Script | What it does |
 |---|---|
+| `measurements/determinism.py` | Whether reruns of the same job are bit-identical on one machine and across machines, with and without PyTorch's and MKL's determinism settings (design model-library K4) |
 | `measurements/machine_specs.py` | Prints the specs of this machine that matter for timing (decision D6) |
 | `measurements/time_cochleagram.py` | Seconds per cochleagram forward and backward pass (decision D6) |

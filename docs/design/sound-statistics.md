@@ -1,10 +1,38 @@
 # Priors from natural sound statistics — design
 
+<!-- nav: Priors from natural sound; group: Model and testing -->
+
 Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 to G17 accepted 2026-12-12.** Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
 (Claude); code as of `9d2dcc5`. Design only: nothing here is built or run.
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/sound-statistics.md).
+
+**In short.** *The problem:* the model's prior on event timing (how long
+a source's events and rests are, and how regular) was never fitted to
+sound, by the paper or by us, and it causes three of the reference-test
+misses. Model-testing G1 allows a prior to be set only from recordings,
+by a procedure fixed before the numbers are seen. *What was decided:*
+fit the timing prior first (G4), with one fixed event detector for every
+corpus (G5), on four kinds of open recordings, speech, music, everyday
+sounds and birdsong (G6); fit on half of each corpus and compare forms of
+the prior by how well they predict the other half (G7); fit each corpus
+separately and count a prediction only if every corpus gives it (G8);
+the listener's own exposure later (G9); current work unchanged (G10); and
+the order of work (G11). G13 adds a second candidate, the prior on the
+number of sources and how long each lasts. *What came of it:* the
+recording lists are committed (`corpora/`, made by `tools/corpora/`). The
+event detector is settled by G15 to G17 (2026-12-12): an event ends at a
+silence or at a sudden rise in level across the cochleagram's channels,
+measured with the model's own 25 ms window. One open item remains: the
+rise rule splits noisy sounds such as footsteps. No prior has been fitted
+yet.
 
 "Result N" below means reference test N in
 [model-testing.md §3](model-testing.md#3-the-reference-tests-g2-g3).
@@ -46,25 +74,25 @@ tests and the register of the model's parts are in model-testing.md.
   ABA sequence.
 - **Closed form**: computed directly from a formula at the stimulus's
   known tone times, with no fitting of the model to the sound. Runs in
-  seconds. The tool `tools/rhythm/rhythm_prior_candidates.py` (on PR
-  #119's branch) does this for the timing prior.
+  seconds. The tool `tools/rhythm/rhythm_prior_candidates.py` does this
+  for the timing prior.
 
 ## Decisions at a glance
 
-| Decision | Accepted (2026-12-05) | Status |
+| Decision | Accepted (2026-12-05) | What came of it |
 |---|---|---|
-| G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses | Accepted |
-| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it | Accepted |
-| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed | Accepted |
-| G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half | Accepted |
-| G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus | Accepted |
-| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Accepted |
-| G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | Accepted |
-| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Accepted |
-| G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Accepted |
-| G15. What ends an event (added 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Accepted |
-| G16. How to find an onset with no silence before it (added 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, its threshold chosen on the fit half of URMP and checked on the test half | Accepted |
-| G17. The shortest gap and event the detector resolves (added 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | Accepted |
+| G4. Which prior first | (A) Event timing: the prior on how long a source's events and rests are and how regular they are. The paper never fitted it to sound, and it causes three of our misses | Not fitted yet |
+| G5. How to find events in a recording | (B) One fixed detector, the same for every corpus; corpus labels only to check it | Detector settled by G15 to G17 (2026-12-12); checked on LibriSpeech and all 149 URMP tracks (`corpora/detector-check.md`) |
+| G6. Which recordings | (A) Four kinds (speech, music, everyday sounds, birdsong), one open corpus each, licenses recorded, no audio committed | Recording lists in `corpora/`: LibriSpeech, URMP, FSD50K, xeno-canto starlings |
+| G7. How to fit the timing prior, and test its form | (A) Fit on half of each corpus; compare forms by how well they predict the rests in the other half | Not started |
+| G8. The sampling problem | (A) Fit each corpus separately. A prediction counts only if it comes out the same with every corpus | Not started |
+| G9. Whose sound exposure | (B) Later: long recordings at fixed sites, reweighted by the animal's behavior, and recordings from microphones the listener wears | Later, as accepted |
+| G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | As accepted |
+| G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Corpora gathered; detector settled; fits next |
+| G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Waits for the timing fits |
+| G15. What ends an event (added and accepted 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Built with G16 |
+| G16. How to find an onset with no silence before it (added and accepted 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, threshold 4 dB chosen on the fit half of URMP | Prototype: URMP test-half note onsets found 0.51 to 0.83; over-splits noisy sounds (open item) |
+| G17. The shortest gap and event the detector resolves (added and accepted 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | As accepted |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -697,7 +725,11 @@ onsets may split some of these syllables anyway.
 - **Timing likelihood (T1 to T7):** no change. The held-out runs
   (`queue_step3.ps1`, sent 2026-12-02) go on. σ_r is a listener parameter
   set on one threshold with the others left out, which G1 (A) allows.
-- **Rhythm prior (PR #119, M1 to M8):** on hold, left open. Its forms M2
+- **Rhythm prior (PR #119, M1 to M8):** on hold; the PR was closed
+  unmerged on 2026-12-05 and its design text stays on its branch
+  (`claude/project-thread-4uszum` at `e39e599`). Its tool and tests are
+  on main (`tools/rhythm/`), so every PR #119 number cited here can be
+  recomputed. Its forms M2
   to M4 become G7's candidates. M6's τ_m comes from G7, not from listener
   data. M1's four checks become results 4, 5 and 9 and G7's held-out
   test. Its tool scores any fitted prior in closed form.

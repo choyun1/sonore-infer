@@ -25,7 +25,9 @@ can run as separate processes:
 
 The same for B01 (``--steps 3000 --variational-steps 0``: Laplace and
 importance-sampling evidence only, posterior draws from the latter's 128
-draws) and B03 (``--sigma 5``: the likelihood SD at 5 dB), with ``--out``.
+draws), B03 (``--sigma 5``: the likelihood SD at 5 dB) and C01
+(``--infer-kernel``: each Gaussian process's sigma and lengthscale
+inferred), with ``--out``.
 """
 
 from __future__ import annotations
@@ -44,6 +46,7 @@ sys.path.insert(0, str(TOOLS / "bass"))
 import compare_two_notes as ctn  # noqa: E402
 
 from sonore_infer.cochleagram import FFTCochleagram  # noqa: E402
+from sonore_infer.model import Model  # noqa: E402
 from sonore_infer.scene import evaluate  # noqa: E402
 from sonore_infer.stimuli import two_notes as tn  # noqa: E402
 
@@ -65,6 +68,9 @@ def main():
     parser.add_argument("--variational-steps", type=int, default=2000, help="0: no variational evidence")
     parser.add_argument("--steps", type=int, default=300, help="Adam steps per fit")
     parser.add_argument("--sigma", type=float, default=10.0, help="likelihood SD [dB]")
+    parser.add_argument(
+        "--infer-kernel", action="store_true", help="infer each GP's sigma and lengthscale (C01)"
+    )
     parser.add_argument("--out", type=Path, default=REPO / "results" / "sounds" / "B04")
     args = parser.parse_args()
     cochleagram = FFTCochleagram()
@@ -85,7 +91,9 @@ def main():
     listening.write(f"{tag}-stimulus", f"stimulus, {ctn.label(condition)}", waveform)
     results = {}
     picker = torch.Generator().manual_seed(1)
-    for name, scene, starts in ctn.hypotheses(condition):
+    for name, scene, starts in ctn.hypotheses(
+        condition, Model.default().changed(sources=dict(infer_kernel=args.infer_kernel))
+    ):
         if name not in keep:
             continue
         begin = time.perf_counter()

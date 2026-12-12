@@ -13,10 +13,33 @@ links, adds the navigation and runs [MkDocs](https://www.mkdocs.org/):
 | Code | the main `README.md` |
 
 A new results page or design document appears on the site with no change
-here: the navigation lists the folders' Markdown files, titled by their
-first heading. Links to files that are not on the site (code, tools,
+here. The menu groups the pages by direction:
+
+- **Results**: first the pages that gather the experiments of one
+  phenomenon, in the order of the first ID each holds, each titled with
+  the IDs it holds (for example "Two notes (B01–B04, C01)"); then the
+  pages of one experiment each, grouped by the letter of the ID
+  (`RESULT_GROUPS` in `build.py`: A mistuned harmonic, B two notes, and so
+  on), in ID order. An experiment's old page, once gathered, carries a
+  line `<!-- moved: page.md#id -->`; it stays on the site for old links
+  but leaves the menu, and its ID goes into the gathering page's title.
+- **Design** by the group each document names, in the order of the table
+  in `docs/README.md`.
+
+Each page's menu title comes from a line under its first heading that
+GitHub and the site do not show, an HTML comment:
+
+    <!-- nav: Gammatone cochleagram -->                   results page: shown as "A01 Gammatone cochleagram"
+    <!-- nav: Listener noise; group: Relative pitch -->   design document: its short name and its group
+
+A page without the line is titled by its first heading; a design document
+without a group goes under "Other". Links to files that are not on the site (code, tools,
 tests) go to the file on GitHub. Mathematics is written as `$...$` and
 `$$...$$`, which GitHub renders too; on the site MathJax renders it.
+The build fails if a page has more than one top-level heading: a line
+that starts with `#` and a number, such as `#64` wrapped onto a new line,
+is read as a heading and hides the rest of the page's sections from the
+menu. Keep `PR #64` on one line.
 Two things that GitHub accepts break a formula on the site, where it then
 shows as raw TeX:
 

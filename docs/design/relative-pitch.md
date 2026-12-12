@@ -1,16 +1,95 @@
 # Relative pitch from Shepard tones — design
 
+<!-- nav: Shepard tones; group: Relative pitch -->
+
 Status: **accepted by Cho on 2026-10-18** (P1 to P9 as recommended; see
 §6). Written 2026-10-15; P8's cost updated 2026-10-18 for the speed-ups
-(S1); P1, P2 and P9 revised the same day after Cho's questions. AI-assisted (Claude),
-from the sonore project's handoff (HANDOFF-relative-pitch.md, 2026-10-14),
-Shepard (1964), a feasibility note (§2), and the code as of `151018e` (P8 as of `0798ab8`).
+(S1); P1, P2 and P9 revised the same day after Cho's questions.
+AI-assisted (Claude), from the sonore project's handoff
+(HANDOFF-relative-pitch.md, 2026-10-14), Shepard (1964), a feasibility
+note (§2), and the code as of `151018e` (P8 as of `0798ab8`).
+
+This is the document rewritten on 2026-12-07 to the
+[writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
+no decision, option or number changed. The text as accepted, with its
+later answers, is kept at
+[commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/relative-pitch.md).
+
+## In short
+
+**The problem.** Shepard (1964) built tones from components an octave
+apart under a fixed loudness envelope, so each tone has a pitch class (its
+place on a circle of 10 steps) but no clear octave. Asked whether the
+second of two such tones was higher or lower, his listeners answered by
+the shorter way round the circle: "higher" when the second tone was 1 to
+4 steps clockwise, "lower" at 6 to 9, and about even at 5. The question
+was whether the model, which infers sources from sound, gives the same
+answers, and with the same errors.
+
+**What was decided.** Run the model with the paper's priors unchanged
+first: each tone's f0 inferred as an event of one harmonic source, with an
+interval latent planned beside it (P1); the cochleagram as the observation
+(P2); the spectrum prior unchanged until the first experiment shows how a
+single tone is heard (P3); hypotheses listed by hand (P4); the model's
+answer is its posterior probability of "up" (P5); Shepard's own stimulus
+equations (P6); four experiments, one seed first (P7, P8); and one
+listener first, with listener differences added only when comparing with
+Shepard's Fig. 3 (P9).
+
+**What came of it.** The unchanged model heard one Shepard tone as
+separate whistles and the minor-third control as one low tone, the reverse
+of listeners ([P01](../../results/shepard-one-tone.md#p01),
+[P02](../../results/shepard-one-tone.md#p02)). That reopened P3 as
+[relative-pitch-prior.md](relative-pitch-prior.md), which added sparse
+spectra and a 30 Hz f0 floor as options. With both, the model takes the
+shorter way round at 1 to 2 and 6 to 9 steps
+([P03](../../results/shepard-pairs.md#p03)), but its change-over from "up"
+to "down" comes too early: P(up) at 5 steps is 0.40 to 0.43 on three
+seeds, against listeners' 0.53 ([P12](../../results/shepard-pairs.md#p12),
+a reference test the model misses). The interval latent of P1 (D) and
+the learned intervals of P9 (C) have not been built.
+
+## Terms
+
+- **Experiment and decision numbers.** Experiments have two-digit IDs
+  (P01, P02, ...) and results pages; decisions here have one digit (P1,
+  P2, ...). This document names experiments P01 to P04; P04 has no page of
+  its own (its question is answered on P03 and
+  [P08](../../results/shepard-pairs.md#p08)).
+- **Steps clockwise.** Shepard's tones are numbered 1 to 10; one step is
+  1.2 semitones. "k steps clockwise" means the second tone is k steps
+  above the first, counted around the circle.
+- **P(up).** The model's probability that the second tone is higher: the
+  posterior probability, summed over the hypotheses that read the pair as
+  going up.
+- **Nats**: units of log probability with the natural log. A difference of
+  1 nat is a factor of $e \approx 2.7$ in probability.
+- **Log odds** of "up" over "down": $\log\frac{P(\text{up})}{P(\text{down})}$,
+  in nats. Positive favors "up".
+- **ERB number**: a frequency scale on which equal steps are roughly equal
+  steps along the cochlea (Glasberg & Moore, 1990;
+  [methods.md, Notation](../methods.md#notation)). An octave spans more
+  ERB number at high frequencies than at low ones: 3.1 ERB at 155.6 Hz.
+- **The f0 Gaussian process (GP).** The prior on how a harmonic source's
+  f0 moves over time ([methods.md §1.3](../methods.md#13-trajectories)):
+  SD $\sigma$ = 5.9 ERB, lengthscale $\ell$ = 2.5 s (how long f0 takes to
+  change by about $\sigma$), and $\beta$ = 0.437, the SD of an offset
+  shared within each event, which lets f0 jump between events.
+- **Spectrum prior**: the prior on the levels of a harmonic source's
+  harmonics, a GP over harmonic frequency in ERB number with SD 11.8 dB
+  and lengthscale 4.7 ERB [paper Table A.2]: harmonics within a few ERB of
+  each other are expected to have similar levels.
+- **Variational evidence**: the estimate of a hypothesis's evidence (the
+  probability of the sound under it) from a fitted approximate posterior
+  ([methods.md §3.4](../methods.md#34-variational-estimate)).
 
 **How numbers are marked.**
 
 - **[Shepard §x]**: Shepard, R. N. (1964). Circularity in judgments of
   relative pitch. *J. Acoust. Soc. Am.* 36(12), 2346–2353, at the section,
   equation or figure given. Read from a scan; figure values are read by eye.
+- **[paper §x]**: Cusimano, Hewitt & McDermott (2024), *Listening with
+  generative models*, Cognition 253, 105874.
 - **[measured]**: from a script, with its path.
 - **[estimate]**: my estimate, with its basis next to it.
 
@@ -21,17 +100,17 @@ belong to other documents.
 
 What Cho accepted on 2026-10-18. The options and reasons are in §4.
 
-| Decision | Accepted |
-|---|---|
-| P1. What is inferred | The interval between the tones, in log frequency, as the latent (D); the paper's f0 per tone (B) run beside it |
-| P2. Observation | The cochleagram as it is for now; Shepard tones become a test case for the planned timing likelihood |
-| P3. Spectrum prior | Unchanged for the first experiments; decide whether to change it only from what experiment P01 shows |
-| P4. Hypotheses | Enumerated: one harmonic source per octave reading, and a set of whistles; the search (C3) on a few stimuli only, as a check |
-| P5. Response | The model's output is P(up); no lapse or noise model until it is compared with listeners |
-| P6. Stimuli | Shepard's Eqs. 1–3 and his parameters, without the noise bursts |
-| P7. Experiments | P1 one tone, P2 octave against minor-third spacing, P3 all 90 pairs, P4 the half octave by pitch class, as a prediction |
-| P8. Scale, seeds | One seed and one starting tone first, then all pairs, then 10 seeds |
-| P9. Listener experience | One listener first; experience as fitted noise per Shepard group when comparing with Fig. 3; learned interval categories later |
+| Decision | Accepted (2026-10-18) | What came of it |
+|---|---|---|
+| P1. What is inferred | The interval between the tones, in log frequency, as the latent (D); the paper's f0 per tone (B) run beside it | B used on every Shepard page; the interval latent (D) not built |
+| P2. Observation | The cochleagram as it is for now; Shepard tones become a test case for the planned timing likelihood | Cochleagram throughout; the [timing likelihood](timing-likelihood.md) keeps Shepard pairs as a late check, not yet run |
+| P3. Spectrum prior | Unchanged for the first experiments; decide whether to change it only from what experiment P01 shows | P01 and P02 showed it fails; reopened in [relative-pitch-prior.md](relative-pitch-prior.md) (sparse spectra, off by default; 30 Hz floor, the default) |
+| P4. Hypotheses | Enumerated: one harmonic source per octave reading, and a set of whistles; the search (C3) on a few stimuli only, as a check | As accepted; the search on tone 1 found a tone plus a whistle better than both (P01); P08 added the first tone's octave-down and octave-up readings |
+| P5. Response | The model's output is P(up); no lapse or noise model until it is compared with listeners | P(up) on P03; decision noise and lapse added on [P09](../../results/shepard-pairs.md#p09) |
+| P6. Stimuli | Shepard's Eqs. 1–3 and his parameters, without the noise bursts | `stimuli/shepard.py`, used on every Shepard page |
+| P7. Experiments | P01 one tone, P02 octave against minor-third spacing, P03 all 90 pairs, P04 the half octave by starting tone, as a prediction | All four run; P04 answered on P03 and P08 |
+| P8. Scale, seeds | One seed and one starting tone first, then all pairs, then 10 seeds | One seed to P11; three seeds, not ten, on P12 ([relative-pitch-seeds.md](relative-pitch-seeds.md)) |
+| P9. Listener experience | One listener first; experience as fitted noise per Shepard group when comparing with Fig. 3; learned interval categories later | A on P03; B on P09 and [P11](../../results/shepard-pairs.md#p11); C not built |
 
 ---
 
@@ -58,12 +137,13 @@ evaluated the existing priors in numpy and fitted nothing
 (`relative-pitch/probe/shepard_prior_probe.py`):
 
 - **Proximity is already in the prior.** Two events of one harmonic source
-  0.25 s apart share the f0 Gaussian process (σ 5.9 ERB, ℓ 2.5 s, β 0.437),
-  which lets f0 change by about 0.87 ERB (SD, one grid point per event)
-  [measured]. An octave at 155.6 Hz spans 3.1 ERB. The prior's log odds of
+  0.25 s apart share the f0 Gaussian process (σ 5.9 ERB, ℓ 2.5 s, β 0.437;
+  see Terms). Under it, the second event's f0 differs from the first's by
+  about 0.87 ERB (SD; f0 taken at one grid point per event) [measured]. An octave at 155.6 Hz spans 3.1 ERB. The prior's log odds of
   "up" over "down" for k tenths of an octave, from a first tone at 155.6 Hz,
   are +2.4 at k = 1, +1.2 at 3, −0.5 at 5, −2.5 at 7, −5.1 at 9 [measured].
-  The crossover sits just below k = 5, so at the half octave the prior leans
+  The crossover (the step at which the log odds change sign) sits just
+  below k = 5, so at the half octave the prior leans
   slightly "down" at every pitch class. That comes from the ERB scale, not
   from listeners.
 - **The spectrum prior works against hearing one tone.** The harmonic
@@ -218,7 +298,7 @@ that the enumerated set is not missing a better structure.
 - **(A) P(up) is the output.** For the harmonic hypotheses, the posterior
   mass on readings where the second f0 is higher; for the whistle set, the
   sign of the shared shift of the components. Weighted by each hypothesis's
-  variational evidence, as in B2.
+  variational evidence, as in [B02](../../results/two-notes.md#b02).
 - **(B) A response model on top.** Argmax plus lapses, or decision noise,
   to reproduce Group III's errors. It has free parameters that only listener
   data can set.
@@ -249,29 +329,29 @@ A generator in `src/sonore_infer/stimuli/shepard.py`, built with sonore
 
 | ID | Asks | Stimuli | Compared with |
 |---|---|---|---|
-| P1 | How does the model hear one Shepard tone: one harmonic source (which octave), whistles, or a mix? | 10 tones, alone | Shepard §I (one tone, not a chord) |
-| P2 | Does it hear the octave complex as one tone and the minor-third complex as a chord? | One tone of each | Shepard §V |
-| P3 | P(up) against steps clockwise | All 90 ordered pairs | Fig. 3, read by eye (estimates) |
-| P4 | P(up) at 5 steps, by starting tone | The 10 half-octave pairs | No data; a prediction |
+| P01 | How does the model hear one Shepard tone: one harmonic source (which octave), whistles, or a mix? | 10 tones, alone | Shepard §I (one tone, not a chord) |
+| P02 | Does it hear the octave complex as one tone and the minor-third complex as a chord? | One tone of each | Shepard §V |
+| P03 | P(up) against steps clockwise | All 90 ordered pairs | Fig. 3, read by eye (estimates) |
+| P04 | P(up) at 5 steps, by starting tone | The 10 half-octave pairs | No data; a prediction |
 
 The cyclic scale with and without silences is left for the online and
 order-effects work.
 
 **Recommendation: P1 and P2 first; P3 and P4 only after Cho has seen them,
-since P3 (the spectrum prior) may change.**
+since decision P3 (the spectrum prior) may change.**
 
 ### P8. Scale and seeds
 
 One seed throughout at first. Experiment P03 starts with one starting tone
-(9 pairs), then all 90, then 10 seeds as in A8 and B4. Cost before S1: about
+(9 pairs), then all 90, then 10 seeds as in [A08](../../results/mistuned-harmonic.md#a08) and [B04](../../results/two-notes.md#b04). Cost before S1: about
 4 min per hypothesis for a 0.5 s stimulus on one thread [estimate, from C3's
 control: 5 hypotheses in 20 min], so about 7 min for a 0.875 s pair
 [estimate, scaled by length]. S1 (each event rendered over its own span,
 `docs/design/online-speed.md`) made an Adam step 2.8 times and the Hessian
-2.3 times faster at 1.05 s of sound [measured: `results/O02-online-speed.md`,
+2.3 times faster at 1.05 s of sound [measured: `results/online.md#o02`,
 one hypothesis, 8 semitones]. Applied to the pairs, that is about 2.5 to
 3 min per hypothesis, and 90 pairs × about 4 hypotheses about 15 to 18
-thread-hours [estimate, the O2 ratios applied to the C3 figure]. Experiment
+thread-hours [estimate, the O02 ratios applied to the C3 figure]. Experiment
 P01 times its first fits, which replaces this estimate with a measurement.
 
 **Recommendation: as above.**

@@ -10,6 +10,7 @@ theme:
   collapse_navigation: true
 markdown_extensions:
   - tables
+  - md_in_html  # <details markdown="1"> around the code under a figure (tools/pages.py)
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

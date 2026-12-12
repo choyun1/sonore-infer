@@ -22,9 +22,9 @@ import sys
 import torch
 from pair import DTYPE, ONSETS, TOTAL, hypotheses
 
-from sonore_infer.cochleagram import FFTCochleagram
+from sonore_infer import provenance
 from sonore_infer.fit import fit
-from sonore_infer.hearing import dominance_sigma
+from sonore_infer.model import Model
 from sonore_infer.scene import FREQUENCY_FLOOR_HZ
 from sonore_infer.stimuli import shepard as sh
 
@@ -97,8 +97,15 @@ def main():
     args = parser.parse_args()
     if args.paper_floor:
         args.floor = None
-    cochleagram = FFTCochleagram(threshold_floor=args.threshold_floor)
-    sigma = dominance_sigma(cochleagram.cfs, args.sigma) if args.dominance else args.sigma
+    model = Model.default().changed(
+        ear=dict(threshold_floor=args.threshold_floor),
+        noise=dict(sigma_db=args.sigma, dominance=args.dominance),
+        sources=dict(frequency_floor_hz=args.floor),
+        harmonic=dict(sparse_spectrum=args.sparse_spectrum),
+    )
+    provenance.record_run(model=model)
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
     print(f"threshold floor {args.threshold_floor}, dominance {args.dominance}, sigma {args.sigma:g} dB")
     print(f"first  second  steps  hypothesis  {'  '.join(PARTS)}  total")
     for second in args.seconds:
@@ -106,9 +113,7 @@ def main():
         observed = cochleagram(torch.tensor(sound.data[:, 0], dtype=DTYPE))
         steps = sh.steps_clockwise(args.first, second)
         found = {}
-        harmonics = hypotheses(
-            args.first, second, None, args.sparse_spectrum, args.floor, args.whistle_floor, harmonic_only=True
-        )
+        harmonics = hypotheses(args.first, second, None, model, args.whistle_floor, harmonic_only=True)
         bounds = sorted(float(label.split("->")[1]) for label, *_ in harmonics)
         for label, scene, start, _ in harmonics:
             if args.only and label.split()[1] != args.only:
