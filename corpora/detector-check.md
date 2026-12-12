@@ -75,22 +75,93 @@ was not chosen from this). At 20 dB: 2.48 events per second, median rest
 50 ms, 87.7% found. The median rest stays at 50 to 60 ms: the short gaps
 are deep dips, not a threshold artifact.
 
-## Check 2: URMP notes (to run on Cho's PC)
+## Check 2: URMP notes
 
-`tools/corpora/check_detector_urmp.py` compares the detector with the
-note onsets and durations of all 149 URMP tracks, with notes less than
-20 ms apart joined into one event (legato notes have no quiet gap, so no
-level rule can split them). It prints the same measures per instrument
-family (strings, woodwinds, brass). The audio stays on Cho's PC:
+Run 2026-12-12 on all 149 single-instrument tracks (4.60 h), in a cloud
+session, from copies of the audio and note files taken read-only from
+Cho's PC. Output: [`checks/urmp.txt`](checks/urmp.txt), from
+`tools/corpora/check_detector_urmp.py` (12 s). Six file names in
+`urmp_tracks.csv` had been guessed wrongly from URMP's README and were
+corrected from the files: track 3 of piece 15 is a trumpet, not a
+trombone, and piece 44's folder and track 5 are a cello, not a double bass.
 
-    $env:SONORE_CORPORA = "C:\Users\choyu\Data\corpora"
-    .venv\Scripts\python.exe tools\corpora\check_detector_urmp.py > corpora\checks\urmp.txt
+Here a **label event** is a run of notes in which each note starts less
+than 20 ms after the previous one ends, since no level rule can split
+those; a **label rest** is a gap of 20 ms or more between notes.
 
-It reads about 4.6 h of 48 kHz audio and should take a few minutes
-[estimate, from 11 s for 5.4 h of 16 kHz speech]. It prints one line per
-track as it goes and names any file it cannot find.
+| Measure | Labels | Detector |
+|---|---|---|
+| Notes that start less than 20 ms after the previous note ends (legato) | 14137 of 29481 (48%) | |
+| Events per second | 0.93 | 1.35 |
+| Median rest | 75 ms | 70 ms |
+| Median event duration | 408 ms | 230 ms |
+| Label rests the detector also finds | | 79.4% |
+| Detector onsets within 50 ms of a label event's onset (precision) | | 50.8% |
+| Label event onsets with a detector onset within 50 ms (recall) | | 74.2% |
+
+What this means:
+
+- **Nearly half of all notes in URMP follow the previous note with no
+  silence.** The fixed detector, which ends an event only at a quiet gap,
+  cannot mark them by construction. Of these legato note onsets, 28% get
+  a detector onset anyway (within 50 ms), from a dip in level at the note
+  change; 72% do not.
+- **Where there are silences, the rests agree.** The median rest is 75 ms
+  in the labels and 70 ms from the detector, and the quartiles of log
+  rest agree within 0.05 log10 units (`checks/urmp.txt`).
+- **The detector also splits some notes in two.** It finds 1.35 events
+  per second against 0.93 label events. 31% of its onsets are more than
+  50 ms from any note onset: dips inside a note (bow changes, breaths,
+  tonguing), not note changes [inferred from strings and woodwinds having
+  the most such onsets; not checked one by one].
+- **Brass agrees best, strings worst**: precision 0.75 and 0.39.
+
+## Check 3: a prototype onset rule for notes without silence (G16 (A))
+
+`tools/corpora/check_onset_rises_urmp.py`, output
+[`checks/urmp_onset_rises.txt`](checks/urmp_onset_rises.txt). This tests
+the option proposed for decision G16 (A): besides silences, start a new
+event where the sound gets suddenly louder in some cochleagram channels,
+as when a new note's harmonics appear.
+
+- **Rise**: for each 10 ms frame of the model's cochleagram (64 channels,
+  dB), the mean over channels of how much each channel's level rose over
+  the last 30 ms (falls count as zero).
+- **Rise onset**: a peak of the rise at least θ dB high, at most one per
+  50 ms. An event of the fixed detector is split at each rise onset more
+  than 50 ms from its start and its end.
+- θ was chosen from {1, 1.5, 2, 3, 4, 6} dB as the best F score on the
+  fit half (65 tracks): 4 dB. It was then scored once on the test half
+  (84 tracks). The other settings (30 ms, a floor 60 dB below the loudest
+  cells, 50 ms spacing) were set before scoring.
+- Scores compare detected onsets with **every note onset** in the labels
+  (legato notes included), within 50 ms. Precision is the share of
+  detected onsets that land on a note onset; recall is the share of note
+  onsets that get a detected onset; F is their harmonic mean.
+
+Test half (84 tracks):
+
+| | Precision | Recall | F | Legato note onsets found |
+|---|---|---|---|---|
+| Fixed detector only | 0.658 | 0.508 | 0.573 | 28% |
+| Fixed detector + rise onsets (θ = 4 dB) | 0.675 | 0.831 | 0.745 | 75% |
+
+By family, recall rises from 0.41 to 0.75 (strings), 0.57 to 0.86
+(woodwinds) and 0.54 to 0.90 (brass), and precision changes by between
+-0.05 (woodwinds) and +0.09 (strings).
+
+What this means: on music held out from the choice of θ, adding rise
+onsets finds 83% of note onsets instead of 51%, without more false
+onsets per detected onset. It has not yet been run on speech, birdsong
+or everyday sounds, where no note labels exist; there it would be judged
+by listening and against LibriSpeech's word onsets.
 
 ## Question for Cho: what counts as an event in speech?
+
+*Superseded 2026-12-12 by decisions G15 to G17 (what ends an event, how
+to find an onset without a silence, the time resolution), proposed in
+the thread "Settle the sound event detector". The text below is kept as
+written on 2026-12-05.*
 
 - **(A) Keep the detector as fixed:** an event is sound between quiet
   gaps of 20 ms or more, at least 30 dB down. The rests of speech are

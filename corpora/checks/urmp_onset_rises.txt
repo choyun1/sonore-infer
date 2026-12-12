@@ -1,0 +1,172 @@
+AuSep_1_vn_01_Jupiter.wav: 92 notes, 71 with no silence before
+AuSep_2_vc_01_Jupiter.wav: 54 notes, 36 with no silence before
+AuSep_1_vn_02_Sonata.wav: 82 notes, 64 with no silence before
+AuSep_2_vn_02_Sonata.wav: 50 notes, 22 with no silence before
+AuSep_1_fl_03_Dance.wav: 254 notes, 36 with no silence before
+AuSep_2_cl_03_Dance.wav: 194 notes, 31 with no silence before
+AuSep_1_fl_04_Allegro.wav: 778 notes, 474 with no silence before
+AuSep_2_fl_04_Allegro.wav: 414 notes, 90 with no silence before
+AuSep_1_tpt_05_Entertainer.wav: 258 notes, 124 with no silence before
+AuSep_2_tpt_05_Entertainer.wav: 214 notes, 76 with no silence before
+AuSep_1_sax_06_Entertainer.wav: 258 notes, 165 with no silence before
+AuSep_2_sax_06_Entertainer.wav: 219 notes, 11 with no silence before
+AuSep_1_tpt_07_GString.wav: 284 notes, 175 with no silence before
+AuSep_2_tbn_07_GString.wav: 284 notes, 121 with no silence before
+AuSep_1_fl_08_Spring.wav: 110 notes, 51 with no silence before
+AuSep_2_vn_08_Spring.wav: 94 notes, 47 with no silence before
+AuSep_1_tpt_09_Jesus.wav: 218 notes, 56 with no silence before
+AuSep_2_vn_09_Jesus.wav: 482 notes, 332 with no silence before
+AuSep_1_tpt_10_March.wav: 296 notes, 166 with no silence before
+AuSep_2_sax_10_March.wav: 245 notes, 201 with no silence before
+AuSep_1_ob_11_Maria.wav: 110 notes, 92 with no silence before
+AuSep_2_vc_11_Maria.wav: 361 notes, 175 with no silence before
+AuSep_1_vn_12_Spring.wav: 429 notes, 326 with no silence before
+AuSep_2_vn_12_Spring.wav: 339 notes, 250 with no silence before
+AuSep_3_vc_12_Spring.wav: 272 notes, 64 with no silence before
+AuSep_1_vn_13_Hark.wav: 76 notes, 49 with no silence before
+AuSep_2_vn_13_Hark.wav: 73 notes, 47 with no silence before
+AuSep_3_va_13_Hark.wav: 70 notes, 24 with no silence before
+AuSep_1_fl_14_Waltz.wav: 294 notes, 208 with no silence before
+AuSep_2_fl_14_Waltz.wav: 215 notes, 121 with no silence before
+AuSep_3_cl_14_Waltz.wav: 274 notes, 91 with no silence before
+AuSep_1_tpt_15_Surprise.wav: 122 notes, 23 with no silence before
+AuSep_2_tpt_15_Surprise.wav: 103 notes, 22 with no silence before
+AuSep_3_tpt_15_Surprise.wav: 65 notes, 0 with no silence before
+AuSep_1_tpt_16_Surprise.wav: 122 notes, 23 with no silence before
+AuSep_2_tpt_16_Surprise.wav: 103 notes, 22 with no silence before
+AuSep_3_sax_16_Surprise.wav: 65 notes, 7 with no silence before
+AuSep_1_vn_17_Nocturne.wav: 138 notes, 113 with no silence before
+AuSep_2_fl_17_Nocturne.wav: 108 notes, 78 with no silence before
+AuSep_3_cl_17_Nocturne.wav: 94 notes, 53 with no silence before
+AuSep_1_vn_18_Nocturne.wav: 136 notes, 111 with no silence before
+AuSep_2_fl_18_Nocturne.wav: 108 notes, 78 with no silence before
+AuSep_3_tpt_18_Nocturne.wav: 94 notes, 16 with no silence before
+AuSep_1_cl_19_Pavane.wav: 211 notes, 194 with no silence before
+AuSep_2_vn_19_Pavane.wav: 211 notes, 103 with no silence before
+AuSep_3_vc_19_Pavane.wav: 242 notes, 52 with no silence before
+AuSep_1_tpt_20_Pavane.wav: 214 notes, 185 with no silence before
+AuSep_2_vn_20_Pavane.wav: 211 notes, 103 with no silence before
+AuSep_3_vc_20_Pavane.wav: 242 notes, 52 with no silence before
+AuSep_1_cl_21_Rejouissance.wav: 228 notes, 123 with no silence before
+AuSep_2_tbn_21_Rejouissance.wav: 216 notes, 98 with no silence before
+AuSep_3_tba_21_Rejouissance.wav: 206 notes, 24 with no silence before
+AuSep_1_sax_22_Rejouissance.wav: 227 notes, 92 with no silence before
+AuSep_2_tbn_22_Rejouissance.wav: 216 notes, 98 with no silence before
+AuSep_3_tba_22_Rejouissance.wav: 206 notes, 24 with no silence before
+AuSep_1_cl_23_Rejouissance.wav: 228 notes, 123 with no silence before
+AuSep_2_sax_23_Rejouissance.wav: 216 notes, 123 with no silence before
+AuSep_3_tba_23_Rejouissance.wav: 206 notes, 24 with no silence before
+AuSep_1_vn_24_Pirates.wav: 133 notes, 67 with no silence before
+AuSep_2_vn_24_Pirates.wav: 87 notes, 45 with no silence before
+AuSep_3_va_24_Pirates.wav: 135 notes, 48 with no silence before
+AuSep_4_vc_24_Pirates.wav: 178 notes, 32 with no silence before
+AuSep_1_vn_25_Pirates.wav: 133 notes, 67 with no silence before
+AuSep_2_vn_25_Pirates.wav: 87 notes, 45 with no silence before
+AuSep_3_va_25_Pirates.wav: 135 notes, 48 with no silence before
+AuSep_4_sax_25_Pirates.wav: 175 notes, 152 with no silence before
+AuSep_1_vn_26_King.wav: 229 notes, 73 with no silence before
+AuSep_2_vn_26_King.wav: 211 notes, 23 with no silence before
+AuSep_3_va_26_King.wav: 217 notes, 45 with no silence before
+AuSep_4_vc_26_King.wav: 144 notes, 16 with no silence before
+AuSep_1_vn_27_King.wav: 229 notes, 73 with no silence before
+AuSep_2_vn_27_King.wav: 211 notes, 23 with no silence before
+AuSep_3_va_27_King.wav: 217 notes, 45 with no silence before
+AuSep_4_sax_27_King.wav: 143 notes, 14 with no silence before
+AuSep_1_fl_28_Fugue.wav: 245 notes, 23 with no silence before
+AuSep_2_ob_28_Fugue.wav: 253 notes, 133 with no silence before
+AuSep_3_cl_28_Fugue.wav: 215 notes, 107 with no silence before
+AuSep_4_bn_28_Fugue.wav: 187 notes, 74 with no silence before
+AuSep_1_fl_29_Fugue.wav: 234 notes, 6 with no silence before
+AuSep_2_fl_29_Fugue.wav: 254 notes, 145 with no silence before
+AuSep_3_ob_29_Fugue.wav: 213 notes, 127 with no silence before
+AuSep_4_cl_29_Fugue.wav: 187 notes, 121 with no silence before
+AuSep_1_fl_30_Fugue.wav: 234 notes, 6 with no silence before
+AuSep_2_fl_30_Fugue.wav: 254 notes, 145 with no silence before
+AuSep_3_ob_30_Fugue.wav: 213 notes, 127 with no silence before
+AuSep_4_sax_30_Fugue.wav: 187 notes, 133 with no silence before
+AuSep_1_tpt_31_Slavonic.wav: 272 notes, 116 with no silence before
+AuSep_2_tpt_31_Slavonic.wav: 247 notes, 60 with no silence before
+AuSep_3_hn_31_Slavonic.wav: 244 notes, 33 with no silence before
+AuSep_4_tbn_31_Slavonic.wav: 219 notes, 18 with no silence before
+AuSep_1_vn_32_Fugue.wav: 244 notes, 164 with no silence before
+AuSep_2_vn_32_Fugue.wav: 253 notes, 145 with no silence before
+AuSep_3_va_32_Fugue.wav: 214 notes, 63 with no silence before
+AuSep_4_vc_32_Fugue.wav: 185 notes, 95 with no silence before
+AuSep_1_tpt_33_Elise.wav: 69 notes, 41 with no silence before
+AuSep_2_tpt_33_Elise.wav: 80 notes, 51 with no silence before
+AuSep_3_hn_33_Elise.wav: 36 notes, 11 with no silence before
+AuSep_4_tbn_33_Elise.wav: 67 notes, 14 with no silence before
+AuSep_1_tpt_34_Fugue.wav: 246 notes, 115 with no silence before
+AuSep_2_tpt_34_Fugue.wav: 254 notes, 104 with no silence before
+AuSep_3_hn_34_Fugue.wav: 216 notes, 22 with no silence before
+AuSep_4_tbn_34_Fugue.wav: 189 notes, 84 with no silence before
+AuSep_1_vn_35_Rondeau.wav: 478 notes, 343 with no silence before
+AuSep_2_vn_35_Rondeau.wav: 218 notes, 187 with no silence before
+AuSep_3_va_35_Rondeau.wav: 216 notes, 34 with no silence before
+AuSep_4_db_35_Rondeau.wav: 162 notes, 72 with no silence before
+AuSep_1_vn_36_Rondeau.wav: 478 notes, 343 with no silence before
+AuSep_2_vn_36_Rondeau.wav: 218 notes, 187 with no silence before
+AuSep_3_va_36_Rondeau.wav: 216 notes, 34 with no silence before
+AuSep_4_vc_36_Rondeau.wav: 163 notes, 64 with no silence before
+AuSep_1_fl_37_Rondeau.wav: 484 notes, 272 with no silence before
+AuSep_2_vn_37_Rondeau.wav: 218 notes, 187 with no silence before
+AuSep_3_va_37_Rondeau.wav: 216 notes, 34 with no silence before
+AuSep_4_cl_37_Rondeau.wav: 162 notes, 60 with no silence before
+AuSep_1_vn_38_Jerusalem.wav: 171 notes, 128 with no silence before
+AuSep_2_vn_38_Jerusalem.wav: 179 notes, 115 with no silence before
+AuSep_3_va_38_Jerusalem.wav: 167 notes, 54 with no silence before
+AuSep_4_vc_38_Jerusalem.wav: 140 notes, 76 with no silence before
+AuSep_5_db_38_Jerusalem.wav: 122 notes, 42 with no silence before
+AuSep_1_vn_39_Jerusalem.wav: 171 notes, 128 with no silence before
+AuSep_2_vn_39_Jerusalem.wav: 179 notes, 115 with no silence before
+AuSep_3_va_39_Jerusalem.wav: 167 notes, 54 with no silence before
+AuSep_4_sax_39_Jerusalem.wav: 141 notes, 96 with no silence before
+AuSep_5_db_39_Jerusalem.wav: 122 notes, 42 with no silence before
+AuSep_1_fl_40_Miserere.wav: 31 notes, 21 with no silence before
+AuSep_2_fl_40_Miserere.wav: 33 notes, 24 with no silence before
+AuSep_3_ob_40_Miserere.wav: 34 notes, 28 with no silence before
+AuSep_4_cl_40_Miserere.wav: 34 notes, 26 with no silence before
+AuSep_5_bn_40_Miserere.wav: 29 notes, 14 with no silence before
+AuSep_1_fl_41_Miserere.wav: 31 notes, 21 with no silence before
+AuSep_2_fl_41_Miserere.wav: 33 notes, 24 with no silence before
+AuSep_3_ob_41_Miserere.wav: 34 notes, 28 with no silence before
+AuSep_4_sax_41_Miserere.wav: 35 notes, 29 with no silence before
+AuSep_5_bn_41_Miserere.wav: 29 notes, 14 with no silence before
+AuSep_1_tpt_42_Arioso.wav: 353 notes, 224 with no silence before
+AuSep_2_tpt_42_Arioso.wav: 207 notes, 92 with no silence before
+AuSep_3_hn_42_Arioso.wav: 227 notes, 96 with no silence before
+AuSep_4_tbn_42_Arioso.wav: 200 notes, 61 with no silence before
+AuSep_5_tba_42_Arioso.wav: 172 notes, 54 with no silence before
+AuSep_1_tpt_43_Chorale.wav: 116 notes, 56 with no silence before
+AuSep_2_tpt_43_Chorale.wav: 119 notes, 66 with no silence before
+AuSep_3_hn_43_Chorale.wav: 121 notes, 59 with no silence before
+AuSep_4_tbn_43_Chorale.wav: 72 notes, 13 with no silence before
+AuSep_5_tba_43_Chorale.wav: 73 notes, 20 with no silence before
+AuSep_1_vn_44_K515.wav: 615 notes, 473 with no silence before
+AuSep_2_vn_44_K515.wav: 451 notes, 322 with no silence before
+AuSep_3_va_44_K515.wav: 463 notes, 322 with no silence before
+AuSep_4_va_44_K515.wav: 515 notes, 353 with no silence before
+AuSep_5_vc_44_K515.wav: 360 notes, 171 with no silence before
+
+fit half (65 tracks)
+  fixed detector only:      P 0.711  R 0.530  F 0.607  legato onsets found 0.273
+  + rise onsets, 1.0 dB:   P 0.271  R 0.934  F 0.420  legato onsets found 0.920
+  + rise onsets, 1.5 dB:   P 0.354  R 0.926  F 0.512  legato onsets found 0.909
+  + rise onsets, 2.0 dB:   P 0.461  R 0.909  F 0.611  legato onsets found 0.888
+  + rise onsets, 3.0 dB:   P 0.643  R 0.850  F 0.732  legato onsets found 0.791
+  + rise onsets, 4.0 dB:   P 0.717  R 0.788  F 0.751  legato onsets found 0.678
+  + rise onsets, 6.0 dB:   P 0.737  R 0.682  F 0.708  legato onsets found 0.482
+
+test half (84 tracks), theta 4.0 dB chosen on the fit half
+  all (84 tracks)
+    fixed detector only: P 0.658  R 0.508  F 0.573  legato onsets found 0.282
+    + rise onsets:       P 0.675  R 0.831  F 0.745  legato onsets found 0.752
+  strings (29 tracks)
+    fixed detector only: P 0.531  R 0.414  F 0.465  legato onsets found 0.295
+    + rise onsets:       P 0.617  R 0.745  F 0.675  legato onsets found 0.728
+  woodwinds (38 tracks)
+    fixed detector only: P 0.699  R 0.569  F 0.627  legato onsets found 0.307
+    + rise onsets:       P 0.649  R 0.862  F 0.741  legato onsets found 0.760
+  brass (17 tracks)
+    fixed detector only: P 0.780  R 0.540  F 0.638  legato onsets found 0.198
+    + rise onsets:       P 0.816  R 0.900  F 0.856  legato onsets found 0.786
