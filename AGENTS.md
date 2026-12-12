@@ -33,8 +33,13 @@ For a run whose results go on a results page, install from the lock file
 ## Rules not written down elsewhere
 
 - **Design document first,** with numbered decisions, and Cho's answer
-  before code. Here, unlike in sonore, code and docstrings do cite
-  decisions by number (for example "design C3 (B)").
+  before code.
+- **Reasons in words; a decision's label is only a pointer** (the same
+  rule as sonore's philosophy.md, "Code", and docs/README.md). Code, docstrings and tests
+  state the reason for a design choice in plain words, so they read
+  without the design documents. The decision's label may follow the
+  reason, with its document named: "(source-reverb.md, R3)". Many existing comments
+  cite a bare label; rewrite one when its file is next edited.
 - **Listen before running.** An experiment's stimuli are made with
   `tools/samples/preview_stimulus.py` and Cho listens to them before the
   experiment runs (docs/design/listening-samples.md, V9).
