@@ -81,6 +81,7 @@ has its own design documents, tools and results.
 | **Listening** (across directions) | [design/listening-samples.md](design/listening-samples.md): sounds and cochleagrams on every results page (stimulus, best fits, posterior and prior draws), and every experiment's stimuli listened to by Cho before it runs | V1-V9 | 2026-12-04 |
 | **Experiments as recipes** (across directions) | [design/model-library.md](design/model-library.md): the package as a model-building library, each experiment a recipe (a value holding its stimuli, model, inference and analysis), and what reproducing a result exactly takes | K1-K10 | 2026-12-05 |
 | **Checking the evidence** (across directions) | [design/evidence-check.md](design/evidence-check.md): NUTS draws from the posterior of each hypothesis, turned into evidence by bridge sampling and into odds by a product-space sampler, as a check on the Laplace, importance and variational estimates, piloted on two-notes stimuli | X1-X8 | 2026-12-11 |
+| **Noise source** (across directions) | [design/noise-source.md](design/noise-source.md): the paper's third source kind, an aperiodic sound with a level over time and a spectral shape, its prior from Table A.2, how it enters the likelihood without the frozen-sample penalty, how the search offers it, and how the reference tests are rechecked | U1-U8 | proposed |
 
 ## Names used across the code
 
