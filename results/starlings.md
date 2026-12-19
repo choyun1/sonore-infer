@@ -1,3 +1,5 @@
+<!-- Built by tools/pages.py from notebooks/starlings.py: edit that file, then run `python tools/pages.py starlings`. -->
+
 # Starlings: hearing a time shift in ABA triplets
 
 <!-- nav: Starlings -->
@@ -19,6 +21,13 @@ its ID as a section, and its old page now points here. N03 is
 [other species](../docs/design/other-species.md). How every experiment is
 set up is in [how the experiments work](README.md#how-the-experiments-work).
 
+Every table and figure that this page computes has the code that made it
+folded under it (**Code**), and the whole page is also a notebook,
+[notebooks/starlings.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/starlings.ipynb)
+([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/starlings.ipynb)),
+to rerun or change. The tables of N01 and of the first N03 run are older
+runs written out by hand.
+
 ## In short
 
 - **The birds' stimuli, human front end (N01).** The model hears one
@@ -36,6 +45,12 @@ set up is in [how the experiments work](README.md#how-the-experiments-work).
   rhythm prior: with two streams each source's rests are all equal, so
   how much history it keeps decides whether streaming makes the delay
   harder or easier to detect.
+
+  The recipe run on today's default model (2026-12-19) gives the same
+  numbers as the first run to the printed digits. Read from those runs
+  alone, whose sounds end with the target triplet, the 6-semitone drop
+  stays below the criterion up to the largest delay run (36 ms), so the
+  recipe's verdict is "beyond 36 ms", also a miss.
 
 <a id="n01"></a>
 
@@ -187,7 +202,7 @@ stimulus.
 
 ## N03. The starlings' time-shift task in the model, online
 
-**Status:** first pass, online check on 6 stimuli (2026-12-02); the
+**Status:** first pass, online check on 6 stimuli (2026-12-02); rerun as the recipe N03 on the default model (2026-12-19), the same to the printed digits; the
 prediction for a whole session is the closed form. **Target:** Itatani &
 Klump (2014), *PNAS* 111(29), Fig. 1B. **Code:**
 `tools/other_species/time_shift_online.py`, `tools/other_species/n03_summary.py`,
@@ -216,7 +231,189 @@ formula at the stimulus's own onsets, with no fitting; N11 checks it
 against online runs (which fit the onsets) on short stretches; N12 counts all
 the rhythm history the model keeps.
 
-### Setup
+<a id="n03-the-recipe-run"></a>
+
+### The recipe run (2026-12-19)
+
+The recipe `N03` (design model-library K1) runs the twelve sounds of
+the first run below: A at 1000 Hz, B 0 or 6 semitones higher, 22 regular
+triplets and a target whose B tone is 0, 16 or 36 ms late, 7.41 s in all,
+each of the two hypotheses (one stream, two streams) as its own job,
+online with the budget of design E7 (100 ms windows, each fitted until it
+gains less than 1 over 50 Adam steps, at most 2000; lag 1 s; the evidence
+every 0.5 s; the past summarized), on today's default model. One seed.
+The run was on Cho's PC from main at commit 7ab9e74, six jobs at a time;
+the jobs took 13 to 64 minutes, 1.5 h in all. Its outputs are in
+[`data/N03/full/`](data/N03/full/). The code below reads them back and
+redraws the table with the recipe's own analysis, the same code as
+`python -m sonore_infer analyze N03`.
+
+```text
+Starlings' time-shift task online, on the default model
+12 jobs (sound x hypothesis) x 1 seed
+```
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+import matplotlib.pyplot as plt
+from IPython.display import Audio, Markdown, display
+
+from sonore_infer.model import Model
+from sonore_infer.recipes import get
+from sonore_infer.recipes import time_shift as n03
+from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
+
+recipe = get("N03")
+model = Model.default()
+ear = model.observation()
+print(recipe.title)
+print(f"{len(recipe.conditions)} jobs (sound x hypothesis) x {len(recipe.seeds)} seed")
+```
+
+</details>
+
+| Semitones | Delay (ms) | Log odds, two vs one | Drop, one stream | Drop, two streams | Task variable |
+|---|---|---|---|---|---|
+| 0 | 0 | -48.4 | 0.000 | 0.000 | 0.000 |
+| 0 | 16 | -47.6 | 0.826 | 0.015 | 0.826 |
+| 0 | 36 | -40.0 | 9.125 | 0.083 | 9.125 |
+| 6 | 0 | +562.7 | 0.019 | 0.000 | 0.000 |
+| 6 | 16 | +581.7 | 1.719 | 0.016 | 0.016 |
+| 6 | 36 | +564.6 | 8.609 | 0.084 | 0.084 |
+
+Log odds at the end of the sound (online, with the structure prior). Drops in nats, at the fitted onsets. As on N03's page, each sound ends with the target triplet, so only one of the two rests the delay changes is scored.
+
+Reference test 9 (starlings' time-shift task): MISS. Criterion 0.578 nats (0 st at 11.2 ms); 6 st threshold beyond 36 ms against the birds' 14 ms (needs 7 to 28).
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+display(Markdown(markdown(stored(recipe))))
+```
+
+</details>
+
+Every number in the table is the first run's to the digits printed, and
+so are each hypothesis's last window lines (log joint, window term,
+Adam steps); the jobs ran about 3 times faster.
+
+As [reference test 9](README.md#reference-tests) this is a **miss**. The
+recipe's analysis sets the criterion at the one-stream drop at 0
+semitones interpolated to the birds' 11.2 ms (0.578 nats) and finds the
+6-semitone delay where the task variable reaches it. In these runs,
+whose sounds end with the target triplet, the 6-semitone task variable
+is 0.084 at 36 ms, so the threshold is beyond 36 ms, the largest delay
+run, against the birds' 14 ms. The first run's prediction of about 46 ms
+comes instead from the closed form with the background going on after
+the target, as the birds heard it ("A setup error in these runs",
+below); the two readings agree that it is a miss.
+
+![0 st; 6 st](plots/pages/starlings/cell10-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+outputs = stored_outputs(recipe)
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+for ax, semitones in zip(axes, (0.0, 6.0), strict=True):
+    for name in ("one", "two"):
+        points = sorted(
+            (job.condition["delay_ms"], outputs[job.name][f"{name}.drop"])
+            for job in recipe.jobs()
+            if job.condition["semitones"] == semitones and job.condition["hypothesis"] == name
+        )
+        ax.plot(*zip(*points, strict=True), marker="o", label=f"{name} stream{'s' if name == 'two' else ''}")
+    ax.set(
+        xlabel="Delay of the target's B tone (ms)",
+        ylabel="Drop in the B source's rhythm prior (nats)",
+        title=f"{semitones:g} st",
+    )
+    ax.legend(fontsize=8)
+plt.tight_layout()
+```
+
+</details>
+
+*The task variable of each structure against the target's delay, at the
+fitted onsets: one stream wins at 0 semitones, two at 6. The two-stream
+drop is 50 to 110 times smaller than the one-stream drop at both.*
+
+### The stimuli, as the model's ear sees them
+
+The last second of the 6 semitone sound, with the target's B tone on
+time and 36 ms late, as a listener hears it and as the model's ear sees
+it: a cochleagram, the level in dB in each of 64 frequency channels over
+time.
+
+6 st, target B 0 ms late (whole sound):
+
+[cell12-1.flac (7.4 s)](sounds/pages/starlings/cell12-1.flac)
+
+6 st, target B 36 ms late (whole sound):
+
+[cell12-2.flac (7.4 s)](sounds/pages/starlings/cell12-2.flac)
+
+![6 st, target B 0 ms late (last second); 6 st, target B 36 ms late (last second)](plots/pages/starlings/cell12-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+def show(observed, title, ax, start):
+    """A cochleagram [dB] from ``start`` [s], channels by 10 ms frames, labelled by channel center
+    frequency."""
+    image = ax.imshow(
+        observed.numpy(),
+        origin="lower",
+        aspect="auto",
+        cmap="magma",
+        extent=(start, start + observed.shape[1] * ear.hop_dur, 0, observed.shape[0]),
+    )
+    ticks = range(0, len(ear.cfs), 12)
+    ax.set_yticks([t + 0.5 for t in ticks], [f"{float(ear.cfs[t]):.0f}" for t in ticks])
+    ax.set(title=title, xlabel="Time (s)", ylabel="Channel center (Hz)")
+    plt.colorbar(image, ax=ax, label="dB")
+
+
+fig, axes = plt.subplots(2, 1, figsize=(10, 6))
+for ax, delay in zip(axes, (0.0, 36.0), strict=True):
+    condition = {"a_freq": 1000.0, "semitones": 6.0, "triplets": 23, "delay_ms": delay, "hypothesis": "two"}
+    waveform = n03.stimulus(condition)
+    observed = ear(waveform)
+    frames = round(1.0 / ear.hop_dur)
+    label = f"6 st, target B {delay:g} ms late"
+    show(observed[:, -frames:], label + " (last second)", ax, observed.shape[1] * ear.hop_dur - 1.0)
+    display(Markdown(f"{label} (whole sound):"), Audio(waveform.numpy(), rate=ear.fs))
+plt.tight_layout()
+```
+
+</details>
+
+### Run one sound yourself
+
+The same steps the command line runs, at the recipe's quick budget (250
+ms windows, 30 Adam steps each) on a short sound: two triplets at 6
+semitones with the second B tone 36 ms late, both hypotheses run online,
+then the log odds of two streams over one and each structure's task
+variable. A few minutes. For the full sound use a condition from
+`recipe.conditions` and `recipe.inference` (13 to 64 minutes per
+hypothesis on Cho's PC).
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+budget = recipe.quick().inference
+condition = dict(recipe.quick().conditions[0])
+waveform = n03.stimulus(condition)
+results = {h.name: n03.fit(h, waveform, model, budget, condition) for h in n03.hypotheses(condition, model)}
+{name: round(value, 3) for name, value in n03.compare(results, condition).items()}
+```
+
+<a id="n03-older-run"></a>
+
+### The first run (2026-12-02)
+
+#### Setup
 
 Itatani & Klump's triplets (`stimuli.time_shift`): 40 ms tones, 5 ms
 ramps, a tone slot every 80 ms, 65 dB, no level rove; A at 1000 Hz; B 0 or
@@ -235,7 +432,7 @@ fitted durations, and the same at the stimulus's own onsets. Twelve runs
 on Cho's PC, one thread each, six at a time (`tools/run_seeds.py --only
 n03`); each took 0.6 to 3.3 h (`data/N03/summary.txt`).
 
-### Model
+#### Model
 
 ![N03: the default model, nothing changed](plots/models/N03.svg)
 
@@ -246,7 +443,7 @@ How the model differs from the default (every quantity, its distribution and the
 
 Everything else as the default.
 
-### Results
+#### Results
 
 From `data/N03/summary.txt` (`n03_summary.py`); drops in nats:
 
@@ -296,7 +493,7 @@ small (0.015 against 0.045 at 16 ms; 0.083 against 0.230 at 36 ms;
 since it compares fitted with stimulus onsets on the same sounds; the
 prediction above uses the closed form with the background going on.
 
-### Plots
+#### Plots
 
 ![N03-task-variable](plots/N03-task-variable.svg)
 
@@ -306,7 +503,7 @@ the target last (as the runs) and with one more triplet after it (as the
 birds heard it), and N10's criterion. Left, 0 semitones (one stream wins);
 right, 6 semitones (two streams win), on a scale fifty times finer.*
 
-### What it says
+#### What it says
 
 - The model, read through the birds' task, fails against them, and in the
   way the design estimated before any run: with a few seconds of history,
@@ -333,7 +530,7 @@ right, 6 semitones (two streams win), on a scale fifty times finer.*
   14 ms, with the criterion set at 0 semitones (N10), and the model gives
   about 46 ms, more than 3 times.
 
-### Reproduce
+#### Reproduce
 
 ```
 .venv\Scripts\python.exe tools/run_seeds.py --out n03 --only n03 --seeds 0 --jobs 6   # Cho's PC, about 4 h
@@ -344,7 +541,7 @@ python tools/results_plots.py
 
 The twelve outputs are in [`data/N03/runs/`](data/N03/runs/).
 
-### Open
+#### Open
 
 - Fix the setup error: rerun with at least one triplet after the target,
   if the online check is worth repeating; it does not change the

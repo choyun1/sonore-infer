@@ -106,7 +106,7 @@ Intel MKL) that I have not checked on our code.
 | K11. How a notebook user builds and runs a model | 2026-12-11: (A), every recipe module gives four functions, `stimulus`, `hypotheses`, `fit` and `compare`, returning Python objects; the text a job writes is a separate formatter | All eight recipe modules split into the four steps, each checked to leave `run`'s outputs identical (§15, Rollout) |
 | K12. What notebook code comes with each result | 2026-12-11: (A), one notebook per results page, paired with a plain-text copy | Its pairing was replaced by K14 the same day; its content (stored outputs redrawn, one job at the quick budget, one cell to change the model) is what K14's scripts hold |
 | K13. How the notebooks are kept working | 2026-12-11: (A), CI runs every notebook at the quick budget on each pull request | CI runs `pytest --nbmake` on every notebook, with a 30-minute limit each |
-| K14. How a results page shows its code | 2026-12-11: (A), as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`, from which `tools/pages.py` writes the page and its notebook | Built so far: mistuned harmonic, two notes, ABA, both Shepard pages and online; starlings next (§15) |
+| K14. How a results page shows its code | 2026-12-11: (A), as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`, from which `tools/pages.py` writes the page and its notebook | Built: mistuned harmonic, two notes, ABA, both Shepard pages, online and starlings, every page holding a reference test (§15) |
 
 ## 1. What stands in the way today
 
@@ -1126,4 +1126,6 @@ O01's 0 st job was stopped by hand once its online run was done (Cho's
 choice, 2026-12-19), because its optional `batch@online` check took about
 5 hours per triplet; `tools/online/stopped_job.py` adds the `# values:`
 line such a job never wrote, rebuilt from the lines it printed (two
-decimals), and a `# end:` line saying so.
+decimals), and a `# end:` line saying so. The starlings page (N03) reads `results/data/N03/full`; the
+recipe run on the default model gave the first run's numbers to the
+printed digits.
