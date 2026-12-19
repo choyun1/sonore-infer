@@ -336,7 +336,9 @@ document with its decisions for Cho before any run.
 - **ABA margins against graded listener data.** C02's log odds are far
   larger than the paper's (up to +217); whether that matters is deferred
   until graded listener data are compared (the "Against the paper"
-  section below).
+  section below). Graded data on C02's own stimuli exist:
+  Larigaldie et al. (2025), Experiment 1; the comparison is proposed in
+  [larigaldie-comparison.md](../docs/design/larigaldie-comparison.md).
 - **Timing in the likelihood** (Cho, 2026-10-18; design accepted
   2026-12-01, decisions T1 to T7:
   [timing-likelihood.md](../docs/design/timing-likelihood.md)). First
