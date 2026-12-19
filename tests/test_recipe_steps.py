@@ -1,13 +1,17 @@
 """The four steps a scene recipe gives (design model-library K11), checked on B04, A08, C02, P01 and P12."""
 
+import io
 import math
 from types import SimpleNamespace
 
 import pytest
 
 from sonore_infer.model import Model
+from sonore_infer.recipes import Online
 from sonore_infer.recipes import aba as c02
+from sonore_infer.recipes import buildup as o01
 from sonore_infer.recipes import mistuned_harmonic as a08
+from sonore_infer.recipes import reset as o03
 from sonore_infer.recipes import shepard_pair as p12
 from sonore_infer.recipes import shepard_tone as p01
 from sonore_infer.recipes import two_notes as b04
@@ -168,3 +172,20 @@ def test_o01_compare_is_two_over_one_at_each_end():
 
     odds = o01.compare({"one": steps(-1.0, -3.0), "two": steps(-2.0, 1.0)})  # type: ignore[arg-type]
     assert odds == {0.5: -1.0, 1.0: 4.0}
+
+
+def test_buildup_values_from_printed_lines() -> None:
+    """A stopped O01 job's numbers rebuilt from its printed window lines match what its values
+    line would hold, to the printed two decimals."""
+    out = io.StringIO()
+    runs = o01.run(8.0, 1, Model.default(), Online(steps=5, patience=None, window=0.25), (1.0,), out)
+    full = o01.values(runs, 1)
+    rebuilt = o01.values_from_printed(out.getvalue(), 1)
+    assert set(rebuilt) == set(full)
+    assert all(abs(rebuilt[k] - full[k]) <= 0.02 for k in full)
+
+
+def test_online_stored_verdicts() -> None:
+    """The stored full runs give reference tests 3 and 5 a pass and test 4 a miss."""
+    assert [v.passed for v in stored(o01.O01).verdicts] == [True, True]
+    assert [v.passed for v in stored(o03.O03).verdicts] == [False]
