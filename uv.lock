@@ -2155,7 +2155,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.11" },
     { name = "sonore", marker = "extra == 'dev'", specifier = "==0.10.0" },
     { name = "sonore", marker = "extra == 'stimuli'", specifier = "==0.10.0" },
-    { name = "torch", specifier = ">=2.4" },
+    { name = "torch", specifier = ">=2.4,<2.16" },
 ]
 provides-extras = ["dev", "notebooks", "pyro", "stimuli"]
 

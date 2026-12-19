@@ -23,7 +23,9 @@ classifiers = [
 dependencies = [
     "numpy>=1.26",
     "scipy>=1.11",  # sourceroom.Posterior.theta_quantiles (scipy.stats.norm)
-    "torch>=2.4",
+    # below 2.16: torch 2.16 removed torch.jit.script, which pyro-ppl 1.9.2 (the MCMC check,
+    # tests/test_mcmc.py) calls when it is imported
+    "torch>=2.4,<2.16",
 ]
 
 [project.urls]
