@@ -116,6 +116,7 @@ not import the package.
 | `online/online_reset.py` | Reset of streaming after silence: Beauvois & Meddis (1997) and Cusack et al. (2004) sequences online, with restart hypotheses (order-effects E3) |
 | `online/reset_summary.py` | O03's numbers from `online_reset.py` outputs: evidence over the test, leaky decision, restart gains, second sequence against the first, no new inference |
 | `online/reset_rest_check.py` | Order-effects E8's diagnostic: `online_reset.py` with rests longer than a cutoff left out of the rhythm prior |
+| `online/stopped_job.py` | Closes the output of an O01 job stopped by hand before its `# values:` line: adds that line, rebuilt from the printed window lines (two decimals), and a `# end:` line saying so; no new inference |
 | `online/online_cost.py` | Where an online window's time goes (render, cochleagram, prior, Adam step, Hessian) as the sound grows |
 
 ## Measurements of the cochleagram, and readings of the paper

@@ -253,8 +253,35 @@ def values(runs: dict[float, dict[str, dict[float, Any]]], triplets: int) -> dic
     return out
 
 
+def values_from_printed(text: str, triplets: int) -> dict[str, float | int]:
+    """The numbers of :func:`values` rebuilt from the ``window:`` lines a job printed, for a job
+    stopped before it wrote its ``# values:`` line (O01's 0 st job, stopped by hand while it
+    computed the optional ``batch@online`` check). The printed lines round to two decimals, so
+    the numbers are as precise as that. The log posterior is the printed total plus the
+    structure prior, as :class:`sonore_infer.online.OnlineStep` adds them."""
+    out: dict[str, float | int] = {}
+    posterior: dict[tuple[str, str, float], float] = {}
+    for line in text.splitlines():
+        fields = line.split()
+        if not line.startswith("window: ") or fields[2] == "hypothesis":
+            continue
+        lag, name, end = fields[1], fields[2], float(fields[3])
+        term, total, structure = float(fields[5]), float(fields[6]), float(fields[7])
+        key = f"lag{lag}.{name}.{end:.3f}"
+        posterior[lag, name, end] = total + structure
+        out[f"{key}.log_posterior"] = total + structure
+        out[f"{key}.term"] = term
+        out[f"{key}.log_joint"] = float(fields[9])
+        out[f"{key}.floored"] = int(fields[8])
+    for lag in sorted({lag for lag, _, _ in posterior}):
+        for n in range(1, triplets + 1):
+            end = round(bu.duration(n, LEAD), 9)
+            out[f"lag{lag}.odds.{n}"] = posterior[lag, "two", end] - posterior[lag, "one", end]
+    return out
+
+
 # reference tests 3 and 5 (model-testing G2): buildup at 4 and 8 st over 6 triplets (O01), and
-# identical tones (0 st) over 60 triplets, about 19 s
+# identical tones (0 st) over 60 triplets, 30 s
 CONDITIONS: tuple[dict[str, Any], ...] = (
     {"semitones": 4.0, "triplets": 6},
     {"semitones": 8.0, "triplets": 6},
@@ -287,7 +314,7 @@ IDENTICAL = ReferenceTest(
     name="identical tones stay one stream",
     reference="Common sense, and Bendixen et al. (2010): a regular rhythm does not by itself "
     "split a sequence",
-    rule="Log odds negative at 60 triplets (about 19 s)",
+    rule="Log odds negative at 60 triplets (30 s)",
 )
 
 

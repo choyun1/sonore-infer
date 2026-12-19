@@ -106,7 +106,7 @@ Intel MKL) that I have not checked on our code.
 | K11. How a notebook user builds and runs a model | 2026-12-11: (A), every recipe module gives four functions, `stimulus`, `hypotheses`, `fit` and `compare`, returning Python objects; the text a job writes is a separate formatter | All eight recipe modules split into the four steps, each checked to leave `run`'s outputs identical (§15, Rollout) |
 | K12. What notebook code comes with each result | 2026-12-11: (A), one notebook per results page, paired with a plain-text copy | Its pairing was replaced by K14 the same day; its content (stored outputs redrawn, one job at the quick budget, one cell to change the model) is what K14's scripts hold |
 | K13. How the notebooks are kept working | 2026-12-11: (A), CI runs every notebook at the quick budget on each pull request | CI runs `pytest --nbmake` on every notebook, with a 30-minute limit each |
-| K14. How a results page shows its code | 2026-12-11: (A), as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`, from which `tools/pages.py` writes the page and its notebook | Built so far: mistuned harmonic, two notes, ABA, and both Shepard pages; online and starlings next (§15) |
+| K14. How a results page shows its code | 2026-12-11: (A), as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`, from which `tools/pages.py` writes the page and its notebook | Built so far: mistuned harmonic, two notes, ABA, both Shepard pages and online; starlings next (§15) |
 
 ## 1. What stands in the way today
 
@@ -869,7 +869,7 @@ and O03 used. A recipe's `inference` is an `Inference` or an `Online`.
 
 | Recipe | Code | Stimuli | Reference tests |
 |---|---|---|---|
-| O01 | `recipes/buildup.py` (was `tools/online/online_buildup.py`) | App. C.11's ABA triplets, A at 500 Hz: 4 and 8 st over 6 triplets, and 0 st (identical tones) over 60 triplets, about 19 s | 3 (buildup) and 5 (identical tones) |
+| O01 | `recipes/buildup.py` (was `tools/online/online_buildup.py`) | App. C.11's ABA triplets, A at 500 Hz: 4 and 8 st over 6 triplets, and 0 st (identical tones) over 60 triplets, 30 s | 3 (buildup) and 5 (identical tones) |
 | O03 | `recipes/reset.py` (was `tools/online/online_reset.py`) | Cusack et al. (2004) at 4 and 6 st: a 10 s sequence, 1 s of silence, the second sequence's first 4 s; hypotheses one, two and their restart versions | 4 (reset) |
 
 Identical tones (reference test 5) has no results page of its own; it is
@@ -1120,4 +1120,10 @@ up. The online recipes (O01, O03, N03) give the
 same four steps with `OnlineHypothesis` values (a name and its whistle
 sources); their `fit` runs one hypothesis online over the waveform and
 returns its step at each window end, and `run`'s outputs are unchanged
-(`verify O01`, `O03` and `N03 --quick`: identical).
+(`verify O01`, `O03` and `N03 --quick`: identical). The online page (O01, O03) reads
+the full runs stored in `results/data/O01/full` and `results/data/O03/full`.
+O01's 0 st job was stopped by hand once its online run was done (Cho's
+choice, 2026-12-19), because its optional `batch@online` check took about
+5 hours per triplet; `tools/online/stopped_job.py` adds the `# values:`
+line such a job never wrote, rebuilt from the lines it printed (two
+decimals), and a `# end:` line saying so.
