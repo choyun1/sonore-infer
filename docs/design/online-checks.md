@@ -1,0 +1,190 @@
+# Checking long online runs with batch fits
+
+<!-- nav: Checking long online runs; group: Online and order effects -->
+
+Status: **Y1 accepted by Cho, 2026-12-20** (option 3 of the options note
+of that day: make the batch Hessian faster without changing its value,
+then fit long prefixes, options 3 and 4 together); **Y2 and Y3 proposed,
+and already run as recommended**, because with Y1 and Y2 the whole run
+took under an hour on the cloud machine instead of the day or more on
+Cho's PC that the note estimated.
+
+## In short
+
+**The problem.** In experiment [O01](../../results/online.md#o01), with
+A and B the same tone (0 semitones, reference test 5), the online log
+odds of two streams over one fall to −41.1 at triplet 26 (13 s) and then
+climb to −17.5 at triplet 60 (30 s). The check that recomputes the
+evidence of the whole sound at the online run's fitted values
+(`batch@online`) was stopped at triplet 26, and the online run's fitted
+values were not saved. So whether the climb is what the model says, or
+comes from the online run's shortcuts (the past frozen after 1 s and
+summarized by a quadratic), is not known. A batch fit of the whole sound
+at 15, 20, 25 and 30 s would answer it, but with the code as it was, one
+Laplace estimate at 30 s would take an estimated 250 hours.
+
+**What is decided or proposed.** Y1: build the batch Laplace Hessian from
+the scene's structure, which gives the same matrix up to rounding in
+minutes instead of days. Y2: run the batch fits' Adam steps with the same
+prior written in a cheaper form, which differs from the scene's log prior
+by a constant. Y3: fit both hypotheses at 10, 20, 26, 30, 40, 50 and 60
+triplets from the tones.
+
+**What came of it.** The structured Hessian agrees with the plain one to
+within 1.3 × 10⁻¹¹ of the largest entry on every case checked (0 and 8
+semitones, 1.55 to 6.55 s, both hypotheses), with the same Laplace
+estimate to 10⁻⁵ and the same number of eigenvalues raised to the floor.
+At 30 s it takes about 4 to 6 minutes per hypothesis on the cloud machine,
+where the plain Hessian was estimated at 54 hours (one stream) and about
+200 hours (two streams). The batch fits favor one stream at every length,
+more strongly than the online run: −59.2 at 20 s and −50.6 at 30 s, where
+the online log odds are −36.5 and −17.5. The batch log odds fall until
+about 20 s and then rise by 8.6 to 30 s, so almost half of the online
+climb from 20 to 30 s (19.0) is in the batch evidence too, and the rest
+comes from the online run's shortcuts.
+
+## Terms
+
+- **Log odds** (two streams over one): the log posterior probability of
+  the two-stream hypothesis minus that of the one-stream hypothesis, with
+  the structure prior; negative favors one stream. A difference of 1 is a
+  factor of e (about 2.7) in the odds.
+- **Laplace estimate**: the log evidence of a hypothesis estimated from the
+  log joint at the fit's best point and the Hessian there (the matrix of
+  second derivatives of the negative log joint), as in
+  [methods.md](../methods.md). Eigenvalues of the Hessian below 10⁻⁶ are
+  raised to 10⁻⁶ ("floored").
+- **Latents**: the numbers a hypothesis fits. For a whistle they are the
+  deviations of its frequency and level trajectories at each 10 ms grid
+  point, the two trajectory means, the first onset, and each event's log
+  duration and log rest. At 30 s the two-stream hypothesis has 12,388
+  latents: 12,024 deviations and 364 others.
+- **Hessian row**: one Hessian-vector product, which is what
+  `batch_laplace` pays for each row of its Hessian.
+
+## Y1. The Hessian built from the scene's structure (accepted 2026-12-20)
+
+**Where the time went.** On the cloud machine (one thread),
+[`tools/measurements/structured_hessian.py`](../../tools/measurements/structured_hessian.py)
+times one Hessian row of the plain code
+([`results/data/O01/checks/structured_hessian_time.txt`](../../results/data/O01/checks/structured_hessian_time.txt)).
+At 15 s the two-stream row takes 7.9 s, of which 7.0 s is the prior and
+0.7 s the likelihood. The prior is slow because each trajectory's
+deviations are Gaussian with a covariance that depends on the event times
+(each event's soft gate adds a within-event term; milestone-c.md, C4), so
+each row differentiates twice through the Cholesky factor of a matrix with
+one row and column per grid point. Times the number of rows, the plain
+Hessian at 15 s is an estimated 4.2 hours (one stream) and 13.5 hours (two
+streams), and at 30 s 54 and 196 hours. These times were taken while
+two other jobs ran on the same four-core machine, so they may be somewhat
+longer than on an idle machine; the plain and structured times come from
+the same run.
+
+**What Y1 does.** [`sonore_infer.structured_hessian`](../../src/sonore_infer/structured_hessian.py)
+adds four parts whose sum is the same matrix:
+
+1. The prior between deviations is the inverse of the trajectory's
+   covariance, computed once from its Cholesky factor.
+2. The prior's rows for the 364 other latents come from autograd on the
+   same prior written with the Woodbury identity: the covariance is a fixed
+   matrix `B` plus the within-event term, so only `B⁻¹` (computed once)
+   and matrices with one row per event are needed.
+3. The likelihood's rows for the other latents come from autograd, one row
+   each.
+4. The likelihood's rows for the deviations are shared. A deviation at one
+   grid point changes the sound only inside the events its interpolation
+   reaches (to the end of each such event, through the phase), so it
+   reaches only the cochleagram windows over those samples. Deviations
+   whose windows are far enough apart that no other deviation's windows
+   meet both of them share one autograd row, and each column is read off
+   the rows whose windows meet its own.
+
+It handles scenes of whistles with fixed kernels, observed through the FFT
+cochleagram (whose windows are local in time), and raises an error for
+anything else.
+
+**The check.** `tests/test_structured_hessian.py` compares it with
+`batch_laplace` on 1.05 s prefixes at 0 and 8 semitones, both hypotheses,
+at a point moved off the tones: the Hessians agree to 10⁻¹¹ of the largest
+entry, the Laplace estimates to 10⁻⁵ and the floored counts exactly. The
+measuring tool with `--compare`
+([`structured_hessian_compare.txt`](../../results/data/O01/checks/structured_hessian_compare.txt),
+[`structured_hessian_compare_8st.txt`](../../results/data/O01/checks/structured_hessian_compare_8st.txt))
+does the same at 1.55, 3.05 and 6.55 s.
+
+**What it does not check.** The plain Hessian was compared only up to
+6.55 s, because it takes about 18 minutes there and hours beyond. The
+structure the method relies on (which windows a deviation reaches, and
+that each event's gate is zero outside its grid range) is the same at any
+length; the code raises an error if the second fails.
+
+## Y2. The fits' prior in the same cheaper form (proposed)
+
+An Adam step needs the log joint's value and gradient. With the scene's
+log prior, the gradient goes back through the covariance's Cholesky factor
+at every step: at 30 s, a step took 4.5 s (one stream) and 8.8 s (two
+streams) on the cloud machine. `WhistlePrior` computes the same prior in
+the Woodbury form of Y1. It differs from the scene's log prior by a
+constant (the log determinants of the fixed matrices and the Gaussians'
+normalizers), so the gradient is the same up to rounding (the test checks
+10⁻⁹ of the largest entry) and the fit moves the same way. A step at 30 s
+then takes about 0.65 s.
+
+**Recommendation: use it for these fits.** The fits are new, so no stored
+number changes. The reported log joint and Laplace estimate are computed
+with the scene's own log prior, on the same scale as the online run's.
+
+## Y3. The runs (proposed, and run as recommended)
+
+**Recommendation.** For each of 10, 20, 26, 30, 40, 50 and 60 triplets
+(5.05 to 30.05 s), fit each hypothesis to the stimulus cut there, from the
+tones (as the `batch` column of `online_buildup.py`), with Adam for at
+most 10,000 steps, stopping once the best log joint has risen by less than
+1 over 200 steps; then take its Laplace estimate with Y1. Triplets 10, 20
+and 26 overlap `batch@online`; 30 to 60 cover the climb. The tool is
+[`tools/online/prefix_batch.py`](../../tools/online/prefix_batch.py):
+
+    python tools/online/prefix_batch.py --semitones 0 --triplets 10 20 26 30 40 50 60 --jobs 2 --out runs/prefix_batch
+
+**Run.** On the cloud machine on 2026-12-20, two jobs at once, from this
+branch before its first commit (each output's first line records the run;
+the code was as committed apart from docstrings). Every fit stopped after
+200 steps, because it gained less than 1 over them. The longest job (30 s,
+two streams) took 133 s to fit and 364 s for the Laplace estimate.
+Outputs: [`results/data/O01/checks/prefix_batch/`](../../results/data/O01/checks/prefix_batch/).
+
+| Triplets | Time (s) | Online | `batch@online` | Batch fit | Online minus batch fit |
+|---|---|---|---|---|---|
+| 10 | 5.05 | −32.0 | −36.9 | −37.2 | 5.2 |
+| 20 | 10.05 | −39.9 | −51.2 | −52.6 | 12.7 |
+| 26 | 13.05 | −41.1 | −57.3 | −56.2 | 15.1 |
+| 30 | 15.05 | −40.7 | | −58.2 | 17.5 |
+| 40 | 20.05 | −36.5 | | −59.2 | 22.7 |
+| 50 | 25.05 | −28.6 | | −56.3 | 27.7 |
+| 60 | 30.05 | −17.5 | | −50.6 | 33.1 |
+
+All values are log odds of two streams over one, with the structure prior.
+
+**What it shows.**
+
+- **The fits are as good as the online run's.** Each batch fit's log joint
+  is within 0.6 of the online run's at the same time (the one-stream fits
+  0.04 to 0.54 lower, the two-stream fits within 0.04). So the online and
+  batch log odds differ in how the evidence is added up, not in how well
+  the sound is fitted.
+- **The online shortcuts favor two streams by an amount that grows with
+  the sound.** The difference grows steadily, from 5.2 at 5 s to 33.1 at
+  30 s. It is the error of the past frozen after 1 s and summarized by a
+  quadratic. Which of the two causes it was not measured; option 2 of the
+  options note (rerunning 10 s without the summary, and with a longer
+  lag) would tell.
+- **The model itself turns slightly toward two streams after 20 s.** The
+  batch log odds fall to −59.2 at 20 s, then rise to −50.6 at 30 s. That is
+  8.6 of the online run's 19.0 rise over the same 10 s. Over 60 triplets
+  they still favor one stream by 50.6, so reference test 5 passes in batch
+  too.
+
+**What it does not show.** One fit per length, from one starting point;
+the online run has one seed. The batch log odds after 30 s, and so
+whether the batch curve would reach two streams on a longer sound, are not
+measured.

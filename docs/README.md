@@ -70,6 +70,7 @@ has its own design documents, tools and results.
 | | [design/online-speed.md](design/online-speed.md): faster online inference, each change checked against O1 | S1-S6 | 2026-10-15 |
 | | [design/order-effects.md](design/order-effects.md): reset after silence and the previous trial's context, run online | E1-E7 | 2026-10-28 |
 | | [design/order-effects-reset.md](design/order-effects-reset.md): why the model resets wrongly after silence (experiment O03), and the reset rule | E8-E13 | 2026-11-02 |
+| | [design/online-checks.md](design/online-checks.md): batch fits of long prefixes to check the online identical-tones result, with a batch Laplace Hessian built from the scene's structure | Y1-Y3 | Y1 2026-12-20 |
 | | [design/live-input.md](design/live-input.md): what sonore 0.10.0's streams give the online work, with the upgrade's check that no stimulus changes | L1-L3 | 2026-10-29 |
 | **Source and room** | [design/source-reverb.md](design/source-reverb.md): a random spectrogram and its room's RT60, inferred together | R1-R8 | 2026-10-10 |
 | **Relative pitch** | [design/relative-pitch.md](design/relative-pitch.md): direction of pitch change between Shepard tones (Shepard, 1964) | P1-P9 | 2026-10-18 |
@@ -98,7 +99,7 @@ has its own design documents, tools and results.
   B (milestone-b), R (source-reverb), C (milestone-c), O (online),
   S (online-speed), E (order-effects, E1-E7; order-effects-reset, E8-E13), L (live-input), P (relative-pitch),
   N (other-species), T (timing-likelihood), G (model-testing, G1-G3 and G12; sound-statistics, G4-G11 and G13),
-  V (listening-samples), K (model-library), X (evidence-check).
+  V (listening-samples), K (model-library), X (evidence-check), Y (online-checks).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, N01, N03,
   O01–O03, P01–P13, R01, R02, T01; pages in [`results/`](../results/README.md)) and share
   letters with decision numbers, which have none (B1),
