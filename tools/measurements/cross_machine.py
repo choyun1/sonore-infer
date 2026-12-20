@@ -28,8 +28,9 @@ some of its jobs in the cloud) and, for every job found in both, reports:
    An infinite estimate on either side (importance sampling that gave no
    finite value) is counted, not differenced.
 3. **The conclusions**: the recipe's analysis run on the jobs found in
-   both folders, and whether its verdicts and the signs of the numbers in
-   its table are the same.
+   both folders on each machine, and which of its named conclusions
+   (signs, winners, threshold brackets, verdicts; model-library.md K16)
+   differ.
 
     python tools/measurements/cross_machine.py A08 results/data/A08/full runs/A08-cloud
     python tools/measurements/cross_machine.py B04 results/data/B04/quick ci/B04 --quick
@@ -40,7 +41,6 @@ from __future__ import annotations
 import argparse
 import itertools
 import math
-import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -177,27 +177,25 @@ def log_odds_differences(first: dict[str, Values], second: dict[str, Values]) ->
     return lines
 
 
-SIGNED = re.compile(r"(?<![\w.])[+−-]\d+(?:\.\d+)?")
-
-
 def conclusions(recipe: Recipe, first: dict[str, Values], second: dict[str, Values]) -> list[str]:
-    """The analysis of the jobs in both folders, on each machine, compared."""
+    """The analysis of the jobs in both folders, on each machine: how many of its conclusions
+    (model-library.md K16) differ, and each that does, with its margin on both machines."""
     if recipe.analyze is None:
         return ["no analysis"]
     common = set(first) & set(second)
     analyses = [
         recipe.analyze(recipe, {k: v for k, v in run.items() if k in common}) for run in (first, second)
     ]
-    lines = []
-    for a, b in zip(analyses[0].verdicts, analyses[1].verdicts, strict=True):
-        same = "same" if a.passed == b.passed else "DIFFERENT"
-        lines.append(f"test {a.test.number}: {same} ({a.line()} | {b.line()})")
-    signs = [[s.replace("−", "-")[0] for s in SIGNED.findall(analysis.table)] for analysis in analyses]
-    if len(signs[0]) != len(signs[1]):
-        lines.append(f"table: different numbers of signed cells ({len(signs[0])} and {len(signs[1])})")
-    else:
-        flipped = sum(a != b for a, b in zip(*signs, strict=True))
-        lines.append(f"table: {flipped} of {len(signs[0])} signed cells change sign")
+    before = {c.name: c for c in analyses[0].conclusions}
+    after = {c.name: c for c in analyses[1].conclusions}
+    shared = sorted(set(before) & set(after))
+    changed = [name for name in shared if before[name].value != after[name].value]
+    lines = [f"{len(changed)} of {len(shared)} conclusions differ"]
+    lines += [
+        f"{name}: {before[name].value} (margin {before[name].margin:.1f}), "
+        f"now {after[name].value} (margin {after[name].margin:.1f})"
+        for name in changed
+    ]
     return lines
 
 

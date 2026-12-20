@@ -23,13 +23,18 @@ recipe, the job and the model), the experiment's own text, a
 
 ``verify`` runs the recipe's jobs again into a temporary folder and
 compares every number with the stored outputs (``results/data/<id>/quick``
-with ``--quick``). If the stored run was made on a machine and environment
-that match this one (processor, platform, Python, package versions, lock
-file, PyTorch's vector code path, thread variables), every number must be
-identical (model-library K4: same machine and environment gives
-bit-identical results); otherwise the differences are reported, not
-judged, until step 6 sets the tolerances. A job whose numbers have
-different names (a hypothesis missing or added) fails on any machine.
+with ``--quick``), in three tiers (model-library.md §16). If the stored run
+was made on a machine and environment that match this one (processor,
+platform, Python, package versions, lock file, PyTorch's vector code path,
+thread variables), every number must be identical, because the same machine
+and environment give identical results (K4, K15). On another machine, each
+job's scored log odds must agree within the tolerances of
+:mod:`sonore_infer.tolerances` (K17, K18), and the recipe's conclusions
+(signs, winners, threshold brackets, verdicts) must be the same, except those
+too close to call (K16); numbers that rest on a Laplace estimate whose floored
+eigenvalue count differs are listed as unstable, not judged. A job whose
+numbers have different names (a hypothesis missing or added) fails on any
+machine. Any failure gives exit status 1 (K19).
 
 ``analyze`` reads the ``# values:`` lines of the finished jobs in ``--out``
 (default ``runs/<id>``, or with ``--quick`` the stored quick outputs) and
@@ -52,7 +57,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from sonore_infer import provenance, recipes
+from sonore_infer import provenance, recipes, tolerances
 from sonore_infer.recipes import VALUES_PREFIX, Recipe
 from sonore_infer.recipes.outputs import TEXT, finished, read_outputs, read_values
 
@@ -195,6 +200,10 @@ def _verify(args: argparse.Namespace) -> int:
     if absent:
         print(f"no stored output in {stored_folder} for: {', '.join(absent)}")
         return 1
+    failures, listed = 0, 0
+    stored_outputs: dict[str, dict[str, float | int]] = {}
+    new_outputs: dict[str, dict[str, float | int]] = {}
+    other_machine = False
     with tempfile.TemporaryDirectory() as folder:
         failed_jobs = run_jobs(recipe, Path(folder), args.quick, args.jobs)
         failures = len(failed_jobs)
@@ -217,19 +226,42 @@ def _verify(args: argparse.Namespace) -> int:
             elif not lines:
                 print(f"{name}: identical ({len(new_values)} numbers)")
             elif not machine:
+                # tier 1: the same machine and environment give identical numbers (§5, K4)
                 print(
                     f"{name}: FAIL, {len(lines)} of {len(new_values)} numbers differ on a matching machine:"
                 )
                 print("\n".join("    " + line for line in lines))
                 failures += 1
             else:
+                # tier 3: another machine; the scored log odds within their tolerance (K17)
+                other_machine = True
+                judgment = tolerances.judge_numbers(stored_values, new_values, args.quick)
+                word = "FAIL" if judgment.failures else "within tolerance"
                 print(
-                    f"{name}: {len(lines)} of {len(new_values)} numbers differ; the machine differs in "
-                    + ", ".join(machine)
-                    + ", so these are reported, not judged:"
+                    f"{name}: {word}; {len(lines)} of {len(new_values)} numbers differ, on a machine that "
+                    "differs in " + ", ".join(machine)
                 )
-                print("\n".join("    " + line for line in lines))
-    print(f"{recipe.id}: " + ("verified" if not failures else f"{failures} job(s) failed"))
+                print("\n".join("    " + line for line in judgment.failures + judgment.listed))
+                failures += bool(judgment.failures)
+                listed += len(judgment.listed)
+            stored_outputs[name], new_outputs[name] = stored_values, new_values
+    if other_machine and recipe.analyze is not None:
+        # tier 2: the conclusions of the jobs both runs have (K16)
+        judgment = tolerances.judge_conclusions(
+            recipe.analyze(recipe, stored_outputs), recipe.analyze(recipe, new_outputs), args.quick
+        )
+        print(
+            f"conclusions: {'FAIL' if judgment.failures else 'the same'}"
+            + (f", {len(judgment.listed)} too close to call" if judgment.listed else "")
+        )
+        print("\n".join("    " + line for line in judgment.failures + judgment.listed))
+        failures += len(judgment.failures)
+        listed += len(judgment.listed)
+    print(
+        f"{recipe.id}: "
+        + ("verified" if not failures else f"{failures} failure(s)")
+        + (f"; {listed} unstable or too close to call, not judged" if listed else "")
+    )
     return 1 if failures else 0
 
 
