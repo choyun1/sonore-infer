@@ -43,10 +43,11 @@ runs written out by hand.
   listeners hear one stream. Over 60 triplets (30 s) the model's log odds
   stay negative: −10.4 after the first triplet, down to −41.1 at 13 s,
   then climbing back to −17.5 at 30 s. As reference test 5, a **pass**.
-  A batch check of the same evidence with nothing frozen, stopped after
-  13 s, keeps falling where the online curve levels off (−57.3 against
-  −41.1 at 13 s), so the climb may come from the online approximation;
-  that is not yet checked.
+  Batch fits of the whole sound so far (2026-12-20) favor one stream more
+  strongly at every length: −59.2 at 20 s and −50.6 at 30 s. So most of
+  the online climb comes from how the online run adds up the evidence
+  with its past frozen and summarized; the batch log odds also rise after
+  20 s, by 8.6 to 30 s.
 - **Speed (O02).** Rendering each event over its own span (S1), the
   evidence every 0.5 s instead of every window (S2), 100 ms windows, and a
   second-order summary of the frozen past (S4) cut the 8-semitone run's
@@ -171,7 +172,7 @@ though. The log odds fall for the first 13 s (to −41.1 at 26 triplets)
 and then rise for the last 17 s, by about 1.1 per triplet over the last
 10. Model-testing.md's entry for this test, an estimate from the timing
 prior alone (PR #119), projected a miss: two streams after about 30 s.
-This run has not looked into what makes the curve turn.
+The batch fits below show how much of the turn is the model's own.
 
 ![4 and 8 st, 6 triplets; 0 st (identical tones), 60 triplets](plots/pages/online/cell09-1.svg)
 
@@ -196,6 +197,22 @@ check = [
 axes[1].plot(
     [int(f[2]) for f in check], [float(f[4]) for f in check], "x", color="gray", label="0 st, batch@online"
 )
+# batch fits of the whole sound so far, from the tones (docs/design/online-checks.md)
+batch = {}
+for path in sorted((ROOT / "results/data/O01/checks/prefix_batch").glob("t*_*.txt")):
+    for line in path.read_text().splitlines():
+        if line.startswith("result: ") and not line.startswith("result: semitones"):
+            f = line.split()
+            batch.setdefault(int(f[2]), {})[f[4]] = float(f[5])
+batch_triplets = sorted(batch)
+axes[1].plot(
+    batch_triplets,
+    [batch[n]["two"] - batch[n]["one"] for n in batch_triplets],
+    "s",
+    color="black",
+    markersize=5,
+    label="0 st, batch fit",
+)
 for ax, title in zip(axes, ["4 and 8 st, 6 triplets", "0 st (identical tones), 60 triplets"], strict=True):
     ax.axhline(0, color="gray", linewidth=0.8)
     ax.set(xlabel="Triplets heard (0.5 s each)", ylabel="Log odds, two streams over one", title=title)
@@ -208,7 +225,8 @@ plt.tight_layout()
 *Log odds of two streams over one at the end of each triplet, online,
 with the structure prior. Right, gray crosses: the Laplace estimate at
 the online run's fitted values with nothing frozen (`batch@online`), for
-the 26 triplets the stopped job computed.*
+the 26 triplets the stopped job computed. Black squares: batch fits of
+the sound so far at 10, 20, 26, 30, 40, 50 and 60 triplets (2026-12-20).*
 
 The `batch@online` check takes the values the online run had fitted at a
 triplet's end and recomputes the evidence of the whole sound so far at
@@ -218,11 +236,45 @@ agrees in sign with the online log odds, but the two part from triplet
 3 on: the batch check keeps falling, by about 1 per triplet, to −57.3 at
 triplet 26, while the online curve levels off near −41. So the online
 curve's leveling off, and perhaps its later climb, may come from how the
-online run treats the past rather than from the model itself; the check
-was stopped before the climb, so this is not settled. It cannot be
-resumed on its own, because the online run's fitted values are not
-saved; a batch fit of a few prefixes (for example 15, 20, 25 and 30 s)
-would answer it without them.
+online run treats the past rather than from the model itself. The check
+was stopped before the climb, and it cannot be resumed on its own,
+because the online run's fitted values were not saved.
+
+**Batch fits of the sound so far (2026-12-20).** To settle it, each
+hypothesis was fitted to the stimulus cut at 10, 20, 26, 30, 40, 50 and
+60 triplets, from the tones, with every latent free and nothing
+summarized, and its Laplace estimate taken
+([`tools/online/prefix_batch.py`](../tools/online/prefix_batch.py); design
+[online-checks.md](../docs/design/online-checks.md); outputs in
+[`data/O01/checks/prefix_batch/`](data/O01/checks/prefix_batch/)). The
+plain Laplace Hessian would have taken an estimated 250 hours at 30 s;
+built from the scene's structure it is the same matrix up to rounding
+(checked to 10⁻¹¹ of its largest entry up to 6.55 s) and took about
+5 minutes per hypothesis.
+
+| Triplets | Time (s) | Online | `batch@online` | Batch fit | Online minus batch fit |
+|---|---|---|---|---|---|
+| 10 | 5.05 | −32.0 | −36.9 | −37.2 | 5.2 |
+| 20 | 10.05 | −39.9 | −51.2 | −52.6 | 12.7 |
+| 26 | 13.05 | −41.1 | −57.3 | −56.2 | 15.1 |
+| 30 | 15.05 | −40.7 | | −58.2 | 17.5 |
+| 40 | 20.05 | −36.5 | | −59.2 | 22.7 |
+| 50 | 25.05 | −28.6 | | −56.3 | 27.7 |
+| 60 | 30.05 | −17.5 | | −50.6 | 33.1 |
+
+The batch fits reach the same log joint as the online run at the same
+time, within 0.6 (for example −612,654.6 against −612,654.1 for one
+stream at 30 s), so the two differ in how the evidence is added up, not
+in how well the sound is fitted. The online log odds sit above the batch
+ones by an amount that grows steadily with the sound, from 5 at 5 s to
+33 at 30 s; that is the error of the online run's shortcuts (the past
+frozen after 1 s and summarized), and which of the two causes it is not
+yet measured. The batch log odds themselves fall until about 20 s and
+then rise by 8.6 to 30 s, while still favoring one stream by 50.6. So
+almost half of the online climb from 20 to 30 s (8.6 of 19.0) is in
+the batch evidence too, and the rest comes from the shortcuts. Each
+batch fit stopped after 200 steps, because it gained less than 1 in log
+joint over them; one fit per length was run.
 
 ### The stimuli, as the model's ear sees them
 
