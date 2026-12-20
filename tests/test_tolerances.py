@@ -124,6 +124,9 @@ def test_verify_fails_when_a_conclusion_flips_on_another_machine(monkeypatch, ca
         return []
 
     monkeypatch.setattr(cli, "run_jobs", fake_run)
+    # the table's own values change as machines are measured; this checks the tiers' logic
+    small = tolerances.Tolerance(6.0, "a test value")
+    monkeypatch.setattr(tolerances, "SCORED", {key: small for key in tolerances.SCORED})
     code = cli.main(["verify", "A08", "--quick", "--stored", str(stored_folder)])
     printed = capsys.readouterr().out
     assert code == 1

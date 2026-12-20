@@ -102,18 +102,18 @@ Intel MKL) that I have not checked on our code.
 | K4. What "reproduce exactly" means | 2026-12-05: (A), bit-identical on the same machine and environment; across machines within a tolerance measured per quantity, after measuring whether determinism settings remove the difference | Same machine: bit-identical. Across machines: never bit-identical, with or without the settings, so the settings were dropped; differences start near 1e-12 relative and grow where a Hessian eigenvalue is floored or the importance sample's effective size is small (§5) |
 | K5. What every raw output records | 2026-12-05: (A), a header with the configuration, git commit, environment, machine and threads | `# run:` and `# end:` records in every experiment tool (`provenance.py`), and a `# values:` line with full-precision numbers in recipe outputs |
 | K6. How the environment is fixed | 2026-12-05: (A), a lock file for Linux and Windows | `uv.lock`; `uv sync --frozen --extra dev` |
-| K7. How a stored result is checked | 2026-12-05: (A), a `verify` command; a small set in CI, the full set on Cho's PC when asked | `python -m sonore_infer verify <ID> [--quick]`; CI verifies all eight recipes at the quick budget against stored references (strict on the machine that made them, report-only elsewhere). Full set on the PC: not yet run |
+| K7. How a stored result is checked | 2026-12-05: (A), a `verify` command; a small set in CI, the full set on Cho's PC when asked | `python -m sonore_infer verify <ID> [--quick]`; CI verifies all eight recipes at the quick budget against stored references: identical numbers on the machine that made them; elsewhere, since 2026-12-20, the same conclusions and log odds within measured tolerances (§16) |
 | K8. How a recipe is run | 2026-12-05: (A), `python -m sonore_infer run <ID>`, resumable, one job per thread, progress and errors on the console | `list`, `show`, `run`, `job`, `verify`, and `analyze` (§13), which prints the page's table and each reference test's pass, miss or "not judged" |
 | K9. What cannot be reproduced from the repository | 2026-12-05: (A), listed on each page and in each recipe (BASS's own code, restricted recordings); analysis scripts kept in the project files move into the repository | Not yet done (§3, step 7) |
 | K11. How a notebook user builds and runs a model | 2026-12-11: (A), every recipe module gives four functions, `stimulus`, `hypotheses`, `fit` and `compare`, returning Python objects; the text a job writes is a separate formatter | All eight recipe modules split into the four steps, each checked to leave `run`'s outputs identical (§15, Rollout) |
 | K12. What notebook code comes with each result | 2026-12-11: (A), one notebook per results page, paired with a plain-text copy | Its pairing was replaced by K14 the same day; its content (stored outputs redrawn, one job at the quick budget, one cell to change the model) is what K14's scripts hold |
 | K13. How the notebooks are kept working | 2026-12-11: (A), CI runs every notebook at the quick budget on each pull request | CI runs `pytest --nbmake` on every notebook, with a 30-minute limit each |
 | K14. How a results page shows its code | 2026-12-11: (A), as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`, from which `tools/pages.py` writes the page and its notebook | Built: mistuned harmonic, two notes, ABA, both Shepard pages, online and starlings, every page holding a reference test (§15) |
-| K15. When numbers must be identical | 2026-12-20: accepted as recommended, (A), today's rule (every `MACHINE_FIELDS` entry matches) | §16 |
-| K16. What counts as a conclusion (tier 2) | 2026-12-20: accepted as recommended, (A), each recipe's analysis names its conclusions (verdicts, signs, winners, threshold brackets), compared exactly unless too close to call | §16 |
-| K17. Which numbers tier 3 judges | 2026-12-20: accepted as recommended, (B), the scored log odds, with a looser tolerance where ESS is under 10; different floored counts reported as unstable | §16 |
-| K18. How large the tolerances are | 2026-12-20: accepted as recommended, (A), twice the largest measured difference, per budget and ESS group, in one table in the package | §16 |
-| K19. What `verify` does with each outcome | 2026-12-20: accepted as recommended, (A), fail on any judged difference; unstable and too-close lines do not fail | §16 |
+| K15. When numbers must be identical | 2026-12-20: accepted as recommended, (A), today's rule (every `MACHINE_FIELDS` entry matches) | Built in #187 (§16, "Built") |
+| K16. What counts as a conclusion (tier 2) | 2026-12-20: accepted as recommended, (A), each recipe's analysis names its conclusions (verdicts, signs, winners, threshold brackets), compared exactly unless too close to call | Built in #187 (§16, "Built") |
+| K17. Which numbers tier 3 judges | 2026-12-20: accepted as recommended, (B), the scored log odds, with a looser tolerance where ESS is under 10; different floored counts reported as unstable | Built in #187 (§16, "Built") |
+| K18. How large the tolerances are | 2026-12-20: accepted as recommended, (A), twice the largest measured difference, per budget and ESS group, in one table in the package | Built in #187 (§16, "Built") |
+| K19. What `verify` does with each outcome | 2026-12-20: accepted as recommended, (A), fail on any judged difference; unstable and too-close lines do not fail | Built in #187 (§16, "Built") |
 
 ## 1. What stands in the way today
 
@@ -1346,4 +1346,73 @@ cloud, compared with the PC's runs, and the tolerance table. (2)
 `Analysis.conclusions` in each of the eight recipes (K16), with a test
 that `analyze` of the stored full runs still gives today's verdicts. (3)
 `verify`'s three tiers and exit status (K17, K19), with tests on
-made-up outputs for each outcome. One pull request each.
+made-up outputs for each outcome. One pull request each (in the end, all in #187 with the design; see "Built" below).
+
+### Built, 2026-12-20
+
+All three steps of the order of work went into one pull request (#187),
+with the design.
+
+**More measurement.** Six more full jobs from the PC's runs were rerun in
+the cloud (container, as above): C02's 1 st at 100 ms and 9 st at 83 ms,
+and N03's `one` hypothesis at 6 st with 16 ms and 36 ms delays. Four more
+(two C02, two P01, two N03) and two P12 jobs were started and stopped
+unfinished: a P12 job took about five hours in the container, and the
+others ran past the container's two-hour limit for one command. Outputs
+in the project files, `cross-machine/C02` and `cross-machine/N03`.
+[measured] C02: scored log odds 2.3 apart at most (2 jobs), conclusions
+the same. N03: log posteriors 0.17 apart at most (2 jobs), no floored
+count different.
+
+**A larger difference at quick budget.** On the first CI run of this
+pull request, GitHub's machine reran C02's quick 6 st job and its scored
+log odds of one stream over two came out −1449.0 against the stored
+−1382.6, 66.4 apart; the next CI run, on another of GitHub's machines,
+gave numbers identical to the stored ones. In the stored output, the
+one-stream hypothesis's variational estimate rests on an effective sample
+size of 1.0 (a single draw of 256 carries the weight), so the estimate is
+the log weight of that one draw. [measured, PC full runs] The share of
+hypothesis pairs where either estimate has an effective sample size under
+2 is 40% in A08, 54% in B04, 37% in C02, 64% in P01 and 65% in P12. By
+K18's rule the quick tolerance became 2 × 66.4, rounded up: 133 nats.
+
+**The tolerance table** (`src/sonore_infer/tolerances.py`), each value
+twice the largest difference measured, rounded up to a whole nat:
+
+| Numbers | Quick budget | Full budget |
+|---|---|---|
+| Scored log odds of one job, an estimate with under 10 effective draws | 133 (C02 on GitHub's machine, above) | 14 (6.5, B04, PC vs cloud) |
+| Scored log odds, both estimates with 10 or more effective draws | 6 (2.7, 11 quick jobs) | 14 (none measured; the value above) |
+| Online log posterior or log odds at one window | 1 (0.007, N03) | 1 (0.17, N03) |
+
+A conclusion is too close to call when its margin is within the largest
+scored tolerance of its budget: 133 nats at quick budget, 14 at full.
+What this means: at quick budget, tier 3 fails only on a move of more
+than 133 nats, and 20 of the 26 conclusions of the stored quick runs
+have margins under 133 and are too close to call, so CI's `verify` against
+GitHub's machines checks mainly that the same quantities come out, as it
+did before. Across machines at full budget, the check has teeth: of the
+stored full runs' conclusions, those with margins over 14 nats are
+compared. On the machine that made the stored outputs, tier 1 still
+requires identical numbers.
+
+**The code.** `Conclusion` (name, value, margin in nats) and
+`Analysis.conclusions` in `sonore_infer.recipes`; each recipe's analysis
+names its conclusions with the helpers `sign`, `winner`, `shift_margin`
+and `with_verdicts` in `recipes/readout.py`. A threshold's margin is the
+smallest uniform move of the log odds it is computed from that moves it
+into another grid interval; a verdict's margin is the smallest of the
+conclusions it rests on. `verify` on another machine judges each job's
+scored log odds (`tolerances.judge_numbers`), then the conclusions of the
+jobs both runs have (`tolerances.judge_conclusions`), prints the raw
+numbers behind any failure, and exits 1 on any failure.
+`tests/test_tolerances.py` checks each outcome on made-up outputs, that
+every stored full run names its conclusions with one per verdict, and
+that `verify` fails when a conclusion flips. Analysed on the stored
+full runs, the verdicts' margins are: test 1 (A08) 2.4, test 2 (C02)
+17.3, test 3 (O01) 19.9, test 4 (O03) 37.0, test 5 (O01) 17.6, test 6
+(P12) 0.25, test 7 (B04) 31.1, test 8 (P01) 5.1, test 9 (N03) 49.5 nats;
+so a rerun on another machine at full budget would compare tests 2, 3,
+4, 5, 7 and 9, and list tests 1, 6 and 8 as too close to call.
+`tools/measurements/cross_machine.py` now compares the named conclusions
+instead of the signs it read off the printed table.

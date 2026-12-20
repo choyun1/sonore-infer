@@ -53,15 +53,17 @@ class Tolerance:
 
 # scored log odds of one job, by (budget, whether both estimates have SMALL_SAMPLE draws or more)
 SCORED: dict[tuple[str, bool], Tolerance] = {
-    ("quick", False): Tolerance(6.0, "2 x 2.7, GitHub's machine vs the cloud, 11 quick jobs (§16)"),
-    ("quick", True): Tolerance(6.0, "none measured; the value for fewer draws (§16)"),
-    ("full", False): Tolerance(14.0, "2 x 6.5, the PC vs the cloud, 12 A08 and 4 B04 full jobs (§16)"),
+    # first 2 x 2.7 from 11 quick jobs; raised after a C02 quick job on GitHub's machine moved by
+    # 66.4, where one hypothesis's variational estimate rests on a single draw (§16)
+    ("quick", False): Tolerance(133.0, "2 x 66.4, C02 6 st quick job, GitHub's machine vs the cloud (§16)"),
+    ("quick", True): Tolerance(6.0, "2 x 2.7, GitHub's machine vs the cloud, 11 quick jobs (§16)"),
+    ("full", False): Tolerance(14.0, "2 x 6.5, the PC vs the cloud, 12 A08, 4 B04 and 2 C02 full jobs (§16)"),
     ("full", True): Tolerance(14.0, "none measured; the value for fewer draws (§16)"),
 }
 # an online job's log posterior or log odds at one window, by budget
 ONLINE: dict[str, Tolerance] = {
-    "quick": Tolerance(16.0, "2 x 7.7, O01, GitHub's machine vs the cloud (§16)"),
-    "full": Tolerance(16.0, "none measured; the quick value (§16)"),
+    "quick": Tolerance(1.0, "2 x 0.007 rounded up, N03 quick job, GitHub's machine vs the cloud (§16)"),
+    "full": Tolerance(1.0, "2 x 0.17 rounded up, 2 N03 full jobs, the PC vs the cloud (§16)"),
 }
 
 ONLINE_NUMBER = re.compile(r"(?:^|\.)(log_posterior|odds\.\d+)$")
