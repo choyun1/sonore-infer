@@ -14,6 +14,7 @@ from sonore_infer.recipes import mistuned_harmonic as a08
 from sonore_infer.recipes import reset as o03
 from sonore_infer.recipes import shepard_pair as p12
 from sonore_infer.recipes import shepard_tone as p01
+from sonore_infer.recipes import time_shift as n03
 from sonore_infer.recipes import two_notes as b04
 from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
 from sonore_infer.recipes.steps import Hypothesis, log_odds
@@ -189,3 +190,8 @@ def test_online_stored_verdicts() -> None:
     """The stored full runs give reference tests 3 and 5 a pass and test 4 a miss."""
     assert [v.passed for v in stored(o01.O01).verdicts] == [True, True]
     assert [v.passed for v in stored(o03.O03).verdicts] == [False]
+
+
+def test_starlings_stored_verdict() -> None:
+    """The stored full run gives reference test 9 a miss."""
+    assert [v.passed for v in stored(n03.N03).verdicts] == [False]
