@@ -32,7 +32,7 @@ from sonore_infer.fit import fit as batch_fit
 from sonore_infer.model import Model
 from sonore_infer.online import OnlineStep, Tone, WhistleSpec, batch_laplace, prefix_scene, run_online
 from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
-from sonore_infer.recipes.readout import signed, table
+from sonore_infer.recipes.readout import sign, signed, table, with_verdicts
 from sonore_infer.recipes.steps import OnlineHypothesis
 from sonore_infer.stimuli import buildup as bu
 
@@ -357,7 +357,20 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         identical = Verdict(IDENTICAL, end < 0, f"Log odds at 60 triplets {end:+.1f}.")
     else:
         identical = Verdict(IDENTICAL, None, "the 0 st run of 60 triplets is not there")
-    return Analysis(text, notes, (buildup, identical))
+    conclusions = [
+        c
+        for st, curve in sorted(curves.items())
+        for n in shown
+        if n <= len(curve)
+        for c in sign(f"{st:g} st, triplet {n}", curve[n - 1])
+    ]
+    for st in (4.0, 8.0):
+        if len(curves.get(st, [])) >= 6:
+            conclusions += sign(f"{st:g} st, rise from triplet 1 to 6", curves[st][5] - curves[st][0])
+    # test 3 rests on the rises, test 5 on the log odds at 60 triplets
+    found = with_verdicts(conclusions, (buildup,), lambda c: "rise" in c.name)
+    found += with_verdicts(conclusions, (identical,), lambda c: c.name == "0 st, triplet 60")[-1:]
+    return Analysis(text, notes, (buildup, identical), found)
 
 
 O01 = Recipe(

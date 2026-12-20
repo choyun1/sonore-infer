@@ -56,8 +56,8 @@ import torch
 
 from sonore_infer.model import Model
 from sonore_infer.online import OnlineStep, Tone, WhistleSpec, leaky_log_odds, run_online
-from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
-from sonore_infer.recipes.readout import signed, table
+from sonore_infer.recipes import Analysis, Conclusion, Job, Online, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import sign, signed, table, with_verdicts
 from sonore_infer.recipes.steps import OnlineHypothesis
 from sonore_infer.stimuli import reset
 from sonore_infer.stimuli.levels import FS
@@ -386,6 +386,7 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
     """The leaky log odds of two streams over one after each sequence's first onset, the same
     with the reset rule (E12), and reference test 4."""
     rows, differences, judged = [], {}, {}
+    conclusions: list[Conclusion] = []
     for job in recipe.jobs():
         if job.name not in outputs:
             continue
@@ -407,6 +408,10 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         label = f"{c['semitones']:g} st"
         rows.append([label, "first sequence"] + [signed(x) for x in fresh])
         rows.append([label, "second sequence"] + [signed(x) for x in second])
+        for readout, curve in (("first sequence", fresh), ("second sequence", second)):
+            conclusions += [
+                c for t, x in zip(times, curve, strict=True) for c in sign(f"{label}, {readout}, {t:g} s", x)
+            ]
         if any(name.startswith("one_restart.") for name in v):
             after = [end for end in ends if end > second_onset + 1e-6]
             gated = _curve(v, "two_restart", "one_restart", ends, second_onset)
@@ -432,7 +437,21 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             + ", ".join(f"{st:g} st {w:.1f}" for st, w in worst.items())
             + f" (needs at most {TOLERANCE:g}).",
         )
-    return Analysis(text, notes, (verdict,))
+    for st, found in sorted(differences.items()):
+        if judged.get(st):
+            largest = max(abs(d) for d in found)
+            # the test asks whether the largest difference is within its tolerance; the
+            # margin is how far it is from that limit
+            conclusions.append(
+                Conclusion(
+                    f"{st:g} st, second sequence within {TOLERANCE:g} of a fresh one",
+                    "yes" if largest <= TOLERANCE else "no",
+                    abs(largest - TOLERANCE),
+                )
+            )
+    return Analysis(
+        text, notes, (verdict,), with_verdicts(conclusions, (verdict,), lambda c: "within" in c.name)
+    )
 
 
 O03 = Recipe(

@@ -31,7 +31,7 @@ import torch
 
 from sonore_infer.model import Model
 from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
-from sonore_infer.recipes.readout import log_posterior, mean, signed, table
+from sonore_infer.recipes.readout import log_posterior, mean, sign, signed, table, with_verdicts
 from sonore_infer.recipes.steps import Hypothesis
 from sonore_infer.recipes.steps import log_odds as odds_against
 from sonore_infer.scene import Scene, SceneResult, SceneTiming, evaluate
@@ -339,6 +339,11 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             "positive favors two streams), mean over seeds.",
         ),
         (verdict,),
+        with_verdicts(
+            [c for (st, i), x in sorted(cells.items()) for c in sign(f"{st:g} st {1000 * i:g} ms", x)],
+            (verdict,),
+            lambda c: float(c.name.split()[0]) in scored,
+        ),
     )
 
 

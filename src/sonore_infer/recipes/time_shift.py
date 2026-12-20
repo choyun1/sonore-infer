@@ -43,8 +43,8 @@ import torch
 from sonore_infer.model import Model
 from sonore_infer.online import OnlineStep, Tone, WhistleSpec, prefix_scene, run_online
 from sonore_infer.priors import NormalGammaMarginal
-from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
-from sonore_infer.recipes.readout import signed, table
+from sonore_infer.recipes import Analysis, Conclusion, Job, Online, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import shift_margin, sign, signed, table, with_verdicts
 from sonore_infer.recipes.steps import OnlineHypothesis
 from sonore_infer.stimuli import time_shift as ts
 
@@ -357,6 +357,8 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             runs.setdefault((c["semitones"], c["delay_ms"]), {})[c["hypothesis"]] = outputs[job.name]
     task: dict[float, dict[float, float]] = {}
     rows = []
+    conclusions: list[Conclusion] = []
+    scored: dict[float, dict[float, tuple[float, float, float]]] = {}
     for (st, delay), found in sorted(runs.items()):
         if set(found) != {"one", "two"}:
             rows.append([f"{st:g}", f"{delay:g}", "", "", "", "only " + ", ".join(found)])
@@ -366,6 +368,8 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         p_two = 1 / (1 + math.exp(-odds)) if odds > -700 else 0.0
         mixed = p_two * float(two["two.drop"]) + (1 - p_two) * float(one["one.drop"])
         task.setdefault(st, {})[delay] = mixed
+        scored.setdefault(st, {})[delay] = (odds, float(one["one.drop"]), float(two["two.drop"]))
+        conclusions += sign(f"{st:g} st, {delay:g} ms: two streams over one", odds)
         rows.append(
             [
                 f"{st:g}",
@@ -406,7 +410,26 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             + (f"{found_ms:.1f} ms" if found_ms is not None else f"beyond {delays[-1]:g} ms")
             + f" against the birds' {birds:g} ms (needs {birds / 2:g} to {2 * birds:g}).",
         )
-    return Analysis(text, notes, (verdict,))
+
+        def bracket(shift: float) -> str:
+            # the 6 st threshold's place on the grid of delays, with every log odds moved by shift
+            def task_at(st: float, delay: float) -> float:
+                odds, drop_one, drop_two = scored[st][delay]
+                p = 1 / (1 + math.exp(-(odds + shift))) if odds + shift > -700 else 0.0
+                return p * drop_two + (1 - p) * drop_one
+
+            level = _interpolate(delays, [task_at(0.0, d) for d in delays], BIRDS_MS[0.0])
+            crossing = _crossing(delays, [task_at(6.0, d) for d in delays], level)
+            if crossing is None:
+                return f"beyond {delays[-1]:g} ms"
+            below = max(d for d in delays if d <= crossing)
+            above = min((d for d in delays if d > crossing), default=delays[-1])
+            return f"{below:g} to {above:g} ms"
+
+        conclusions.append(Conclusion("6 st threshold", bracket(0.0), shift_margin(bracket)))
+    return Analysis(
+        text, notes, (verdict,), with_verdicts(conclusions, (verdict,), lambda c: c.name == "6 st threshold")
+    )
 
 
 N03 = Recipe(

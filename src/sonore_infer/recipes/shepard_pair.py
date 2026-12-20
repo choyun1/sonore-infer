@@ -54,9 +54,9 @@ from sonore_infer.erb import freq_to_erb_float
 from sonore_infer.evidence import log_evidence, variational_evidence
 from sonore_infer.model import Model
 from sonore_infer.priors import ABSENT_OFFSET_DB
-from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes import Analysis, Conclusion, Inference, Job, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import MARGIN_LIMIT, log_mean_exp, log_posterior, mean, table, with_verdicts
 from sonore_infer.recipes.readout import hypotheses as names_of
-from sonore_infer.recipes.readout import log_mean_exp, log_posterior, mean, table
 from sonore_infer.recipes.steps import Hypothesis
 from sonore_infer.scene import GRID_STEP, Scene, SceneResult, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
@@ -508,7 +508,30 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             f"P(up) at 5 steps {at_five:.2f} against {GROUP_I[4]:.2f} (needs within 0.1); "
             f"{len(certain)} of {pairs} pairs at 0 or 1 (needs at most {pairs // 2}).",
         )
-    return Analysis(text, notes, (verdict,))
+    conclusions = []
+    for (first, second), value in sorted(ups.items()):
+        # P(up) is a posterior probability; the log odds of up over down that it comes from
+        # is how far it is from 0.5
+        clipped = min(max(value, 1e-300), 1 - 1e-16)
+        margin = min(abs(math.log(clipped / (1 - clipped))), MARGIN_LIMIT)
+        conclusions.append(
+            Conclusion(
+                f"pair {first} to {second}: P(up) side of 0.5", "up" if value > 0.5 else "down", margin
+            )
+        )
+    return Analysis(
+        text,
+        notes,
+        (verdict,),
+        with_verdicts(
+            conclusions,
+            (verdict,),
+            lambda c: (
+                c.name.startswith("pair ")
+                and sh.steps_clockwise(*map(int, c.name.split(":")[0].split()[1::2])) == 5
+            ),
+        ),
+    )
 
 
 P12 = Recipe(

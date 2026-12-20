@@ -45,7 +45,8 @@ from sonore_infer.recipes import (
     source_options,
 )
 from sonore_infer.recipes.readout import hypotheses as names_of
-from sonore_infer.recipes.readout import log_posterior, mean, signed, table
+from sonore_infer.recipes.readout import log_posterior, mean, sign, signed, table, with_verdicts
+from sonore_infer.recipes.readout import winner as winner_conclusion
 from sonore_infer.recipes.steps import Hypothesis, log_odds
 from sonore_infer.recipes.steps import fit as fit_hypothesis
 from sonore_infer.scene import Scene, SceneResult, SceneTiming
@@ -397,7 +398,21 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             if wrong
             else "Two notes win for the fifth and the tritones, one for the octave.",
         )
-    return Analysis(text, notes, (verdict,))
+    conclusions = []
+    for condition in recipe.conditions:
+        name = label(condition)
+        by = odds.get(name, {})
+        for hypothesis in ("two", "whistles"):
+            conclusions += sign(f"{name}: {hypothesis} over best one note", mean(by.get(hypothesis, [])))
+        if name in posteriors:
+            means = {h: mean(found) for h, found in posteriors[name].items()}
+            conclusions += winner_conclusion(f"{name}: winner", means)
+    return Analysis(
+        text,
+        notes,
+        (verdict,),
+        with_verdicts(conclusions, (verdict,), lambda c: c.name in {f"{i} 0 ms: winner" for i in SCORED}),
+    )
 
 
 B04 = Recipe(

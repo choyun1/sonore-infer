@@ -40,6 +40,7 @@ from sonore_infer.model import Model
 from sonore_infer.modes import mode_lines
 from sonore_infer.recipes import (
     Analysis,
+    Conclusion,
     Inference,
     Job,
     Recipe,
@@ -47,7 +48,16 @@ from sonore_infer.recipes import (
     Verdict,
     source_options,
 )
-from sonore_infer.recipes.readout import log_posterior, mean, signed, spearman, table
+from sonore_infer.recipes.readout import (
+    log_posterior,
+    mean,
+    shift_margin,
+    sign,
+    signed,
+    spearman,
+    table,
+    with_verdicts,
+)
 from sonore_infer.recipes.steps import Hypothesis, log_odds
 from sonore_infer.recipes.steps import fit as fit_hypothesis
 from sonore_infer.scene import Scene, SceneResult, SceneTiming
@@ -367,13 +377,24 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
     conditions = sorted({(c["f0"], c["harmonic"]) for c in recipe.conditions})
     thresholds: dict[tuple[float, int], float] = {}
     rows = []
+    conclusions = []
     for condition in conditions:
         means = {p: mean(found) for p, found in odds.get(condition, {}).items()}
+        name = f"{condition[0]:g}/{condition[1]}"
+        conclusions += [c for p in percents if p in means for c in sign(f"{name} {p:g}%", means[p])]
         complete = all(len(odds.get(condition, {}).get(p, [])) == len(recipe.seeds) for p in percents)
         if complete:
             thresholds[condition] = threshold(
                 percents, probability_from_log_odds([means[p] for p in percents])
             )
+
+            def bracket(shift: float, means: dict[float, float] = means) -> str:
+                found = threshold(percents, probability_from_log_odds([means[p] + shift for p in percents]))
+                below = max((p for p in percents if p <= found), default=percents[0])
+                above = min((p for p in percents if p > found), default=percents[-1])
+                return f"{below:g} to {above:g}%"
+
+            conclusions.append(Conclusion(f"{name} threshold", bracket(0.0), shift_margin(bracket)))
         shown = thresholds.get(condition)
         rows.append(
             [f"{condition[0]:g}/{condition[1]}"]
@@ -404,7 +425,12 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             f"Spearman correlation with listeners {rho:.2f} (needs 1); 100/1 threshold {low:.1f}% "
             f"against listeners' {listener:g}% (needs {listener / 2:g} to {2 * listener:g}).",
         )
-    return Analysis(text, notes, (verdict,))
+    return Analysis(
+        text,
+        notes,
+        (verdict,),
+        with_verdicts(conclusions, (verdict,), lambda c: c.name.endswith("threshold")),
+    )
 
 
 A08 = Recipe(

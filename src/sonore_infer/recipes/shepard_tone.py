@@ -65,7 +65,7 @@ from sonore_infer.model import Model
 from sonore_infer.priors import ABSENT_OFFSET_DB, F0_TRAJECTORY
 from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import hypotheses as names_of
-from sonore_infer.recipes.readout import log_posterior, signed, table
+from sonore_infer.recipes.readout import log_posterior, sign, signed, table, winner, with_verdicts
 from sonore_infer.recipes.steps import Hypothesis
 from sonore_infer.scene import Scene, SceneResult, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
@@ -458,7 +458,22 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             f"Whistles win at {len(lost)} of {len(margins)} tones"
             + (f" (tones {', '.join(map(str, lost))})." if lost else "."),
         )
-    return Analysis(text, notes, (verdict,))
+    conclusions = [
+        c
+        for step, margin in sorted(margins.items())
+        for c in sign(f"tone {step}: harmonic over whistles", margin)
+    ]
+    for job in recipe.jobs():
+        if job.name in outputs:
+            v = outputs[job.name]
+            harmonic = {h: log_posterior(v, h) for h in names_of(v) if h.startswith("harmonic")}
+            conclusions += winner(f"tone {job.condition['step']}: best harmonic reading", harmonic)
+    return Analysis(
+        text,
+        notes,
+        (verdict,),
+        with_verdicts(conclusions, (verdict,), lambda c: c.name.endswith("harmonic over whistles")),
+    )
 
 
 P01 = Recipe(
