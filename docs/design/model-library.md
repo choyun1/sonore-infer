@@ -5,7 +5,8 @@
 Status: **accepted by Cho**: K1 to K10 on 2026-12-05 (K10 as option (A),
 one model with switches; K1 to K9 as recommended, option (A) each), and K11
 to K14 on 2026-12-11 (§14 and §15; K14 replaced part of K12). K15 to
-K19 (§16, `verify`'s tolerances across machines) proposed 2026-12-20. Built in steps
+K19 (§16, `verify`'s tolerances across machines) accepted as recommended
+on 2026-12-20. Built in steps
 1 to 6 of §3 between 2026-12-05 and 2026-12-11 (§5 to §15); step 7 (K9) and
 the full runs of the reference tests on Cho's PC are still to do. Written at
 Cho's request: "is there anything stopping this repo from becoming a model
@@ -108,11 +109,11 @@ Intel MKL) that I have not checked on our code.
 | K12. What notebook code comes with each result | 2026-12-11: (A), one notebook per results page, paired with a plain-text copy | Its pairing was replaced by K14 the same day; its content (stored outputs redrawn, one job at the quick budget, one cell to change the model) is what K14's scripts hold |
 | K13. How the notebooks are kept working | 2026-12-11: (A), CI runs every notebook at the quick budget on each pull request | CI runs `pytest --nbmake` on every notebook, with a 30-minute limit each |
 | K14. How a results page shows its code | 2026-12-11: (A), as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`, from which `tools/pages.py` writes the page and its notebook | Built: mistuned harmonic, two notes, ABA, both Shepard pages, online and starlings, every page holding a reference test (§15) |
-| K15. When numbers must be identical | Proposed 2026-12-20; recommended (A), today's rule (every `MACHINE_FIELDS` entry matches) | §16 |
-| K16. What counts as a conclusion (tier 2) | Proposed 2026-12-20; recommended (A), each recipe's analysis names its conclusions (verdicts, signs, winners, threshold brackets), compared exactly unless too close to call | §16 |
-| K17. Which numbers tier 3 judges | Proposed 2026-12-20; recommended (B), the scored log odds, with a looser tolerance where ESS is under 10; different floored counts reported as unstable | §16 |
-| K18. How large the tolerances are | Proposed 2026-12-20; recommended (A), twice the largest measured difference, per budget and ESS group, in one table in the package | §16 |
-| K19. What `verify` does with each outcome | Proposed 2026-12-20; recommended (A), fail on any judged difference; unstable and too-close lines do not fail | §16 |
+| K15. When numbers must be identical | 2026-12-20: accepted as recommended, (A), today's rule (every `MACHINE_FIELDS` entry matches) | §16 |
+| K16. What counts as a conclusion (tier 2) | 2026-12-20: accepted as recommended, (A), each recipe's analysis names its conclusions (verdicts, signs, winners, threshold brackets), compared exactly unless too close to call | §16 |
+| K17. Which numbers tier 3 judges | 2026-12-20: accepted as recommended, (B), the scored log odds, with a looser tolerance where ESS is under 10; different floored counts reported as unstable | §16 |
+| K18. How large the tolerances are | 2026-12-20: accepted as recommended, (A), twice the largest measured difference, per budget and ESS group, in one table in the package | §16 |
+| K19. What `verify` does with each outcome | 2026-12-20: accepted as recommended, (A), fail on any judged difference; unstable and too-close lines do not fail | §16 |
 
 ## 1. What stands in the way today
 
@@ -579,6 +580,8 @@ fixed set of jobs, before and after, on the same machine.
   that cross roles, and interactions between parts). K1 to K9 still
   open.
 - 2026-12-05: K1 to K9 accepted as recommended (option (A) each).
+- 2026-12-20: K15 to K19 accepted as recommended (K15 (A), K16 (A),
+  K17 (B), K18 (A), K19 (A)).
 
 ## 5. Measurement for K4 (step 1 of §3), 2026-12-05
 
@@ -1136,7 +1139,7 @@ decimals), and a `# end:` line saying so. The starlings page (N03) reads `result
 recipe run on the default model gave the first run's numbers to the
 printed digits.
 
-## 16. Tolerances across machines for `verify` (K15 to K19), proposed 2026-12-20
+## 16. Tolerances across machines for `verify` (K15 to K19), accepted 2026-12-20
 
 **Why.** `verify` (K7) reruns a recipe's jobs and compares every number
 with the stored outputs. On the machine and environment that made the
