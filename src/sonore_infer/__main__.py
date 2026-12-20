@@ -242,6 +242,10 @@ def _verify(args: argparse.Namespace) -> int:
                     "differs in " + ", ".join(machine)
                 )
                 print("\n".join("    " + line for line in judgment.failures + judgment.listed))
+                if judgment.failures:
+                    # the raw numbers behind a failure, to see which estimate moved
+                    print("    the numbers that differ:")
+                    print("\n".join("        " + line for line in lines))
                 failures += bool(judgment.failures)
                 listed += len(judgment.listed)
             stored_outputs[name], new_outputs[name] = stored_values, new_values
