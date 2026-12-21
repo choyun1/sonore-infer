@@ -2095,7 +2095,7 @@ wheels = [
 
 [[package]]
 name = "sonore"
-version = "0.10.0"
+version = "0.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "matplotlib" },
@@ -2105,9 +2105,9 @@ dependencies = [
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "soundfile" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bb/73/a68924a3ef87672a647e21e20706b4dfcb2f61e20ad2934c913f98f499ad/sonore-0.10.0.tar.gz", hash = "sha256:ae9220d0b59e98b44d35cdaca4b12d966c6817ba42b02c781caca8fa0dbd54c9", size = 996377, upload-time = "2026-10-29T15:56:16.646Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4e/9b/6a1d3bdbba3d489937f9024144446cf198dad3ab77b418dd277e189ed4b7/sonore-0.11.0.tar.gz", hash = "sha256:290fd79334777d4e6cdec90da15a0d8fa906492e67958cc450dffc3e35735f0c", size = 1048183, upload-time = "2026-12-21T19:31:27.724Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0d/10/9d50bd3aad1e80c2df8d58ae9c2bc3bf6c3faf9671bfe6a6eaa9cca87171/sonore-0.10.0-py3-none-any.whl", hash = "sha256:1e3d959a71a4fb354cfd0a8cacdab3d284c75017048a2909a354869c804ffdc9", size = 279287, upload-time = "2026-10-29T15:56:15.167Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/22/4041a873ddbfa35eced76ff1d10d3e1063e19a633980ba6558dfb2fb5b70/sonore-0.11.0-py3-none-any.whl", hash = "sha256:72aa4f35a54fa2d8b277833d338014d5cd10c01e8d63a696754731acc0e7867b", size = 298170, upload-time = "2026-12-21T19:31:26.208Z" },
 ]
 
 [[package]]
@@ -2153,8 +2153,8 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.5" },
     { name = "scipy", specifier = ">=1.11" },
-    { name = "sonore", marker = "extra == 'dev'", specifier = "==0.10.0" },
-    { name = "sonore", marker = "extra == 'stimuli'", specifier = "==0.10.0" },
+    { name = "sonore", marker = "extra == 'dev'", specifier = "==0.11.0" },
+    { name = "sonore", marker = "extra == 'stimuli'", specifier = "==0.11.0" },
     { name = "torch", specifier = ">=2.4,<2.16" },
 ]
 provides-extras = ["dev", "notebooks", "pyro", "stimuli"]
