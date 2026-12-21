@@ -12,7 +12,9 @@ This page holds every experiment on two simultaneous notes: B01 to B04
 (2026-10-07 to 2026-10-12) and C01's octave (2026-10-11), which inferred
 the Gaussian-process settings. Each experiment keeps its ID as a section
 ([B01](#b01) to [B04](#b04), [C01](#c01)), and its old page now points
-here. B04 is [reference test 7](README.md#reference-tests).
+here. B04 is [reference test 7](README.md#reference-tests). [B05](#b05)
+(2026-12-20) is a pilot check of B04's evidence estimates with an MCMC
+sampler; it failed its own convergence checks.
 
 Every table and figure that this page computes has the code that made it
 folded under it (**Code**), and the whole page is also a notebook,
@@ -316,6 +318,8 @@ Two notes over seeds, on the default model
 <details class="code" markdown="1"><summary>Code</summary>
 
 ```python
+import json
+
 import matplotlib.pyplot as plt
 import numpy as np
 from IPython.display import Audio, Markdown, display
@@ -324,7 +328,7 @@ from sonore_infer.erb import erb_to_freq
 from sonore_infer.model import Model
 from sonore_infer.recipes import get
 from sonore_infer.recipes import two_notes as b04
-from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
+from sonore_infer.recipes.outputs import ROOT, markdown, stored, stored_outputs
 
 recipe = get("B04")
 model = Model.default()
@@ -601,6 +605,133 @@ October run.
 
 **Open.** Two-source fits start at the truth. Importance sampling's
 effective sample sizes stay low (mostly 1 to 10 of 256).
+
+<a id="b05"></a>
+
+## B05. Checking the evidence with an MCMC sampler (pilot: failed its own checks)
+
+**Run** 2026-12-20 on Cho's PC, main at commit c62e23d. **Design:**
+[evidence-check.md](../docs/design/evidence-check.md), decisions X1 to X8.
+
+**The question.** B04's log odds rest on three estimates of each
+hypothesis's log evidence, log p(sound | hypothesis): Laplace's Gaussian at
+the best fit, importance sampling from that Gaussian, and variational
+importance sampling. Their importance sampling has effective sample sizes of
+1 to 15 of 128, so nothing shows that the estimates are accurate. B05 tries
+a slower method that does not rest on a Gaussian shape: NUTS (the No-U-Turn
+sampler, a Hamiltonian Monte Carlo method) draws from each hypothesis's
+posterior, and bridge sampling turns those draws into the log evidence.
+B05 is a check of the estimates, not a new estimate for the results (X1).
+
+**What was run.** Two stimuli at 0 ms asynchrony, each with its two-note
+hypothesis and its best one-note hypothesis from B04: the octave (one note
+at 200 Hz, 118 parameters, against two notes, 230) and the just fifth (one
+note at 100 Hz, 130, against two notes, 232). For each hypothesis, 4 chains
+of 1000 warm-up steps and 1500 draws, with a tree depth of at most 8 (up to
+255 gradient evaluations per draw) and a dense mass matrix, in Pyro's
+unconstrained coordinates. Chain 0 starts at B04's best fit; chains 1 to 3
+start at random points of the Laplace Gaussian with its widths tripled, so a
+chain that stays near its start shows up as disagreement between chains.
+Each chain took 1 to 3.5 hours.
+
+**Checks fixed before the run (X6).** Split R-hat (how far the chains
+disagree; 1 means they agree) at most 1.01 on every parameter, a bulk
+effective sample size (the number of independent draws the correlated draws
+are worth) of at least 400 over the 4 chains, and no divergent steps (a
+divergence means the sampler met curvature its step size cannot follow and
+may have skipped part of the posterior). Only if these pass is the bridge
+estimate compared with B04's, and an agreement within 3 nats (a factor of
+20 in odds) would count as a confirmation.
+
+**Model.** The default model, as in B04; no differences.
+
+**Result.** All four hypotheses fail the checks, so B05 says nothing yet
+about whether B04's estimates are accurate. The code below reads the
+combined results back from [`data/B05/pilot/`](data/B05/pilot/), written by
+`tools/mcmc/evidence_check.py combine --summary` (the draws themselves,
+about 30 MB, are not committed).
+
+| Stimulus | Hypothesis | Parameters | Largest R-hat | Bulk ESS | Divergences | Bridge (not valid) | B04 Laplace | B04 importance | B04 variational |
+|---|---|---|---|---|---|---|---|---|---|
+| octave-0ms | one@200 | 118 | 2.02 | 6 | 89 | -9978.1 ± 0.5 | -9977.0 | -9977.3 | -9979.2 (SD 0.4) |
+| octave-0ms | two | 230 | 3.85 | 4 | 357 | -10125.5 ± 1.6 | -9978.8 | -10011.6 | -10008.3 (SD 2.0) |
+| just_fifth-0ms | one@100 | 130 | 2.61 | 5 | 269 | -10063.5 ± 1.0 | -10060.5 | -10063.5 | -10064.5 (SD 1.0) |
+| just_fifth-0ms | two | 232 | 3.80 | 4 | 13 | nan ± nan | -9989.8 | -10005.1 | -10006.9 (SD 1.3) |
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+lines = (ROOT / "results/data/B05/pilot/summary.jsonl").read_text(encoding="utf-8").splitlines()
+rows = [
+    "| Stimulus | Hypothesis | Parameters | Largest R-hat | Bulk ESS | Divergences "
+    "| Bridge (not valid) | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|---|---|---|---|---|",
+]
+for line in lines:
+    r = json.loads(line)
+    b04 = r["b04_seed0"]
+    rows.append(
+        f"| {r['stimulus']} | {r['hypothesis']} | {r['chains'][0]['dimension']} | {r['r_hat']:.2f} "
+        f"| {r['bulk_ess']:.0f} | {r['divergences']} "
+        f"| {r['bridge']['log_evidence']:.1f} ± {r['bridge']['standard_error']:.1f} "
+        f"| {b04['laplace']:.1f} | {b04['importance']:.1f} "
+        f"| {b04['vi_importance']:.1f} (SD {r['b04_vi_sd']:.1f}) |"
+    )
+display(Markdown("\n".join(rows)))
+```
+
+</details>
+
+*Log evidence in nats for each hypothesis. Bulk ESS is the smallest over
+the parameters, out of 6000 draws; X6 asks for 400. B04's values are seed 0
+of its stored full run, with the SD of the variational estimate over its
+ten seeds. The bridge column is printed only to show what the unconverged
+draws give; it is not an estimate that passed X6.*
+
+**Why the one-note chains disagree.** The four chains of each one-note
+hypothesis sit at the same log density (within a few nats) but in
+different places. For the octave, the parameters with the largest R-hat
+(2.0) are all f0 deviations, and the chains' mean deviations range from
+-8.0 to +2.3 ERB; for the fifth (R-hat 2.6) they are the mean level and
+the level deviations. In the model, a trajectory is its mean plus its
+Gaussian-process deviations, and the deviations' prior lets their constant
+part move with a standard deviation of 5.9 ERB for f0 (the kernel's
+constant term). The sound fixes only the sum, so the posterior has a long
+ridge along which the mean goes up and the deviations go down together, and
+the logistic transform that maps the bounded mean to unconstrained
+coordinates bends that ridge. NUTS crosses it slowly: in 1500 draws each
+chain explores only its own part of it.
+
+**Why the two-note chains fail.** The two-note chains have not reached
+the posterior's typical set at all. Chain 0 starts at the best fit and its
+log density falls from -9973 (mean of its first 500 draws) to -10000 (last
+500); a typical draw from a 230-dimensional posterior lies about d/2 = 115
+nats below the mode, so it is still moving down. The scattered chains sit
+70 to 450 nats lower and are still climbing. Their R-hat is 3.8 for both
+stimuli, and the octave's two-note chains had 357 divergences.
+
+**What the unconverged numbers suggest, and do not show.** For the
+one-note hypotheses the bridge values from the unconverged draws (octave
+-9978.1, fifth -10063.5) are within 1 to 3 nats of B04's three estimates.
+Since the draws cover only parts of the ridge, this agreement is not a
+check. For the two-note hypotheses the bridge estimate is meaningless
+(octave: effective draws 2; fifth: no number).
+
+**Next (Cho's choice, 2026-12-21).** Rerun the octave's one-note hypothesis
+in coordinates without the ridge (`--coordinates recentered`, see
+`mcmc.scene_target`): the deviation coordinate is the deviation plus the
+shift of the mean from its value at the best fit, so moving the mean
+coordinate leaves the trajectory where it is and changes only the prior.
+The change of coordinates has a Jacobian of 1, so the posterior is the same.
+A short cloud test (200 warm-up steps, 100 draws, one chain) gave a step
+size of 0.12 against 0.07 in plain coordinates, a median effective sample
+size of 26 against 16 per 100 draws, and f0 mean draws that now move along
+the ridge (SD 0.51 against 0.015 in unconstrained units). The slowest
+parameters are still level deviations and spectrum levels (effective sample
+size about 4 per 100 draws): the level's constant part and the spectrum's
+overall level form a second, straight ridge that the recentering does not
+remove. The two-note hypotheses would need much longer warm-up, and are not
+being rerun now.
 
 <a id="c01"></a>
 

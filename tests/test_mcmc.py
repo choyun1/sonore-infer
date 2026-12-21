@@ -145,8 +145,8 @@ def test_safe_turns_model_failure_into_minus_infinity():
     assert torch.equal(gradient, torch.zeros(3, dtype=DTYPE))
 
 
-@pytest.mark.parametrize("whiten", [False, True])
-def test_scene_target_density_is_the_log_joint_plus_jacobians(whiten):
+@pytest.mark.parametrize("coordinates", ["plain", "whitened", "recentered"])
+def test_scene_target_density_is_the_log_joint_plus_jacobians(coordinates):
     from sonore_infer.model import Model
     from sonore_infer.recipes import two_notes
 
@@ -157,7 +157,17 @@ def test_scene_target_density_is_the_log_joint_plus_jacobians(whiten):
     observed = cochleagram(two_notes.stimulus_waveform(condition))
     name, scene, starts = next(h for h in two_notes.hypotheses(condition, model) if h[0] == "one@400")
     params = starts[0]
-    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=params, whiten=whiten)
+    whiten = coordinates == "whitened"
+    # recentered coordinates are centered on the means at ``at``: take a different point, so
+    # the shift between the coordinates is not zero where the density is checked
+    at = (
+        {k: v + 0.3 if k.endswith("_mean") else v for k, v in params.items()}
+        if coordinates == "recentered"
+        else params
+    )
+    target = mcmc.scene_target(
+        scene, observed, cochleagram, sigma, at=at, whiten=whiten, recenter=coordinates == "recentered"
+    )
     vector = target.to_vector(params)
     back = target.to_params(vector)
     for key, value in params.items():
@@ -186,3 +196,27 @@ def test_scene_target_density_is_the_log_joint_plus_jacobians(whiten):
     jacobian = float(sum(record.values()))
     expected = float(scene.log_joint(observed, cochleagram, sigma)(params)) + jacobian
     assert float(target.log_density(vector)) == pytest.approx(expected, rel=1e-10, abs=1e-6)
+
+
+def test_recentered_coordinates_move_the_mean_without_moving_the_trajectory():
+    from sonore_infer.model import Model
+    from sonore_infer.recipes import two_notes
+
+    model = Model.default()
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
+    condition = {"interval": "octave", "asynchrony": 0.0}
+    observed = cochleagram(two_notes.stimulus_waveform(condition))
+    name, scene, starts = next(h for h in two_notes.hypotheses(condition, model) if h[0] == "one@400")
+    params = starts[0]
+    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=params, recenter=True)
+    names = sorted(params)
+    sizes = [params[n].numel() for n in names]
+    index = sum(sizes[: names.index("h0.f0_mean")])
+    vector = target.to_vector(params)
+    moved = vector.clone()
+    moved[index] += 0.5
+    before, after = target.to_params(vector), target.to_params(moved)
+    assert not torch.allclose(before["h0.f0_mean"], after["h0.f0_mean"])
+    trajectory = before["h0.f0_mean"] + before["h0.f0_deviation"]
+    assert torch.allclose(after["h0.f0_mean"] + after["h0.f0_deviation"], trajectory, atol=1e-10)
