@@ -51,13 +51,14 @@ class Target:
 
 def safe(log_density: Callable[[torch.Tensor], torch.Tensor]) -> Callable[[torch.Tensor], torch.Tensor]:
     """``log_density`` with a failure of the model (a ``ValueError``, such as an overflowing
-    f0) or a NaN turned into ``-inf``, which NUTS rejects. The result still has a (zero)
-    gradient with respect to its input, so NUTS can carry on."""
+    f0, or a covariance that is not positive definite) or a NaN turned into ``-inf``, which
+    NUTS rejects. The result still has a (zero) gradient with respect to its input, so NUTS can
+    carry on."""
 
     def wrapped(x: torch.Tensor) -> torch.Tensor:
         try:
             value = log_density(x)
-        except ValueError:
+        except (ValueError, torch.linalg.LinAlgError):
             return x.sum() * 0.0 - math.inf
         if torch.isnan(value):
             return x.sum() * 0.0 - math.inf
@@ -74,6 +75,7 @@ def scene_target(
     *,
     at: Params,
     whiten: bool = False,
+    recenter: bool = False,
 ) -> Target:
     """The :class:`Target` of ``scene``'s posterior given ``observed``.
 
@@ -85,7 +87,21 @@ def scene_target(
     a very low f0 makes the spectrum's covariance singular). ``to_vector`` and ``to_params``
     convert between the scene's parameters (as
     :meth:`Scene.log_joint` takes them) and the coordinates.
+
+    With ``recenter``, each trajectory (a mean plus Gaussian-process deviations, such as a
+    harmonic's f0 or level) gets coordinates in which moving the mean leaves the trajectory
+    where it is. The deviations' prior lets their constant part move freely (a constant offset
+    with a standard deviation of 5.9 ERB for f0), so in Pyro's coordinates the mean and that
+    constant part form a long ridge: the data fix only their sum, and the logistic transform
+    of the bounded mean bends it. NUTS crossed it slowly in the B05 pilot (split R-hat 2.0 on
+    the octave's one-note hypothesis). Here the deviation coordinate is
+    ``deviation + (mean - c)``, with ``c`` the mean at ``at``; the trajectory then depends on the
+    deviation coordinate alone, and moving along the mean coordinate changes only the prior.
+    The map from these coordinates to Pyro's is triangular with ones on its diagonal, so its
+    Jacobian is 1 and the density is unchanged. Only with plain (not whitened) coordinates.
     """
+    if whiten and recenter:
+        raise ValueError("recenter works on plain coordinates only")
     import pyro
     from pyro.infer.autoguide.initialization import init_to_value
     from pyro.infer.mcmc.util import initialize_model
@@ -107,16 +123,39 @@ def scene_target(
     def split(x: torch.Tensor) -> Params:
         return {n: p.reshape(s) for n, p, s in zip(names, torch.split(x, sizes), shapes, strict=True)}
 
+    # each trajectory's (mean, deviation) site names, and the mean at ``at``
+    pairs = (
+        [
+            (name, name.removesuffix("_mean") + "_deviation")
+            for name in names
+            if name.endswith("_mean") and name.removesuffix("_mean") + "_deviation" in init
+        ]
+        if recenter
+        else []
+    )
+    centers = {mean: transforms[mean].inv(init[mean]).detach() for mean, _ in pairs}
+
+    def to_pyro(unconstrained: Params, sign: float) -> Params:
+        # sign -1: recentered -> Pyro's coordinates; +1: Pyro's -> recentered
+        out = dict(unconstrained)
+        for mean, deviation in pairs:
+            shift = transforms[mean].inv(unconstrained[mean]) - centers[mean]
+            out[deviation] = unconstrained[deviation] + sign * shift
+        return out
+
     def log_density(x: torch.Tensor) -> torch.Tensor:
         with pyro.validation_enabled(False):
-            return -potential_fn(split(x))
+            return -potential_fn(to_pyro(split(x), -1.0))
 
     def to_vector(params: Params) -> torch.Tensor:
         sites = _sites(scene, params, whiten)
-        return torch.cat([transforms[n](sites[n]).reshape(-1) for n in names]).detach()
+        unconstrained = {n: transforms[n](sites[n]) for n in names}
+        recentered = to_pyro(unconstrained, 1.0)
+        return torch.cat([recentered[n].reshape(-1) for n in names]).detach()
 
     def to_params(x: torch.Tensor) -> Params:
-        constrained = {n: transforms[n].inv(v) for n, v in split(x).items()}
+        unconstrained = to_pyro(split(x), -1.0)
+        constrained = {n: transforms[n].inv(v) for n, v in unconstrained.items()}
         return _from_sites(scene, constrained, whiten)
 
     return Target(safe(log_density), sum(sizes), to_vector, to_params)
@@ -282,11 +321,13 @@ def effective_sample_size(x: torch.Tensor) -> torch.Tensor:
 class Convergence:
     """X6's checks on several chains: the largest rank-normalized split R-hat (bulk and
     folded), the smallest bulk effective sample size, over parameters (and the log density),
-    and the total divergences."""
+    and the total divergences. ``r_hat_by_coordinate`` holds each coordinate's R-hat (the log
+    density last), to see which parameters the chains disagree on."""
 
     r_hat: float
     bulk_ess: float
     divergences: int
+    r_hat_by_coordinate: torch.Tensor | None = None
 
     @property
     def passed(self) -> bool:
@@ -300,9 +341,10 @@ def convergence(chains: Sequence[Chain]) -> Convergence:
     split = _split(x)
     bulk = _rank_normalize(split)
     folded = _rank_normalize((split - split.flatten(0, 1).median(dim=0).values).abs())
-    r_hat = torch.maximum(_r_hat(bulk), _r_hat(folded)).max().item()
+    by_coordinate = torch.maximum(_r_hat(bulk), _r_hat(folded))
     bulk_ess = effective_sample_size(bulk).min().item()
-    return Convergence(r_hat, bulk_ess, sum(c.divergences for c in chains))
+    divergences = sum(c.divergences for c in chains)
+    return Convergence(by_coordinate.max().item(), bulk_ess, divergences, by_coordinate)
 
 
 def gaussian_of(draws: torch.Tensor, jitter: float = 1e-9) -> torch.distributions.MultivariateNormal:

@@ -7,7 +7,9 @@ progress goes to standard output::
     python tools/mcmc/evidence_check.py chain --stimulus octave-0ms --hypothesis one@200 \\
         --chain 0 --warmup 1000 --draws 1000 --out runs/B05
 
-``--whiten`` samples the Gaussian-process values in whitened coordinates (X2). Chain 0 starts at
+``--coordinates`` chooses the coordinates NUTS moves in: ``plain`` (Pyro's unconstrained
+coordinates), ``white`` (Gaussian-process values whitened, X2) or ``recentered`` (each trajectory's
+mean can move without moving the trajectory; see ``mcmc.scene_target``). Chain 0 starts at
 the posterior mode that B04's fit finds; other chains start at a draw from the Laplace Gaussian
 with three times its widths (X2), drawn with the chain's number as seed. The mode is fitted once
 and kept in ``<out>/<stimulus>-<hypothesis>-mode.pt`` for the other chains.
@@ -95,8 +97,16 @@ def chain(args: argparse.Namespace) -> int:
     torch.set_num_threads(1)
     _, cochleagram, sigma, observed, scene, starts = setting(args.stimulus, args.hypothesis)
     mode = mode_of(out, args.stimulus, args.hypothesis, scene, starts, observed, cochleagram, sigma)
-    coordinates = "white" if args.whiten else "plain"
-    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=mode, whiten=args.whiten)
+    coordinates = args.coordinates
+    target = mcmc.scene_target(
+        scene,
+        observed,
+        cochleagram,
+        sigma,
+        at=mode,
+        whiten=coordinates == "white",
+        recenter=coordinates == "recentered",
+    )
     start = target.to_vector(mode)
     say(f"{target.dimension} coordinates; log density at the mode {float(target.log_density(start)):.1f}")
     if args.chain > 0:
@@ -159,7 +169,7 @@ def stored(stimulus: str, hypothesis: str) -> dict:
 
 def combine(args: argparse.Namespace) -> int:
     out = Path(args.out)
-    coordinates = "white" if args.whiten else "plain"
+    coordinates = args.coordinates
     paths = sorted(out.glob(f"{args.stimulus}-{args.hypothesis}-{coordinates}-chain*.pt"))
     if not paths:
         raise SystemExit(f"no chains in {out} for {args.stimulus} {args.hypothesis} ({coordinates})")
@@ -186,7 +196,15 @@ def combine(args: argparse.Namespace) -> int:
     )
     _, cochleagram, sigma, observed, scene, _ = setting(args.stimulus, args.hypothesis)
     mode = torch.load(out / f"{args.stimulus}-{args.hypothesis}-mode.pt")
-    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=mode, whiten=args.whiten)
+    target = mcmc.scene_target(
+        scene,
+        observed,
+        cochleagram,
+        sigma,
+        at=mode,
+        whiten=coordinates == "white",
+        recenter=coordinates == "recentered",
+    )
     bridge = mcmc.bridge_evidence(target, chains, generator=torch.Generator().manual_seed(0))
     say(
         f"bridge log evidence {bridge.log_evidence:.2f} +- {bridge.standard_error:.2f} "
@@ -204,6 +222,30 @@ def combine(args: argparse.Namespace) -> int:
         f"variational {b04.get('vi_importance', math.nan):.2f} (SD over {len(b04['vi_by_seed'])} seeds "
         f"{spread:.2f}); Laplace recomputed in these coordinates {laplace_here:.2f}"
     )
+    # which parameters the chains disagree on most (each coordinate named by its parameter)
+    labels = [f"{n}[{i}]" for n in sorted(mode) for i in range(mode[n].numel())] + ["log density"]
+    assert check.r_hat_by_coordinate is not None
+    order = torch.argsort(check.r_hat_by_coordinate, descending=True)[:5].tolist()
+    worst = [(labels[i], round(float(check.r_hat_by_coordinate[i]), 3)) for i in order]
+    say(f"largest R-hat: {worst}")
+    if args.summary:
+        record = {
+            "stimulus": args.stimulus,
+            "hypothesis": args.hypothesis,
+            "coordinates": coordinates,
+            "chains": [d["summary"] for d in loaded],
+            "r_hat": check.r_hat,
+            "bulk_ess": check.bulk_ess,
+            "divergences": check.divergences,
+            "passed": check.passed,
+            "largest_r_hat": worst,
+            "bridge": {"log_evidence": bridge.log_evidence, "standard_error": bridge.standard_error},
+            "laplace_here": laplace_here,
+            "b04_seed0": {k: b04.get(k, math.nan) for k in ("laplace", "importance", "vi_importance")},
+            "b04_vi_sd": spread,
+        }
+        with open(args.summary, "a", encoding="utf-8") as file:
+            file.write(json.dumps(record) + "\n")
     return 0
 
 
@@ -217,7 +259,10 @@ def main() -> int:
         command.add_argument("--stimulus", choices=sorted(STIMULI), required=True)
         command.add_argument("--hypothesis", required=True, help="e.g. one@200, two")
         command.add_argument("--out", required=True)
-        command.add_argument("--whiten", action="store_true")
+        command.add_argument("--coordinates", choices=["plain", "white", "recentered"], default="plain")
+    commands.choices["combine"].add_argument(
+        "--summary", help="append the results as one JSON line to this file"
+    )
     run = commands.choices["chain"]
     run.add_argument("--chain", type=int, default=0)
     run.add_argument("--warmup", type=int, default=1000)
