@@ -11,7 +11,10 @@ posterior mode and the Hessian there. This module estimates it without that assu
   1996; Gronau et al., 2017), with its standard error (Fruhwirth-Schnatter, 2004) (X3);
 - :func:`product_space` estimates log odds between hypotheses by Carlin & Chib's (1995)
   product-space sampler, with Gaussian pseudo-priors and a working prior over hypotheses that
-  is divided out afterwards (X3, X4).
+  is divided out afterwards (X3, X4);
+- :func:`annealed_evidence` estimates ``log Z_H`` by annealing a cloud of particles from the
+  Laplace Gaussian (:func:`laplace_gaussian`) to the posterior, for posteriors that NUTS
+  chains cannot cross in a practical time (X9).
 
 Every method works on a :class:`Target`: a log density on a flat vector of unconstrained
 coordinates, ``log p(sound, theta | H)`` plus the log Jacobian of the change of coordinates,
@@ -41,12 +44,15 @@ class Target:
     ``log_density`` gives ``log p(sound, theta | H)`` plus the log Jacobian of the change of
     coordinates (``-inf`` where the model cannot be evaluated, X "Foreseen problems" 5);
     ``to_vector`` maps the model's own parameters to the coordinates and ``to_params`` back.
+    ``prior_draws(n, seed)``, where given, returns ``n`` draws from the prior in the same
+    coordinates (one row each), for a starting distribution that covers the whole posterior.
     """
 
     log_density: Callable[[torch.Tensor], torch.Tensor]
     dimension: int
     to_vector: Callable[[Params], torch.Tensor] = field(repr=False, default=lambda p: p["x"])
     to_params: Callable[[torch.Tensor], Params] = field(repr=False, default=lambda x: {"x": x})
+    prior_draws: Callable[[int, int], torch.Tensor] | None = field(repr=False, default=None)
 
 
 def safe(log_density: Callable[[torch.Tensor], torch.Tensor]) -> Callable[[torch.Tensor], torch.Tensor]:
@@ -158,7 +164,30 @@ def scene_target(
         constrained = {n: transforms[n].inv(v) for n, v in unconstrained.items()}
         return _from_sites(scene, constrained, whiten)
 
-    return Target(safe(log_density), sum(sizes), to_vector, to_params)
+    def prior_draws(n: int, seed: int) -> torch.Tensor:
+        # draws of every sampled value with no sound observed; a draw the model cannot
+        # evaluate (such as a spectrum covariance that is not positive definite at a very
+        # low f0) is skipped
+        pyro.set_rng_seed(seed)
+        rows: list[torch.Tensor] = []
+        attempts = 0
+        while len(rows) < n and attempts < 20 * n:
+            attempts += 1
+            try:
+                with pyro.validation_enabled(False):
+                    trace = pyro.poutine.trace(
+                        lambda: scene.model(None, cochleagram, sigma_value, whiten=whiten)  # type: ignore[attr-defined]
+                    ).get_trace()
+                unconstrained = {n_: transforms[n_](trace.nodes[n_]["value"]) for n_ in names}
+                recentered = to_pyro(unconstrained, 1.0)
+                row = torch.cat([recentered[n_].reshape(-1) for n_ in names]).detach()
+            except (ValueError, RuntimeError):
+                continue
+            if torch.isfinite(row).all():
+                rows.append(row)
+        return torch.stack(rows)
+
+    return Target(safe(log_density), sum(sizes), to_vector, to_params, prior_draws)
 
 
 def _walk(scene: object, values: Params, whiten: bool, forward: bool) -> Params:
@@ -570,3 +599,258 @@ def product_space(
 
 def _counts(visits: list[int], n: int) -> list[int]:
     return [visits.count(j) for j in range(n)]
+
+
+def broad_gaussian(draws: torch.Tensor) -> torch.distributions.MultivariateNormal:
+    """A Gaussian with the mean and covariance of ``draws`` (usually prior draws, from
+    :attr:`Target.prior_draws`): a starting distribution for :func:`annealed_evidence` that
+    covers the whole posterior, unlike the Laplace Gaussian, which misses mass on a curved
+    ridge far from the best fit (the shared-harmonic ridge of two notes; evidence-check X9)."""
+    return gaussian_of(draws, jitter=1e-6)
+
+
+def laplace_gaussian(
+    target: Target, at: torch.Tensor, floor: float = 1e-6
+) -> torch.distributions.MultivariateNormal:
+    """The Laplace Gaussian of ``target`` at ``at`` (usually the posterior mode): mean ``at``,
+    covariance the inverse of the Hessian of ``-log_density`` there. Eigenvalues are taken by
+    absolute value and floored at ``floor``, so the Gaussian exists even where the Hessian is
+    not positive definite (as :mod:`sonore_infer.evidence` floors them)."""
+    hessian = torch.autograd.functional.hessian(lambda x: -target.log_density(x), at.detach())
+    eigenvalues, eigenvectors = torch.linalg.eigh(0.5 * (hessian + hessian.T))
+    precision = (eigenvectors * eigenvalues.abs().clamp_min(floor)) @ eigenvectors.T
+    return torch.distributions.MultivariateNormal(
+        at.detach(), precision_matrix=0.5 * (precision + precision.T)
+    )
+
+
+@dataclass
+class AnnealingEstimate:
+    """What :func:`annealed_evidence` returns: ``log Z_H``, the inverse temperatures it went
+    through, the effective number of particles before each resampling, the mean acceptance
+    rate of the Hamiltonian moves at each step, the time taken, and the final particles
+    (draws from the posterior, one row each)."""
+
+    log_evidence: float
+    betas: list[float]
+    effective_particles: list[float]
+    acceptance: list[float]
+    seconds: float
+    particles: torch.Tensor | None = None
+
+
+def _ess(log_weights: torch.Tensor) -> float:
+    w = torch.softmax(log_weights, dim=0)
+    return float(1.0 / (w**2).sum())
+
+
+def _hmc_move(
+    log_target: Callable[[torch.Tensor], torch.Tensor],
+    x: torch.Tensor,
+    scale_tril: torch.Tensor,
+    step_size: float,
+    n_leapfrog: int,
+    generator: torch.Generator,
+) -> tuple[torch.Tensor, bool]:
+    """One Hamiltonian Monte Carlo step from ``x`` that leaves ``exp(log_target)`` unchanged,
+    with mass matrix the inverse of ``scale_tril @ scale_tril.T`` (so the momentum's kinetic
+    energy is measured in the particles' own scale)."""
+
+    def value_and_grad(y: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        # a position or gradient that is not finite (a leapfrog step thrown far out by a steep
+        # gradient) counts as minus infinity, so the move is rejected
+        if not torch.isfinite(y).all():
+            return torch.tensor(-math.inf, dtype=y.dtype), torch.zeros_like(y)
+        y = y.detach().requires_grad_(True)
+        value = log_target(y)
+        if not torch.isfinite(value):
+            return value.detach(), torch.zeros_like(y)
+        (gradient,) = torch.autograd.grad(value, y)
+        if not torch.isfinite(gradient).all():
+            return torch.tensor(-math.inf, dtype=y.dtype), torch.zeros_like(y)
+        return value.detach(), gradient
+
+    # momentum p ~ N(0, M) with M = (L L^T)^-1; velocity M^-1 p = L L^T p
+    z = torch.randn(x.shape, generator=generator, dtype=x.dtype)
+    momentum = torch.linalg.solve_triangular(scale_tril.T, z.unsqueeze(-1), upper=True).squeeze(-1)
+
+    def kinetic(p: torch.Tensor) -> torch.Tensor:
+        v = scale_tril.T @ p
+        return 0.5 * (v * v).sum()
+
+    value, gradient = value_and_grad(x)
+    start_energy = -value + kinetic(momentum)
+    y, p = x.detach().clone(), momentum.clone()
+    p = p + 0.5 * step_size * gradient
+    for i in range(n_leapfrog):
+        y = y + step_size * (scale_tril @ (scale_tril.T @ p))
+        new_value, gradient = value_and_grad(y)
+        if not torch.isfinite(new_value):
+            return x.detach(), False
+        p = p + (step_size if i < n_leapfrog - 1 else 0.5 * step_size) * gradient
+    log_accept = start_energy - (-new_value + kinetic(p))
+    if torch.log(torch.rand((), generator=generator, dtype=x.dtype)) < log_accept:
+        return y.detach(), True
+    return x.detach(), False
+
+
+def annealed_evidence(
+    target: Target,
+    reference: torch.distributions.MultivariateNormal,
+    n_particles: int = 200,
+    *,
+    target_ess: float = 0.8,
+    n_moves: int = 3,
+    n_leapfrog: int = 10,
+    step_size: float = 0.5,
+    seed: int = 0,
+    map_moves: Callable[..., list] | None = None,
+    report: Callable[[str], None] | None = None,
+) -> AnnealingEstimate:
+    """``log Z_H`` by annealing a cloud of particles from ``reference`` (a normalized Gaussian,
+    usually the Laplace Gaussian) to the posterior (evidence-check X9 (A)).
+
+    The particles pass through the distributions ``g^(1 - beta) p^beta``, with ``g`` the
+    reference's density and ``p`` the target's unnormalized density, as ``beta`` goes from 0
+    to 1 (sequential Monte Carlo with adaptive tempering: Jasra et al. 2011; Zhou, Johansen &
+    Aston 2016). At each step the next ``beta`` is the largest for which the reweighted
+    particles keep an effective number of ``target_ess * n_particles``; the log of the mean
+    weight is added to the estimate; the particles are resampled (systematic) and each is
+    moved by ``n_moves`` Hamiltonian steps that leave the current distribution unchanged.
+    Because ``g`` integrates to one, the sum of the logs of the mean weights estimates
+    ``log Z_H``; it is unbiased in ``Z_H`` (not in its log). The particles cover the whole
+    region of high probability at every step, so no single chain has to travel along a long,
+    curved region of it, the problem NUTS met on the two-note hypotheses.
+
+    The Hamiltonian moves use the particles' own covariance as the inverse mass matrix; the
+    step size (in those units) is adjusted after each round of moves toward an acceptance
+    rate of 0.65. ``map_moves(function, list_of_args)`` runs the moves of all
+    particles; pass a process pool's ``map`` to spread them over cores (each worker then needs
+    its own copy of ``target``: see :func:`annealing_worker`). By default they run here.
+    """
+    started = time.perf_counter()
+    generator = torch.Generator().manual_seed(seed)
+    x = _sample(reference, n_particles, generator)
+    log_g = reference.log_prob(x)
+    with torch.no_grad():
+        log_p = torch.stack([target.log_density(xi) for xi in x])
+    beta, log_evidence = 0.0, 0.0
+    betas, effective, acceptance = [0.0], [], []
+    while beta < 1.0:
+        difference = log_p - log_g
+        difference = torch.where(
+            torch.isfinite(difference), difference, torch.full_like(difference, -math.inf)
+        )
+
+        def ess_at(b: float, beta: float = beta, difference: torch.Tensor = difference) -> float:
+            return _ess((b - beta) * difference)
+
+        if ess_at(1.0) >= target_ess * n_particles:
+            next_beta = 1.0
+        else:
+            low, high = beta, 1.0
+            for _ in range(60):
+                middle = 0.5 * (low + high)
+                if ess_at(middle) >= target_ess * n_particles:
+                    low = middle
+                else:
+                    high = middle
+            next_beta = max(low, beta + 1e-12)
+        increment = (next_beta - beta) * difference
+        log_evidence += float(torch.logsumexp(increment, 0) - math.log(n_particles))
+        effective.append(_ess(increment))
+        # systematic resampling
+        weights = torch.softmax(increment, 0)
+        positions = (
+            torch.arange(n_particles, dtype=x.dtype) + torch.rand((), generator=generator, dtype=x.dtype)
+        ) / n_particles
+        index = torch.searchsorted(torch.cumsum(weights, 0), positions).clamp_max(n_particles - 1)
+        x, log_g, log_p = x[index], log_g[index], log_p[index]
+        beta = next_beta
+        betas.append(beta)
+        # move every particle, with the particles' own covariance as the scale
+        # The sample covariance of fewer particles than coordinates is singular, and the moves
+        # could not leave the particles' own span, so the cloud would shrink step by step (seen
+        # on the octave's one note: 64 particles in 118 coordinates ended 25 nats above the
+        # posterior's typical log density). It is shrunk toward its diagonal by d / (n + d).
+        centered = x - x.mean(0)
+        sample = centered.T @ centered / (n_particles - 1)
+        dimension = x.shape[1]
+        shrink = dimension / (n_particles + dimension)
+        covariance = (1 - shrink) * sample + shrink * torch.diag(sample.diagonal())
+        covariance = covariance + 1e-9 * covariance.diagonal().mean() * torch.eye(dimension, dtype=x.dtype)
+        scale_tril = torch.linalg.cholesky(0.5 * (covariance + covariance.T))
+        # n_moves rounds of one Hamiltonian step per particle; after each round the step size
+        # moves toward an acceptance rate of 0.65 (a step that suited the last temperature can
+        # be far too long for this one, where the likelihood is sharper)
+        accepted_total = 0
+        for _ in range(n_moves):
+            seeds = torch.randint(0, 2**62, (n_particles,), generator=generator).tolist()
+            args = [
+                (xi, beta, reference.loc, reference.scale_tril, scale_tril, step_size, n_leapfrog, 1, s)
+                for xi, s in zip(x, seeds, strict=True)
+            ]
+            moved = (map_moves or _local_map(target))(_move_particle, args)
+            x = torch.stack([m[0] for m in moved])
+            log_p = torch.tensor([m[1] for m in moved], dtype=x.dtype)
+            accepted = sum(m[2] for m in moved)
+            accepted_total += accepted
+            step_size *= math.exp(2.0 * (accepted / n_particles - 0.65))
+        log_g = reference.log_prob(x)
+        rate = accepted_total / (n_moves * n_particles)
+        acceptance.append(rate)
+        if report is not None:
+            report(
+                f"beta {beta:.6f}, effective particles {effective[-1]:.0f}, acceptance {rate:.2f}, "
+                f"step {step_size:.3f}, log Z so far {log_evidence:.2f}"
+            )
+    return AnnealingEstimate(log_evidence, betas, effective, acceptance, time.perf_counter() - started, x)
+
+
+def _sample(
+    distribution: torch.distributions.MultivariateNormal, n: int, generator: torch.Generator
+) -> torch.Tensor:
+    z = torch.randn((n, distribution.loc.shape[0]), generator=generator, dtype=distribution.loc.dtype)
+    return distribution.loc + z @ distribution.scale_tril.T
+
+
+# the target a move works on: set by _local_map in this process, or by annealing_worker in a
+# pool's worker process
+_WORKER_TARGET: Target | None = None
+
+
+def _local_map(target: Target) -> Callable[..., list]:
+    def run(function: Callable, args: list) -> list:
+        global _WORKER_TARGET
+        _WORKER_TARGET = target
+        return [function(a) for a in args]
+
+    return run
+
+
+def annealing_worker(make_target: Callable[..., Target], *args: object) -> None:
+    """Initializer for a process pool whose ``map`` is passed to :func:`annealed_evidence`:
+    builds the worker's own copy of the target with ``make_target(*args)`` (a target holds
+    closures that cannot be sent between processes)."""
+    global _WORKER_TARGET
+    torch.set_num_threads(1)
+    _WORKER_TARGET = make_target(*args)
+
+
+def _move_particle(args: tuple) -> tuple[torch.Tensor, float, int]:
+    x, beta, ref_loc, ref_tril, scale_tril, step_size, n_leapfrog, n_moves, seed = args
+    target = _WORKER_TARGET
+    assert target is not None, "no target: use annealing_worker as the pool's initializer"
+    reference = torch.distributions.MultivariateNormal(ref_loc, scale_tril=ref_tril, validate_args=False)
+
+    def log_tempered(y: torch.Tensor) -> torch.Tensor:
+        return (1.0 - beta) * reference.log_prob(y) + beta * target.log_density(y)
+
+    generator = torch.Generator().manual_seed(seed)
+    accepted = 0
+    for _ in range(n_moves):
+        x, ok = _hmc_move(log_tempered, x, scale_tril, step_size, n_leapfrog, generator)
+        accepted += int(ok)
+    with torch.no_grad():
+        log_p = float(target.log_density(x))
+    return x, log_p, accepted

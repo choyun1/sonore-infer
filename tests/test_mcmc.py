@@ -220,3 +220,65 @@ def test_recentered_coordinates_move_the_mean_without_moving_the_trajectory():
     assert not torch.allclose(before["h0.f0_mean"], after["h0.f0_mean"])
     trajectory = before["h0.f0_mean"] + before["h0.f0_deviation"]
     assert torch.allclose(after["h0.f0_mean"] + after["h0.f0_deviation"], trajectory, atol=1e-10)
+
+
+def test_annealing_matches_closed_form_regression():
+    x, y = regression(0)
+    target, exact = regression_target(x, y, prior_sd=2.0)
+    # the posterior mean, which is also its mode: (X^T X / noise^2 + I / prior^2)^-1 X^T y / noise^2
+    precision = x.T @ x / 0.5**2 + torch.eye(x.shape[1], dtype=DTYPE) / 2.0**2
+    mode = torch.linalg.solve(precision, x.T @ y / 0.5**2)
+    reference = mcmc.laplace_gaussian(target, mode)
+    estimate = mcmc.annealed_evidence(target, reference, n_particles=100, seed=0)
+    # the Laplace Gaussian is this posterior, so one step is enough and the estimate is exact
+    assert estimate.betas == [0.0, 1.0]
+    assert abs(estimate.log_evidence - exact) < 1e-6
+
+
+def test_annealing_matches_closed_form_banana():
+    target, exact = banana_target()
+    mode = torch.tensor([0.0, -1.0, 0.0, 0.0] + [math.log(0.5)] * 4, dtype=DTYPE)
+    # a broad start, as evidence-check X9 now proposes (the Laplace start is unreliable on the
+    # skewed coordinates' long tails)
+    reference = torch.distributions.MultivariateNormal(mode, 9.0 * torch.eye(8, dtype=DTYPE))
+    found = [mcmc.annealed_evidence(target, reference, n_particles=200, seed=s).log_evidence for s in (0, 1)]
+    # about 0.15 spread between seeds with 200 particles (measured 2026-12-22)
+    assert all(abs(f - exact) < 0.35 for f in found), found
+
+
+def shared_power_target(noise_db: float = 0.3):
+    """The shape that stopped NUTS on two notes, in two coordinates: two levels a and b (dB,
+    each with a broad normal prior, SD 10 around 60) whose powers add to an observed level of
+    63 dB with a small error. The posterior lies along the curve 10 log10(10^(a/10) +
+    10^(b/10)) = 63. Its exact log evidence is found by quadrature on a fine grid."""
+    prior = torch.distributions.Normal(torch.tensor(60.0, dtype=DTYPE), 10.0)
+    noise = torch.distributions.Normal(torch.tensor(63.0, dtype=DTYPE), noise_db)
+
+    def log_density(v: torch.Tensor) -> torch.Tensor:
+        total = (
+            10 * torch.logaddexp(v[..., 0] * math.log(10) / 10, v[..., 1] * math.log(10) / 10) / math.log(10)
+        )
+        return noise.log_prob(total) + prior.log_prob(v[..., 0]) + prior.log_prob(v[..., 1])
+
+    grid = torch.linspace(0.0, 80.0, 4001, dtype=DTYPE)
+    a, b = torch.meshgrid(grid, grid, indexing="ij")
+    values = log_density(torch.stack([a, b], dim=-1))
+    step = float(grid[1] - grid[0])
+    exact = float(torch.logsumexp(values.flatten(), 0)) + 2 * math.log(step)
+    return mcmc.Target(mcmc.safe(log_density), 2), exact
+
+
+def test_annealing_on_a_shared_power_ridge_needs_a_broad_start():
+    target, exact = shared_power_target()
+    # from the prior, which covers the whole curved ridge: close to the exact value
+    prior = torch.distributions.MultivariateNormal(
+        torch.tensor([60.0, 60.0], dtype=DTYPE), 100.0 * torch.eye(2, dtype=DTYPE)
+    )
+    broad = mcmc.annealed_evidence(target, prior, n_particles=300, n_moves=5, seed=0)
+    assert abs(broad.log_evidence - exact) < 0.35, (broad.log_evidence, exact)
+    # from the Laplace Gaussian at a point on the ridge: the particles never reach the ridge's
+    # far, curved parts, and the estimate is too low (measured 0.4 to 0.9 nats over seeds and
+    # settings, 2026-12-22); this is why evidence-check X9 needs a broad start
+    reference = mcmc.laplace_gaussian(target, torch.tensor([60.0, 60.0], dtype=DTYPE))
+    narrow = mcmc.annealed_evidence(target, reference, n_particles=300, n_moves=5, seed=0)
+    assert narrow.log_evidence < exact - 0.3, (narrow.log_evidence, exact)
