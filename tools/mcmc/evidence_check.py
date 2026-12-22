@@ -119,6 +119,24 @@ def anneal(args: argparse.Namespace) -> int:
     target = annealing_target(args.stimulus, args.hypothesis, args.out, args.coordinates)
     if args.start == "laplace":
         reference = mcmc.laplace_gaussian(target, target.to_vector(mode))
+    elif args.start == "mixed":
+        # broad (prior-fitted) in the level and spectrum coordinates, where the shared-harmonic
+        # split lies; Laplace in the others (f0, timing), which the sound pins down
+        assert target.prior_draws is not None
+        labels = [name for name in sorted(mode) for _ in range(mode[name].numel())]
+        loose = torch.tensor(["level" in n or "spectrum" in n for n in labels])
+        laplace = mcmc.laplace_gaussian(target, target.to_vector(mode))
+        broad = mcmc.broad_gaussian(target.prior_draws(args.prior_draws, args.seed))
+        covariance = laplace.covariance_matrix.clone()
+        covariance[loose] = 0.0
+        covariance[:, loose] = 0.0
+        covariance[loose.nonzero()[:, 0, None], loose.nonzero()[:, 0]] = broad.covariance_matrix[loose][
+            :, loose
+        ]
+        reference = torch.distributions.MultivariateNormal(laplace.loc, covariance_matrix=covariance)
+        say(
+            f"mixed start: {int(loose.sum())} level/spectrum coordinates broad, {int((~loose).sum())} Laplace"
+        )
     else:
         assert target.prior_draws is not None
         reference = mcmc.broad_gaussian(target.prior_draws(args.prior_draws, args.seed))
@@ -332,7 +350,7 @@ def main() -> int:
         command.add_argument("--out", required=True)
         command.add_argument("--coordinates", choices=["plain", "white", "recentered"], default="plain")
     annealing = commands.choices["anneal"]
-    annealing.add_argument("--start", choices=["prior", "laplace"], default="prior")
+    annealing.add_argument("--start", choices=["prior", "laplace", "mixed"], default="prior")
     annealing.add_argument("--particles", type=int, default=200)
     annealing.add_argument("--moves", type=int, default=5)
     annealing.add_argument("--leapfrog", type=int, default=10)

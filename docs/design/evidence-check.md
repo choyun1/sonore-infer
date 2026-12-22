@@ -656,6 +656,18 @@ cloud on the octave's one note before any PC run. Not yet accepted.
   Laplace start passes it on this unimodal posterior but misses the
   curved ridge of the test model.
 
+**A middle start (measured the same day).** Broad (prior-fitted) only in
+the level and spectrum coordinates, where the shared-harmonic split
+lies, and the Laplace Gaussian in the others (f0, timing), which the
+sound pins down (`anneal --start mixed`). With 64 particles: octave one
+note -9977.29 and -9977.22 (seeds 0, 1; about 1 nat above the bridge
+value, at the edge of X10 step 2), 23 steps, 7 minutes; octave two notes
+-9990.58 and -9988.96, 26 to 33 steps, 12 to 15 minutes. The two-note
+particles end at a log density of -10000.5 ± 10.3, about 17 nats above
+the typical value for 230 coordinates (mode -9902.5 minus 115), so they
+are still too concentrated and these values are probably too high. The
+next run uses 256 particles and 10 moves per step on the PC.
+
 A first fix is in the code: with fewer particles than coordinates the
 particles' covariance, used as the moves' scale, is singular, so the
 cloud could only shrink (the first broad runs ended 25 nats above the
