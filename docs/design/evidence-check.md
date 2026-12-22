@@ -83,8 +83,8 @@ that I have not checked on our model.
 | X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs, each number with its source (X6) | (B) Judge after looking |
 | X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test |
 | X8. Where it runs, where the code and the results go | (A) Code in `src/sonore_infer/mcmc.py` with a recipe for one job; runs on Cho's PC when it is free; results as experiment B05 on the two-notes page | (B) A tool script only |
-| X9. How to sample the two-note posteriors (proposed 2026-12-22) | (A) Annealing from the Laplace Gaussian to the posterior with a cloud of particles (sequential Monte Carlo), which also gives the evidence | (B) Parallel tempering with NUTS; (C) new coordinates for the shared harmonics |
-| X10. When the annealing result counts (proposed 2026-12-22) | (A) It must reproduce the octave's one-note bridge value within 1 nat, two runs with different seeds must agree within 1 nat, and the X7 test models must pass | (B) Only the test models |
+| X9. How to sample the two-note posteriors (accepted 2026-12-22; change of start proposed the same day) | (A) Annealing from the Laplace Gaussian to the posterior with a cloud of particles (sequential Monte Carlo), which also gives the evidence; proposed change: start from a Gaussian fitted to prior draws | (B) Parallel tempering with NUTS; (C) new coordinates for the shared harmonics |
+| X10. When the annealing result counts (accepted 2026-12-22) | (A) It must reproduce the octave's one-note bridge value within 1 nat, two runs with different seeds must agree within 1 nat, and the X7 test models must pass | (B) Only the test models |
 
 ## X1. What the result is used for
 
@@ -532,7 +532,7 @@ of 1 to 3 hours. On the PC's 6 cores, one chain per core, that is about
 4. B05 page section with the X6 table; then decide with Cho on X5 (B)
    and T01.
 
-## X9 and X10. The two-note posteriors (proposed 2026-12-22)
+## X9 and X10. The two-note posteriors (accepted 2026-12-22)
 
 **What happened.** In recentered coordinates (B05 on the two-notes page)
 the octave's one-note hypothesis passed X6 and its bridge estimate,
@@ -621,6 +621,46 @@ one-note hypotheses, so the check uses one method for every
 hypothesis; the bridge results then serve as the cross-check on the
 octave's one note.
 
+**Proposed change to X9 (2026-12-22, after X9 was accepted): a broad
+start, not the Laplace Gaussian.** A test model with exactly the
+two-note problem (two levels in dB whose powers add to a measured
+63 dB, with a 0.3 dB error and normal priors of SD 10 dB; its curved
+ridge has a known log evidence of -3.053, found by numerical integration
+and checked by Monte Carlo from the prior) shows that annealing from
+the Laplace Gaussian comes out 0.4 to 0.9 nats too low over seeds and
+settings [measured: `tests/test_mcmc.py`, 2026-12-22]. The particles
+never reach the ridge's far, curved arms, and the method's own signal,
+the effective number of particles, does not show it: it only sees the
+mass near where the particles already are. Started from the prior,
+which covers the whole ridge, the same code gives -3.07 and -3.30 for
+two seeds. The proposed start is therefore a Gaussian with the mean
+and covariance of 2000 draws from the hypothesis's prior, in the
+sampler's coordinates (`mcmc.broad_gaussian`). Its cost: the path from
+the prior to the posterior is far longer than from the Laplace
+Gaussian (the log density of a typical prior draw of the octave's one
+note is about -18 000, against -9980 near the posterior), so the
+number of annealing steps and the time are to be measured in the
+cloud on the octave's one note before any PC run. Not yet accepted.
+
+**Measured on the octave's one note (cloud, 4 cores, 64 particles,
+2026-12-22).** The X10 step 2 target is the converged bridge value,
+-9978.24.
+- From the Laplace Gaussian: 8 annealing steps, 2.5 minutes,
+  -9978.03 (0.2 nats from the target).
+- From the broad start: 33 to 38 steps, 9 to 11 minutes, but -9970.8
+  to -9973.7 over four runs (5 to 7 nats too high), although the final
+  particles' log densities match the NUTS draws (-9979.7 ± 6.0 against
+  -9980.6 ± 7.6). The error therefore builds up on the long path from
+  the prior, where the f0 is not yet pinned down; its cause is not yet
+  found. So the broad start fails X10 step 2 as it stands, and the
+  Laplace start passes it on this unimodal posterior but misses the
+  curved ridge of the test model.
+
+A first fix is in the code: with fewer particles than coordinates the
+particles' covariance, used as the moves' scale, is singular, so the
+cloud could only shrink (the first broad runs ended 25 nats above the
+posterior's typical log density); it is now shrunk toward its diagonal.
+
 ### X10. When the annealing result counts
 
 **(A) Recommended.** Before any number is used:
@@ -639,6 +679,9 @@ confirmation, and a larger difference is recorded as B04's error.
 harmonic ridge, so passing them says little about our posteriors.
 
 ## Accepted
+
+Cho accepted X9 (A) and X10 (A) on 2026-12-22 (decision card). The
+change of X9's start, proposed afterwards, is not accepted yet.
 
 Cho accepted X1 to X8 as recommended on 2026-12-11 ("ok now i'm
 satisfied, accept all", project thread), after the changes listed under
