@@ -83,6 +83,8 @@ that I have not checked on our model.
 | X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs, each number with its source (X6) | (B) Judge after looking |
 | X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test |
 | X8. Where it runs, where the code and the results go | (A) Code in `src/sonore_infer/mcmc.py` with a recipe for one job; runs on Cho's PC when it is free; results as experiment B05 on the two-notes page | (B) A tool script only |
+| X9. How to sample the two-note posteriors (proposed 2026-12-22) | (A) Annealing from the Laplace Gaussian to the posterior with a cloud of particles (sequential Monte Carlo), which also gives the evidence | (B) Parallel tempering with NUTS; (C) new coordinates for the shared harmonics |
+| X10. When the annealing result counts (proposed 2026-12-22) | (A) It must reproduce the octave's one-note bridge value within 1 nat, two runs with different seeds must agree within 1 nat, and the X7 test models must pass | (B) Only the test models |
 
 ## X1. What the result is used for
 
@@ -529,6 +531,112 @@ of 1 to 3 hours. On the PC's 6 cores, one chain per core, that is about
    print progress and errors to the console.
 4. B05 page section with the X6 table; then decide with Cho on X5 (B)
    and T01.
+
+## X9 and X10. The two-note posteriors (proposed 2026-12-22)
+
+**What happened.** In recentered coordinates (B05 on the two-notes page)
+the octave's one-note hypothesis passed X6 and its bridge estimate,
+-9978.24 ± 0.04, agrees with Laplace, importance and variational
+sampling within 1.2 nats [measured: `results/data/B05/recentered/`].
+Both two-note hypotheses still fail: split R-hat 3.5, a bulk effective
+sample size of 4 of the 400 that X6 asks for, every draw at the largest
+tree depth.
+
+**Why, measured.** In the four chains of each two-note hypothesis,
+the summed level at each shared harmonic (the 400, 800, 1200 and
+1600 Hz components that both notes of the octave produce; 600 to
+2400 Hz for the fifth) agrees within about 2 dB from chain to chain,
+and an unshared component (the lower note's 200 Hz) within 1 dB, but
+the difference between the two notes' levels at a shared harmonic
+ranges over 10 to 25 dB between chains [measured: 50 draws per chain,
+mid-note, in the cloud, 2026-12-22]. The sound fixes the total energy
+at a shared harmonic, not which note it belongs to, so the posterior is
+broad along that split. Because levels add as powers, the set of splits
+that give the same total is curved, and it couples both notes' level
+trajectories and spectra, so it is not one parameter that a change of
+coordinates could isolate. NUTS moves along it in steps set by the
+narrow directions and does not cross it in 1500 draws.
+
+This is a real property of the two-note posterior, not a defect of the
+sampler or the model: a listener's ear does not say either which note
+owns a shared harmonic. It is also a likely reason why Laplace's
+estimate differs from importance and variational sampling on these
+hypotheses by 15 to 33 nats [measured: B04 seed 0], since a Gaussian at the
+best fit cannot follow a curved region.
+
+### X9. How to sample the two-note posteriors
+
+**(A) Annealing from the Laplace Gaussian (recommended).** Start with
+$N$ particles (about 200) drawn from the Laplace Gaussian $g$ of the
+hypothesis, whose normalizing constant is known. Move them through a
+sequence of distributions $g^{1-\beta}\,p(\mathbf y,\boldsymbol\theta \mid H)^{\beta}$
+with $\beta$ going from 0 to 1. At each step, reweight the particles
+(the weight is the ratio of the next distribution to the current one),
+resample when the weights become uneven, and move each particle with a
+few Hamiltonian Monte Carlo steps that leave the current distribution
+unchanged. The next $\beta$ is chosen so that the weights stay even
+(adaptive tempering; Jasra et al. 2011, Zhou, Johansen & Aston 2016). The
+log evidence is the sum over steps of the log mean weight, so the
+method gives $\log Z_H$ directly, with no bridge step. Its error can be
+measured by repeating with another seed.
+
+Why it fits this problem: the particles spread over the whole curved
+region at every step, so no single chain has to travel along it, and
+the path is short because it starts at the Laplace Gaussian, which is
+already close to the posterior (the measured gap is tens of nats, not
+the thousands between prior and posterior that made X3 reject
+thermodynamic integration). Read differently, the method measures the
+correction to Laplace's estimate.
+
+Cost [inference, not measured]: 200 particles × about 50 steps × a few
+HMC moves of about 20 gradient evaluations each, at 21 ms per
+gradient for 230 parameters, is about 6 hours on one core, so about 1 to
+2 hours per two-note hypothesis on the PC's 6 cores. Code: about 200
+lines in `mcmc.py` (Pyro has no general sequential Monte Carlo sampler;
+its `SMCFilter` is for time series), reusing `Target` and the
+recentered coordinates, plus tests.
+
+**(B) Parallel tempering with NUTS.** Run about 8 copies of the chain at
+different powers of the likelihood and let them swap states, so a
+flattened copy can carry the chain across the ridge. Rejected: it helps
+most when separate peaks are divided by low-density barriers; here the
+region is connected but curved, the copy at power 1 still has to move
+along it, and it costs about 8 chains for each one used. The evidence
+would still need the bridge step afterwards.
+
+**(C) New coordinates for the shared harmonics.** Replace the two
+notes' levels at each shared harmonic by their power sum and a split
+fraction. Rejected: levels are time trajectories and spectra are
+Gaussian processes across harmonic number, so the split at one harmonic
+is not a parameter of the model; there is no one-to-one change of
+coordinates that isolates it, and it would be special code for one
+kind of hypothesis.
+
+Also rejected: **longer NUTS runs.** The effective sample size is about
+100 times short of X6, and runs 4 times longer were estimated at about
+9 hours on the PC.
+
+**One method, not two.** If (A) passes X10, it can also be run on the
+one-note hypotheses, so the check uses one method for every
+hypothesis; the bridge results then serve as the cross-check on the
+octave's one note.
+
+### X10. When the annealing result counts
+
+**(A) Recommended.** Before any number is used:
+1. The X7 test models (closed-form regression and the curved, skewed
+   "banana") give their known log evidence within 3 standard errors.
+2. On the octave's one-note hypothesis, the result matches the
+   converged bridge estimate, -9978.24, within 1 nat. This is the one
+   number on our model that X6 has already checked.
+3. For each two-note hypothesis, two runs with different seeds agree
+   within 1 nat, and at no step does the effective number of particles
+   fall below a quarter of $N$ after resampling.
+Then, as in X6, agreement with B04's estimates within 3 nats counts as a
+confirmation, and a larger difference is recorded as B04's error.
+
+**(B)** Only the test models. Rejected: they do not have the shared
+harmonic ridge, so passing them says little about our posteriors.
 
 ## Accepted
 
