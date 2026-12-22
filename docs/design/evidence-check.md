@@ -677,9 +677,10 @@ fifth -9998.54 and -9998.72 (0.18 apart, passed). In all five runs the
 final particles' mean log density is within 9 nats of the typical value
 and their SD is the expected one, so the cloud no longer collapses. Log
 odds of two notes over one: octave -14.5 and -13.2 (B04 seed 0: Laplace
--1.8, importance -34.3, variational -29.1); fifth +62.8 and +62.6 against
-the fifth's one-note NUTS bridge value, which is not a checked number
-(Laplace +70.7, importance +58.4, variational +57.6). Details and tables:
+-1.8, importance -34.3, variational -29.1); fifth +62.3 and +62.1
+(Laplace +70.7, importance +58.4, variational +57.6), against the
+fifth's one note annealed the same evening, -10060.80 (0.56 nats from its
+recentered NUTS bridge value, -10061.36; 31 steps, 44 minutes). Details and tables:
 [two-notes.md](../../results/two-notes.md). Whether the middle start
 replaces X9's Laplace start was Cho's decision: accepted (see below).
 

@@ -832,7 +832,7 @@ display(Markdown("\n".join(rows)))
 # %% [markdown]
 # *Log evidence in nats. "Particles' log density" is the mean ± SD of the
 # final particles' unnormalized log posterior; "typical value" is the log
-# density at the mode minus half the number of coordinates (118 for one
+# density at the mode minus half the number of coordinates (118 and 130 for one
 # note, 230 and 232 for two), where draws from a Gaussian posterior would
 # sit, with an SD of about the square root of half the coordinates (8 and
 # 11).*
@@ -864,14 +864,6 @@ rows = [
 for stimulus, one in one_note.items():
     twos = [r["log_evidence"] for r in annealing if r["stimulus"] == stimulus and r["hypothesis"] == "two"]
     ones = [r["log_evidence"] for r in annealing if r["stimulus"] == stimulus and r["hypothesis"] == one]
-    if not ones:
-        # The fifth's one note was not annealed; its recentered NUTS bridge value
-        # nearly passed X6 (R-hat 1.05), so it stands in, marked as such.
-        ones = [
-            r["bridge"]["log_evidence"]
-            for r in recentered
-            if (r["stimulus"], r["hypothesis"]) == (stimulus, one)
-        ]
     two_b04, one_b04 = b04_by_hypothesis[(stimulus, "two")], b04_by_hypothesis[(stimulus, one)]
     cells = [f"{two - ones[0]:.1f}" for two in twos]
     rows.append(
@@ -885,24 +877,26 @@ for stimulus, one in one_note.items():
 display(Markdown("\n".join(rows)))
 
 # %% [markdown]
-# *One value per two-note seed. The fifth's one-note value is the recentered
-# NUTS bridge value, -10061.4, which nearly passed X6 but is not a checked
-# number.*
+# *One value per two-note seed. Each one-note value is a single annealing
+# run (seed 0): the octave's matches its converged bridge value within 0.02
+# nats, and the fifth's (-10060.8, run the same evening) is 0.6 nats from its
+# recentered NUTS bridge value (-10061.4), which nearly passed X6.*
 #
 # **What this means.** Every estimate gives the same answers as B04's
 # conclusion: the octave is one note (log odds about -14) and the just
-# fifth two notes (about +63). The sizes differ. On the octave, Laplace
+# fifth two notes (about +62). The sizes differ. On the octave, Laplace
 # (-1.8) is too generous to two notes by about 12 nats and importance and
 # variational sampling (-34.3, -29.1) too harsh by 15 to 21; on the fifth,
-# Laplace (+70.7) is 8 nats high and the other two (+58.4, +57.6) 4 to 5 nats
+# Laplace (+70.7) is 8.5 nats high and the other two (+58.4, +57.6) 4 to 5 nats
 # low. By X6's rule (agreement within 3 nats confirms, a larger difference
 # is the estimate's error), none of B04's three estimates is confirmed on
 # the two-note hypotheses, and B04's octave margin of 21 to 31 nats (seeds
 # 0 to 9, variational) is too large. Laplace's error has the sign expected
 # from the ridge: it measures the width of the posterior at the mode only
-# and misses how the ridge curves. Two cautions: the octave's two seeds miss
-# the 1-nat agreement by 0.2, and the fifth's one-note value is not yet
-# checked.
+# and misses how the ridge curves. One caution: the octave's two seeds miss
+# the 1-nat agreement by 0.2. On the one-note hypotheses B04's estimates
+# do better: the fifth's annealed value is within 0.3 nats of Laplace and
+# within 2.7 and 3.7 nats of importance and variational sampling.
 
 # %% [markdown]
 # <a id="c01"></a>
