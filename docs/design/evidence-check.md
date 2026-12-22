@@ -668,6 +668,20 @@ the typical value for 230 coordinates (mode -9902.5 minus 115), so they
 are still too concentrated and these values are probably too high. The
 next run uses 256 particles and 10 moves per step on the PC.
 
+**The PC run with the middle start (2026-12-22, 256 particles, 10 moves
+per step, main at `f7ccd9b`).** Octave one note -9978.22, 0.02 nats from
+the bridge value (X10 step 2 passed). Two notes: octave -9992.67 and
+-9991.43 (seeds 0, 1; 1.24 nats apart, just over X10 step 3's 1 nat),
+fifth -9998.54 and -9998.72 (0.18 apart, passed). In all five runs the
+final particles' mean log density is within 9 nats of the typical value
+and their SD is the expected one, so the cloud no longer collapses. Log
+odds of two notes over one: octave -14.5 and -13.2 (B04 seed 0: Laplace
+-1.8, importance -34.3, variational -29.1); fifth +62.8 and +62.6 against
+the fifth's one-note NUTS bridge value, which is not a checked number
+(Laplace +70.7, importance +58.4, variational +57.6). Details and tables:
+[two-notes.md](../../results/two-notes.md). Whether the middle start
+replaces X9's Laplace start is Cho's decision.
+
 A first fix is in the code: with fewer particles than coordinates the
 particles' covariance, used as the moves' scale, is singular, so the
 cloud could only shrink (the first broad runs ended 25 nats above the
