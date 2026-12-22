@@ -13,8 +13,9 @@
 # ([B01](#b01) to [B04](#b04), [C01](#c01)), and its old page now points
 # here. B04 is [reference test 7](README.md#reference-tests). [B05](#b05)
 # (2026-12-20) is a pilot check of B04's evidence estimates with an MCMC
-# sampler: the pilot failed its convergence checks, and a rerun of the
-# octave's one-note hypothesis in new coordinates passed them.
+# sampler: in new coordinates the octave's one-note evidence passed its
+# checks and agrees with B04's estimates; the two-note hypotheses have not
+# converged.
 #
 # Every table and figure that this page computes has the code that made it
 # folded under it (**Code**), and the whole page is also a notebook,
@@ -685,7 +686,11 @@ display(Markdown("\n".join(rows)))
 # straight ridge.
 
 # %%
-r = json.loads((ROOT / "results/data/B05/recentered/summary.jsonl").read_text(encoding="utf-8"))
+recentered = [
+    json.loads(line)
+    for line in (ROOT / "results/data/B05/recentered/summary.jsonl").read_text(encoding="utf-8").splitlines()
+]
+r = recentered[0]  # the octave's one note
 b04 = r["b04_seed0"]
 bridge = r["bridge"]["log_evidence"]
 display(
@@ -724,9 +729,65 @@ display(
 # estimate (-27 to -34 over seeds), so the two-note evidence is where the
 # estimates disagree.
 #
-# **Next.** Rerun the other three hypotheses (the fifth's one note and both
-# two-note hypotheses) in recentered coordinates, then the product-space
-# check of the octave's odds (X3).
+#
+# <a id="b05-recentered-rest"></a>
+#
+# ### The other three hypotheses in recentered coordinates (2026-12-22)
+#
+# **Run** 2026-12-22 on Cho's PC, main at the same commit, the same settings:
+# the fifth's one note and both two-note hypotheses, 4 chains each, all 12 at
+# once on 6 cores (about 4.5 hours).
+
+# %%
+rows = [
+    "| Stimulus | Hypothesis | Largest R-hat (parameter) | Bulk ESS | Divergences "
+    "| Bridge | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|---|---|---|---|",
+]
+for r in recentered[1:]:
+    b04 = r["b04_seed0"]
+    worst, _ = r["largest_r_hat"][0]
+    rows.append(
+        f"| {r['stimulus']} | {r['hypothesis']} | {r['r_hat']:.2f} ({worst}) | {r['bulk_ess']:.0f} "
+        f"| {r['divergences']} | {r['bridge']['log_evidence']:.1f} ± {r['bridge']['standard_error']:.1f} "
+        f"| {b04['laplace']:.1f} | {b04['importance']:.1f} "
+        f"| {b04['vi_importance']:.1f} (SD {r['b04_vi_sd']:.1f}) |"
+    )
+display(Markdown("\n".join(rows)))
+
+# %% [markdown]
+# *Log evidence in nats; bulk ESS out of 6000 draws (X6 asks for 400). None
+# of the three passes X6, so none of the bridge values is a checked
+# estimate.*
+#
+# **The fifth's one note** nearly passes: no divergences, R-hat 1.05 and a
+# bulk ESS of 79. The slowest parameters are now the note's onset and
+# duration, not the trajectory ridge. Its bridge value, -10061.4, is within
+# 1 nat of Laplace and 2 to 3 nats of importance and variational, but it is
+# not a checked number.
+#
+# **The two-note hypotheses** improved over the pilot (no divergences; the
+# chains' mean log densities lie within 32 nats of each other, -10029 to
+# -10060, against a spread of up to 450 in the pilot) but still
+# fail: R-hat 3.5, bulk ESS 4, every draw at the maximum tree depth, and the
+# chains started away from the best fit are still climbing slowly. The
+# parameters the chains disagree on are level deviations, inside the notes
+# as well as at their edges. In the octave, for example, the upper note's
+# level late in the note differs by 0 to 20 dB between chains, together with
+# its mean level (correlation 0.67) and its duration (−0.76). A likely cause,
+# not yet checked: the two notes share harmonics (every harmonic of 400 Hz is
+# one of 200 Hz; for 200 and 300 Hz every 600 Hz), so the energy at those
+# frequencies can be split between the notes in many ways. Levels add as
+# powers, so this ridge between the two sources is curved, and no change of
+# coordinates within one source removes it.
+#
+# **What the unconverged two-note numbers suggest.** Their bridge values
+# (octave -10015.9, fifth -10027.1) are far below Laplace (by 37 nats) and
+# closer to importance and variational sampling (4 to 22 nats below them).
+# Since the chains have not mixed, these values can be off by more than their
+# standard errors say, so this is a direction, not a measurement: Laplace
+# overstates the two-note evidence, as B04's spread between Laplace and the
+# variational estimate already suggested.
 
 # %% [markdown]
 # <a id="c01"></a>
