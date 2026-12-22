@@ -83,7 +83,7 @@ that I have not checked on our model.
 | X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs, each number with its source (X6) | (B) Judge after looking |
 | X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test |
 | X8. Where it runs, where the code and the results go | (A) Code in `src/sonore_infer/mcmc.py` with a recipe for one job; runs on Cho's PC when it is free; results as experiment B05 on the two-notes page | (B) A tool script only |
-| X9. How to sample the two-note posteriors (accepted 2026-12-22; change of start proposed the same day) | (A) Annealing from the Laplace Gaussian to the posterior with a cloud of particles (sequential Monte Carlo), which also gives the evidence; proposed change: start from a Gaussian fitted to prior draws | (B) Parallel tempering with NUTS; (C) new coordinates for the shared harmonics |
+| X9. How to sample the two-note posteriors (accepted 2026-12-22; changed start accepted the same day) | (A) Annealing to the posterior with a cloud of particles (sequential Monte Carlo), which also gives the evidence, starting from a Gaussian that is wide (fitted to prior draws) in the level and spectrum coordinates and the Laplace Gaussian in f0 and timing | (B) Parallel tempering with NUTS; (C) new coordinates for the shared harmonics |
 | X10. When the annealing result counts (accepted 2026-12-22) | (A) It must reproduce the octave's one-note bridge value within 1 nat, two runs with different seeds must agree within 1 nat, and the X7 test models must pass | (B) Only the test models |
 
 ## X1. What the result is used for
@@ -621,8 +621,9 @@ one-note hypotheses, so the check uses one method for every
 hypothesis; the bridge results then serve as the cross-check on the
 octave's one note.
 
-**Proposed change to X9 (2026-12-22, after X9 was accepted): a broad
-start, not the Laplace Gaussian.** A test model with exactly the
+**Change to X9 (2026-12-22, after X9 was accepted; the middle start
+below was accepted the same day): a broad start, not the Laplace
+Gaussian.** A test model with exactly the
 two-note problem (two levels in dB whose powers add to a measured
 63 dB, with a 0.3 dB error and normal priors of SD 10 dB; its curved
 ridge has a known log evidence of -3.053, found by numerical integration
@@ -640,7 +641,7 @@ the prior to the posterior is far longer than from the Laplace
 Gaussian (the log density of a typical prior draw of the octave's one
 note is about -18 000, against -9980 near the posterior), so the
 number of annealing steps and the time are to be measured in the
-cloud on the octave's one note before any PC run. Not yet accepted.
+cloud on the octave's one note before any PC run.
 
 **Measured on the octave's one note (cloud, 4 cores, 64 particles,
 2026-12-22).** The X10 step 2 target is the converged bridge value,
@@ -680,7 +681,7 @@ odds of two notes over one: octave -14.5 and -13.2 (B04 seed 0: Laplace
 the fifth's one-note NUTS bridge value, which is not a checked number
 (Laplace +70.7, importance +58.4, variational +57.6). Details and tables:
 [two-notes.md](../../results/two-notes.md). Whether the middle start
-replaces X9's Laplace start is Cho's decision.
+replaces X9's Laplace start was Cho's decision: accepted (see below).
 
 A first fix is in the code: with fewer particles than coordinates the
 particles' covariance, used as the moves' scale, is singular, so the
@@ -706,8 +707,11 @@ harmonic ridge, so passing them says little about our posteriors.
 
 ## Accepted
 
-Cho accepted X9 (A) and X10 (A) on 2026-12-22 (decision card). The
-change of X9's start, proposed afterwards, is not accepted yet.
+Cho accepted X9 (A) and X10 (A) on 2026-12-22 (decision card). After
+the PC run, Cho accepted the middle ("mixed") start as X9's start the
+same day (decision card): wide in the level and spectrum coordinates,
+the Laplace Gaussian in f0 and timing. It is now the default of
+`evidence_check.py anneal`.
 
 Cho accepted X1 to X8 as recommended on 2026-12-11 ("ok now i'm
 satisfied, accept all", project thread), after the changes listed under

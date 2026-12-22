@@ -802,9 +802,8 @@ display(Markdown("\n".join(rows)))
 # Monte Carlo moves, and the log evidence is the sum over steps of the log
 # mean weight. The start is the "mixed" one: wide (fitted to 2000 prior
 # draws) in the level and spectrum coordinates, where the split of the shared
-# harmonics lies, and the Laplace Gaussian in f0 and timing. This start is a
-# proposed change to X9, tried with the coordinator's go-ahead; Cho has not
-# accepted it yet. **Run** 2026-12-22 on Cho's PC, main at `f7ccd9b`
+# harmonics lies, and the Laplace Gaussian in f0 and timing. Cho accepted
+# this start as X9's start after this run (2026-12-22). **Run** 2026-12-22 on Cho's PC, main at `f7ccd9b`
 # (`tools/mcmc/evidence_check.py anneal --start mixed --particles 256
 # --moves 10`, recentered coordinates), 26 to 53 minutes per run.
 

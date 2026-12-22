@@ -350,7 +350,12 @@ def main() -> int:
         command.add_argument("--out", required=True)
         command.add_argument("--coordinates", choices=["plain", "white", "recentered"], default="plain")
     annealing = commands.choices["anneal"]
-    annealing.add_argument("--start", choices=["prior", "laplace", "mixed"], default="prior")
+    annealing.add_argument(
+        "--start",
+        choices=["prior", "laplace", "mixed"],
+        default="mixed",
+        help="mixed (default; evidence-check.md, X9): wide in level and spectrum, Laplace in f0 and timing",
+    )
     annealing.add_argument("--particles", type=int, default=200)
     annealing.add_argument("--moves", type=int, default=5)
     annealing.add_argument("--leapfrog", type=int, default=10)
