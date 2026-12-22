@@ -14,7 +14,8 @@ the Gaussian-process settings. Each experiment keeps its ID as a section
 ([B01](#b01) to [B04](#b04), [C01](#c01)), and its old page now points
 here. B04 is [reference test 7](README.md#reference-tests). [B05](#b05)
 (2026-12-20) is a pilot check of B04's evidence estimates with an MCMC
-sampler; it failed its own convergence checks.
+sampler: the pilot failed its convergence checks, and a rerun of the
+octave's one-note hypothesis in new coordinates passed them.
 
 Every table and figure that this page computes has the code that made it
 folded under it (**Code**), and the whole page is also a notebook,
@@ -717,7 +718,7 @@ Since the draws cover only parts of the ridge, this agreement is not a
 check. For the two-note hypotheses the bridge estimate is meaningless
 (octave: effective draws 2; fifth: no number).
 
-**Next (Cho's choice, 2026-12-21).** Rerun the octave's one-note hypothesis
+**The fix (Cho's choice, 2026-12-21).** Rerun the octave's one-note hypothesis
 in coordinates without the ridge (`--coordinates recentered`, see
 `mcmc.scene_target`): the deviation coordinate is the deviation plus the
 shift of the mean from its value at the best fit, so moving the mean
@@ -732,6 +733,82 @@ size about 4 per 100 draws): the level's constant part and the spectrum's
 overall level form a second, straight ridge that the recentering does not
 remove. The two-note hypotheses would need much longer warm-up, and are not
 being rerun now.
+
+<a id="b05-recentered"></a>
+
+### Rerun in recentered coordinates: the octave's one note passes (2026-12-22)
+
+**Run** 2026-12-22 on Cho's PC, main at commit 8e88f31: the octave's
+one-note hypothesis (one@200), 4 chains in recentered coordinates, with the
+pilot's settings otherwise (1000 warm-up steps, 1500 draws, tree depth at
+most 8; chain 0 at the best fit, chains 1 to 3 scattered).
+
+**Result.** The chains pass every X6 check, and the bridge estimate agrees
+with B04's three estimates within 3 nats. The step size grew from 0.003 to
+0.07 in the pilot to 0.26 to 0.30, and each draw took 15 gradient
+evaluations instead of 60 to 255, so the 1500 draws took about 4 minutes per
+chain (warm-up about 30 minutes). The level and spectrum ridge that the
+short cloud test pointed to did not stop the chains from converging: the
+dense mass matrix, adapted over the full 1000 warm-up steps, follows a
+straight ridge.
+
+| Check or estimate | Value | X6 asks for |
+|---|---|---|
+| Largest R-hat | 1.0032 | at most 1.01 |
+| Smallest bulk ESS (of 6000 draws) | 1214 | at least 400 |
+| Divergences | 0 | 0 |
+| Bridge log evidence | -9978.24 ± 0.04 | |
+| B04 Laplace | -9977.03 (bridge minus Laplace -1.21) | within 3 nats |
+| B04 importance | -9977.33 (-0.92) | within 3 nats |
+| B04 variational | -9979.18 (+0.94; SD over seeds 0.43) | within 3 nats |
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+r = json.loads((ROOT / "results/data/B05/recentered/summary.jsonl").read_text(encoding="utf-8"))
+b04 = r["b04_seed0"]
+bridge = r["bridge"]["log_evidence"]
+display(
+    Markdown(
+        "\n".join(
+            [
+                "| Check or estimate | Value | X6 asks for |",
+                "|---|---|---|",
+                f"| Largest R-hat | {r['r_hat']:.4f} | at most 1.01 |",
+                f"| Smallest bulk ESS (of 6000 draws) | {r['bulk_ess']:.0f} | at least 400 |",
+                f"| Divergences | {r['divergences']} | 0 |",
+                f"| Bridge log evidence | {bridge:.2f} ± {r['bridge']['standard_error']:.2f} | |",
+                f"| B04 Laplace | {b04['laplace']:.2f} (bridge minus Laplace {bridge - b04['laplace']:+.2f}) "
+                "| within 3 nats |",
+                f"| B04 importance | {b04['importance']:.2f} ({bridge - b04['importance']:+.2f}) | within 3 nats |",
+                f"| B04 variational | {b04['vi_importance']:.2f} ({bridge - b04['vi_importance']:+.2f}; "
+                f"SD over seeds {r['b04_vi_sd']:.2f}) | within 3 nats |",
+            ]
+        )
+    )
+)
+```
+
+</details>
+
+*Log evidence of the octave's one-note hypothesis in nats. B04's values are
+seed 0 of its stored full run. Read back from
+[`data/B05/recentered/`](data/B05/recentered/).*
+
+**What this shows.** For this one hypothesis, B04's three estimates of the
+log evidence are within about 1.2 nats of an estimate that does not assume
+a Gaussian posterior: Laplace and importance sampling are about 1 nat too
+high, the variational estimate about 1 nat too low. That is well inside
+the 3-nat agreement X6 asks for. It does not yet say anything about the
+log odds, which also need the two-note hypothesis, whose posterior is
+twice as large and on which the pilot's chains had not settled; B04's
+octave log odds at 0 ms differ between Laplace (-4.3) and the variational
+estimate (-27 to -34 over seeds), so the two-note evidence is where the
+estimates disagree.
+
+**Next.** Rerun the other three hypotheses (the fifth's one note and both
+two-note hypotheses) in recentered coordinates, then the product-space
+check of the octave's odds (X3).
 
 <a id="c01"></a>
 
