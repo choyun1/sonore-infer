@@ -790,6 +790,122 @@ display(Markdown("\n".join(rows)))
 # variational estimate already suggested.
 
 # %% [markdown]
+# ### The two-note hypotheses by annealing (2026-12-22)
+#
+# **Method** ([evidence-check.md](../docs/design/evidence-check.md), X9 and
+# X10). NUTS cannot cross the curved ridge between the two notes, so the
+# two-note evidence is estimated by annealing instead: 256 particles start
+# from a Gaussian and are moved, step by step, from that Gaussian to the
+# posterior, along densities $g^{1-\beta} p^{\beta}$ with $\beta$ going from 0
+# to 1 ($g$ the starting Gaussian, $p$ the unnormalized posterior). At each
+# step the particles are reweighted, resampled and moved by 10 Hamiltonian
+# Monte Carlo moves, and the log evidence is the sum over steps of the log
+# mean weight. The start is the "mixed" one: wide (fitted to 2000 prior
+# draws) in the level and spectrum coordinates, where the split of the shared
+# harmonics lies, and the Laplace Gaussian in f0 and timing. This start is a
+# proposed change to X9, tried with the coordinator's go-ahead; Cho has not
+# accepted it yet. **Run** 2026-12-22 on Cho's PC, main at `f7ccd9b`
+# (`tools/mcmc/evidence_check.py anneal --start mixed --particles 256
+# --moves 10`, recentered coordinates), 26 to 53 minutes per run.
+
+# %%
+annealing = [
+    json.loads(line) for line in (ROOT / "results/data/B05/annealing/summary.jsonl").read_text().splitlines()
+]
+b04_by_hypothesis = {(r["stimulus"], r["hypothesis"]): r["b04_seed0"] for r in recentered}
+rows = [
+    "| Stimulus | Hypothesis | Seed | Annealing | Steps | Minutes "
+    "| Particles' log density | Typical value | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
+]
+for r in annealing:
+    b04 = b04_by_hypothesis[(r["stimulus"], r["hypothesis"])]
+    typical = r["log_density_at_mode"] - r["dimension"] / 2
+    spread = r["particle_log_density"]
+    rows.append(
+        f"| {r['stimulus']} | {r['hypothesis']} | {r['seed']} | {r['log_evidence']:.1f} "
+        f"| {r['steps']} | {r['seconds'] / 60:.0f} | {spread['mean']:.1f} ± {spread['sd']:.1f} "
+        f"| {typical:.1f} | {b04['laplace']:.1f} | {b04['importance']:.1f} "
+        f"| {b04['vi_importance']:.1f} |"
+    )
+display(Markdown("\n".join(rows)))
+
+# %% [markdown]
+# *Log evidence in nats. "Particles' log density" is the mean ± SD of the
+# final particles' unnormalized log posterior; "typical value" is the log
+# density at the mode minus half the number of coordinates (118 for one
+# note, 230 and 232 for two), where draws from a Gaussian posterior would
+# sit, with an SD of about the square root of half the coordinates (8 and
+# 11).*
+#
+# **The X10 checks.**
+# - Step 1 (test models): passed in the tests (`tests/test_mcmc.py`).
+# - Step 2: the octave's one note gives -9978.22 against the converged
+#   bridge value -9978.24, a difference of 0.02 nats. Passed.
+# - Step 3: the fifth's two seeds agree within 0.2 nats (-9998.5, -9998.7).
+#   The octave's differ by 1.2 nats (-9992.7, -9991.4), just over the 1-nat
+#   limit, so the octave's two-note value is not a checked number by the
+#   rule set in advance. The effective number of particles is held at 0.8
+#   of 256 by the step size in $\beta$, so its part of step 3 holds by
+#   construction and says little.
+# - In every run the final particles sit where posterior draws should: their
+#   mean log density is within 9 nats of the typical value and their SD
+#   matches the expected one. A cloud that had collapsed near the mode
+#   would sit tens of nats higher.
+#
+# **Log odds of two notes over one** (log evidence of two notes minus one
+# note, before the structure prior; B04 seed 0 for B04's estimates):
+
+# %%
+one_note = {"octave-0ms": "one@200", "just_fifth-0ms": "one@100"}
+rows = [
+    "| Stimulus | Annealing | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|",
+]
+for stimulus, one in one_note.items():
+    twos = [r["log_evidence"] for r in annealing if r["stimulus"] == stimulus and r["hypothesis"] == "two"]
+    ones = [r["log_evidence"] for r in annealing if r["stimulus"] == stimulus and r["hypothesis"] == one]
+    if not ones:
+        # The fifth's one note was not annealed; its recentered NUTS bridge value
+        # nearly passed X6 (R-hat 1.05), so it stands in, marked as such.
+        ones = [
+            r["bridge"]["log_evidence"]
+            for r in recentered
+            if (r["stimulus"], r["hypothesis"]) == (stimulus, one)
+        ]
+    two_b04, one_b04 = b04_by_hypothesis[(stimulus, "two")], b04_by_hypothesis[(stimulus, one)]
+    cells = [f"{two - ones[0]:.1f}" for two in twos]
+    rows.append(
+        f"| {stimulus} | {' and '.join(cells)} "
+        + "".join(
+            f"| {two_b04[estimate] - one_b04[estimate]:.1f} "
+            for estimate in ("laplace", "importance", "vi_importance")
+        )
+        + "|"
+    )
+display(Markdown("\n".join(rows)))
+
+# %% [markdown]
+# *One value per two-note seed. The fifth's one-note value is the recentered
+# NUTS bridge value, -10061.4, which nearly passed X6 but is not a checked
+# number.*
+#
+# **What this means.** Every estimate gives the same answers as B04's
+# conclusion: the octave is one note (log odds about -14) and the just
+# fifth two notes (about +63). The sizes differ. On the octave, Laplace
+# (-1.8) is too generous to two notes by about 12 nats and importance and
+# variational sampling (-34.3, -29.1) too harsh by 15 to 21; on the fifth,
+# Laplace (+70.7) is 8 nats high and the other two (+58.4, +57.6) 4 to 5 nats
+# low. By X6's rule (agreement within 3 nats confirms, a larger difference
+# is the estimate's error), none of B04's three estimates is confirmed on
+# the two-note hypotheses, and B04's octave margin of 21 to 31 nats (seeds
+# 0 to 9, variational) is too large. Laplace's error has the sign expected
+# from the ridge: it measures the width of the posterior at the mode only
+# and misses how the ridge curves. Two cautions: the octave's two seeds miss
+# the 1-nat agreement by 0.2, and the fifth's one-note value is not yet
+# checked.
+
+# %% [markdown]
 # <a id="c01"></a>
 #
 # ## C01. Gaussian-process σ and ℓ inferred
