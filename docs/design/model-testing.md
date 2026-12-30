@@ -2,7 +2,9 @@
 
 <!-- nav: Testing and changing the model; group: Model and testing -->
 
-Status: **accepted by Cho on 2026-12-04** (G1, G2, G3 and G12, each as
+Open work on this design is tracked in GitHub issues [#211](https://github.com/choyun1/sonore-infer/issues/211), [#212](https://github.com/choyun1/sonore-infer/issues/212), [#213](https://github.com/choyun1/sonore-infer/issues/213), [#214](https://github.com/choyun1/sonore-infer/issues/214), and [#215](https://github.com/choyun1/sonore-infer/issues/215).
+
+Status: **accepted by Cho on 2026-12-04** (G1, G2, G3, and G12, each as
 recommended; see §5). Written 2026-12-03 and 2026-12-04 at Cho's request.
 Split out of the design note on priors from natural sound statistics,
 whose remaining decisions (G4 to G11: fitting the event-timing prior to
@@ -12,7 +14,7 @@ as of `9d2dcc5`. Design only.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/model-testing.md).
 

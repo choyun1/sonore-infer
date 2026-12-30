@@ -12,7 +12,7 @@ AI-assisted (Claude); code as of `13f3638`.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/relative-pitch-dominance.md).
 
@@ -32,7 +32,7 @@ hearing that floors each channel at the level listeners can hear (P19),
 and a dominance weight that makes channels far from 700 Hz count less in
 the likelihood (P20). Test them on 8 pairs first, then on all 90 pairs if
 they help (P21), and then check them on earlier results they were not
-designed for: the mistuned harmonic, two simultaneous notes and ABA
+designed for: the mistuned harmonic, two simultaneous notes, and ABA
 streaming (P22, P23).
 
 **What came of it.** With both options, Group I's fit on all 90 pairs is
@@ -223,7 +223,7 @@ w(f), so channels far from 700 Hz count less.
   harmonic 1 and 200 Hz harmonic 2, 0 to 30% in steps of 5, and two
   simultaneous notes (octave and just fifth at 0 ms), as
   [P07](../../results/relative-pitch-options.md#p07); and ABA streaming
-  ([C02](../../results/scene-grammar.md#c02)) at 1, 3 and 6 semitones, 100
+  ([C02](../../results/scene-grammar.md#c02)) at 1, 3, and 6 semitones, 100
   ms, where the model goes from one stream to two. About 2.5 hours for
   P07's set [estimate, P07's 28 to 37 min per mistuning level and 5 to 17
   min per two-note hypothesis, 4 at a time] and about 3 hours for ABA

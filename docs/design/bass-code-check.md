@@ -69,7 +69,7 @@ has not been made.
   zero-truncated.
 - Scoring under the prior, `model/scene.py:181-189` (`log_p_discrete`), uses
   `Poisson(n_sources_lambda).log_prob(n_sources)`: rate 1 per scene, no
-  duration factor and no zero-truncation correction. This is the term that
+  duration factor, and no zero-truncation correction. This is the term that
   enters `log_p` (`model/scene.py:195`) and therefore the ELBO used in inference.
 - `Scene.sample` (the sampling path) is called from
   `inference/amortized/dataset.py:131`, i.e. when generating training scenes

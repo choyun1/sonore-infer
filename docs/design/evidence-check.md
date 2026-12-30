@@ -2,6 +2,8 @@
 
 <!-- nav: MCMC check of the evidence; group: Model and testing -->
 
+Open work on this design is tracked in GitHub issues [#220](https://github.com/choyun1/sonore-infer/issues/220) and [#232](https://github.com/choyun1/sonore-infer/issues/232).
+
 Status: **accepted by Cho on 2026-12-11**: X1 to X8 as recommended,
 including the changes made that day (X4 now (B), scattered chain starts,
 whitened coordinates chosen by measurement, the threshold table in X6,
@@ -10,7 +12,7 @@ Cho's request (2026-12-11, project chat): explore NUTS (and PyMC) as a
 check on how we compute hypothesis odds today, not as a replacement.
 AI-assisted (Claude); code as of `75ef0b5`. Design only: no code changes
 until Cho has answered the decisions below. The letter X ("cross-check")
-is used because D, B, T, C, O, S, E, L, R, P, N, G, V, M and K are taken,
+is used because D, B, T, C, O, S, E, L, R, P, N, G, V, M, and K are taken,
 and H and Q already name a hypothesis and the Hessian in
 [methods.md](../methods.md).
 
@@ -151,7 +153,7 @@ that I have not checked on our model.
 **Options.**
 
 - **(A) A check.** The MCMC estimate is computed for a few hypotheses
-  and compared with the Laplace, importance and variational estimates
+  and compared with the Laplace, importance, and variational estimates
   for the same fits. The default evidence method does not change. If
   the MCMC estimate disagrees, the disagreement is written on the
   results page with its size, and any change to the default comes back
@@ -272,7 +274,7 @@ MCMC:
   $Z_H$. Unlike importance sampling from $g$ alone, it does not need $g$
   to cover the posterior's tails, only to overlap it. It gives
   $\log \hat Z_H$ for each hypothesis, so it can be compared with the
-  Laplace, importance and variational columns one hypothesis at a time,
+  Laplace, importance, and variational columns one hypothesis at a time,
   and it has a standard error from the draws (Frühwirth-Schnatter, 2004,
   Econometrics Journal 7:143). The other half of the draws is kept out
   of the fit of $g$ so that $g$ does not overfit the draws it is
@@ -588,7 +590,7 @@ of 1 to 3 hours. On the PC's 6 cores, one chain per core, that is about
    measure the real time per step and tree depth, so the PC run's length
    is known before it starts.
 3. The pilot on Cho's PC, only when no other PC run is in progress (the
-   library thread's online reference tests O01, O03 and N03 may need it;
+   library thread's online reference tests O01, O03, and N03 may need it;
    checked with that thread first, and no branch switch while anything
    runs). Run scripts call `.venv\Scripts\python.exe` explicitly and
    print progress and errors to the console.
@@ -606,7 +608,7 @@ sample size of 4 of the 400 that X6 asks for, every draw at the largest
 tree depth.
 
 **Why, measured.** In the four chains of each two-note hypothesis,
-the summed level at each shared harmonic (the 400, 800, 1200 and
+the summed level at each shared harmonic (the 400, 800, 1200, and
 1600 Hz components that both notes of the octave produce; 600 to
 2400 Hz for the fifth) agrees within about 2 dB from chain to chain,
 and an unshared component (the lower note's 200 Hz) within 1 dB, but

@@ -2,6 +2,8 @@
 
 <!-- nav: Correlogram term; group: Timing in the likelihood -->
 
+Open work on this design is tracked in GitHub issue [#218](https://github.com/choyun1/sonore-infer/issues/218).
+
 Status: **accepted by Cho on 2026-12-01** (T1 to T7 as recommended; see §7).
 Drafted 2026-11-05; T2 (A2) and the explanation in T5 added 2026-12-01.
 Nothing is built or run beyond the probe in §3. Follows the "Timing in
@@ -13,7 +15,7 @@ for it. Decisions are numbered T1 to T7. AI-assisted (Claude); code as of
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/timing-likelihood.md).
 
@@ -91,7 +93,7 @@ new options wait for the model-library work.
 | T2. Representation | (A) A correlogram: per channel, from the half-wave rectified gammatone output, lags 0 to 35 ms; (A1) the normalized autocorrelation first, with (A2) YIN's normalized difference function per channel as a flag on the same code | Built, with YIN's function as a flag; T01 uses the autocorrelation (A1) |
 | T3. A control for fine frequency | (A) Yes: the same tests with the correlogram computed without rectification, which by Wiener–Khinchin holds fine frequency but no timing, so a gain can be put down to one or the other | Run: the linear control does as well as the rectified term, so the gain is not shown to be timing |
 | T4. Base cochleagram | (A) The gammatone cochleagram (A01), not BASS's FFT one; both the baseline and the new runs on it | As accepted |
-| T5. Noise and weight of the new term | (A) A second Gaussian sum added to the cochleagram's, over the correlogram's channels, windows and lags (subsampled to every 0.25 ms), with its own SD σ_r fitted to one listener threshold (200 Hz, harmonic 1) and the other conditions held out | σ_r = 4 (rectified) and 8 (linear) |
+| T5. Noise and weight of the new term | (A) A second Gaussian sum added to the cochleagram's, over the correlogram's channels, windows, and lags (subsampled to every 0.25 ms), with its own SD σ_r fitted to one listener threshold (200 Hz, harmonic 1) and the other conditions held out | σ_r = 4 (rectified) and 8 (linear) |
 | T6. Phase of rendered components | (A) Keep phases fixed, not inferred, with the renderer's start phase set to the stimulus's (cosine for the mistuned harmonic, sine for Shepard tones) | As accepted |
 | T7. Scope and fitting | (A) An option, off by default; fit with the cochleagram first, then add the correlogram term from that mode | An option, off by default ([methods.md §2.7](../methods.md#27-correlogram-term)) |
 
@@ -151,7 +153,7 @@ and the rectification, and only the second is "timing". T3 separates them.
 
 ## 3. Probe: how much each representation can see a mistuned harmonic
 
-Not an inference run. For the 100 Hz stimuli with harmonic 1, 2 or 3
+Not an inference run. For the 100 Hz stimuli with harmonic 1, 2, or 3
 mistuned, `representation_probe.py` computes the summed squared difference
 between the representation of the mistuned tone and of the same tone in
 tune. Under a Gaussian likelihood with SD σ, that difference divided by
@@ -304,7 +306,7 @@ long lags doing all the work.
 ### T3. A control for fine frequency
 
 - **(A) Yes: the linear correlogram.** Run the same tests with the same
-  correlogram term (same lags, windows, normalization and σ_r procedure)
+  correlogram term (same lags, windows, normalization, and σ_r procedure)
   computed on the gammatone outputs without rectification. By §1 it holds
   fine frequency within each channel and no timing. If the rectified term
   helps and the linear one helps as much, the gain is fine frequency, and
@@ -339,7 +341,7 @@ likelihood. Today that is one sum over the cochleagram's cells: how far
 each observed level y is from the level c(θ) predicted by the
 hypothesis's sound, under Gaussian noise with SD 10 dB. The new term is a
 second sum of the same kind, added to the first. It runs over every
-channel, time window and lag, and compares the observed correlogram (A1
+channel, time window, and lag, and compares the observed correlogram (A1
 or A2) r_obs with the predicted one r(θ), with SD σ_r:
 
 $$

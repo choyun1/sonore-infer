@@ -2,6 +2,8 @@
 
 <!-- nav: Order effects; group: Online and order effects -->
 
+Open work on this design is tracked in GitHub issue [#217](https://github.com/choyun1/sonore-infer/issues/217).
+
 Status: **E1–E7 accepted by Cho, 2026-10-28.** Drafted 2026-10-15; E7
 added 2026-10-17 and checked against Carlyon et al. (2001) 2026-10-18. On
 2026-10-28, after reading Beauvois & Meddis (1997) and Cusack et al. (2004)
@@ -10,7 +12,7 @@ that form), and §2, §3 and E5 were brought up to date.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/order-effects.md).
 
@@ -42,12 +44,12 @@ the first sequence across the gap. That led to
 after 0.5 s of silence the decision is emptied and the sources end) makes
 the second sequence build up as a fresh one does. Reset after silence is
 a reference test the model misses, and passes only with that rule. The
-previous trial's context effect, hysteresis and bistable switching have
+previous trial's context effect, hysteresis, and bistable switching have
 not been run.
 
 ## Terms
 
-- **ABA– sequence**: repeated triplets of an A tone, a B tone, an A tone
+- **ABA– sequence**: repeated triplets of an A tone, a B tone, an A tone,
   and a silent slot; **ABAB**: alternating A and B tones. Δf is the
   frequency difference between A and B in semitones (st).
 - **One stream, two streams**: hearing all tones as one sequence (a
@@ -109,7 +111,7 @@ course behaves like listeners' when the sequence is interrupted or preceded
 by another one.
 
 It serves the project's main goal, a model of perception that matches
-listeners, errors and order effects included. It needs no speed-up: the
+listeners, errors, and order effects included. It needs no speed-up: the
 stimuli are a few seconds of tones, as in O01.
 
 ## 2. What listeners do
@@ -127,9 +129,9 @@ stimuli are a few seconds of tones, as in O01.
   nonmusicians (Fig. 3).
 - **Buildup is reset by even a short gap** (Cusack, Deeks, Aikman &
   Carlyon, 2004, JEP:HPP 30:643–656 [paper], Experiment 3). 12 listeners
-  heard 10 s ABA– sequences (A 400 Hz, B 4 or 6 semitones up, 504 or
+  heard 10 s ABA– sequences (A 400 Hz, B 4 or 6 semitones up, 504, or
   566 Hz; 125 ms tones with 20 ms linear ramps, 55 dB SPL, left ear, a
-  125 ms silence after each triplet) separated by silences of 1, 2, 5 or
+  125 ms silence after each triplet) separated by silences of 1, 2, 5, or
   10 s, 8 of each per block in random order, and reported one or two
   streams continuously. After every gap, even 1 s, streaming started again
   from mostly one stream and built up as from scratch; there was no

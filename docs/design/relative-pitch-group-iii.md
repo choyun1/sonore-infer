@@ -13,7 +13,7 @@ the numbering of [relative-pitch-dominance.md](relative-pitch-dominance.md)
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/relative-pitch-group-iii.md).
 
@@ -87,7 +87,7 @@ inside the model (P25 (B)) cannot give the dip was not run.
 ## 1. Why
 
 Shepard's Group III (his 14 least accurate listeners on pure tones) judged
-the second tone higher in 0.74, 0.78, 0.83, 0.75, 0.52, 0.29, 0.24, 0.26
+the second tone higher in 0.74, 0.78, 0.83, 0.75, 0.52, 0.29, 0.24, 0.26,
 and 0.40 of presentations at 1 to 9 steps clockwise [Shepard Fig. 3]. The
 model, with the threshold and dominance options, gets the shape of Group I
 roughly right but misses this rise from 0.26 at 8 steps to 0.40 at 9. P09

@@ -2,6 +2,8 @@
 
 <!-- nav: Checking long online runs; group: Online and order effects -->
 
+Open work on this design is tracked in GitHub issues [#207](https://github.com/choyun1/sonore-infer/issues/207) and [#219](https://github.com/choyun1/sonore-infer/issues/219).
+
 Status: **Y1 accepted by Cho, 2026-12-20** (option 3 of the options note
 of that day: make the batch Hessian faster without changing its value,
 then fit long prefixes, options 3 and 4 together); **Y2 and Y3 proposed,

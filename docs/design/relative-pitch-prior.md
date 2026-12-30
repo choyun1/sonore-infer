@@ -12,7 +12,7 @@ document's decision numbers. AI-assisted (Claude).
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/relative-pitch-prior.md).
 
@@ -202,7 +202,7 @@ floor (the lowest component above it); rerunning P01 measures that.
 ### P13. Scope
 
 - **(A) New defaults for the whole model.** Every earlier result (the A,
-  B, C, O and R pages) would have to be rerun before it could be cited.
+  B, C, O, and R pages) would have to be rerun before it could be cited.
 - **(B) Options on the model, off by default.** Each experiment states
   which options it uses. The relative-pitch experiments use them; no
   earlier result changes.
