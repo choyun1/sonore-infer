@@ -124,6 +124,7 @@ not import the package.
 |---|---|
 | `measurements/channel_bandwidths.py` | Measures the effective bandwidth of the cochleagram's channels, gammatone against FFT |
 | `measurements/table_a2_quartiles.py` | Which reading of Table A.2's parameters reproduces its quartiles (decision C3) |
+| `measurements/prior_refit_toy.py` | Toy check of refitting a prior to inferred events: refit to the best explanation, to posterior draws, and by marginal likelihood, against a known prior (sound-statistics G18) |
 | `measurements/sonore_stimuli.py` | Writes every stimulus made with sonore to a file, and compares two such files, to check a sonore upgrade |
 | `measurements/streamed_cochleagram.py` | Our cochleagram from sonore's streamed gammatone envelopes, 10 ms at a time, against `Cochleagram`, and its time per block |
 
@@ -179,6 +180,8 @@ delay that reaches it.
 |---|---|
 | `corpora/list_xeno_canto.py` | Lists the xeno-canto birdsong recordings for the timing corpus (one species; quality A or B, focal, no playback), each with its license and its half, fit or test, by recordist (G6, G7). Needs a personal API key in `XC_API_KEY`; downloads no audio |
 | `corpora/select_fsd50k.py` | Selects the FSD50K clips with a single labeled source (footsteps, knocking, dripping, hammering) for the everyday-sound timing corpus, CC0 or CC BY only, split fit or test by uploader (G5 to G7); reads the ground truth and metadata, no audio |
+| `corpora/pilot_model_events.py` | Fits one harmonic source with given event times to a URMP cello cut and prints its Laplace log posterior, for G18's second pilot (sound-statistics G18) |
+| `corpora/pilot_prior_terms.py` | Prior terms behind G18's second pilot: the f0 prior's cost of a note step with one or two events, the structure prior, and each hypothesis's prior terms at its starting values; no audio |
 
 ## Machine and timing
 

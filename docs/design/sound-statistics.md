@@ -2,7 +2,7 @@
 
 <!-- nav: Priors from natural sound; group: Model and testing -->
 
-Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 to G17 accepted 2026-12-12.** G18 proposed 2026-12-12. Decisions G4 to G11, split from the
+Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 to G17 accepted 2026-12-12.** G18 proposed 2026-12-12, revised 2026-12-30 after an adversarial review. Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -93,7 +93,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G15. What ends an event (added and accepted 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Built with G16 |
 | G16. How to find an onset with no silence before it (added and accepted 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, threshold 4 dB chosen on the fit half of URMP | Prototype: URMP test-half note onsets found 0.51 to 0.83; over-splits noisy sounds (open item) |
 | G17. The shortest gap and event the detector resolves (added and accepted 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | As accepted |
-| G18. What counts as an event (added 2026-12-12; proposed, not accepted) | Recommended: (A) the events the model itself infers on a sample of clips from each corpus; the G15 to G17 rule becomes a fast stand-in, scored against them, for the bulk of the corpus | Pilots 2026-12-12: the search cannot yet label natural recordings; with events proposed, the model prefers one event over two legato cello notes, but its fits are poor |
+| G18. What counts as an event (added 2026-12-12; proposed, not accepted) | Recommended (revised 2026-12-30): keep G5 (B) and G15 to G17 for the first fit; take up the model's own inferred events as the reference, an amendment of G5 (B), only once a noise source and a natural-sound proposer exist and a simulation check recovers a known prior | Pilots 2026-12-12: the search cannot yet label natural recordings; with events proposed, neither the one-event nor the two-event fit found the cello's two notes, so the pilot does not say which the model prefers |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -719,13 +719,24 @@ onsets may split some of these syllables anyway.
 
 **Accepted 2026-12-12: (A)** (Cho).
 
-### G18. What counts as an event (added 2026-12-12)
+### G18. What counts as an event (added 2026-12-12; revised 2026-12-30)
+
+G18 asks whether to amend accepted decision G5 (B). G5 (B) fixed one
+detector's settings before any rest statistic is looked at, used corpus
+labels only to check it, and put the model's own events, option G5 (C),
+off until later (G9). G18 (A) would make the model's events the reference
+the detector is scored against. The text below was revised on
+2026-12-30 after an adversarial review (a fresh Claude reviewer given
+only this document, its sources and the code); the version proposed on
+2026-12-12 is at commit `82ca4c2`.
 
 **Why this decision.** Looking at the listening sheet, Cho found
 boundaries he could see in the cochleagram that the G15 to G17 rule
 misses or places doubtfully. Examples are the "s" between "was" and
 "four" in talker 2 near 1 s, and legato notes in the cello. What I
-measured for those two:
+measured for those two, on 2026-12-12, with scratch scripts that were
+not committed (the audio is not on the machine used for the 2026-12-30
+revision, so these numbers have not been reproduced):
 
 - In talker 2, the rule does put an onset at 1.05 s, where the top 16
   channels rise from 50 to 76 dB as the fricative starts.
@@ -736,10 +747,12 @@ measured for those two:
 
 I also tried a rule that counts change in both directions: the mean over
 channels of the absolute level change over 30 ms, with its threshold,
-6 dB, chosen on URMP's fit half. On the test half it did not do better.
-It found 0.85 of note onsets against 0.83 for the rise rule, with
-precision 0.63 against 0.68, and found 80% of legato onsets against 75%
-[measured: scratch script, to be committed with the pilot].
+6 dB, chosen on URMP's fit half. On the test half it was not better on
+both measures at once: it found 0.85 of note onsets against 0.83 for the
+rise rule (recall), but 0.63 of its onsets were at a labeled note against
+0.68 (precision), and it found 80% of legato onsets against 75%. These
+numbers are from the same uncommitted scratch run of 2026-12-12 and have
+not been reproduced.
 
 The literature has no agreed definition of an event. Four families of
 definition are in use:
@@ -753,9 +766,9 @@ definition are in use:
   boundaries where prediction error rises (Zacks et al. 2007, *Psychol.
   Bull.* 133(2):273 [abstract]). Listeners place boundaries at notes with
   high surprisal in melodies (Pearce, Müllensiefen & Wiggins 2010,
-  *Perception* 39 [from memory]), and infants place word boundaries at
-  high-surprisal syllables (Saffran, Aslin & Newport 1996, *Science*
-  274:1926 [from memory]).
+  *Perception* 39 [from memory, not checked]), and infants place word
+  boundaries at high-surprisal syllables (Saffran, Aslin & Newport 1996,
+  *Science* 274:1926 [from memory, not checked]).
 - **Scene-analysis heuristics.** Bregman's continuity and old-plus-new
   principles: an abrupt change signals a new sound [from memory].
 - **A hidden variable of a generative model.** In BASS, an event is a
@@ -764,28 +777,61 @@ definition are in use:
 Each of these depends on an observer. A musician marks notes, a
 phonetician marks phones, and a starling may mark something else. The
 prior this pilot fits is the prior over the model's own event variables,
-so the events to measure are the ones the model would infer for the
-recording. The rule of G15 to G17 is a stand-in for that.
+so the events that the prior describes are the ones the model would infer
+for the recording. The rule of G15 to G17 is a stand-in for that.
 
 - **(A) The model's inferred events as the reference, the rule as a
   fast stand-in.**
   1. Run the model's structure search (`search.py`, design C9 and C10)
-     on a sample of short clips from each corpus. The events of its best
-     explanation are the reference.
+     on a sample of short clips from each corpus. Its inferred events are
+     the reference.
   2. Score the rule against the reference on half the sample. Any change
      to the rule is chosen on that half and checked on the other half.
   3. Apply the rule to the whole corpus, and report its measured
      disagreement with the reference next to every fitted number.
-  4. The inferred events depend on the timing prior used for the
-     inference. So infer with a broad prior, fit, and infer again
-     until the fitted prior stops changing. Then check that the result
-     does not depend on the starting prior. This is empirical Bayes:
-     choosing the prior that best explains the recordings under the
-     model's own likelihood. It is not tuning the prior to a result.
-- **(B) The rule alone**, as G15 to G17 stand, checked against human
-  labels (URMP notes, LibriSpeech words and phones). Those labels are
-  other observers' events, so a disagreement does not say which one is
-  wrong.
+  4. Fit the timing prior's parameters by the marginal likelihood of the
+     sample: the probability of the recordings with the event variables
+     integrated out, not fixed at the best explanation. This is the
+     paper's route for its Gaussian-process priors: "The meta-source
+     parameters ... were inferred by variational inference, along with
+     the source parameters and unconditioned event variables, to maximize
+     the marginal likelihood of the full set of sounds" (App. A, p. 34).
+     In practice the refit uses draws of the events from their posterior
+     (or a variational fit), not the single best explanation.
+  5. Before step 4 is run on recordings, check that it recovers a known
+     prior: draw scenes from the model with known timing-prior
+     parameters, run steps 1 and 4, and compare the fitted parameters
+     with the true ones.
+
+  Why step 4 is not "infer with a broad prior, refit to the best
+  explanation, repeat until it stops changing", as proposed on
+  2026-12-12. That loop is a plug-in (hard) expectation-maximization,
+  not empirical Bayes, and it is biased toward a prior that is too
+  regular. In a toy model (`tools/measurements/prior_refit_toy.py`;
+  log durations with spread 0.5, observed with inference noise of
+  spread e), the loop converges, from all six starting priors, to a
+  spread of 0.450 when e = 0.2 and to 0 when e = 0.5. Refitting to
+  posterior draws gives 0.499 and 0.505, and the marginal likelihood
+  gives 0.501 and 0.505. The loop's fixed point does not depend on the
+  starting prior, so the check proposed on 2026-12-12 ("the result does
+  not depend on the starting prior") passes while the spread is wrong.
+  The spread is the regularity term that G7's candidate forms are
+  compared on. The same bias can act on the number of events: a prior
+  that favors few events makes the search merge events, and a refit to
+  those merged events favors longer events. Step 5 is there to measure
+  that on scenes where the truth is known.
+
+- **(B) The rule alone, with labels as a check**, as G5 (B) and G15 to
+  G17 stand. The detector's settings stay fixed before rest statistics
+  are seen, and URMP notes and LibriSpeech words and phones are used to
+  measure how often it misses or adds an event. This is cheap, does not
+  depend on the timing prior it feeds, and the paper itself relied on
+  annotations where it fitted priors to natural sound: "We conditioned
+  the model on the annotated secondary event variables to facilitate
+  stable inference" (App. A, pp. 33 to 34). Its weakness is that labels
+  are other observers' events (a musician's notes, a phonetician's
+  phones), so a disagreement with them does not say whether the rule or
+  the labels match the model's event variables.
 - **(C) The model's inferred events alone**, fitting the prior only on
   the clips the model can label.
 
@@ -797,22 +843,27 @@ Known limits of (A), before any pilot:
   explanation leaves unexplained. So the model's events can only fall
   where some detector proposed them.
 - **There is no noise source** (design C5 in
-  [milestone-c.md](milestone-c.md)). Fricatives, footsteps and scuffs
-  have to be explained with tones or harmonic sounds. Until a noise
-  source is built, the model's events for speech and everyday sounds
-  are not a sound reference.
-- **Cost.** The search takes 20 to 74 minutes per 0.5 s two-note
-  stimulus, and 5.7 to 9.2 hours per ABA sequence
+  [milestone-c.md](milestone-c.md); proposed design U1 to U8 in PR #182).
+  Fricatives, footsteps and scuffs have to be explained with tones or
+  harmonic sounds. Until a noise source is built, the model's events for
+  speech and everyday sounds are not a sound reference. G8 counts a
+  prediction only if all four corpora give it, so until then (A) cannot
+  give a reference for two of the four (speech and everyday sounds), and
+  G8 cannot be met with (A).
+- **Cost.** The search takes 20 to 74 minutes per 0.5 s stimulus, and
+  5.7 to 9.2 hours per ABA sequence
   ([results/scene-grammar.md](../../results/scene-grammar.md)).
 
 **Feasibility pilot (2026-12-12): not feasible as built.** I ran the
 search on two short cuts, scaled to 65 dB SPL:
 
-- the cello at 33.3 to 34.6 s (URMP 01 Jupiter), which holds 2 labelled
+- the cello at 33.3 to 34.6 s (URMP 01 Jupiter), which holds 2 labeled
   notes, at 33.45 s (123 Hz) and 34.11 s (185 Hz);
 - talker 2 at 0.9 to 1.35 s, the "s" and the start of "four".
 
-What I found:
+What I found (from the run's console output; the command and outputs
+were not saved, and the audio is not on the machine used for the
+2026-12-30 revision, so these were not reproduced):
 
 - **The proposer fires far too often on natural sound.** The search's
   detector (`detect.py`) proposes 20 onset groups for the cello's 2
@@ -828,18 +879,23 @@ What I found:
   restarted after 14 minutes. Neither run finished, so there are no
   inferred events to compare with the rule.
 
-**Second pilot (2026-12-12): events proposed, the model judges.** This
-follows the paper's own route for fitting priors to natural sound
-(App. A: one source per 2 s clip, with events fixed at the dataset's
-annotated onsets and offsets). Here, events are proposed, one harmonic
-source is fitted with events at those times, and the hypotheses are
-compared by Laplace log posterior (the Laplace estimate of the log
-evidence, plus the log structure prior).
+**Second pilot (2026-12-12): events proposed, the model judges.** The
+paper's App. A also fitted one source per 2 s clip, but with the events
+fixed at the dataset's annotated onsets and offsets; it compared no event
+hypotheses. This pilot departs from that: event hypotheses are proposed,
+one harmonic source is fitted with events at those times, and the
+hypotheses are compared by Laplace log posterior (the Laplace estimate of
+the log evidence, plus the log structure prior). Each hypothesis was fitted
+from one starting point with one random seed
+(`tools/corpora/pilot_model_events.py`), where the accepted design C10
+fits from every starting point the candidates allow and ranks by
+variational evidence, using Laplace only to screen.
 
 The cut is the cello at 33.44 to 34.60 s, scaled to 65 dB SPL. On this
 cut, the G15 to G17 rule's onsets (33.462 and 34.092 s) match the two
-URMP notes (33.454 s at 123 Hz and 34.110 s at 185 Hz). The variants
-were:
+URMP notes (33.454 s at 123 Hz and 34.110 s at 185 Hz). Whether the change
+is legato was not checked: the URMP note durations leave a gap of about
+36 ms between the notes. The variants were:
 - one event over the whole cut;
 - two events at the notes, which here is also the rule's proposal;
 - three events, with note 1 split in the middle.
@@ -849,48 +905,81 @@ were:
 | 20 | −27428 | −27931 | −28057 |
 | 60 | −25340 | −25422 | not run |
 
-The model prefers one event, by 82 log units with 60 harmonics. The fits
-are poor, though:
+(The 3-event command and the raw outputs were not saved.)
+
+The one-event hypothesis scores higher, by 503 log units with 20
+harmonics and by 82 with 60. The fits are poor, though:
 - The one-event fit puts f0 at about 146 Hz throughout, which is neither
   note.
 - The two-event fit's second note stops near 165 Hz instead of 185 Hz.
 - The two-event fit took 26 minutes for 1.16 s of sound.
 
-Three things in the model work against splitting a legato phrase into
-notes:
-- **One spectrum per source.** The spectrum is fixed by harmonic number,
-  so two notes with different f0s share one spectrum.
-- **A forced rest between events.** The rest must be greater than zero,
-  and each event has a 10 ms ramp, so the rendering goes silent at the
-  junction, where the recording does not.
-- **A smooth f0 within an event**, which can still drift between notes
-  when the spectrum fits poorly.
+What the pilot does not show is why one event scores higher. The
+2026-12-12 text named three causes; the review found that two of them do
+not act that way (`tools/corpora/pilot_prior_terms.py`, which uses the
+package's own priors and no audio):
+- **One spectrum per source** applies to both hypotheses: the pilot
+  builds one harmonic source for every hypothesis, so the one-event fit
+  also has to explain both notes with one spectrum.
+- **The f0 prior** favors two events for the stepped f0 track the notes
+  need: relative to a flat track, the step costs 459.3 log units with
+  one event and 115.4 with two.
+- **The forced rest between events** acts against two events: the rest
+  must be greater than zero, and each event has a 10 ms ramp, so the
+  rendering goes silent at the junction.
+- The structure prior differs by 0.7 (−2.43 for one event, −3.12 for
+  two). At the pilot's starting values the timing prior differs by 3.2
+  (−1.8 against −5.0) and the frequency prior by 57.3 (119.0 against
+  61.7), both favoring one event; these are values at the start, not at
+  the fitted values.
 
-So on this cut the model, as it stands, does not take a legato note
-change as an event boundary. That is the opposite of the reasoning
-behind G15 (B), which was not tested by running the model. One cut and
-poor fits are not enough to reverse G15, but they mean the model cannot
-yet act as the judge for legato boundaries.
-Scripts: `tools/corpora/pilot_model_events.py`.
+The fits did not reach either note, and the margin moved from 503 to 82
+with the number of harmonics, a setting not chosen from data. The pilot
+did not report the likelihood and prior terms of each fitted hypothesis
+separately. So it does not show that the model, as built, prefers one
+event over a legato note change; it shows only that these fits found
+neither note. A pilot that could show it would fit each hypothesis from
+several starts and seeds, start the two-event fit from the stepped f0,
+add the variant with two single-event sources (each with its own
+spectrum), report each fit's terms, and rank by variational evidence.
+With 60 harmonics, the second note's harmonics 55 to 60 (10.1 to
+11.1 kHz) lie above the 10 kHz Nyquist frequency, and `sources.py`
+renders them without a mask, so they alias; the one-event fit at 146 Hz
+has no such harmonics. Those harmonics start 54 to 59 dB down, so the
+effect is probably small, but it differs between the hypotheses.
 
 So, as built, the model cannot label natural recordings. Three things
 stand in the way:
 
 1. a proposer that works on natural sound (the paper used a trained
-   segmentation network; our design C1 ruled out a learned proposer);
-2. a noise source (design C5);
+   segmentation network; our design C1 left a learned proposer out for
+   now, noting it could replace the hand-built one later; proposed
+   design F1 to F7 in PR #183);
+2. a noise source (design C5; proposed design U1 to U8 in PR #182);
 3. a search fast enough for hundreds of clips.
 
-**What a result means for us:**
+**Recommendation (revised 2026-12-30): keep G5 (B) and G15 to G17 for
+the first fit; make (A) a later amendment of G5 (B).** The first timing
+fit uses the rule with its settings fixed, checked against URMP and
+LibriSpeech labels, as accepted. (A) is taken up only when a noise source
+and a proposer that works on natural sound are built, and after step 5
+recovers known timing-prior parameters from sampled scenes. Until then
+the rule's disagreements with labels, such as missed legato onsets, are
+reported next to the fitted numbers and not used to change the rule after
+rest statistics have been seen. The 2026-12-12 recommendation was (A),
+"once the feasibility pilot is in"; the pilot found (A) not feasible as
+built, and it gave no fallback.
+
+**What a result means for us (if (A) is later taken up):**
 
 - If the rule agrees with the model's events on the sample, the fitted
   prior describes the model's own events, and G15 to G17 stand.
 - If they disagree in a consistent way, the rule is changed on the fit
   half of the sample, not by eye. An example would be the rule splitting
   noise that the model explains as one event.
-- If the fitted prior depends on the prior used to infer the events, the
-  corpus does not pin the prior down on its own, and that has to be
-  reported with the numbers.
+- If step 5 does not recover the known parameters, the bias it measures
+  is reported, and the corpus fit is not used until the procedure is
+  changed.
 
 ## 3. What happens to current work (G10)
 
@@ -979,9 +1068,10 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
 
 ## 7. Questions for Cho
 
-- G18: should the events the model itself infers be the reference for what
-  counts as an event, with the G15 to G17 rule as a fast stand-in
-  scored against them? Recommended: (A), once the feasibility pilot is
-  in.
+- G18: should the events the model itself infers become the reference
+  for what counts as an event, amending G5 (B)? Recommended (revised
+  2026-12-30): not for the first fit. Keep G5 (B) and G15 to G17, and
+  take up (A) once a noise source and a proposer that works on natural
+  sound are built and a simulation check recovers a known timing prior.
 
 Open item from G16: the rule over-splits noisy sounds.
