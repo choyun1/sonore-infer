@@ -264,7 +264,7 @@ class RoomGain:
         """``(len(rate), n_blocks)``: for energy spread evenly over one block,
         the share that an energy decay ``exp(-rate t)``, ``0 <= t < duration``,
         moves ``d`` blocks later. That is the decay weighted by a triangle of
-        half-width one block centred on ``d`` blocks, not the decay's energy
+        half-width one block centered on ``d`` blocks, not the decay's energy
         within block ``d``: a sound's energy in a block arrives across the
         block, so its echoes do too."""
         width = self.block

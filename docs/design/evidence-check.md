@@ -14,6 +14,65 @@ is used because D, B, T, C, O, S, E, L, R, P, N, G, V, M and K are taken,
 and H and Q already name a hypothesis and the Hessian in
 [methods.md](../methods.md).
 
+## In short
+
+**The problem.** Every log odds on the results pages is a difference of
+two estimates of each hypothesis's evidence (the probability of the sound
+under the hypothesis, its parameters integrated out). All three estimates
+in use (Laplace, importance sampling from Laplace, variational importance
+sampling) start from one Gaussian at the best fit. They disagree by up to
+27 nats on B04's octave, and the importance estimates rest on effective
+sample sizes of 1 to 15, so none of them is shown to be right.
+
+**What was decided.** Check them with a method that assumes no Gaussian
+shape: draw from each posterior with NUTS in Pyro and turn the draws into
+an evidence by bridge sampling, with a product-space sampler as a second
+check (X1 to X4); on B04's octave and just fifth at 0 ms (X5); with
+convergence and agreement rules fixed before the runs (X6); after the code
+passes test models whose evidence is known in closed form (X7); recorded
+as experiment B05 (X8). When NUTS could not sample the two-note
+posteriors, annealing with a cloud of particles replaced it for those
+(X9), with its own pass rule (X10).
+
+**What came of it.** Recorded as
+[B05](../../results/two-notes.md#b05) (runs of 2026-12-20 and
+2026-12-22 on Cho's PC). NUTS passed the X6 checks only on the octave's
+one note, where bridge sampling agreed with all three B04 estimates within
+3 nats. On the two-note hypotheses, annealing gave the same sign of log
+odds as B04 for both stimuli (octave one note, fifth two notes), but
+differed from each of B04's estimates by more than 3 nats, so by X6's
+rule none of them is confirmed there. The octave's two annealing seeds
+missed X10's 1-nat agreement by 0.2 nats. The product-space sampler (X3,
+X4) has not been run.
+
+## Terms
+
+- **Evidence** $Z_H$: the probability of the observed cochleagram under
+  hypothesis $H$, with all of $H$'s continuous parameters integrated out.
+  Log odds between two hypotheses is the difference of their log
+  evidences, plus the log ratio of their structure priors.
+- **Nat**: the unit of a natural log. A difference of 3 nats in log
+  evidence is a factor of about 20 in the odds.
+- **MCMC** (Markov chain Monte Carlo): a method that draws from a
+  posterior by a random walk whose long-run distribution is that
+  posterior.
+- **NUTS** (No-U-Turn Sampler): an MCMC method that moves along the
+  gradient of the log posterior (Hamiltonian Monte Carlo) and chooses the
+  length of each move itself.
+- **Bridge sampling**: an estimate of the evidence from posterior draws
+  and draws from a known density (here a Gaussian), found by an iteration
+  over both sets of draws (Meng & Wong, 1996).
+- **Product-space sampler** (Carlin & Chib, 1995): one chain that moves
+  between hypotheses; the fraction of time it spends in each gives their
+  odds.
+- **Annealing** (here, sequential Monte Carlo): particles drawn from a
+  starting Gaussian are moved in steps through densities between that
+  Gaussian and the posterior, reweighted at each step; the product of the
+  mean weights estimates the evidence.
+- **R-hat**: how far separate chains disagree; 1 means they agree.
+- **Effective sample size (ESS)**: the number of independent draws that a
+  set of correlated or weighted draws is worth.
+
 **Why.** Every log odds on the results pages is a difference of two
 estimates of the **evidence** $Z_H = p(\mathbf{y} \mid H)$, the
 probability of the observed cochleagram $\mathbf{y}$ under hypothesis $H$
@@ -73,18 +132,18 @@ that I have not checked on our model.
 
 ## Decisions at a glance
 
-| Decision | Accepted (2026-12-11) | Main alternative |
-|---|---|---|
-| X1. What the result is used for | (A) A check only. Today's estimates stay the default; a disagreement is recorded, not acted on automatically | (B) Replace the evidence method if the check disagrees |
-| X2. Which sampler, in which library | (A) The No-U-Turn Sampler (NUTS) in Pyro, run on the existing `Scene.model()` | (B) NUTS in PyMC, through a custom PyTensor operation that calls our PyTorch code |
-| X3. How to get hypothesis odds from MCMC | (C) Both: bridge sampling per hypothesis first, then a product-space (Carlin & Chib) sampler on one pair as a second, independent check | (A) Bridge sampling only; (B) product space only |
-| X4. Settings for the product-space sampler (changed 2026-12-11) | (B) Pseudo-priors fitted to each hypothesis's NUTS draws (the half not used by the bridge's proposal); working prior from the bridge estimates, corrected afterwards | (A) Laplace Gaussians as pseudo-priors, working prior from the variational estimate |
-| X5. Which stimuli | (A) B04's octave and just fifth at 0 ms asynchrony, one note against two notes | (B) Add the fifth's "note plus whistles" (542 parameters) |
-| X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs, each number with its source (X6) | (B) Judge after looking |
-| X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test |
-| X8. Where it runs, where the code and the results go | (A) Code in `src/sonore_infer/mcmc.py` with a recipe for one job; runs on Cho's PC when it is free; results as experiment B05 on the two-notes page | (B) A tool script only |
-| X9. How to sample the two-note posteriors (accepted 2026-12-22; changed start accepted the same day) | (A) Annealing to the posterior with a cloud of particles (sequential Monte Carlo), which also gives the evidence, starting from a Gaussian that is wide (fitted to prior draws) in the level and spectrum coordinates and the Laplace Gaussian in f0 and timing | (B) Parallel tempering with NUTS; (C) new coordinates for the shared harmonics |
-| X10. When the annealing result counts (accepted 2026-12-22) | (A) It must reproduce the octave's one-note bridge value within 1 nat, two runs with different seeds must agree within 1 nat, and the X7 test models must pass | (B) Only the test models |
+| Decision | Accepted (2026-12-11) | Main alternative | What came of it |
+|---|---|---|---|
+| X1. What the result is used for | (A) A check only. Today's estimates stay the default; a disagreement is recorded, not acted on automatically | (B) Replace the evidence method if the check disagrees | As accepted: B05 is recorded as a check and no default changed (2026-12-30) |
+| X2. Which sampler, in which library | (A) The No-U-Turn Sampler (NUTS) in Pyro, run on the existing `Scene.model()` | (B) NUTS in PyMC, through a custom PyTensor operation that calls our PyTorch code | Pilot of 2026-12-20 failed X6 on all four hypotheses; in recentered coordinates (2026-12-22) the octave's one note passed, the other three did not |
+| X3. How to get hypothesis odds from MCMC | (C) Both: bridge sampling per hypothesis first, then a product-space (Carlin & Chib) sampler on one pair as a second, independent check | (A) Bridge sampling only; (B) product space only | Bridge sampling done (2026-12-22); the product-space sampler not run as of 2026-12-30 |
+| X4. Settings for the product-space sampler (changed 2026-12-11) | (B) Pseudo-priors fitted to each hypothesis's NUTS draws (the half not used by the bridge's proposal); working prior from the bridge estimates, corrected afterwards | (A) Laplace Gaussians as pseudo-priors, working prior from the variational estimate | Not used, since the product-space sampler has not been run (2026-12-30) |
+| X5. Which stimuli | (A) B04's octave and just fifth at 0 ms asynchrony, one note against two notes | (B) Add the fifth's "note plus whistles" (542 parameters) | As accepted (B05, 2026-12-20 to 2026-12-22) |
+| X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs, each number with its source (X6) | (B) Judge after looking | Applied as written: the octave's one note passed and was confirmed against B04 within 3 nats (2026-12-22) |
+| X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test | Closed-form tests in `tests/test_mcmc.py`: bridge and product space on a regression model and a banana-shaped density, annealing on the same two (2026-12-22) |
+| X8. Where it runs, where the code and the results go | (A) Code in `src/sonore_infer/mcmc.py` with a recipe for one job; runs on Cho's PC when it is free; results as experiment B05 on the two-notes page | (B) A tool script only | Code in `src/sonore_infer/mcmc.py` and `tools/mcmc/evidence_check.py`; results as B05 on the two-notes page; no recipe yet (2026-12-30) |
+| X9. How to sample the two-note posteriors (accepted 2026-12-22; changed start accepted the same day) | (A) Annealing to the posterior with a cloud of particles (sequential Monte Carlo), which also gives the evidence, starting from a Gaussian that is wide (fitted to prior draws) in the level and spectrum coordinates and the Laplace Gaussian in f0 and timing | (B) Parallel tempering with NUTS; (C) new coordinates for the shared harmonics | Mixed start run on 2026-12-22 and made the default of `evidence_check.py anneal` |
+| X10. When the annealing result counts (accepted 2026-12-22) | (A) It must reproduce the octave's one-note bridge value within 1 nat, two runs with different seeds must agree within 1 nat, and the X7 test models must pass | (B) Only the test models | Steps 1 and 2 passed and the fifth's two seeds agreed within 0.2 nats; the octave's two seeds missed the 1-nat rule by 0.2 (2026-12-22) |
 
 ## X1. What the result is used for
 

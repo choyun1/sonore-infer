@@ -762,7 +762,7 @@ overstate the certainty. Group I has no dip: 0.990, 0.990, 0.900, 0.750.
   Shepard's per-pair range than P09's.
 - **Put on the model's log odds it gains 3.8 but loses held out** (−752.2
   against P09's −749.7). The noise then carries the model's slightly early
-  crossover (P09) to the neighbouring steps, and three parameters on nine
+  crossover (P09) to the neighboring steps, and three parameters on nine
   points overfit. So for Group III the scene model adds nothing beyond the
   number of steps; what it lacks is a limit on how finely the interval is
   heard (its f0 posteriors are far narrower than a tenth of an octave).
@@ -983,7 +983,7 @@ Tone 1 then tone 3:
 
 ```python
 def show(observed, title, ax):
-    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    """A cochleagram [dB], channels by 10 ms frames, labeled by channel center frequency."""
     image = ax.imshow(
         observed.numpy(),
         origin="lower",

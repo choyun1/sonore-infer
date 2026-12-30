@@ -776,7 +776,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 #   Shepard's per-pair range than P09's.
 # - **Put on the model's log odds it gains 3.8 but loses held out** (−752.2
 #   against P09's −749.7). The noise then carries the model's slightly early
-#   crossover (P09) to the neighbouring steps, and three parameters on nine
+#   crossover (P09) to the neighboring steps, and three parameters on nine
 #   points overfit. So for Group III the scene model adds nothing beyond the
 #   number of steps; what it lacks is a limit on how finely the interval is
 #   heard (its f0 posteriors are far narrower than a tenth of an octave).
@@ -951,7 +951,7 @@ plt.tight_layout()
 
 # %%
 def show(observed, title, ax):
-    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    """A cochleagram [dB], channels by 10 ms frames, labeled by channel center frequency."""
     image = ax.imshow(
         observed.numpy(),
         origin="lower",

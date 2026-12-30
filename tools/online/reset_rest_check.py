@@ -3,7 +3,7 @@
 Each source's log rests share one normal-gamma, integrated out
 (:class:`sonore_infer.priors.NormalGammaMarginal`). Design §2 infers that
 the rest across a silence, very unlikely under a regular source's pooled
-rests, is what makes the first triplet after a gap favour one stream. This
+rests, is what makes the first triplet after a gap favor one stream. This
 tool runs ``online_reset.py`` unchanged except that rests longer than
 ``--cutoff`` s are dropped from that pool: they add nothing to the log
 prior, so a source crossing a silence pays for it in nothing but its other

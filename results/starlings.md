@@ -360,7 +360,7 @@ time.
 
 ```python
 def show(observed, title, ax, start):
-    """A cochleagram [dB] from ``start`` [s], channels by 10 ms frames, labelled by channel center
+    """A cochleagram [dB] from ``start`` [s], channels by 10 ms frames, labeled by channel center
     frequency."""
     image = ax.imshow(
         observed.numpy(),

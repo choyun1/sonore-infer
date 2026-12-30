@@ -265,7 +265,7 @@ def stage() -> set[str]:
 class _MathLeftovers(html.parser.HTMLParser):
     """Text of a page that MathJax will not see but that looks like TeX.
 
-    arithmatex wraps every formula it recognises in an element of class
+    arithmatex wraps every formula it recognizes in an element of class
     ``arithmatex``, the only elements MathJax typesets here (see
     assets/mathjax-config.js). A ``$`` or ``\\(`` left in the text outside
     those elements and outside code is a formula that did not parse and

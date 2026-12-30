@@ -317,7 +317,7 @@ from the recipe alone.
 above, and the interactions between parts that interfaces would have to
 settle in advance, weigh more than a shorter methods.md, which (A) also
 gives by rewriting the text alone. Adding an option under (A) is a new
-field in `Model` whose default keeps today's behaviour, so every
+field in `Model` whose default keeps today's behavior, so every
 existing recipe runs unchanged, plus the code that reads it where it
 acts, as now. Exploration needs no change to `Model`: a notebook can
 subclass it with an extra field or call the current functions directly.
@@ -404,7 +404,7 @@ cochleagram kind, BASS's gain and the threshold floor; `model.noise`
 holds $\sigma_y$, dominance and the correlogram term; `model.harmonic`
 holds the f0 floor, inferred kernels and sparse spectra), so the value
 does not become one flat list of twenty fields. A new field's default
-keeps today's behaviour, so existing recipes are unchanged. A test
+keeps today's behavior, so existing recipes are unchanged. A test
 checks that every field has a row in methods.md's Options table.
 
 **Recommendation: (A).** This is the largest piece of work in this
@@ -1408,7 +1408,7 @@ jobs both runs have (`tolerances.judge_conclusions`), prints the raw
 numbers behind any failure, and exits 1 on any failure.
 `tests/test_tolerances.py` checks each outcome on made-up outputs, that
 every stored full run names its conclusions with one per verdict, and
-that `verify` fails when a conclusion flips. Analysed on the stored
+that `verify` fails when a conclusion flips. Analyzed on the stored
 full runs, the verdicts' margins are: test 1 (A08) 2.4, test 2 (C02)
 17.3, test 3 (O01) 19.9, test 4 (O03) 37.0, test 5 (O01) 17.6, test 6
 (P12) 0.25, test 7 (B04) 31.1, test 8 (P01) 5.1, test 9 (N03) 49.5 nats;
