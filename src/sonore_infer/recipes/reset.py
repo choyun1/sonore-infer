@@ -69,7 +69,7 @@ LEAD = 0.05
 def whistle_specs(stimulus: reset.ResetStimulus, restart: bool) -> dict[str, tuple[WhistleSpec, ...]]:
     """The whistle specs of each hypothesis (design E3)."""
     # Cusack et al.'s tones fill their 125 ms slots, so one source's events would touch, and the
-    # scene needs a positive rest between them: such events start half a ramp shorter, centred
+    # scene needs a positive rest between them: such events start half a ramp shorter, centered
     # on the tone (an initial value only; the fit moves it)
     interval = min(b.onset - a.onset for a, b in zip(stimulus.tones, stimulus.tones[1:], strict=False))
     trim = stimulus.ramp / 2 if stimulus.tone_duration >= interval else 0.0

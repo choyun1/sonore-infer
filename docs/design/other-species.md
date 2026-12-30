@@ -550,7 +550,7 @@ Steps 5 and 6 were swapped on 2026-12-01 (§8, amendment to N7).
   handoff. AVES or BEANS-trained detectors could serve as proposals, and
   BEANS's detection sets as test data. NatureLM-audio 2.0 (Earth Species
   Project, announcement of 2026-11-30, read from that page only; no model
-  paper, benchmark numbers or licence given there; weights and code
+  paper, benchmark numbers or license given there; weights and code
   promised "in the coming months") is an audio language model (BEATs
   encoder and a spectrogram read by Qwen3.5's vision encoder, into
   Qwen3.5-9B) that turns recordings into annotations: event detection in

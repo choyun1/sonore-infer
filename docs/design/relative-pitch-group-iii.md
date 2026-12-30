@@ -155,7 +155,7 @@ P09, so only differences between log likelihoods mean anything.
   between two 1/8 s tones.
 - **Put on the model's log odds, it gains 3.8 over P09 but loses held
   out**, because the model's crossover is slightly early (P09) and the noise
-  then carries that error to the neighbouring steps.
+  then carries that error to the neighboring steps.
 - **Group I is the opposite case.** Interval noise on nominal steps fits it
   very badly (−817.5 against the baseline's −704.6; it predicts a dip to
   0.82 at 1 step where Group I is at 1.00), and on L it fits s = 0.18 and
