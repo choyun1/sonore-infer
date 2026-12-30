@@ -450,7 +450,7 @@ $$
   The gate is a smooth function of $a_j$ and $d_j$, so timing can be
   fitted by gradient.
 
-The test `tests/test_priors_and_evidence.py::test_event_timing_prior_is_the_normal_gamma_marginal` draws 400 000 log durations from the normal-gamma with numpy and checks that the 10%, 50% and 90% quantiles of the closed-form density match theirs within 0.02. The test `::test_event_timing_prior_integrates_to_one` checks that the density integrates to one.
+The test `tests/test_priors_and_evidence.py::test_event_timing_prior_is_the_normal_gamma_marginal` draws 400 000 log durations from the normal-gamma with numpy and checks that the 10%, 50%, and 90% quantiles of the closed-form density match theirs within 0.02. The test `::test_event_timing_prior_integrates_to_one` checks that the density integrates to one.
 
 ### 1.3 Trajectories
 
@@ -772,7 +772,7 @@ $$
 proportion to its spectral dominance, which is largest at 700 Hz
 (`hearing.dominance_sigma`).
 
-The tests `tests/test_hearing.py::test_dominance_peaks_at_700_hz_and_is_symmetric_in_log_frequency` and `::test_dominance_sigma_shape_and_value` check the weight's peak, its symmetry and its values.
+The tests `tests/test_hearing.py::test_dominance_peaks_at_700_hz_and_is_symmetric_in_log_frequency` and `::test_dominance_sigma_shape_and_value` check the weight's peak, its symmetry, and its values.
 
 ### 2.7 Correlogram term
 
@@ -830,7 +830,7 @@ so a sinusoid at $f_c$ and level $L$ reads $L$. Unlike the FFT
 cochleagram, each channel has the gammatone's own bandwidth at every
 center frequency.
 
-The tests `tests/test_cochleagram.py::test_filters_match_sonore`, `::test_envelopes_match_sonore` and `::test_levels_match_sonore_time_domain_envelopes` compare the filters, envelopes and levels with sonore's own filterbank.
+The tests `tests/test_cochleagram.py::test_filters_match_sonore`, `::test_envelopes_match_sonore`, and `::test_levels_match_sonore_time_domain_envelopes` compare the filters, envelopes, and levels with sonore's own filterbank.
 
 ### 2.9 Calibrated FFT channels
 
@@ -1127,7 +1127,7 @@ $$
   Both factors are first-order autoregressions, so the density needs no
   dense covariance matrix.
 
-The tests `tests/test_sourceroom.py::test_prior_matches_the_spectrogram_prior`, `tests/test_spectrotemporal.py::test_log_prob_matches_dense_gaussian` and `tests/test_room.py::test_rt60_prior_is_the_gamma_density` check the source prior against the spectrogram prior, the spectrotemporal density against a dense Gaussian, and the RT60 prior against the gamma density.
+The tests `tests/test_sourceroom.py::test_prior_matches_the_spectrogram_prior`, `tests/test_spectrotemporal.py::test_log_prob_matches_dense_gaussian`, and `tests/test_room.py::test_rt60_prior_is_the_gamma_density` check the source prior against the spectrogram prior, the spectrotemporal density against a dense Gaussian, and the RT60 prior against the gamma density.
 
 ### 5.2 Likelihood
 
@@ -1168,7 +1168,7 @@ coordinates, and $r$ is placed on a grid of 15 points from 0.1 to 2 s,
 refined where the posterior has mass, and integrated on those points to
 give $p(r \mid \mathbf{Y})$.
 
-The tests `tests/test_sourceroom.py::test_likelihood_derivatives_are_exact`, `::test_evidence_gradient_in_theta_is_exact` and `::test_laplace_at_the_mode_equals_log_evidence` check the likelihood's value, gradient and Hessian against autograd, the evidence's gradient in $\theta$, and that the expansion at the mode gives the Laplace estimate that the autograd path computes.
+The tests `tests/test_sourceroom.py::test_likelihood_derivatives_are_exact`, `::test_evidence_gradient_in_theta_is_exact`, and `::test_laplace_at_the_mode_equals_log_evidence` check the likelihood's value, gradient, and Hessian against autograd, the evidence's gradient in $\theta$, and that the expansion at the mode gives the Laplace estimate that the autograd path computes.
 
 ## References
 
