@@ -105,8 +105,9 @@ checking:
    odds) is larger than many of the effects on the results pages.
 2. **The importance estimates rest on very few draws.** Their effective
    sample size (ESS, methods §3.3; the number of equally weighted draws
-   the weighted draws are worth) is 1 to 15 out of 128 or 256 for every
-   hypothesis in those two runs. With an ESS near 1, an importance
+   the weighted draws are worth) is 1 to 15 out of 128 or 256 for the best
+   hypotheses in those two runs (up to 19.5 for one-note starts that do not
+   win). With an ESS near 1, an importance
    estimate of $\log Z_H$ is in practice the log weight of the single best
    draw, which tends to fall below the true value by an amount that is
    unknown [inference: the log of an average of heavy-tailed weights is
@@ -308,6 +309,9 @@ to powers between 0 and 1). It is the most robust of these, but it needs
 about 10 to 30 separate MCMC runs per hypothesis [inference: usual
 numbers of temperatures in the literature], and with the cochleagram
 likelihood the prior end of the path is far from the posterior.
+*Later (2026-12-30):* this rejected the method in its weakest form. The
+generalized stepping-stone method (Fan et al., 2011) starts from a fitted
+reference, not the prior, and X9 (A) adopted that path.
 
 ## X4. Settings for the product-space sampler
 
@@ -456,8 +460,8 @@ Bayes factor of 1 to 3 nats "positive" evidence and 3 to 5 nats
 "strong". So an error of 3 nats in a log odds is large when the log
 odds is near 0 (it can move a probability from 0.5 to 0.95, which is
 where thresholds are decided), and negligible when the log odds is 20
-or more, as in this pilot (it moves a probability from 1 − 2 × 10⁻⁹ to
-1 − 10⁻⁷). The 27-nat difference between Laplace and the variational
+or more, as in this pilot (from log odds 20 to 17 it moves a probability
+from 1 − 2 × 10⁻⁹ to 1 − 4 × 10⁻⁸). The 27-nat difference between Laplace and the variational
 estimate at the octave is a factor of about 5 × 10¹¹.
 
 **Convergence of NUTS, per hypothesis** (Vehtari et al., 2021, Bayesian
@@ -631,7 +635,7 @@ hypothesis, whose normalizing constant is known. Move them through a
 sequence of distributions $g^{1-\beta}\,p(\mathbf y,\boldsymbol\theta \mid H)^{\beta}$
 with $\beta$ going from 0 to 1. At each step, reweight the particles
 (the weight is the ratio of the next distribution to the current one),
-resample when the weights become uneven, and move each particle with a
+resample (the code resamples at every step), and move each particle with a
 few Hamiltonian Monte Carlo steps that leave the current distribution
 unchanged. The next $\beta$ is chosen so that the weights stay even
 (adaptive tempering; Jasra et al. 2011, Zhou, Johansen & Aston 2016). The
@@ -712,7 +716,9 @@ cloud on the octave's one note before any PC run.
   particles' log densities match the NUTS draws (-9979.7 ± 6.0 against
   -9980.6 ± 7.6). The error therefore builds up on the long path from
   the prior, where the f0 is not yet pinned down; its cause is not yet
-  found. So the broad start fails X10 step 2 as it stands, and the
+  found. *Later (2026-12-30):* the review below found errors of the same
+  kind on a Gaussian test target with no f0 at all, so the cause is in the
+  estimator, not in the f0 ([issue #232](https://github.com/choyun1/sonore-infer/issues/232)). So the broad start fails X10 step 2 as it stands, and the
   Laplace start passes it on this unimodal posterior but misses the
   curved ridge of the test model.
 
@@ -775,4 +781,30 @@ the Laplace Gaussian in f0 and timing. It is now the default of
 
 Cho accepted X1 to X8 as recommended on 2026-12-11 ("ok now i'm
 satisfied, accept all", project thread), after the changes listed under
-the status line. Next: X8 step 1, the code and the X7 tests.
+the status line.
+
+## Adversarial review (2026-12-30)
+
+A fresh Claude reviewer was given this document, the code, the tests, the
+B05 page, and its stored data, and asked to break them; every objection had
+to come with evidence. Its report is in the project files
+(`audit/adversarial-evidence-check-2026-12-30.md`). This is Claude checking
+Claude's work, so it can share the author's blind spots, and it does not
+replace a review by Cho.
+
+| # | Finding | Evidence | Done |
+|---|---|---|---|
+| 1 | The annealing code is several nats off on a Gaussian target whose log Z is known, and the "final particles at the typical value" check does not notice | Reviewer: +14.5 nats (118 coordinates, 64 particles), −6.0 (60, 128). Rerun here: −5.96 reproduced; −7.13 with seed 1; −3.24 from a mixed start with 128 particles | Confirmed. [Issue #232](https://github.com/choyun1/sonore-infer/issues/232); the B05 page now says its comparisons hold only if the annealed values hold; the docstring no longer calls the estimate unbiased |
+| 2 | X10's checks cannot fail on the error they are meant to catch: the effective-particle bound holds by construction (0.8 × 256 in all six runs, rechecked here), two seeds can share a bias, and the octave's one note is nearly Gaussian | Stored runs in `results/data/B05/annealing/` | Recorded in issue #232, whose "done when" asks for checks that can fail (a Gaussian test target of B05's size, and 256 against 1024 particles) |
+| 3 | The page measured B04's errors with values that failed or never had a check (the octave's two seeds 1.24 nats apart; the fifth's one note one run) | `summary.jsonl` files | The page's "What this means" qualified |
+| 4 | "B04's octave margin of 21 to 31 nats" does not reproduce: 24.9 to 31.6 without the structure prior, 27.4 to 34.1 with it | Reviewer's command, rerun here | Corrected on the page |
+| 5 | No 20-dimensional mixture test as X7 promised; no test with fewer particles than coordinates; the mixed start untested | `tests/test_mcmc.py` | Left for Cho: new tests are part of issue #232's work |
+| 6 | X8 (A)'s methods.md section and B05 recipe, and X3 (C)'s product-space run, were not done | No §3.5 in methods.md; no B05 recipe | Already recorded in the "What came of it" column (PR #200) |
+| 7 | The bridge standard error turns NaN for sharp posteriors in high dimensions (did not affect B05) | Reviewer's test at 230 coordinates, SD 0.01 | Left for Cho as a code fix |
+| 8 | The `s1` weight was attributed to Gronau et al.'s R package, which uses the median ESS over parameters | The package's `bridge_sampler.R` | Docstring corrected |
+| 9 | X3 rejected tempering in its weakest form, then X9 adopted it | X9 (A) | Dated note added under X3 |
+| 10 | Small slips: ESS "1 to 15" (up to 19.5 for one-note starts that do not win); "resample when uneven" (every step); 1 − 10⁻⁷ (1 − 4 × 10⁻⁸) | Stored B04 data, `mcmc.py` | Corrected |
+
+Nothing was disputed. The reviewer found the bridge iteration, the
+product-space weights, the Hamiltonian moves, and the coordinate changes
+right, and most stored numbers reproduced.

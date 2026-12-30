@@ -105,12 +105,12 @@ value measured from recordings replaces it (design sound-statistics).
 | $\phi_i(t_g)$, frequency trajectory in ERB number (f0 of a harmonic source, frequency of a whistle) | source | computed | $\phi_i(t_g) = \bar\phi_i + \delta_{ig}$ | BASS | 1.3 |
 | └─&nbsp;$\bar\phi_i$, mean frequency | source | latent | $\bar\phi_i \sim \mathcal U(E(30\ \text{Hz}), 33.19)$, bounds hand-set | BASS; the 30 Hz floor added (BASS: 3 Cams, 87.5 Hz) | 1.3 |
 | └─&nbsp;$\boldsymbol\delta_i$, frequency deviation on the grid | source | latent | $\boldsymbol\delta_i \sim \mathcal N(\mathbf 0, K_\phi)$, the frequency GP; its kernel $K_\phi$ is built from $\sigma_\phi, \ell_\phi, \beta_\phi, \epsilon_\phi$ and the gates $\gamma_{i\cdot}$ | BASS | 1.3 |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\sigma_\phi, \ell_\phi, \beta_\phi, \epsilon_\phi$, frequency GP settings | (all) | fixed: $\sigma, \ell$ fitted (Table A.2's medians); $\beta, \epsilon$ hand-set (BASS's configuration) | $5.9,\ 2.5\ \text{s},\ 0.437,\ 0.1$ | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\sigma_\phi, \ell_\phi, \beta_\phi, \epsilon_\phi$, frequency GP settings | (all) | fixed: $\sigma, \ell$ fitted (Table A.2's medians); $\beta$ fitted (Table A.2, to BASS's configuration's precision); $\epsilon$ hand-set | $5.9,\ 2.5\ \text{s},\ 0.437,\ 0.1$ | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
 | **Level of source $i$** | | | | | |
 | $A_i(t_g)$, level trajectory [dB] | source | computed | $A_i(t_g) = \bar A_i + \eta_{ig}$ | BASS | 1.3 |
 | └─&nbsp;$\bar A_i$, mean level | source | latent | $\bar A_i \sim \mathcal U(0, 120)$, bounds hand-set | BASS | 1.3 |
 | └─&nbsp;$\boldsymbol\eta_i$, level deviation on the grid | source | latent | $\boldsymbol\eta_i \sim \mathcal N(\mathbf 0, K_A)$, the level GP; kernel as for frequency, with the level settings | BASS | 1.3 |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\sigma_A, \ell_A, \beta_A, \epsilon_A$, level GP settings | (all) | fixed: $\sigma, \ell$ fitted; $\beta, \epsilon$ hand-set | harmonic source: $7.8,\ 0.18\ \text{s},\ 3.12,\ 0.5$; whistle: $1.3,\ 6.9\ \text{s},\ 0.542,\ 0.1$ (chosen by $\kappa_i$) | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\sigma_A, \ell_A, \beta_A, \epsilon_A$, level GP settings | (all) | fixed: $\sigma, \ell, \beta$ fitted; $\epsilon$ hand-set | harmonic source: $7.8,\ 0.18\ \text{s},\ 3.12,\ 0.5$; whistle: $1.3,\ 6.9\ \text{s},\ 0.542,\ 0.1$ (chosen by $\kappa_i$) | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
 | **Spectrum of source $i$** | | | | | |
 | $\mathbf s_i$, level of each harmonic relative to $A_i$ [dB], harmonic sources only | source | latent | $\mathbf s_i \sim \mathcal N(\mathbf 0, \Sigma)$, the spectrum GP over the harmonics' ERB numbers, which depend on $\phi_i$ (through $\tilde f_0$) | BASS | 1.4 |
 | └─&nbsp;$\sigma_s, \ell_s, \epsilon_s$, spectrum GP settings | (all) | fixed: $\sigma_s, \ell_s$ fitted (Table A.2's medians); $\epsilon_s$ hand-set | $11.8$ dB, $4.7$ Cams, $0.5$ dB | added for $\sigma_s, \ell_s$ (BASS infers them) | 1.4 |
@@ -271,7 +271,7 @@ number that compares hypotheses (§3):
   median 4 (§3.3).
 - **The Hessian is often floored.** 48 of A05's 225 rows have a floored
   Hessian eigenvalue, which marks the Laplace estimate unreliable (§3.2);
-  those rows are left out of the results.
+  those rows are left out of A05's results.
 - **The Laplace width decides the sign.** In experiment
   [T01](../results/mistuned-harmonic.md#t01), every log odds is a
   difference of two large terms: about +200 from the log joint at the
@@ -449,6 +449,13 @@ $$
 - **Departure.** The paper's ramps are sigmoids, 18 ms in all [App. A.5].
   The gate is a smooth function of $a_j$ and $d_j$, so timing can be
   fitted by gradient.
+- **Departure.** Here both ramps lie inside $[a_j, a_j + d_j]$, so $d_j$
+  includes them. In the paper the onset and offset are the ramps' maxima
+  [App. A.5], and BASS's code starts the on-ramp before $a_j$. The paper
+  also has a minimum event duration [App. A.5]; this model has none. For a
+  50 ms tone the duration prior differs by 0.27 to 0.62 nats between the
+  two readings, and for a 0.5 s tone by under 0.01 nats (measured in a
+  review of this page in December 2026).
 
 The test `tests/test_priors_and_evidence.py::test_event_timing_prior_is_the_normal_gamma_marginal` draws 400 000 log durations from the normal-gamma with numpy and checks that the 10%, 50%, and 90% quantiles of the closed-form density match theirs within 0.02. The test `::test_event_timing_prior_integrates_to_one` checks that the density integrates to one.
 
@@ -464,7 +471,7 @@ $$
 $$
 
 $$
-\bar\phi \sim \mathcal{U}(3, 33.19)\ \text{Cams}, \qquad \bar A \sim \mathcal{U}(0, 120)\ \text{dB}, \qquad
+\bar\phi \sim \mathcal{U}(E(30\ \text{Hz}), 33.19)\ \text{Cams}, \qquad \bar A \sim \mathcal{U}(0, 120)\ \text{dB}, \qquad
 \boldsymbol\delta \sim \mathcal{N}(\mathbf{0}, K_\phi), \qquad \boldsymbol\eta \sim \mathcal{N}(\mathbf{0}, K_A).
 $$
 
@@ -478,7 +485,11 @@ $$
 
 The middle term correlates points within an event more strongly than
 points in different events. With one event it is $\beta^2$ everywhere:
-grid points outside the event are never heard, so they integrate out.
+grid points outside the event are never heard, so their likelihood does not
+depend on them. They still enter the spectrum prior, because $\tilde f_0$
+in §1.4 averages $\phi$ over every grid point. In a review of this page in
+December 2026, moving 10 of 61 points by 1 Cam changed a drawn spectrum's
+log prior by 0.07 nats.
 
 | Process | $\sigma$ | $\ell$ [s] | $\beta$ | $\epsilon$ |
 |---|---|---|---|---|
@@ -486,8 +497,16 @@ grid points outside the event are never heard, so they integrate out.
 | harmonic level | 7.8 | 0.18 | 3.12 | 0.5 |
 | whistle level | 1.3 | 6.9 | 0.542 | 0.1 |
 
-$\sigma$ and $\ell$ are the medians of Table A.2; $\beta$ and $\epsilon$
-are as in BASS's configuration.
+$\sigma$ and $\ell$ are the medians of Table A.2. $\beta$ is Table A.2's
+value, which the paper fitted to recordings (App. A.3: "we also fit a single
+value of the non-stationary parameter β, shared across all sounds"), given
+to BASS's configuration's precision; only the noise source's $\beta$ was set
+by hand. $\epsilon$ is BASS's configuration.
+
+- **The factor of 2.** The squared-exponential term has $2\ell^2$, as BASS's
+  code has (gpytorch's RBF kernel). The paper's Eqn A.16 prints $\ell^2$
+  with no 2. Table A.2's lengthscales were fitted with the code's form, so
+  the code's is the one used here.
 
 - **Departure.** The paper infers $\sigma$ and $\ell$ for every sound; we
   fix them at the medians. The option of §2.1 infers them.
@@ -521,7 +540,27 @@ $\epsilon_s = 0.5$, and $\tilde f_0 = E^{-1}\left(\frac{1}{G+1}\sum_g \phi(t_g)\
 the f0 at the source's mean ERB number.
 
 - **Departure.** The paper's harmonic sources have every harmonic below
-  the Nyquist frequency; ours have $K$, set by the experiment.
+  the Nyquist frequency; ours have $K$, set by the experiment. Nothing
+  removes a harmonic that a fit moves above the Nyquist frequency
+  (10 kHz); it would alias. The recipes choose $K$ so that $K f_0$ starts
+  at or below 5 kHz.
+- **Departure.** The harmonic source differs from BASS in four more ways.
+  In the paper and BASS's code the harmonics of the excitation are pink
+  (harmonic $k$ at $-10\log_{10} k$ dB) before the spectrum is applied
+  [App. A.5]. Here harmonic $k$ is at $A + s_k$ with no tilt, so a flat
+  spectrum is this prior's mode. Matching a flat sound under BASS's tilt
+  costs about 0.6 nats of spectrum prior per harmonic source, for 12
+  harmonics at 100 to 400 Hz (measured in a review of this page in
+  December 2026); how much of that reaches a log odds was not measured.
+  BASS also samples the spectrum on a 0.3-ERB grid that moves with f0 in
+  every window, and normalizes the excitation. Here $s_k$ is read at
+  harmonic numbers, so it stays with harmonic $k$ when f0 moves, and $A$
+  is the level of each component. BASS tapers components to zero between
+  55 and 30 Hz and over the 1 kHz below its upper limit
+  (bass-code-check.md, item 8), and this model has no taper, which matters
+  now that the f0 floor is 30 Hz. Last, BASS's configuration adds
+  $0.01\,\sigma_s$ to the spectrum kernel's diagonal, and here only
+  $\epsilon_s^2$ is added.
 - **Option.** Sparse spectra let harmonics be absent (§2.3).
 
 The test `tests/test_priors_and_evidence.py::test_spectrum_prior_matches_numpy` checks this density against the same Gaussian-process density computed with numpy's solve and log determinant.
@@ -694,7 +733,9 @@ The test `tests/test_kernel_latents.py::test_kernel_priors_reproduce_the_quartil
 Origin BASS.
 
 The floor of the mean frequency $\bar\phi$ (§1.3) goes back to Table
-A.2's 3 Cams (87.5 Hz): $\bar\phi \sim \mathcal U(3, 33.19)$ Cams. Other
+A.2's 3 Cams (87.5 Hz): $\bar\phi \sim \mathcal U(3, 33.19)$ Cams. The
+upper bound 33.19 Cams (8 kHz) is BASS's configuration; Table A.2 prints 33.
+Other
 floors in Hz can be set the same way (`--floor`; design
 relative-pitch-prior P12).
 
@@ -890,8 +931,11 @@ $$
 $$
 
 An eigenvalue raised to $10^{-6}$ means the mode is not a true peak (a flat
-direction, or a saddle); the estimate is then marked unreliable and left
-out of the results.
+direction, or a saddle); the estimate is then marked unreliable. How a
+results page treats such a row has changed over time. Up to A05 the row
+was left out. A07 and T01 kept it (29 of T01's 80 held-out rows, with
+`--keep-floored`). Since 2026-12-07 the row is rerun with the variational
+estimate, which replaces it.
 
 The test `tests/test_priors_and_evidence.py::test_evidence_of_a_gaussian_model` uses a model whose evidence is known in closed form and for which the Laplace estimate is exact.
 
@@ -928,12 +972,19 @@ $$
 
 $$
 \mathcal{L}(\boldsymbol\mu, \boldsymbol\omega) = \mathbb{E}_{q}\left[\log p(\mathbf{y}, \boldsymbol\theta^* + W\mathbf{z} \mid H)\right]
-+ \mathbb{H}[q] + \log|\det W| \ \le\ \log Z_H .
++ \mathbb{H}[q] + \log|\det W| .
 $$
 
 $\mathcal{L}$ is maximized by Adam (2000 steps, rate 0.01, 10
 reparameterized draws per step; draws outside the prior's support are left
-out of a step). The reported ELBO is the mean of the last tenth of the
+out of a step). Some checks ran fewer steps; T01's ran 500. With every draw
+inside the support $\mathcal{L} \le \log Z_H$. Leaving draws out breaks that
+bound: on a one-dimensional uniform prior with a Gaussian likelihood the
+reported ELBO is +3.52 against an exact $\log Z_H$ of −0.10, while the
+importance estimate from the same fit is −0.31 (a test model made in a
+review of this page in December 2026). So
+the ELBO used where importance sampling fails (§4.1) is not a guaranteed
+lower bound. The reported ELBO is the mean of the last tenth of the
 steps; the importance estimate uses $q$ with $S = 256$ draws.
 
 - **Departure.** The paper ran 250 steps of variational inference for each

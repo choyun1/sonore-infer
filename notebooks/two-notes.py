@@ -884,14 +884,22 @@ display(Markdown("\n".join(rows)))
 #
 # **What this means.** Every estimate gives the same answers as B04's
 # conclusion: the octave is one note (log odds about -14) and the just
-# fifth two notes (about +62). The sizes differ. On the octave, Laplace
+# fifth two notes (about +62). The sizes differ, but the annealed two-note
+# values they are measured against are not checked: on a Gaussian test
+# target with a known answer the same annealing code was 3 to 14 nats off,
+# and B05's checks did not notice
+# ([issue #232](https://github.com/choyun1/sonore-infer/issues/232) gives
+# the test and its numbers). The
+# octave's two-note value also fails X10's seed rule (below), and the
+# fifth's one-note value is a single run. So what follows holds only if
+# these values hold. On the octave, Laplace
 # (-1.8) is too generous to two notes by about 12 nats and importance and
 # variational sampling (-34.3, -29.1) too harsh by 15 to 21; on the fifth,
 # Laplace (+70.7) is 8.5 nats high and the other two (+58.4, +57.6) 4 to 5 nats
 # low. By X6's rule (agreement within 3 nats confirms, a larger difference
 # is the estimate's error), none of B04's three estimates is confirmed on
-# the two-note hypotheses, and B04's octave margin of 21 to 31 nats (seeds
-# 0 to 9, variational) is too large. Laplace's error has the sign expected
+# the two-note hypotheses, and B04's octave margin of 25 to 32 nats (seeds
+# 0 to 9, variational, without the structure prior) would be too large. Laplace's error has the sign expected
 # from the ridge: it measures the width of the posterior at the mode only
 # and misses how the ridge curves. One caution: the octave's two seeds miss
 # the 1-nat agreement by 0.2. On the one-note hypotheses B04's estimates

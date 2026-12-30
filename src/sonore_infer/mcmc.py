@@ -422,9 +422,10 @@ def bridge_evidence(
     The first half of every chain's draws fits the Gaussian proposal ``g`` (their mean and
     covariance); the second half are the posterior draws of the bridge equation, solved by
     Meng & Wong's (1996) iteration with the optimal bridge function, as in Gronau et al.
-    (2017). ``n_proposal`` draws from ``g`` (default: as many as posterior draws). As in
-    Gronau et al.'s R package, the weight ``s1`` of the posterior draws uses their effective
-    number (of the log density) rather than their count. The standard error of ``log Z`` is
+    (2017). ``n_proposal`` draws from ``g`` (default: as many as posterior draws). The weight
+    ``s1`` of the posterior draws uses their effective number (of the log density) rather than
+    their count; Gronau et al.'s R package uses the median effective number over the
+    parameters instead, which changes only the efficiency. The standard error of ``log Z`` is
     the square root of Fruhwirth-Schnatter's (2004) relative mean-squared error, with the
     autocorrelation of the posterior draws' term taken from its effective sample size.
     """
@@ -725,7 +726,9 @@ def annealed_evidence(
     weight is added to the estimate; the particles are resampled (systematic) and each is
     moved by ``n_moves`` Hamiltonian steps that leave the current distribution unchanged.
     Because ``g`` integrates to one, the sum of the logs of the mean weights estimates
-    ``log Z_H``; it is unbiased in ``Z_H`` (not in its log). The particles cover the whole
+    ``log Z_H``. With fixed steps in beta it would be unbiased in ``Z_H``; here the steps
+    and the mass matrix adapt to the particles, which voids that guarantee, and on a
+    Gaussian test target it was several nats off (issue #232). The particles cover the whole
     region of high probability at every step, so no single chain has to travel along a long,
     curved region of it, the problem NUTS met on the two-note hypotheses.
 
