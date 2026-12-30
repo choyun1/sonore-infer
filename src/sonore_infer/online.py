@@ -669,7 +669,18 @@ def batch_laplace(
     scene: Scene, mode: Params, observed: torch.Tensor, cochleagram: Cochleagram, sigma: float = 10.0
 ) -> LaplaceState:
     """The batch Laplace state of the whole prefix (every latent free), the exact reference
-    that the window terms are checked against (online.md, O5 (A))."""
+    that the window terms are checked against (online.md, O5 (A)).
+
+    This is the one entry point for that state. For a scene of whistles with fixed kernels
+    heard through an :class:`~sonore_infer.cochleagram.FFTCochleagram` the Hessian is built
+    from the scene's structure (:func:`sonore_infer.structured_hessian.whistle_batch_laplace`),
+    which is much faster on long sounds and gives the same matrix to 1e-11 of its largest entry
+    (``tests/test_structured_hessian.py``); for any other scene it is :func:`laplace`'s, by
+    automatic differentiation of the log joint."""
+    from sonore_infer import structured_hessian  # imports this module, so not at the top
+
+    if structured_hessian.applies(scene, cochleagram):
+        return structured_hessian.whistle_batch_laplace(scene, mode, observed, cochleagram, sigma)
     free = {name: torch.ones(value.shape, dtype=torch.bool) for name, value in mode.items()}
     return laplace(scene.log_joint(observed, cochleagram, sigma), mode, free)
 

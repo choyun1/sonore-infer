@@ -4,7 +4,7 @@
 (recipe O01) lean less toward one stream after about 20 s (docs/design/online-checks.md).
 This tool refits the same prefixes the same way (Adam from the tones with
 :class:`~sonore_infer.structured_hessian.WhistlePrior`, then
-:func:`~sonore_infer.structured_hessian.whistle_batch_laplace`) and writes each
+:func:`~sonore_infer.online.batch_laplace`, structured for these whistle scenes) and writes each
 hypothesis's Laplace estimate as a sum of parts, all in nats, at the fitted values:
 
 - ``likelihood``: log p(cochleagram | latents), how well the rendered sound matches;
@@ -74,11 +74,11 @@ def job(pattern: str, triplets: int, hypothesis: str, steps: int, patience: int,
     from sonore_infer.cochleagram import gaussian_log_likelihood
     from sonore_infer.fit import fit
     from sonore_infer.model import Model
-    from sonore_infer.online import Tone, WhistleSpec, prefix_scene
+    from sonore_infer.online import Tone, WhistleSpec, batch_laplace, prefix_scene
     from sonore_infer.recipes import buildup
     from sonore_infer.stimuli import buildup as bu
     from sonore_infer.stimuli.levels import sinusoid
-    from sonore_infer.structured_hessian import WhistlePrior, whistle_batch_laplace
+    from sonore_infer.structured_hessian import WhistlePrior
 
     torch.set_num_threads(1)
     path = Path(out) / f"{pattern}_t{triplets}_{hypothesis}.txt"
@@ -120,7 +120,7 @@ def job(pattern: str, triplets: int, hypothesis: str, steps: int, patience: int,
             log_prior=WhistlePrior(scene),
             patience=patience,
         )
-        state = whistle_batch_laplace(scene, result.params, observed, cochleagram)
+        state = batch_laplace(scene, result.params, observed, cochleagram)
         laplace, floored = state.restricted(state.keys)
         params = {name: value.detach() for name, value in result.params.items()}
         parts = dict.fromkeys(PARTS, 0.0)

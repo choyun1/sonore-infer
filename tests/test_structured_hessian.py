@@ -1,6 +1,7 @@
 """The structured Hessian and prior of sonore_infer.structured_hessian against the plain ones.
 
-Both are meant to be the same numbers as :func:`sonore_infer.online.batch_laplace` and
+Both are meant to be the same numbers as the autograd Laplace state
+(:func:`sonore_infer.online.laplace` with every latent free) and
 :meth:`sonore_infer.scene.Scene.log_prior` (up to a constant for the prior) computed a
 faster way, so each test compares them on short prefixes of the buildup stimulus, at a
 point moved off the tones so that no term is zero by symmetry.
@@ -10,11 +11,11 @@ import pytest
 import torch
 
 from sonore_infer.model import Model
-from sonore_infer.online import batch_laplace, prefix_scene
+from sonore_infer.online import batch_laplace, laplace, prefix_scene
 from sonore_infer.recipes import buildup
 from sonore_infer.scene import Harmonic, Scene, SceneTiming
 from sonore_infer.stimuli import buildup as bu
-from sonore_infer.structured_hessian import WhistlePrior, whistle_batch_laplace
+from sonore_infer.structured_hessian import WhistlePrior, applies, whistle_batch_laplace
 
 END = 1.05  # two triplets: six tones
 
@@ -36,8 +37,11 @@ def test_hessian_matches_batch_laplace(semitones, hypothesis):
     waveform = buildup.stimulus({"semitones": semitones, "triplets": 2})
     observed = cochleagram(waveform[: round(END * bu.FS)])
     scene, point = _case(semitones, hypothesis, seed=0)
-    plain = batch_laplace(scene, point, observed, cochleagram)
+    free = {name: torch.ones(value.shape, dtype=torch.bool) for name, value in point.items()}
+    plain = laplace(scene.log_joint(observed, cochleagram, 10.0), point, free)
     structured = whistle_batch_laplace(scene, point, observed, cochleagram)
+    # the one entry point uses the structured Hessian for this scene
+    assert torch.equal(batch_laplace(scene, point, observed, cochleagram).hessian, structured.hessian)
     assert structured.keys == plain.keys
     assert structured.peak == plain.peak
     scale = plain.hessian.abs().max()
@@ -72,3 +76,5 @@ def test_refuses_what_it_does_not_handle():
     scene = Scene((Harmonic("h0", n_harmonics=3),), timing)
     with pytest.raises(ValueError):
         WhistlePrior(scene)
+    # so the one entry point, batch_laplace, takes the autograd path for it
+    assert not applies(scene, Model.default().observation())

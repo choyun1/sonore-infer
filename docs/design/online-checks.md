@@ -43,6 +43,13 @@ about 20 s and then rise by 8.6 to 30 s, so almost half of the online
 climb from 20 to 30 s (19.0) is in the batch evidence too, and the rest
 comes from the online run's shortcuts.
 
+*What came of it (2026-12-30):* `online.batch_laplace` is now the one entry
+point for the batch Laplace state. It uses the structured Hessian whenever the
+scene is whistles with fixed kernels heard through the FFT cochleagram, and
+autograd otherwise, so the O01 recipe's batch checks and the `tools/online/`
+scripts get it from the same computation (rules audit, fix 5). `verify O01
+--quick` gives identical numbers.
+
 ## Terms
 
 - **Log odds** (two streams over one): the log posterior probability of
