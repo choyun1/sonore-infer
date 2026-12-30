@@ -324,7 +324,7 @@ TEST = ReferenceTest(
     number=9,
     name="starlings' time-shift task",
     reference="Itatani & Klump (2014), Fig. 1B: delay thresholds about 11, 14, 16 ms at 0, 6, 12 st",
-    rule="6 st threshold within 2x of 14 ms, with the criterion set at 0 st (N10)",
+    rule="6 st threshold within 2x of 14 ms, with the criterion set at 0 st (other-species.md, N10)",
     reading="The task variable (each structure's drop in the B source's rhythm prior, mixed by "
     "the structures' posterior) is interpolated linearly between the run delays; the criterion "
     "is its 0 st value at the birds' 11.2 ms, and the 6 st threshold is the delay where the 6 st "

@@ -978,7 +978,7 @@ Reset after 1 s of silence (Cusack et al. 2004), on the default model
 | 6 st | second sequence | +60.4 | +67.8 | +78.6 | +78.8 | +83.5 |
 | 6 st | second, reset rule (E12) | +7.4 | +18.9 | +43.8 | +58.1 | +78.1 |
 
-Log odds of two streams over one, leaky decision (tau 2.5 s, design O10), without the structure prior (it adds under 2), at each time after a sequence's first onset. The reset-rule row empties the decision at the second onset and compares the restart hypotheses (design E12; an option, not the default).
+Log odds of two streams over one, leaky decision (tau 2.5 s, online.md, O10), without the structure prior (it adds under 2), at each time after a sequence's first onset. The reset-rule row empties the decision at the second onset and compares the restart hypotheses (order-effects-reset.md, E12; an option, not the default).
 
 Reference test 4 (reset after silence): MISS. Largest difference between the second and a fresh sequence: 4 st 40.5, 6 st 53.5 (needs at most 3.5).
 

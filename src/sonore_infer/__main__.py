@@ -27,7 +27,7 @@ with ``--quick``), in three tiers (model-library.md §16). If the stored run
 was made on a machine and environment that match this one (processor,
 platform, Python, package versions, lock file, PyTorch's vector code path,
 thread variables), every number must be identical, because the same machine
-and environment give identical results (K4, K15). On another machine, each
+and environment give identical results (model-library.md, K4 and K15). On another machine, each
 job's scored log odds must agree within the tolerances of
 :mod:`sonore_infer.tolerances` (K17, K18), and the recipe's conclusions
 (signs, winners, threshold brackets, verdicts) must be the same, except those
@@ -226,14 +226,14 @@ def _verify(args: argparse.Namespace) -> int:
             elif not lines:
                 print(f"{name}: identical ({len(new_values)} numbers)")
             elif not machine:
-                # tier 1: the same machine and environment give identical numbers (§5, K4)
+                # tier 1: the same machine and environment give identical numbers (model-library.md §5, K4)
                 print(
                     f"{name}: FAIL, {len(lines)} of {len(new_values)} numbers differ on a matching machine:"
                 )
                 print("\n".join("    " + line for line in lines))
                 failures += 1
             else:
-                # tier 3: another machine; the scored log odds within their tolerance (K17)
+                # tier 3: another machine; the scored log odds within their tolerance (model-library.md, K17)
                 other_machine = True
                 judgment = tolerances.judge_numbers(stored_values, new_values, args.quick)
                 word = "FAIL" if judgment.failures else "within tolerance"
@@ -250,7 +250,7 @@ def _verify(args: argparse.Namespace) -> int:
                 listed += len(judgment.listed)
             stored_outputs[name], new_outputs[name] = stored_values, new_values
     if other_machine and recipe.analyze is not None:
-        # tier 2: the conclusions of the jobs both runs have (K16)
+        # tier 2: the conclusions of the jobs both runs have (model-library.md, K16)
         judgment = tolerances.judge_conclusions(
             recipe.analyze(recipe, stored_outputs), recipe.analyze(recipe, new_outputs), args.quick
         )

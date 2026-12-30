@@ -17,7 +17,8 @@ and the number of threads. The two lines are JSON after their prefix, so
 removes them for a reader that expects only the tool's own output.
 
 This module reads package versions with :mod:`importlib.metadata`, so it
-never imports sonore (design D2); it imports torch only inside
+never imports sonore (design-v1.md, D2: the core never depends on sonore at run time); it imports
+torch only inside
 :func:`run_record`.
 """
 

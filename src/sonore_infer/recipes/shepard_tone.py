@@ -1,7 +1,7 @@
 """How the model hears one Shepard tone: experiments P01 and P02 (docs/design/relative-pitch.md), and
 recipe P01.
 
-For each tone, these hypotheses (decision P4), each fitted from a start built
+For each tone, these hypotheses (relative-pitch.md, P4), each fitted from a start built
 from the stimulus and scored by its variational evidence:
 
 - ``harmonic@F``: one harmonic source with f0 started at component F [Hz],
@@ -23,7 +23,8 @@ In Table A.2 the f0 and whistle-frequency prior is uniform on 3 to 33.19 ERB
 number, from 87.5 Hz, so no hypothesis can explain components below 87.5 Hz
 (Shepard's tones have components down to 4.9 Hz; those from 20 Hz reach the
 cochleagram). Readings start at the lowest component above the floor.
-The model's ``frequency_floor_hz`` sets it (30 Hz by default since 2026-11-06, decision P13;
+The model's ``frequency_floor_hz`` sets it (30 Hz by default since Cho's choice of 2026-11-06,
+relative-pitch-prior.md §4;
 None for Table A.2's, as P01 and P02 ran), and
 the model's ``sparse_spectrum`` lets each harmonic be absent (design relative-pitch-prior
 P10 to P12). With a sparse spectrum the

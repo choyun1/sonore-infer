@@ -16,7 +16,8 @@ level do not change over an event:
   (epsilon 0.5). The paper puts a prior on sigma and the lengthscale; here
   they are fixed at the medians, a simplification.
 - **Number of sources**: Poisson with 1 source per second times the
-  scene's duration, zero-truncated (design D8, option A); each source's type
+  scene's duration, zero-truncated, one distribution for sampling and scoring so samples and
+  scores agree (design-v1.md, D8 (A)); each source's type
   uniform over noise, harmonic and whistle; each source's number of events
   Geometric(0.5) [Table A.1].
 
@@ -162,7 +163,7 @@ def log_prior_structure(
     The number of sources is zero-truncated Poisson(``sources_per_second`` * duration). A fitted
     hypothesis is one mode with labeled sources; every permutation of the
     labels is another mode of equal mass that the same hypothesis includes,
-    so the prior counts all n! labelings (design C6). For sources of the same
+    so the prior counts all n! labelings (milestone-c.md, C6). For sources of the same
     type this is more than the number of type orders.
     """
     n = len(source_types)
@@ -177,7 +178,7 @@ def log_prior_structure(
 
 
 class ZeroTruncatedPoisson(torch.distributions.Distribution):
-    """The number of sources: Poisson(``rate``) conditioned on at least one (design D8)."""
+    """The number of sources: Poisson(``rate``) conditioned on at least one (design-v1.md, D8)."""
 
     arg_constraints: ClassVar[dict] = {}
     support = torch.distributions.constraints.positive_integer
@@ -280,7 +281,8 @@ def log_duration_distribution(
 
 class NormalGammaMarginal(torch.distributions.Distribution):
     """``k`` values x_i ~ Normal(mu, 1 / tau) that share (mu, tau) ~ NormalGamma(mu0, lam0, alpha0, beta0),
-    with (mu, tau) integrated out in closed form (design C3 (D)).
+    with (mu, tau) integrated out in closed form, which is exact and leaves no latent to fit
+    (milestone-c.md, C3 (D)).
 
     This is the prior of one source's log durations, or of its log rests
     [App. A.2, Eqns A.9-A.10]: they share the source's (mu, lambda), drawn
@@ -401,7 +403,7 @@ class TrajectoryPrior:
         point lies inside each event (the event's gate, between 0 and 1). The
         within-event term of the kernel [App. A.2, Eqn A.17] is then
         ``beta^2 sum_j w_j(t1) w_j(t2)`` instead of a hard 0 or 1, so the
-        prior moves smoothly with the events' timing (design C4, a labeled
+        prior moves smoothly with the events' timing and has a gradient there (milestone-c.md, C4, a labeled
         departure from the paper and from BASS's hard mask).
         """
         n_grid = memberships.shape[-1]
@@ -432,7 +434,8 @@ class TrajectoryPrior:
         return mean + deviation
 
     def with_kernel(self, sigma: torch.Tensor, lengthscale: torch.Tensor) -> TrajectoryPrior:
-        """The same prior with ``sigma`` and ``lengthscale`` replaced, e.g. by latents (design C3 (B))."""
+        """The same prior with ``sigma`` and ``lengthscale`` replaced, e.g. by latents
+        (milestone-c.md, C3 (B))."""
         return dataclasses.replace(self, sigma=sigma, lengthscale=lengthscale)
 
     def log_prior(self, mean: torch.Tensor, deviation: torch.Tensor) -> torch.Tensor:

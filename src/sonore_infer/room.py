@@ -223,8 +223,8 @@ class RoomGain:
 
     ``drr_db=None`` is the tail alone, scaled as sonore scales it (RMS 1 over
     its length). The room's own filterbank and decay length are ``synth_ir``'s
-    defaults; the analysis bank is the likelihood's (design R4), by default
-    the source's bank (design R1).
+    defaults; the analysis bank is the likelihood's (source-reverb.md, R4), by default
+    the source's bank (source-reverb.md, R1).
     """
 
     fs: float = 20000.0

@@ -1,6 +1,7 @@
 """Experiments P03 to P12: does the model hear a pair of Shepard tones go up or down? And recipe P12.
 
-Per pair (decision P4), enumerated hypotheses, each a source with two
+Per pair, enumerated hypotheses, so every reading the stimulus allows is scored
+(relative-pitch.md, P4), each a source with two
 events, one per tone:
 
 - ``harmonic up`` and ``harmonic down``: one harmonic source whose first
@@ -21,7 +22,8 @@ hypotheses, which do not depend on the reading, are left out.
 Each hypothesis is fitted and scored as on P05. Its direction is read at its
 fitted mode, not from its start: up when the second event's mean f0 (or,
 for whistles, the mean of the whistles' frequency shifts, in ERB number) is
-higher than the first's. P(up) (decision P5 (A)) is the posterior mass of
+higher than the first's. P(up), the model's output with no lapse or noise model
+(relative-pitch.md, P5 (A)), is the posterior mass of
 the hypotheses whose fitted direction is up, each weighted by its
 variational evidence plus structure prior (the ELBO where importance
 sampling fails).

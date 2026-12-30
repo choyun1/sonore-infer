@@ -1,4 +1,4 @@
-"""Marginal likelihoods of hypotheses, for enumerative inference (design D5).
+"""Marginal likelihoods of hypotheses, for enumerative inference (design-v1.md, D5).
 
 Comparing hypotheses with different numbers of parameters needs the
 marginal likelihood ``p(sound | H) = integral of p(sound | theta, H) p(theta | H)``,

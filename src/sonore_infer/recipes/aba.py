@@ -1,4 +1,4 @@
-"""One stream or two for ABA sequences (paper App. C.10; design C8), and recipe C02.
+"""One stream or two for ABA sequences (paper App. C.10; milestone-c.md, C8), and recipe C02.
 
 The tones start 50 ms into the 3.1 s (``LEAD``). For each stimulus, two hypotheses, each
 fitted from the stimulus's own tones (frequencies, onsets and durations), as the paper did:

@@ -1,15 +1,19 @@
-"""Online inference: the scene's belief updated window by window (docs/design/online.md).
+"""Online inference: the scene's belief updated window by window (docs/design/online.md;
+the labels O3 to O10 below are its decisions).
 
 The sound arrives in windows of ``window`` seconds. After each, the
 hypothesis is extended to the sound so far (its grid grows, and sources and
-events enter when their tones' onsets arrive, design O7), a few Adam steps
+events enter when their tones' onsets arrive, as a listener can only hear a tone once it has
+started, O7), a few Adam steps
 move the latents that are still free, and the window's term of the evidence
 is added to a running total.
 
-**Fixed lag (O3 (B)).** Grid deviations older than ``lag`` seconds, and the
+**Fixed lag (O3 (B)), the fixed-lag smoother closest to the batch code: the same log joint
+and Adam, with some latents held.** Grid deviations older than ``lag`` seconds, and the
 timing of events that ended before then, are frozen at their current values;
 their prior terms stay in the log joint, so the free latents are conditioned
-on them exactly (O4 (A)). A latent is frozen only once it has been free in
+on them exactly, which keeps the model already reproduced, so a difference from the batch
+result comes from the approximation (O4 (A)). A latent is frozen only once it has been free in
 one evidence estimate, so its volume has entered the evidence once: a
 source born more than ``lag`` after the start has grid deviations reaching
 back to the start, which would otherwise be frozen at their initial values
@@ -19,7 +23,8 @@ the restart hypotheses of docs/design/order-effects.md E3). Trajectory means, an
 inferred, are never frozen: they belong to the whole sound, like a filter's
 static parameters [Särkkä 2013, §12.1].
 
-**Evidence (O5 (B)).** The evidence of the sound so far is the product of
+**Evidence (O5 (B), what a filter gives at no extra cost).** The evidence of the sound so far is
+the product of
 each window's predictive likelihood, ``log p(x_1:k) = sum_k log p(x_k |
 x_1:k-1)`` [Särkkä 2013, Thm 12.1]. With ``F`` the latents free at window
 ``k`` and the rest held at their values, each term is estimated as
@@ -40,10 +45,10 @@ whose cost the experiment measures.
 (S2), the fit still runs every window but the Laplace estimate is taken
 only at those ends: a term is then the same difference over a longer step,
 from the last evidence time, and with an infinite lag the terms still
-telescope to the batch estimate. L-BFGS in place of Adam (S3) was tried
-and dropped (results/O2).
+telescope to the batch estimate. L-BFGS in place of Adam (online-speed.md, S3) was tried
+and dropped because its odds did not match Adam's (results/online.md#o02).
 
-With ``summarize_past`` (S4), the likelihood of the cochleagram's time
+With ``summarize_past`` (online-speed.md, S4), the likelihood of the cochleagram's time
 windows that only frozen latents and the whole-sound latents reach is
 replaced by its second-order Taylor expansion in the whole-sound latents,
 taken at the current fit when each window joins that past (assumed-density
@@ -176,7 +181,7 @@ def adam_free(
     With ``patience``, ``steps`` is a maximum, as in :func:`sonore_infer.fit.fit`:
     the fit stops once the best value has risen by less than ``tolerance``
     over the last ``patience`` steps, so a surprising window gets more steps
-    than a predictable one (design decision O9).
+    than a predictable one (online.md, O9).
     """
     params = {name: value.detach().clone() for name, value in init.items()}
     names = [name for name in free if bool(free[name].any())]
@@ -221,7 +226,7 @@ class WindowTerm:
 
 
 class FixedLagEvidence:
-    """The running sum of the windows' terms (O5 (B)); see the module docstring."""
+    """The running sum of the windows' terms (online.md, O5 (B)); see the module docstring."""
 
     def __init__(self, initial: float = 0.0):
         self.total = initial
@@ -404,7 +409,7 @@ def past_start(
 
 
 class PastSummary:
-    """The past's likelihood as a quadratic in the whole-sound latents (design S4 (C)).
+    """The past's likelihood as a quadratic in the whole-sound latents (online-speed.md, S4 (C)).
 
     It covers the cochleagram's time windows before sample ``start``. Each
     stretch added is expanded to second order at the parameters given then,
@@ -645,7 +650,8 @@ def _recent_log_joint(
 def leaky_log_odds(
     ends: Sequence[float], terms_a: Sequence[float], terms_b: Sequence[float], tau: float
 ) -> list[float]:
-    """The leaky decision variable of design O10, after each window: the
+    """The leaky decision variable (online.md, O10), after each window: a decision with finite
+    memory, whose time constant can be compared with listeners. It is the
     differences of the two hypotheses' window terms (a minus b), each
     weighted by ``exp(-age / tau)``, summed. ``math.inf`` gives the full sum.
     The structure prior's log odds are not included."""
@@ -662,7 +668,8 @@ def leaky_log_odds(
 def batch_laplace(
     scene: Scene, mode: Params, observed: torch.Tensor, cochleagram: Cochleagram, sigma: float = 10.0
 ) -> LaplaceState:
-    """The batch Laplace state of the whole prefix (every latent free), for O5 (A)."""
+    """The batch Laplace state of the whole prefix (every latent free), the exact reference
+    that the window terms are checked against (online.md, O5 (A))."""
     free = {name: torch.ones(value.shape, dtype=torch.bool) for name, value in mode.items()}
     return laplace(scene.log_joint(observed, cochleagram, sigma), mode, free)
 

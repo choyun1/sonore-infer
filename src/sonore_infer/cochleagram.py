@@ -1,4 +1,4 @@
-"""A differentiable cochleagram: gammatone envelopes pooled into time windows, in dB (design D4, option B).
+"""A differentiable cochleagram: gammatone envelopes pooled into time windows, in dB (design-v1.md, D4 (B)).
 
 The filters are sonore's gammatones (``sonore.gammatone_filterbank`` with
 ``edges=False``), re-implemented here so the core does not import sonore;
