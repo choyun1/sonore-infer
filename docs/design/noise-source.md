@@ -343,6 +343,42 @@ result for each option and the pass rule are written down, and the stimuli
 given to Cho to listen to (V9), before any run. U4 is then chosen from the
 results.
 
+**Rough check before building (2026-12-30).** Before building, I checked
+whether this test can tell the options apart. Listeners' critical ratio
+at 1 kHz is 18 dB: Hawkins & Stevens (1950), quoted by Scharf (1961,
+*Psychological Bulletin* 58, 205–217: "63:1 or 18 db"); the original
+paper has not been read. The stimuli are in
+`sonore_infer.stimuli.tone_in_noise`: white noise from 20 Hz to 9950 Hz,
+700 ms long at 70 dB (spectrum level 30.0 dB), and a 1 kHz tone of 300 ms
+starting 200 ms into the noise. `tools/measurements/tone_in_noise_gain.py`
+computes, without fits or priors, how much each option's likelihood gains
+when its prediction includes the tone, averaged over 10 observed noise
+exemplars. The predictions are Monte Carlo cochleagrams of 60 other
+exemplars, or one fixed exemplar for (A).
+
+| Tone ratio (dB above spectrum level) | 0 | 6 | 12 | 18 | 24 | 30 | 36 |
+|---|---|---|---|---|---|---|---|
+| (A) frozen sample, gain in nats | 0.2 | 0.3 | 0.4 | 0.8 | 3.7 | 22.0 | 62.0 |
+| (C) expected cochleagram | 0.0 | 0.0 | 0.1 | 0.6 | 4.8 | 21.2 | 59.9 |
+| (D) expected cochleagram with the noise's variance | 0.0 | 0.0 | 0.0 | 0.7 | 5.3 | 22.2 | 59.6 |
+
+At every tone level the three options' gains are within 1.1 nats of each
+other. A hypothesis with a whistle has to pay for the whistle's prior, so
+each option's threshold is roughly where its gain reaches that cost. I
+have not measured the cost; if it is 5 to 20 nats (my estimate), the
+thresholds fall between about 24 and 29 dB for all three options, against
+listeners' 18 dB. The options then differ by less than one 3 dB step. The
+reason is that the options differ in how they score the noise's own
+fluctuation, and that part is nearly the same in "noise alone" and "noise
+plus whistle", so it cancels in this comparison. It does not cancel where
+a noise source competes with tones for the same sound (see the table of
+log likelihoods against the marginal above). This check leaves out the
+fitted noise spectrum, which could rise near 1 kHz to absorb part of the
+tone. That would raise every option's threshold by about the same amount,
+so on this estimate the test measures the model's masked threshold and
+says little about which option to choose. The question goes back to Cho
+(2026-12-30).
+
 ## U5. Its name in the code
 
 `Model.noise` already exists: it is the group of the likelihood's switches
