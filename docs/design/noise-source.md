@@ -324,6 +324,25 @@ chosen here from the measurements above (2 nats per second, 0.27 dB at
 most with the correction applied before the tone). If (D) fails, (B) with
 $K = 8$ is the fallback, and I come back to you before using it.
 
+**Test before choosing (Cho, 2026-12-30).** Cho asked that the options
+be tested against listeners before one is chosen. The noise source is
+built with U4 as a switch holding (A), (C) and (D) (with (B) only if it
+costs little extra), and each option is run on the masked threshold of a
+1 kHz tone in a long broadband noise: the tone's level is stepped, the log
+odds of "noise plus whistle" against "noise alone" is computed at each
+level, and the option's threshold is the level where the log odds crosses
+0. That threshold, as a tone-to-noise ratio in the tone's critical band,
+is compared with listeners' masked thresholds (the critical ratio near 1
+kHz, Hawkins & Stevens 1950; the value is to be read from the paper before
+the test is written, not taken from memory). The test suits U4 because how
+an option scores the noise's own fluctuation sets how faint a tone it can
+separate from the noise, so the options are expected to differ there,
+while U8's checks sit 20 dB above threshold, where they may all pass. As
+model-testing G1 requires, the stimuli, the level steps, the expected
+result for each option and the pass rule are written down, and the stimuli
+given to Cho to listen to (V9), before any run. U4 is then chosen from the
+results.
+
 ## U5. Its name in the code
 
 `Model.noise` already exists: it is the group of the likelihood's switches
@@ -550,7 +569,8 @@ Cho to listen to before they are run.
 
 - 2026-12-30: U1, U2, U3, U5, U6, U7 and U8 accepted as recommended. U4
   left open: Cho asked whether the options should be tested before one is
-  chosen. Cho also asked whether a noise source should be scored by its
+  chosen, and then chose (decision card, same day) to test them against
+  listeners' tone-in-noise thresholds ("Test before choosing" under U4). Cho also asked whether a noise source should be scored by its
   texture statistics (McDermott & Simoncelli 2011) rather than cell by
   cell; that is recorded for later in issue #250, since this design
   follows the paper's noise source (U1).
