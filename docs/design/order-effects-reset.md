@@ -210,8 +210,8 @@ E12 (C) and E13 (A) accepted as recommended, 2026-11-02.
 
 ## 6. After E8: resetting after silence (E12, E13)
 
-E8 [measured: `results/online.md#o03`, "Checked: the long rest left
-out"] showed that without the long rest in the rhythm prior the model
+E8 [measured: `results/online.md#o03`, "A check with the long rest
+left out"] showed that without the long rest in the rhythm prior the model
 gives *more* two-stream evidence after a gap than for a fresh sequence. A
 reset therefore has to come from somewhere else. E10 had one candidate,
 a gate on the decision; E12 sets it out with a stronger form.

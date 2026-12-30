@@ -5,10 +5,11 @@
 #
 # > **Under review.** This is a working record, not reviewed
 # > results. The work was done with AI assistance (Claude) and has not yet been
-# > checked carefully. Numbers, methods and interpretations may change.
+# > checked carefully. Numbers, methods, and interpretations may change.
 #
-# Two Shepard tones in a row: does the second go up or down? Shepard's
-# (1964) listeners mostly hear the shorter way round the circle of 12 steps,
+# This page asks whether the model hears the second of two Shepard tones as
+# higher or lower than the first. Shepard's (1964) listeners mostly hear the
+# shorter way round the circle of 12 steps,
 # with the most disagreement at half an octave (6 steps). This page holds
 # the pair experiments, all with the sparse-spectrum and 30 Hz-floor options
 # of [P05](shepard-one-tone.md#p05): [P03](#p03) runs all 90 pairs of tones
@@ -75,15 +76,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## P03. Shepard pairs: up or down, all 90 pairs
 #
-# **Status:** (page first committed 2026-10-25) all 90 ordered pairs, one seed.
-# **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-# Fig. 3.
-# **Code:** `src/sonore_infer/stimuli/shepard.py`,
-# `tools/relative_pitch/pair.py` (with `--sparse-spectrum --floor 30`),
-# `tools/relative_pitch/pair_summary.py`, `tools/results_plots.py`.
-# Design: [relative pitch](../docs/design/relative-pitch.md), experiments P03
-# and P04 and decisions P1 (B), P4, P5 and P8; [relative pitch
-# prior](../docs/design/relative-pitch-prior.md) for the options.
+# | Record | |
+# | --- | --- |
+# | Status | (page first committed 2026-10-25) all 90 ordered pairs, one seed |
+# | Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 |
+# | Code | `src/sonore_infer/stimuli/shepard.py`, `tools/relative_pitch/pair.py` (with `--sparse-spectrum --floor 30`), `tools/relative_pitch/pair_summary.py`, `tools/results_plots.py` |
+# | Design | [relative pitch](../docs/design/relative-pitch.md), experiments P03 and P04 and decisions P1 (B), P4, P5 and P8; [relative pitch prior](../docs/design/relative-pitch-prior.md) for the options |
 #
 # ### Question
 #
@@ -136,12 +134,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ![P03: the model, with its differences from the default marked](plots/models/P03.svg)
 #
-# How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+# How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 #
 # - Sparse harmonic spectra (§1.4).
 # - The 30 Hz floor, chosen as an option before it became the default.
 #
-# Everything else as the default.
+# Everything else is as in the default model.
 #
 # ### Results
 #
@@ -181,7 +179,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # up and down are within 3.5 of each other. Effective sample sizes are 1 to 4
 # of 128, as on P05, so the importance estimates are rough.
 #
-# ### What it says
+# ### What the results show
 #
 # - **The model hears the shorter way round at small and large steps.** At
 #   1 and 2 steps every starting tone goes up, and at 6 to 9 every one goes
@@ -203,7 +201,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 #   the band looks costly and pulls the answer toward the in-band reading;
 #   this is inferred from the pattern, not tested.
 # - **So the half octave depends on the starting tone** (experiment P04): up
-#   from tones 6 and 7, down from tones 1 to 5, 8 and 10, graded (0.38) from
+#   from tones 6 and 7, down from tones 1 to 5, 8, and 10, graded (0.38) from
 #   tone 9. The design records this as a prediction; Shepard reports no
 #   data by starting tone.
 # - **It is far too sure.** P(up) is 0 or 1 in 81 of 90 pairs, where even
@@ -240,14 +238,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## P08. Shepard pairs: the first tone heard an octave down or up
 #
-# **Status:** (page first committed 2026-10-28) first pass, one seed, the 30 pairs 3 to 5 steps apart.
-# **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-# Fig. 3.
-# **Code:** `tools/relative_pitch/pair.py` (with `--octave -1` and
-# `--octave 1`, `--sparse-spectrum --floor 30`),
-# `tools/relative_pitch/pair_summary.py`.
-# Design: [relative pitch](../docs/design/relative-pitch.md), experiments P03
-# and P04, decision P4 (hypotheses: one harmonic source per octave reading).
+# | Record | |
+# | --- | --- |
+# | Status | (page first committed 2026-10-28) first pass, one seed, the 30 pairs 3 to 5 steps apart |
+# | Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 |
+# | Code | `tools/relative_pitch/pair.py` (with `--octave -1` and `--octave 1`, `--sparse-spectrum --floor 30`), `tools/relative_pitch/pair_summary.py` |
+# | Design | [relative pitch](../docs/design/relative-pitch.md), experiments P03 and P04, decision P4 (hypotheses: one harmonic source per octave reading) |
 #
 # ### Question
 #
@@ -283,12 +279,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ![P08: the model, with its differences from the default marked](plots/models/P08.svg)
 #
-# How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+# How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 #
 # - Sparse harmonic spectra (§1.4).
 # - The 30 Hz floor, chosen as an option before it became the default.
 #
-# Everything else as the default.
+# Everything else is as in the default model.
 #
 # ### Results
 #
@@ -338,7 +334,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # | Shepard Group I | 0.89 | 0.75 | 0.53 |
 # | Shepard Group III | 0.83 | 0.75 | 0.52 |
 #
-# ### What it says
+# ### What the results show
 #
 # - **P03's starting-tone effect at 3 and 4 steps came from the single
 #   reading.** With the first tone free to be heard an octave lower, tones 3
@@ -346,7 +342,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 #   up at 1 to 4 steps (P(up) 0.75 or more). P03's statement that the switch
 #   moves by up to 3 steps with the starting tone does not hold.
 # - **The half octave still depends on the starting tone**, less than on P03:
-#   up from tones 5, 6 and 7, down from 1, 2, 4, 8 and 10, graded from 3
+#   up from tones 5, 6 and 7, down from 1, 2, 4, 8, and 10, graded from 3
 #   (0.23) and 9 (0.38). Tone 5 changed (down to up). This is experiment P04's
 #   question; Shepard reports no data by starting tone, so it stays a
 #   prediction, and the octave-down reading adds more up than down
@@ -363,7 +359,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # Rebuilt on 2026-11-01 from the settings the outputs' headers and this experiment's
 # setup record; the commands themselves were not recorded at the time and
-# have not been rerun. One file per pair, octave and direction, harmonic hypotheses
+# have not been rerun. One file per pair, octave, and direction, harmonic hypotheses
 # only (`--octave` fits no whistles):
 #
 # ```
@@ -377,13 +373,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## P09. Shepard pairs: listener noise against Shepard's groups
 #
-# **Status:** (page first committed 2026-10-28) first pass, one seed.
-# **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-# Fig. 3 and §IV.
-# **Code:** `tools/relative_pitch/listener_noise.py`,
-# `tools/relative_pitch/pair.py` (`--sigma 25.4` for the check).
-# Design: [relative pitch listeners](../docs/design/relative-pitch-listeners.md),
-# decisions P15 to P18 and the guards against overfitting under P16.
+# | Record | |
+# | --- | --- |
+# | Status | (page first committed 2026-10-28) first pass, one seed |
+# | Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 and §IV |
+# | Code | `tools/relative_pitch/listener_noise.py`, `tools/relative_pitch/pair.py` (`--sigma 25.4` for the check) |
+# | Design | [relative pitch listeners](../docs/design/relative-pitch-listeners.md), decisions P15 to P18 and the guards against overfitting under P16 |
 #
 # ### Question
 #
@@ -414,7 +409,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # or 14 listeners × 10 pairs]. The likelihood values below share these
 # counts, so only differences between them mean anything.
 #
-# The check of decision P18 refitted six pairs (one at 3, 4 and 6 steps,
+# The check of decision P18 refitted six pairs (one at 3, 4, and 6 steps,
 # three at 5) with all their hypotheses at the likelihood SD that Group I's β
 # implies, 10/√β = 25.4 dB: 38 fits, one [seed](README.md#seed), cloud CPU, 510 to 1435 s
 # each; 3 importance estimates failed and their ELBOs stand in.
@@ -423,7 +418,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ![P09: the model, with its differences from the default marked](plots/models/P09.svg)
 #
-# How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+# How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 #
 # - Sparse harmonic spectra (§1.4).
 # - The 30 Hz floor, chosen as an option before it became the default.
@@ -431,7 +426,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # - The sections from "With a hearing threshold and spectral dominance" on: the threshold floor and dominance (§1.6).
 # - A listener-noise readout on top of the model: P(up) = λ/2 + (1 − λ) · logistic(β · L), with β and λ fitted per group; this is a readout, not a change to the model.
 #
-# Everything else as the default.
+# Everything else is as in the default model.
 #
 # ### Results
 #
@@ -479,7 +474,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # | 9 → 4 | 5 | −0.5 | −0.08 | −0.23 |
 # | 3 → 9 | 6 | −36.5 | −5.65 | −4.00 |
 #
-# ### What it says
+# ### What the results show
 #
 # - **For Group I the model adds nothing over the number of steps; it does
 #   worse.** A curve in steps alone beats the model-based fit by 46 in log
@@ -598,7 +593,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # - At the half octave the model now leans up by 5 to 8 from both tones.
 # - **The importance estimates are less clear.** With an effective sample
 #   size of 1 to 7 they differ from the ELBO by up to 5.9 in one
-#   hypothesis, and their log odds from tone 1 are +24.0, +4.7, +3.4, +1.6
+#   hypothesis, and their log odds from tone 1 are +24.0, +4.7, +3.4, +1.6,
 #   and −13.2 at 2, 4, 5, 6 and 8 steps, so by them the crossover from tone
 #   1 is between 6 and 8 steps. P09's fit used the importance estimate where
 #   it was finite; the rerun should report both.
@@ -676,12 +671,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## P11. Shepard pairs: Group III's errors at small steps as noise on the interval
 #
-# **Status:** (page first committed 2026-11-02) first pass; seed 0 (cloud) above, rechecked on seeds 0 to 2 (PC) and their average below; no new fits of its own.
-# **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-# Fig. 3 and §IV.
-# **Code:** `tools/relative_pitch/listener_noise.py --interval-noise`.
-# Design: [relative pitch, Group III](../docs/design/relative-pitch-group-iii.md),
-# decisions P24 to P26.
+# | Record | |
+# | --- | --- |
+# | Status | (page first committed 2026-11-02) first pass; seed 0 (cloud) above, rechecked on seeds 0 to 2 (PC) and their average below; no new fits of its own |
+# | Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 and §IV |
+# | Code | `tools/relative_pitch/listener_noise.py --interval-noise` |
+# | Design | [relative pitch, Group III](../docs/design/relative-pitch-group-iii.md), decisions P24 to P26 |
 #
 # ### Question
 #
@@ -722,12 +717,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ![P11: the model, with its differences from the default marked](plots/models/P11.svg)
 #
-# How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+# How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 #
-# - The model's [log odds](README.md#log-odds) L are P09's last section: sparse harmonic spectra, the 30 Hz floor, the threshold floor and dominance.
+# - The model's [log odds](README.md#log-odds) L are P09's last section: sparse harmonic spectra, the 30 Hz floor, the threshold floor, and dominance.
 # - A readout on top of the model: interval noise of SD s steps, then P09's listener-noise readout; this is a readout, not a change to the model.
 #
-# Everything else as the default.
+# Everything else is as in the default model.
 #
 # ### Results
 #
@@ -765,7 +760,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # from one listener are not independent and Fig. 3 is read by eye, so these
 # overstate the certainty. Group I has no dip: 0.990, 0.990, 0.900, 0.750.
 #
-# ### What it says
+# ### What the results show
 #
 # - **Noise on the interval describes Group III best, with one parameter
 #   and no model.** It beats every P09 fit, by 8.3 in log likelihood over
@@ -847,14 +842,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## P12. Shepard pairs on three seeds
 #
-# **Status:** (page first committed 2026-11-03) done, seeds 0 to 2 on Cho's PC. Rerun as the recipe P12 on the default model (2026-12-09 to 2026-12-11).
-# **Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-# Fig. 3 and §IV.
-# **Code:** `tools/relative_pitch/pair.py --seeds`,
-# `tools/relative_pitch/run_seeds.py`, `tools/relative_pitch/average_seeds.py`,
-# `tools/relative_pitch/listener_noise.py --interval-noise`.
-# Design: [relative pitch, seeds](../docs/design/relative-pitch-seeds.md),
-# decision P27.
+# | Record | |
+# | --- | --- |
+# | Status | (page first committed 2026-11-03) done, seeds 0 to 2 on Cho's PC. Rerun as the recipe P12 on the default model (2026-12-09 to 2026-12-11) |
+# | Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 and §IV |
+# | Code | `tools/relative_pitch/pair.py --seeds`, `tools/relative_pitch/run_seeds.py`, `tools/relative_pitch/average_seeds.py`, `tools/relative_pitch/listener_noise.py --interval-noise` |
+# | Design | [relative pitch, seeds](../docs/design/relative-pitch-seeds.md), decision P27 |
 #
 # ### Question
 #
@@ -1045,12 +1038,12 @@ changed = {
 #
 # ![P12: the model, with its differences from the default marked](plots/models/P12.svg)
 #
-# How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+# How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 #
 # - Sparse harmonic spectra (§1.4), the 30 Hz floor (an option at the time), the threshold floor and dominance (§1.6).
 # - P09's listener-noise readout; this is a readout, not a change to the model.
 #
-# Everything else as the default.
+# Everything else is as in the default model.
 #
 # #### Results
 #
@@ -1074,7 +1067,7 @@ changed = {
 # | Group III, interval noise on L, log likelihood | −741.3 | −740.9 | −738.7 | −745.1 | −743.7 | nominal circle −736.8 |
 # | Group III, interval noise on L, held out | −752.2 | −752.3 | −748.5 | −756.0 | −754.3 | nominal circle −738.3 |
 #
-# #### What it says
+# #### What the results show
 #
 # - **P09's seed gave the smallest Group I gap of the four runs.** On the
 #   cloud seed the model was 12 behind the curve in steps alone in log
@@ -1133,7 +1126,9 @@ changed = {
 # - The early crossover, which holds on every seed.
 
 # %% [markdown]
-# ## Listen
+# <a id="listen"></a>
+#
+# ## Sounds of the stimuli and fits
 #
 # Sounds and cochleagrams as set out in
 # [docs/design/listening-samples.md](../docs/design/listening-samples.md)
@@ -1175,7 +1170,7 @@ changed = {
 # its ELBO instead), so it has no posterior draws.
 #
 # The refits reproduce `data/P03/1-2.txt`, `1-5.txt` and `1-9.txt` to the
-# printed digits: the same ELBO, variational importance estimate and fitted
+# printed digits: the same ELBO, variational importance estimate, and fitted
 # shift (in ERB number) for all twelve fits. For example
 # at 4 steps, harmonic up −9593.9 and harmonic down −9593.8, the tie behind
 # P(up) 0.47. All numbers are in the manifests in
@@ -1241,7 +1236,7 @@ changed = {
 # rendered (its spectrum prior is undefined for that draw's f0, as for the
 # draws that failed on A05). Of the three written as sounds, harmonic seed 2
 # was turned down by 4.5 dB to avoid clipping, and whistle seeds 0, 1 and 2
-# by 22.0, 16.0 and 8.1 dB.
+# by 22.0, 16.0, and 8.1 dB.
 #
 # One harmonic source:
 #
