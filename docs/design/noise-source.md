@@ -4,15 +4,16 @@
 
 This design is tracked in GitHub issue [#201](https://github.com/choyun1/sonore-infer/issues/201).
 
-Status: **U1 to U3 and U5 to U8 accepted by Cho on 2026-12-30, as
-recommended; U4 still open** (see "Cho's answers"). Proposed 2026-12-12;
+Status: **U1 to U8 accepted by Cho on 2026-12-30** (U4 as (D), after
+the check under U4; see "Cho's answers"). Proposed 2026-12-12;
 revised 2026-12-30 after an adversarial review, which changed the
 recommendations of U4 and U7 and the reasons of U5 and U6 (the pull
-request lists what the review found). No model code changes until U4 is
-answered. The
-only code in this pull request is two measurement scripts,
-`tools/measurements/noise_fluctuation.py` and
-`tools/measurements/noise_likelihood.py`, whose numbers decision U4 uses.
+request lists what the review found). The model code comes in a later
+pull request. The only code in this pull request is three measurement
+scripts, `tools/measurements/noise_fluctuation.py`,
+`tools/measurements/noise_likelihood.py`, and
+`tools/measurements/tone_in_noise_gain.py`, whose numbers decision U4
+uses, and the stimulus module `sonore_infer.stimuli.tone_in_noise`.
 AI-assisted (Claude); code as of `6a57c69`.
 The letter U ("unpitched") is used because D, B, T, C, O, S, E, L, R, P, N,
 G, V, M, K, X, and W are taken, and H and Q already name a hypothesis and
@@ -610,6 +611,11 @@ Cho to listen to before they are run.
   texture statistics (McDermott & Simoncelli 2011) rather than cell by
   cell; that is recorded for later in issue #250, since this design
   follows the paper's noise source (U1).
+- 2026-12-30, later: U4 (D), chosen on a decision card after the rough
+  check under U4 showed that the tone-in-noise test cannot tell the
+  options apart. (A) and (C) are built as switches beside it
+  (`model.noise_source.render`), and the tone-in-noise test runs as a
+  test of the noise source itself.
 
 ## References
 
