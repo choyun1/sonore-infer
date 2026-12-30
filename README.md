@@ -54,10 +54,11 @@ The work runs in seven directions, each with its own design documents in
 stimuli (milestones (a) and (b)); our own scene grammar (milestone (c));
 online inference; relative pitch from Shepard tones; inferring a source
 together with its room; timing in the likelihood (a correlogram term);
-and other species, starting with starlings hearing ABA sequences. Four
+and other species, starting with starlings hearing ABA sequences. Five
 further documents cut across them: how the model is tested and changed,
-priors measured from natural sound, sounds on the results pages, and
-experiments as recipes.
+priors measured from natural sound, sounds on the results pages,
+experiments as recipes, and a check of the evidence estimates with an MCMC
+sampler.
 [docs/README.md](docs/README.md) lists the documents by direction.
 
 ## Where things are
@@ -126,8 +127,7 @@ P07, P10, P13), [starlings](results/starlings.md) (N01, N03) and
 [source and room](results/source-room.md) (R01, R02). Nine results with listener
 data are the model's
 [reference tests](results/README.md#reference-tests), rerun after every
-change to the model: today 3 pass and 6 miss (one of the misses is a
-projection, not yet run). These pages are under review and may change.
+change to the model: today 4 pass and 5 miss. These pages are under review and may change.
 
 ## License
 

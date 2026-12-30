@@ -73,14 +73,20 @@ results pages.
 | Timing in the likelihood | Whether a correlogram term in the likelihood, beside the cochleagram, brings the mistuned-harmonic thresholds to listeners', and whether timing or only finer frequency does it | [T01](../results/mistuned-harmonic.md#t01) |
 | Other species | Whether the same engine, given a starling's hearing, matches starlings' thresholds for hearing a time shift in ABA triplets (Itatani & Klump, 2014) | [N01](../results/starlings.md#n01), [N03](../results/starlings.md#n03) |
 
-Two documents cut across the directions.
+Five documents cut across the directions.
 [model-testing.md](design/model-testing.md) says what "the model" is (the
 default configuration, with a register of its parts marked as BASS's or
 ours), when it may be changed, and the nine reference tests that every
 change is checked on. [sound-statistics.md](design/sound-statistics.md)
 sets out how the model's priors are to be measured from recordings of
 natural sound instead of set by hand, starting with the prior on event
-timing.
+timing. [listening-samples.md](design/listening-samples.md) puts sounds
+and cochleagrams on every results page, and has Cho listen to each
+experiment's stimuli before it runs.
+[model-library.md](design/model-library.md) makes each experiment a
+recipe that can be rerun and checked exactly.
+[evidence-check.md](design/evidence-check.md) checks the evidence
+estimates with an MCMC sampler.
 
 The [results index](../results/README.md) lists every experiment with its
 result in one line, and what is planned. The main next step is the corpus
