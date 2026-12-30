@@ -1,8 +1,15 @@
 # Documentation
 
-Every design document follows the same pattern: the problem, numbered
-decisions with options and a recommendation, and a closing section recording
-what Cho accepted and when. Code and docstrings state the
+Every design document follows the same pattern. It opens with "In short",
+a paragraph on the problem and one on what is proposed, and "Terms", which
+defines the words a reader outside the topic would not know. Then come
+numbered decisions with options and a recommendation, and a record of what
+Cho accepted and when. Once a decision is built, it gets a dated "What came
+of it" line, and a later change adds a new dated line instead of rewriting
+the old one. A design document names its GitHub issue under its title, and
+it has one adversarial review (a fresh reviewer who tries to break it, with
+evidence for each objection) before it goes to Cho; the pull request lists
+what the review found and what was fixed. Code and docstrings state the
 reason for a design choice in plain words, so they read without the design
 documents; the decision's label may follow the reason as a pointer, with
 its document named, for example "(milestone-c.md, C3 (B))" (Cho,
@@ -52,6 +59,26 @@ prior on each source's GP variance and lengthscale), what the match is
 (the paper's dissimilarity, averaged over 12 experiments), what the
 p-value tests (a bootstrap of the difference between the two models),
 and what follows for us.
+
+Text for readers outside the project (the website's pages, the results
+pages, and the READMEs) is also written plainly, as a researcher explains
+something to a student (Cho, 2026-12-30):
+
+- It uses complete sentences, with no verbless fragments or taglines. A
+  caption says "The top panel shows ..." or "This plays ...", not "Top:
+  ..." or "440 Hz: ...".
+- A heading says what its section covers ("Pitch of short tones"), not a
+  catchy phrase ("Hear it first").
+- It avoids balanced parallel lines, short punchy tails after a colon,
+  rhetorical questions, and lists whose entries all start the same way.
+- It says each thing once. A page's opening is not repeated in a list of
+  its sections and again in a summary.
+- Notes on when a checker last ran stay in the design documents.
+
+Everywhere, spelling is American (behavior, color, center, analyze), and a
+list of three or more items has a comma before its final "and" or "or"
+(the Oxford comma: "pitch, loudness, and timbre"). Quoted text, titles, and
+outside names keep their own spelling and punctuation.
 
 ## Design documents, by direction
 

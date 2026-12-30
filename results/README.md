@@ -366,11 +366,6 @@ document with its decisions for Cho before any run.
   fitted on half of each and tested on the other half, then rerun the
   reference tests with it. Next after that (G13): the number of sources
   and how long each lasts.
-- **Reference tests as recipes** (design accepted 2026-12-05, decisions
-  K1 to K10: [model-library.md](../docs/design/model-library.md), §3
-  steps 5 and 6). Each of the nine reference tests above becomes a recipe
-  that reruns it on the default model and checks its pass rule, starting
-  with B04.
 
 ## Against the paper
 
@@ -386,7 +381,7 @@ or changes how the model compares with listeners.
 | Comparison | Paper | Ours | Status |
 | --- | --- | --- | --- |
 | Mistuned harmonic thresholds, 8 of 9 conditions (Fig. 7D) | by eye | within one grid step ([A05](mistuned-harmonic.md#a05)–[A08](mistuned-harmonic.md#a08)) | **matches** |
-| Mistuned harmonic, 100 Hz harmonic 1 | about 45% (BASS's code, one seed: 40%) | 25% Eqn 2, 30% BASS's rule ([A08](mistuned-harmonic.md#a08), [C01](two-notes.md#c01)) | **differs, not chased**: listeners are about 1–5%, closer to ours; the cause is in BASS's code, which we cannot copy. With spectral dominance or the threshold of hearing (P19/P20 options, off by default), each alone, two sources are never preferred up to 30% ([P10](relative-pitch-options.md#p10), [P13](relative-pitch-options.md#p13)), further from listeners |
+| Mistuned harmonic, 100 Hz harmonic 1 | about 45% (BASS's code, one seed: 40%) | 25% Eqn 2, 30% BASS's rule ([A08](mistuned-harmonic.md#a08), [C01](two-notes.md#c01)) | **differs, not chased**: listeners are about 1–5%, closer to ours; the difference is between BASS's model and ours ([A06](mistuned-harmonic.md#a06)), and its cause has not been found. With spectral dominance or the threshold of hearing (P19/P20 options, off by default), each alone, two sources are never preferred up to 30% ([P10](relative-pitch-options.md#p10), [P13](relative-pitch-options.md#p13)), further from listeners |
 | Threshold rule (Eqn 2) | Eqn 2 as printed; BASS's analysis code uses another rule ([A06](mistuned-harmonic.md#a06)) | both reported | **differs by method**; both kept on every page |
 | Evidence method | variational, 250 steps per hypothesis then full fits for the top 5 | Laplace and variational importance ([A07](mistuned-harmonic.md#a07)) | **differs by method**; A07 found the same thresholds by both |
 | Gaussian-process sigma and lengthscale inferred (Table A.2) | inferred per sound | inferred in C01 and C02, fixed at Table A.2's medians elsewhere | **matches where inferred**; Table A.2's quartiles imply an f0 lengthscale bound of 0.01 s, not the 0.1 s printed ([C01](two-notes.md#c01)) |
