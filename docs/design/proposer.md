@@ -4,7 +4,8 @@
 
 This design is tracked in GitHub issue [#202](https://github.com/choyun1/sonore-infer/issues/202).
 
-Status: **proposed**, F1 to F7 for Cho to accept or change. Written
+Status: **F1 to F7 accepted by Cho on 2026-12-30, as recommended** (see
+§4). Written
 2026-12-12 at Cho's request (thread "Make the search work on natural
 recordings"), after the pilot recorded in sound-statistics G18 (PR #180,
 open) found that the structure search cannot run on natural recordings.
@@ -513,3 +514,8 @@ checked before noise is modeled. Order:
 - **Results pages** that use the search (C03) note which proposer they
   used; their numbers are rerun if F5's test 2 or test 4 shows a change in
   structure or a log posterior more than 3 away.
+
+## 4. Cho's answers
+
+- 2026-12-30: F1 to F7 accepted as recommended, after the adversarial
+  review and its revision.
