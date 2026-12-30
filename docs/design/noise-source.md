@@ -4,10 +4,12 @@
 
 This design is tracked in GitHub issue [#201](https://github.com/choyun1/sonore-infer/issues/201).
 
-Status: **proposed** (2026-12-12; revised 2026-12-30 after an adversarial
-review, which changed the recommendations of U4 and U7 and the reasons of
-U5 and U6; the pull request lists what the review found). Decisions U1 to
-U8 below wait for Cho's answers; no model code changes until then. The
+Status: **U1 to U3 and U5 to U8 accepted by Cho on 2026-12-30, as
+recommended; U4 still open** (see "Cho's answers"). Proposed 2026-12-12;
+revised 2026-12-30 after an adversarial review, which changed the
+recommendations of U4 and U7 and the reasons of U5 and U6 (the pull
+request lists what the review found). No model code changes until U4 is
+answered. The
 only code in this pull request is two measurement scripts,
 `tools/measurements/noise_fluctuation.py` and
 `tools/measurements/noise_likelihood.py`, whose numbers decision U4 uses.
@@ -546,7 +548,12 @@ Cho to listen to before they are run.
 
 ## Cho's answers
 
-None yet.
+- 2026-12-30: U1, U2, U3, U5, U6, U7 and U8 accepted as recommended. U4
+  left open: Cho asked whether the options should be tested before one is
+  chosen. Cho also asked whether a noise source should be scored by its
+  texture statistics (McDermott & Simoncelli 2011) rather than cell by
+  cell; that is recorded for later in issue #250, since this design
+  follows the paper's noise source (U1).
 
 ## References
 
