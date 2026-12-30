@@ -155,7 +155,7 @@ def log_prior_structure(
     sources_per_second: float = SOURCES_PER_SECOND,
     events_geometric_p: float = EVENTS_GEOMETRIC_P,
 ) -> float:
-    """Log prior of a scene's discrete structure: how many sources, their types and events.
+    """Log prior of a scene's discrete structure: how many sources, their types, and events.
 
     ``source_types`` is the unordered list of types, e.g. ``["harmonic", "whistle"]``;
     ``n_events`` the number of events of each (one each by default), each
@@ -248,7 +248,7 @@ class BoundedUniform(torch.distributions.Uniform):
     """Uniform on [low, high], ends included: log density -log(high - low) inside, -inf outside.
 
     The same numbers as the priors here have always computed, as a
-    distribution object, so that one definition serves scoring, sampling and
+    distribution object, so that one definition serves scoring, sampling, and
     Pyro (design C7).
     """
 

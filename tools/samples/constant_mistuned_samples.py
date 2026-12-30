@@ -14,7 +14,7 @@ and in whether the whistle's onset and duration are inferred:
 For f0 200 Hz with harmonic 1 mistuned by 0, 8 and 20% of f0 (the stimuli
 of A05's Listen section, so the five pages can be compared on the same
 sounds), each fitted exactly as the experiment fits it (300 Adam steps, the
-two starts for two sources, Laplace and importance-sampling evidence with
+two starts for two sources, Laplace, and importance-sampling evidence with
 128 draws, seed 0), writes into ``results/sounds/<experiment>/``: the
 stimulus; each hypothesis's best fit, and for two sources each source
 alone; ``--posterior-draws`` scenes picked by importance weight from the 128

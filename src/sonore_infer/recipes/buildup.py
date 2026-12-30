@@ -144,7 +144,7 @@ def run(
 ) -> dict[float, dict[str, dict[float, Any]]]:
     """Run both hypotheses online at each lag and write the windows and the log odds at each
     triplet's end to ``out`` (default standard output). Return each run's steps, by lag,
-    hypothesis and window end. ``model`` builds the observation (online.py builds its whistles
+    hypothesis, and window end. ``model`` builds the observation (online.py builds its whistles
     with the default model's settings)."""
     stream = sys.stdout if out is None else out
 

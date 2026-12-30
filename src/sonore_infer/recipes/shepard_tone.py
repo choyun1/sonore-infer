@@ -256,7 +256,7 @@ def label_of(name: str) -> str:
 
 def posteriors(results: dict[str, SceneResult], estimate: str | None = None) -> dict[str, float]:
     """The log posterior of each hypothesis: its fits' evidence by ``estimate`` (laplace,
-    importance, elbo or variational; default variational where it was run, else Laplace) plus
+    importance, elbo, or variational; default variational where it was run, else Laplace) plus
     the structure prior, summed over starts (log-sum-exp)."""
     groups: dict[str, list[float]] = {}
     for name, result in results.items():

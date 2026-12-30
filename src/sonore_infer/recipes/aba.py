@@ -1,7 +1,7 @@
 """One stream or two for ABA sequences (paper App. C.10; milestone-c.md, C8), and recipe C02.
 
 The tones start 50 ms into the 3.1 s (``LEAD``). For each stimulus, two hypotheses, each
-fitted from the stimulus's own tones (frequencies, onsets and durations), as the paper did:
+fitted from the stimulus's own tones (frequencies, onsets, and durations), as the paper did:
 
 - ``one``: one whistle source with all 12 tones as its events;
 - ``two``: one whistle source with the 8 A tones and one with the 4 B tones.
@@ -151,7 +151,7 @@ def fit(
 
 def compare(results: dict[str, SceneResult], estimate: str = "variational") -> dict[str, float]:
     """The log posterior odds of ``two`` streams over ``one`` by ``estimate`` (laplace,
-    importance, elbo or variational); positive favors two streams."""
+    importance, elbo, or variational); positive favors two streams."""
     return odds_against(results, lambda name: name == "one", estimate)
 
 

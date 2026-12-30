@@ -213,7 +213,7 @@ def adam_free(
 @dataclass
 class WindowTerm:
     """One window's term of the evidence and what it took: the free latents,
-    the floored Hessian eigenvalues, the wall-clock seconds and the Adam steps."""
+    the floored Hessian eigenvalues, the wall-clock seconds, and the Adam steps."""
 
     end: float  # s
     term: float  # log p(x_k | x_1:k-1), estimated

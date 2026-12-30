@@ -2,7 +2,7 @@
 
 The site is made of the files already in the repository, not copies kept by
 hand: ``docs/overview.md`` is the home page, then ``docs/methods.md``, the
-results pages (``results/``), the design documents (``docs/``) and the main
+results pages (``results/``), the design documents (``docs/``), and the main
 README as the code page. This script gathers them into a staging folder at
 the same relative paths, rewrites each relative link so it still points at
 its target (on the site if the target is part of it, on GitHub otherwise),
@@ -175,7 +175,7 @@ def grouped(pages: list[str], group_of, order: list[str]) -> list[dict]:
 
 
 def nav(on_site: set[str]) -> list:
-    """The navigation: home, methods, results and design (each grouped by direction), code."""
+    """The navigation: home, methods, results, and design (each grouped by direction), code."""
 
     def pages(folder: str, key) -> list[str]:
         found = (

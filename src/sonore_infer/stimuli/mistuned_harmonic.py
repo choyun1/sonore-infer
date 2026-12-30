@@ -1,8 +1,8 @@
 """Mistuned harmonic (App. C.6, after Moore, Glasberg & Peters, 1986).
 
-From the paper: 400 ms complex tones with f0 of 100, 200 or 400 Hz; equal
+From the paper: 400 ms complex tones with f0 of 100, 200, or 400 Hz; equal
 amplitude harmonics, each at 60 dB; harmonics 1-12 (1-10 at 400 Hz); 10 ms
-raised-cosine onset and offset ramps; harmonic 1, 2 or 3 mistuned by 0, 5,
+raised-cosine onset and offset ramps; harmonic 1, 2, or 3 mistuned by 0, 5,
 10, 20, 30, 40 or 50% of the fundamental frequency; 63 stimuli; each padded
 with 50 ms of silence.
 

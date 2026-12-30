@@ -1,7 +1,7 @@
 """One stream or two for ABA sequences, by marginal likelihood (paper App. C.10; design C8).
 
 The tones start 50 ms into the 3.1 s (``LEAD``). For each stimulus, two
-hypotheses, each fitted from the stimulus's own tones (frequencies, onsets
+hypotheses, each fitted from the stimulus's own tones (frequencies, onsets,
 and durations), as the paper did:
 
 - ``one``: one whistle source with all 12 tones as its events;

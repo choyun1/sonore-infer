@@ -264,7 +264,7 @@ def _pyro_class(cls: type, mixin: type) -> type:
 
 
 class _Source:
-    """What harmonic sources and whistles share: names, events, timing and step sizes."""
+    """What harmonic sources and whistles share: names, events, timing, and step sizes."""
 
     name: str
     n_events: int
@@ -406,7 +406,7 @@ class Harmonic(_Source):
     frequency_floor_hz: float | None = FREQUENCY_FLOOR_HZ
     priors: Priors = PRIORS
     kind: ClassVar[str] = "harmonic"
-    # step sizes, in ERB number, dB, seconds and log seconds (those of milestone (a))
+    # step sizes, in ERB number, dB, seconds, and log seconds (those of milestone (a))
     RATES: ClassVar[dict[str, float]] = {
         "f0_mean": 5e-3,
         "f0_deviation": 2e-3,
@@ -669,7 +669,7 @@ class Scene:
         return log_prior
 
     def structure_log_prior(self) -> float:
-        """Log prior of the scene's discrete structure: number, types and events of sources."""
+        """Log prior of the scene's discrete structure: number, types, and events of sources."""
         return log_prior_structure(
             [source.kind for source in self.sources],
             self.timing.total_duration,

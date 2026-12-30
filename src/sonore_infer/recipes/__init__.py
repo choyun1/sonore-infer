@@ -198,7 +198,7 @@ class Recipe:
         )
 
     def as_dict(self) -> dict[str, Any]:
-        """The recipe for a run's record: its id, conditions, inference and seeds (the model is
+        """The recipe for a run's record: its id, conditions, inference, and seeds (the model is
         recorded on its own)."""
         return {
             "id": self.id,

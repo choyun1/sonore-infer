@@ -190,7 +190,7 @@ def _deviation_frames(
     return frames
 
 
-def _colour(intervals: np.ndarray) -> list[list[int]]:
+def _color(intervals: np.ndarray) -> list[list[int]]:
     """Groups of rows (indices into ``intervals``, each a [first, last] window range)
     such that no interval meets two members of one group."""
     reaching = [i for i in range(len(intervals)) if intervals[i, 1] >= intervals[i, 0]]
@@ -223,7 +223,7 @@ class WhistlePrior:
     source's covariance depends on no latent, so its inverse is computed once. The
     value differs from :meth:`~sonore_infer.scene.Scene.log_prior` by a constant
     (the log determinants of the fixed matrices and the Gaussians' normalizers),
-    so gradients, Hessians and the best point of a fit agree up to rounding.
+    so gradients, Hessians, and the best point of a fit agree up to rounding.
     """
 
     def __init__(self, scene: Scene, dtype: torch.dtype = torch.float64) -> None:
@@ -335,7 +335,7 @@ def whistle_batch_laplace(
                 intervals.append(frames[k])
     interval_array = np.array(intervals).reshape(-1, 2)
     row_array = np.array(rows)
-    groups = _colour(interval_array)
+    groups = _color(interval_array)
     directions = [basis(*row_array[group].tolist()) for group in groups]
     for group, column in zip(
         groups, _second_derivatives(negative_likelihood, vector, directions), strict=True

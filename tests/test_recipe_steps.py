@@ -1,4 +1,4 @@
-"""The four steps a scene recipe gives (design model-library K11), checked on B04, A08, C02, P01 and P12."""
+"""The four steps a scene recipe gives (design model-library K11), checked on B04, A08, C02, P01, and P12."""
 
 import io
 import math

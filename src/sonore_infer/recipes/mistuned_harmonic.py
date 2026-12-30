@@ -124,7 +124,7 @@ def fit(
 
 def compare(results: dict[str, SceneResult], estimate: str = "variational") -> dict[str, float]:
     """The log posterior odds of ``two`` (harmonic plus whistle) over ``one`` by ``estimate``
-    (laplace, importance, elbo or variational); positive favors two sources."""
+    (laplace, importance, elbo, or variational); positive favors two sources."""
     return log_odds(results, lambda name: name == "one", estimate)
 
 

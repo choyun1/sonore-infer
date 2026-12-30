@@ -22,7 +22,7 @@ for RT60s of 0.8 to 0.2 s, as found in commit 9d29ac9; RoomGain is now
 measured against renders by tools/source_room/room_gain_error.py.)
 
 Only the natural room is modeled (exponential decay, ecological frequency
-profile and onset levels); the atypical rooms appear only in observations.
+profile, and onset levels); the atypical rooms appear only in observations.
 """
 
 from __future__ import annotations

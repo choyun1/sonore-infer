@@ -127,7 +127,7 @@ def pair_group(values: tuple[Values, Values], pair: tuple[str, str], estimate: s
 
 
 def log_odds_differences(first: dict[str, Values], second: dict[str, Values]) -> list[str]:
-    """Per estimate and group: how many pairs, the largest and the median difference, sign flips."""
+    """Per estimate and group: how many pairs, the largest, and the median difference, sign flips."""
     found: dict[tuple[str, str], list[tuple[float, str]]] = defaultdict(list)
     flips: dict[tuple[str, str], int] = defaultdict(int)
     infinite: dict[tuple[str, str], int] = defaultdict(int)

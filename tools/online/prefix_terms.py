@@ -8,7 +8,7 @@ This tool refits the same prefixes the same way (Adam from the tones with
 hypothesis's Laplace estimate as a sum of parts, all in nats, at the fitted values:
 
 - ``likelihood``: log p(cochleagram | latents), how well the rendered sound matches;
-- ``rhythm``: the log prior of the event timing: first onset, log durations and log rests
+- ``rhythm``: the log prior of the event timing: first onset, log durations, and log rests
   (each source's durations and rests have a normal-gamma prior whose mean and precision are
   integrated out, so a source whose rests repeat scores higher);
 - ``freq_mean``, ``freq_deviation``, ``level_mean``, ``level_deviation``: the log prior of
