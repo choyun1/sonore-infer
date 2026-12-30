@@ -794,6 +794,21 @@ display(Markdown("\n".join(rows)))
 # %% [markdown]
 # ### The two-note hypotheses by annealing (2026-12-22)
 #
+# **Later (2026-12-30): these runs were made with an error in the annealing
+# code, and their values wait for a rerun.** Each particle was moved with a
+# step scale (the covariance of the whole cloud of particles) that included
+# that particle's own position, so the moves did not leave the distribution
+# they sample unchanged. On a Gaussian test target with a known log evidence
+# and B05's size (230 coordinates, 256 particles, the mixed start), that code
+# was 5.9 and 5.0 nats low on two seeds; with the fix (each half of the cloud
+# moved with the covariance of the other half), it is within 0.2 nats on two
+# seeds with 10 moves, the setting used here
+# ([issue #232](https://github.com/choyun1/sonore-infer/issues/232),
+# `tools/mcmc/anneal_gaussian_check.py`). Nothing here shows how far B05's
+# own values moved: that takes the rerun, with 256 and 1024 particles. Until
+# then, the comparisons with B04 below are withdrawn. The section is kept as
+# it was run.
+#
 # **Method** ([evidence-check.md](../docs/design/evidence-check.md), X9 and
 # X10). NUTS cannot cross the curved ridge between the two notes, so the
 # two-note evidence is estimated by annealing instead: 256 particles start
