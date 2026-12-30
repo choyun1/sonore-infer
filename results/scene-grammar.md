@@ -418,7 +418,7 @@ used.
   more groups.
 - **Cleanup.** Merge two sources, change a source's kind, remove a source,
   merge two events, remove an event; up to 8 moves from the best two.
-- **Evidence** (decision C10). Each hypothesis is fitted to its mode (Adam,
+- **Evidence** (decision C10 of milestone-c.md). Each hypothesis is fitted to its mode (Adam,
   up to 15000 steps, stopping when the log joint rises by less than 0.5 over
   1000 steps) and screened by its [Laplace](README.md#laplace) log posterior. A Laplace that
   fails (covariance not positive definite) leaves the hypothesis out. The
@@ -441,7 +441,7 @@ every comparison; the raw outputs in `data/` are not shifted.
 
 Log posterior of the best structure, variational importance estimate
 (`data/C03/`), against B02's enumerative values (`data/B02/`: `vi_importance` plus
-`structure`). B02 predates the n! labeling count (decision C6), which adds
+`structure`). B02 predates the n! labeling count (decision C6 of milestone-c.md), which adds
 0.69 to the search's two-source values:
 
 | Stimulus | Search's best | Its log posterior | Enumerative winner | Its log posterior | Same structure? | Fitted | Time (min) |
@@ -584,7 +584,7 @@ not touch.
   starts in the search, two notes come first (−115.3 against −117.4 for
   the note plus whistle), one seed.
 - **Cost.** 5 to 23 hypotheses and 20 to 74 minutes per 0.5 s stimulus on
-  one cloud CPU, within decision C9's estimate of 1 to 3 hours. The ABA
+  one cloud CPU, within the estimate in decision C9 of milestone-c.md of 1 to 3 hours. The ABA
   sequences (3.1 s with the 12 tones in the first 1.5 s, 12 rounds) took 82 to 100 hypotheses and 5.7 to 9.2
   hours each on the PC. Every round refits its hypotheses from scratch on the
   sound so far; starting each round from the previous fit would cut this.

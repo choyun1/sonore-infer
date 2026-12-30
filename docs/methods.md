@@ -15,7 +15,7 @@ are the paper's.
 There are two models. They share only the ERB scale:
 
 1. **Harmonic sources and whistles heard through a cochleagram**
-   (experiments A, B, C, N, O, P and T): §1 to §4. §1 is the default
+   (experiments A, B, C, N, O, P, and T): §1 to §4. §1 is the default
    model, with every option off; §2 gives each option, one section each;
    §3 and §4 are how the model is fitted to a sound and read out.
 2. **A random spectrogram heard through a room** (experiments R01 and R02):
@@ -76,11 +76,11 @@ structure latent ($n$, $\kappa_i$, $m_i$) is set by the hypothesis being
 scored, a latent marked "integrated out" is summed out in closed form,
 and every other latent is fitted to the sound. "Computed" means a
 deterministic function, with no randomness of its own. A fixed setting
-is marked by where its value comes from (design model-testing G1):
-"hand-set" when a person chose it (the paper's authors, BASS's code or
+is marked by where its value comes from (model-testing.md, G1):
+"hand-set" when a person chose it (the paper's authors, BASS's code, or
 this project), and "fitted" when it was measured from recordings (the
 values of Table A.2 used here are the medians of priors that the paper
-fitted to recordings of speech, instruments, birds and textures). Every hand-set value stays until a
+fitted to recordings of speech, instruments, birds, and textures). Every hand-set value stays until a
 value measured from recordings replaces it (design sound-statistics).
 
 | Quantity | Per | Kind | Definition | Origin | §  |
@@ -130,9 +130,9 @@ observation comes about, in two stages: in **the world**, each source
 emits a sound $x_i$ and the sounds add up to the mixture $x$; then **the
 listener's ear** turns the mixture into an auditory representation
 $\mathbf y$, which is all the listener receives. Inference runs this story
-backwards: given $\mathbf y$, which sources, kinds, timings, frequencies and
+backwards: given $\mathbf y$, which sources, kinds, timings, frequencies, and
 levels make it probable? Not all of these are inferred the same way:
-the number of sources, their kinds and their numbers of events are set by
+the number of sources, their kinds, and their numbers of events are set by
 each hypothesis, and the rest is fitted to the sound for that hypothesis
 (see "What inference actually does" below).
 
@@ -190,7 +190,7 @@ distribution that depends on $u$, or computed by a formula that uses $u$.
 The distributions and formulas themselves are not drawn; they are in the
 table above and in §1.
 
-- **Nodes.** A rounded square is a structure latent ($n$, $\kappa_i$,
+- **Nodes.** A rounded square is a structure latent ($n$, $\kappa_i$, and
   $m_i$): each hypothesis sets it, by hand or by the search (§4.3), and
   hypotheses are compared by their evidence. A plain circle is a latent
   quantity fitted to the sound once the structure is set. A dashed circle
@@ -200,7 +200,7 @@ table above and in §1.
   quantities with arrows into it, with no randomness of its own. A small
   black dot is a setting fixed by hand before inference (for example
   $\sigma_y = 10$ dB), or the given duration $T$. (In the outline, the
-  circles $\gamma_i$, $\phi_i$ and $A_i$ are plain because each bundles
+  circles $\gamma_i$, $\phi_i$, and $A_i$ are plain because each bundles
   latents; in the full diagram they are split into latents and computed
   parts, and the square $m_i$ comes out of the timing.)
 - **Arrows.** On an arrow from $u$ to $v$, a solid head means $v$ is
@@ -210,7 +210,7 @@ table above and in §1.
   follow BUGS, where a solid arrow is a stochastic dependence and a hollow
   arrow a logical (deterministic) function. For example, the onset $a_{ij}$ of event $j$ is computed
   from the first onset $a_{i1}$ and the durations and rests before it, so
-  it has arrows from $a_{i1}$, $d_{ij}$ and $r_{ij}$ (the arrows stand
+  it has arrows from $a_{i1}$, $d_{ij}$, and $r_{ij}$ (the arrows stand
   for the earlier events' $d$ and $r$ too).
 - **Boxes (plates).** The quantities inside a box exist once for each
   value of the index in its corner: the source box once for each source
@@ -249,7 +249,7 @@ works in two layers.
 2. **Given the structure, the other latents are fitted to the sound**
    (the plain circles). The fit finds the posterior mode by gradient
    ascent (§3.1), started from the stimulus's own parameters (the onsets,
-   durations, frequencies and levels used to make it, as in App. C of the
+   durations, frequencies, and levels used to make it, as in App. C of the
    paper) or, in the search, from the detector's candidates. The
    normal-gamma pairs $(\mu, \tau)$ are integrated out in closed form
    (§1.2). The GP settings stay fixed unless the inferred-kernel option is
@@ -294,7 +294,7 @@ each option is a field of
 `sonore_infer.model.Model`, grouped by what it acts on (`model.ear`,
 `model.noise`, `model.harmonic`, `model.whistle`); `Model.default()` has
 every option off, and `tests/test_model.py` checks that every field
-names a row of this table (design model-library K2). The numbers of the
+names a row of this table (model-library.md, K2). The numbers of the
 prior in §1 (Tables A.1 and A.2, with this project's departures) are
 `model.priors`, a `sonore_infer.priors.Priors` value named after where
 they come from; a prior measured from recordings will be another such
@@ -302,7 +302,7 @@ value (design sound-statistics).
 
 | Option | What changes | §  | Used by |
 |---|---|---|---|
-| `infer_kernel` | $\sigma, \ell$ of each GP become latents with Table A.2's priors (BASS's own model) | 2.1 | C01, C02, N01, P10 and P13 (ABA) |
+| `infer_kernel` | $\sigma, \ell$ of each GP become latents with Table A.2's priors (BASS's own model) | 2.1 | C01, C02, N01, P10, and P13 (ABA) |
 | `frequency_floor_hz=None` (`--paper-floor`) | floor of $\bar\phi$ back to BASS's 3 Cams (87.5 Hz) | 2.2 | every run before 2026-11-06 |
 | Sparse spectra | each harmonic gets an offset $o_k$: present or absent, with $\pi \sim \mathcal U(0,1)$ | 2.3 | P03, P05 to P12 |
 | Likelihood SD | $\sigma_y$ other than 10 dB | 2.4 | B03 (5 dB), P09 (25.4 dB check) |
@@ -321,13 +321,13 @@ its options. The default changed on these dates:
 |---|---|
 | 2026-10-06 | Trajectories and the harmonic source's onset and duration inferred (A05); before, frequency and level were constant and the harmonic's timing given (A01 to A04). Whistle timing inferred from A03 on. |
 | 2026-10-06 | FFT cochleagram with BASS's uncalibrated gain (A04). |
-| 2026-10-11 | Structure prior counts the $n!$ labelings of the sources (decision C6, PR #31): adds $\log 2 = 0.69$ to two sources' log odds against one. |
-| 2026-11-06 | Floor of $\bar\phi$ at 30 Hz instead of 87.5 Hz (decision P13). |
+| 2026-10-11 | Structure prior counts the $n!$ labelings of the sources (milestone-c.md, C6; PR #31): adds $\log 2 = 0.69$ to two sources' log odds against one. |
+| 2026-11-06 | Floor of $\bar\phi$ at 30 Hz instead of 87.5 Hz (relative-pitch-prior.md, P13). |
 
 ### Register of parts
 
 Every part of the model and every option, with where it comes from and
-why (design model-testing G12; moved here from that document on
+why (model-testing.md, G12; moved here from that document on
 2026-12-07). **Origin** is *BASS* (the paper or BASS's code) or *added*
 (this project); an added part stays marked added after it becomes the
 default, so the model can always be read as BASS plus a listed set of
@@ -337,33 +337,33 @@ physiology or psychophysics), *search* (how the answer is found or
 approximated; it should not change what the model believes) or
 *implementation* (a difference in how BASS's model is coded). **Reason**
 says whether it was written before or after a result it was meant to fix
-had missed (design model-testing G1).
+had missed (model-testing.md, G1).
 
 | Part | Origin | Kind of claim | Reason, and when written | Status |
 |---|---|---|---|---|
 | Sources, events, GP trajectories, harmonic and whistle types, timing prior, Poisson number of sources, likelihood SD 10 dB | BASS | sound and listener | The paper's model | Default |
 | FFT cochleagram and its uncalibrated channel gain | BASS (code) | implementation | Each moved our thresholds toward the paper's (A02, A04); not a claim about the ear (§1.7) | Default |
 | Number of sources scored per the paper, not BASS's code | BASS (paper) | implementation | Follow the paper where it and the code differ | Default |
-| Noise sources not implemented | BASS, missing | implementation | Not needed for the stimuli so far (design C5) | Default |
+| Noise sources not implemented | BASS, missing | implementation | Not needed for the stimuli so far (milestone-c.md, C5) | Default |
 | Smooth onset and offset gates instead of sigmoid ramps | added | implementation | So timing can be fitted by gradient | Default |
 | GP kernel σ and ℓ fixed at Table A.2's medians | added (a simplification of BASS) | implementation | Cost; BASS infers them | Default |
 | GP kernel σ and ℓ inferred (`infer_kernel`) | BASS | sound | The paper's own model (C01, C02) | Option |
 | Number of harmonics K set per experiment | added | implementation | Cost | Default |
 | f0 floor 30 Hz instead of 87.5 Hz | added | listener (near the lower limit of pitch) | After P01's miss (one Shepard tone); P13 found no change elsewhere | Default since 2026-11-06 |
 | Evidence by Laplace and by a variational fit from the posterior mode | added | search | The paper's variational fits are from its proposals; A07 found the same thresholds | Default |
-| Search over structures from a hand-built detector | added | search | No trained proposal network (design C9, C10) | Default where search is used |
+| Search over structures from a hand-built detector | added | search | No trained proposal network (milestone-c.md, C9 and C10) | Default where search is used |
 | Several f0 starts | added | search | After C03's fifth came out as a note and a whistle | Option |
-| Online inference, window by window | added | listener (sound heard as it arrives) | Before any miss (design O1 to O10, 2026-10-13) | Default for online runs |
-| Summarizing the past (S4) | added | search | Speed; checked to move odds by 0.07 or less | Default for online runs |
-| Leaky decision, τ_D 2.5 s (O10) | added | listener (memory fades) | Before any miss (2026-10-14) | Reported beside the full sum |
-| Reset after 0.5 s of silence (E12), applied in O03's analysis | added | sound (a source has usually ended after 0.5 s of quiet) | After O03's miss | Analysis rule, not in the model code |
-| Sparse harmonic spectra | added | sound (harmonics can be missing) | After P01's miss | Option, off (decision P13) |
-| Threshold of hearing | added | listener | After P09's miss | Option, off (decision P13) |
-| Spectral dominance | added | listener | After P09's miss | Option, off (decision P13) |
+| Online inference, window by window | added | listener (sound heard as it arrives) | Before any miss (online.md, O1 to O10, 2026-10-13) | Default for online runs |
+| Summarizing the past (online-speed.md, S4) | added | search | Speed; checked to move odds by 0.07 or less | Default for online runs |
+| Leaky decision, τ_D 2.5 s (online.md, O10) | added | listener (memory fades) | Before any miss (2026-10-14) | Reported beside the full sum |
+| Reset after 0.5 s of silence (order-effects-reset.md, E12), applied in O03's analysis | added | sound (a source has usually ended after 0.5 s of quiet) | After O03's miss | Analysis rule, not in the model code |
+| Sparse harmonic spectra | added | sound (harmonics can be missing) | After P01's miss | Option, off (relative-pitch-prior.md, P13) |
+| Threshold of hearing | added | listener | After P09's miss | Option, off (relative-pitch-prior.md, P13) |
+| Spectral dominance | added | listener | After P09's miss | Option, off (relative-pitch-prior.md, P13) |
 | Correlogram term in the likelihood | added | listener (the ear keeps periodicity) | Planned 2026-10-18 for a physiological reason; also aimed at misses (100 Hz harmonic 1, P06) | Option |
 | Rhythm prior: periodic, independent mean, fading memory (PR #119) | added | sound | After O03's and N03's misses | Proposed, on hold (PR closed unmerged 2026-12-05; forms are candidates in sound-statistics G7) |
 
-Rows marked "after a miss" are candidates under design model-testing G1 even where they are
+Rows marked "after a miss" are candidates under decision G1 of model-testing.md even where they are
 already the default (the 30 Hz floor): their reason was written after
 the result they changed, so they have not yet been tested by the route
 G1 asks for.
@@ -390,13 +390,13 @@ p(H) = \underbrace{\frac{(\lambda T)^n e^{-\lambda T}}{n!\,\left(1 - e^{-\lambda
 $$
 
 The number of sources is Poisson with one source per second, conditioned
-on at least one [Table A.1; design D8]. Each kind is uniform over noise,
-harmonic and whistle, and the number of events is Geometric(1/2) [Table
+on at least one [Table A.1; design-v1.md, D8]. Each kind is uniform over noise,
+harmonic, and whistle, and the number of events is Geometric(1/2) [Table
 A.1]. A fitted hypothesis is one mode with labeled sources; the $n!$
 relabelings are other modes of equal mass, so the prior counts them
-(design C6).
+(milestone-c.md, C6).
 
-- **Departure.** Noise sources are not implemented (design C5); the factor
+- **Departure.** Noise sources are not implemented (milestone-c.md, C5); the factor
   1/3 still counts them as a possible kind.
 - **Departure from BASS's code, not the paper.** BASS scores the number of
   sources as Poisson(1) per scene, without the duration or the truncation
@@ -408,7 +408,7 @@ The test `tests/test_priors_and_evidence.py::test_structure_prior_matches_sampli
 ### 1.2 Event timing
 
 For a source with events $j = 1, \dots, m$: the first onset $a_1$, the
-durations $d_j$ and the rests $r_j$ between events, so that
+durations $d_j$, and the rests $r_j$ between events, so that
 $a_{j+1} = a_j + d_j + r_j$ [App. A.2, Eqns A.8–A.12]
 (`scene._Events`).
 
@@ -419,7 +419,7 @@ $$
 The log durations share an unknown mean and precision $(\mu, \tau)$ drawn
 from a normal-gamma with $(\mu_0, \lambda_0, \alpha_0, \beta_0) =
 (-1, 0.5, 2.5, 1)$ [Table A.1]; so do the log rests, with their own
-$(\mu, \tau)$. Both are integrated out in closed form (design C3 (D)). For
+$(\mu, \tau)$. Both are integrated out in closed form (milestone-c.md, C3 (D)). For
 $k$ values $x_1, \dots, x_k$ with mean $\bar x$ and sum of squares
 $S = \sum_i (x_i - \bar x)^2$ (`priors.NormalGammaMarginal`):
 
@@ -435,7 +435,7 @@ $$
 
 with $x_j = \log d_j$ ($k = m$) and, separately, $x_j = \log r_j$
 ($k = m - 1$). With one event this is a Student-t on $\log d_1$ with
-$2\alpha_0$ degrees of freedom, location $\mu_0$ and squared scale
+$2\alpha_0$ degrees of freedom, location $\mu_0$, and squared scale
 $\beta_0 (\lambda_0 + 1) / (\alpha_0 \lambda_0)$.
 
 Each event's **gate** is a raised-cosine ramp up at the onset and down at
@@ -512,10 +512,10 @@ by hand. $\epsilon$ is BASS's configuration.
   fix them at the medians. The option of §2.1 infers them.
 - **Departure.** With several events the within-event term uses the gates
   $\gamma_j$, which lie between 0 and 1, instead of a hard 0 or 1, so the
-  prior moves smoothly with the timing (design C4).
+  prior moves smoothly with the timing (milestone-c.md, C4).
 - **Departure, the default since 2026-11-06.** The floor of $\bar\phi$ is
   $E(30\ \text{Hz})$, not 3 Cams (87.5 Hz), near the lower limit of pitch
-  (`scene.FREQUENCY_FLOOR_HZ`, design P12, decision P13). It changed no mode
+  (`scene.FREQUENCY_FLOOR_HZ`; relative-pitch-prior.md, P12 and P13). It changed no mode
   on the earlier experiments checked
   ([P13](../results/P13-earlier-experiments-alone.md)); it only widens the
   uniform, which costs each source 0.06 nats. Runs before that date used
@@ -747,7 +747,7 @@ The tests `tests/test_sparse_spectrum.py::test_the_default_floor_is_30_hz_and_no
 `model.harmonic.sparse_spectrum` (`--sparse-spectrum`; design
 relative-pitch-prior P10 (B), P11 (B)). Used by P03 and P05 to P12.
 Added, a claim about sounds (harmonics can be missing), written after
-P01's miss; left off by decision P13.
+P01's miss; left off by decision P13 of relative-pitch-prior.md.
 
 Each harmonic's level gets an offset $o_k$ whose prior says the harmonic
 is present (near 0 dB) or absent (far below), with the probability of
@@ -761,13 +761,13 @@ $$
 o_k \overset{\text{iid}}{\sim} \pi\,\mathcal{N}(0, 1^2) + (1 - \pi)\,\mathcal{N}(-40, 10^2)\ \text{dB}.
 $$
 
-The three numbers (1, −40 and 10 dB) are hand-set assumptions, not fits:
+The three numbers (1, −40, and 10 dB) are hand-set assumptions, not fits:
 present within a dB or so, absent 40 dB down (below the cochleagram's
 20 dB floor for the stimuli it was made for), give or take 10. The
 rendered level of harmonic $k$ (§1.5) becomes $L_k(t) = A(t) + s_k + o_k$.
 A fit from one start rarely moves a harmonic between present and absent,
 so the tools fit each start on its own and add up the evidence of the
-distinct modes (design relative-pitch-prior P14).
+distinct modes (relative-pitch-prior.md, P14).
 
 The test `tests/test_sparse_spectrum.py::test_presence_mixture_sums_present_and_absent_per_harmonic` checks the mixture written out harmonic by harmonic, and `::test_standard_logistic_is_beta_one_one_in_logit_coordinates` checks the standard logistic density and that it integrates to one.
 
@@ -783,7 +783,7 @@ The test `tests/test_scene.py::test_the_likelihood_sd_reaches_the_fit_and_the_ev
 
 `model.ear.threshold_floor` (`--threshold-floor`; design
 relative-pitch-dominance P19). Used by P09 to P13. Added, a claim about
-the listener, written after P09's miss; left off by decision P13.
+the listener, written after P09's miss; left off by decision P13 of relative-pitch-prior.md.
 
 Channel $c$ of both $\mathbf{y}$ and $\hat{\mathbf y}(\boldsymbol\theta)$
 is floored at the larger of 20 dB and the threshold of hearing at $f_c$
@@ -801,7 +801,7 @@ The test `tests/test_hearing.py::test_threshold_matches_eq_8` checks the thresho
 
 `model.noise.dominance` (`--dominance`; design relative-pitch-dominance
 P20). Used by P09 to P12. Added, a claim about the listener, written
-after P09's miss; left off by decision P13. Not combined with the
+after P09's miss; left off by decision P13 of relative-pitch-prior.md. Not combined with the
 correlogram term (§2.7).
 
 Each channel gets its own SD, $\sigma_c = \sigma_y / \sqrt{w(f_c)}$, with
@@ -818,9 +818,9 @@ The tests `tests/test_hearing.py::test_dominance_peaks_at_700_hz_and_is_symmetri
 
 ### 2.7 Correlogram term
 
-`model.noise.correlogram` (`"autocorrelation"`, `"yin"` or `"linear"`)
-and `model.noise.sigma_r` (`--correlogram`, `--sigma-r`; design
-timing-likelihood T2 to T7). Used by T01. Added, a claim about the
+`model.noise.correlogram` (`"autocorrelation"`, `"yin"`, or `"linear"`)
+and `model.noise.sigma_r` (`--correlogram`, `--sigma-r`;
+timing-likelihood.md, T2 to T7). Used by T01. Added, a claim about the
 listener (the ear keeps periodicity), planned 2026-10-18 for a
 physiological reason and also aimed at misses (100 Hz harmonic 1, P06).
 
@@ -828,7 +828,7 @@ A second observation is added to the cochleagram
 (`correlogram.Correlogram`, `correlogram.WithCorrelogram`). Each
 channel's gammatone output $g_c(t)$ (the filters of §2.8, with the same
 threshold floor) is half-wave rectified, $h_c = \max(g_c, 0)$, or not,
-for the linear control of T3. In time window $m$ (the cochleagram's:
+for the linear control of decision T3 in timing-likelihood.md. In time window $m$ (the cochleagram's:
 Hann window $\tilde w$ normalized to sum to 1, 25 ms every 10 ms), at lag
 $\tau$ from 0 to 35 ms,
 
@@ -836,9 +836,9 @@ $$
 r_{cm}(\tau) = \sum_n \tilde w[n]\, h_c(mR + n)\, h_c(mR + n + \tau).
 $$
 
-The term compares either $r_{cm}(\tau) / r_{cm}(0)$ (T2 (A1);
+The term compares either $r_{cm}(\tau) / r_{cm}(0)$ (timing-likelihood.md, T2 (A1);
 `"autocorrelation"` and `"linear"`) or YIN's normalized difference
-function (T2 (A2), `"yin"`; de Cheveigné & Kawahara, 2002), built from
+function (timing-likelihood.md, T2 (A2), `"yin"`; de Cheveigné & Kawahara, 2002), built from
 $d_{cm}(\tau) = \sum_n \tilde w[n]\,(h_c(mR+n) - h_c(mR+n+\tau))^2$
 divided by its mean over lags 1 to $\tau$. Denominators are floored at
 the power of a rectified sinusoid at 20 dB. Every 5th lag (0.25 ms) is
@@ -851,7 +851,7 @@ $$
 $$
 
 with $\rho$ the chosen measure. Fits start from a fit on the cochleagram
-alone (T7).
+alone (timing-likelihood.md, T7).
 
 The test `tests/test_correlogram.py::test_matches_direct_sums` checks both measures against the sums over samples computed directly in the test. The tests `::test_autocorrelation_peaks_at_the_period` and `::test_joined_likelihood_is_the_sum_of_both_terms` check the peak at the period and the sum of the two likelihood terms.
 
@@ -1043,7 +1043,7 @@ The test `tests/test_thresholds.py::test_both_sides_of_eqn_2_balance` integrates
 ### 4.3 Search over structures
 
 Enumeration needs the hypotheses written by hand. The search
-(`search.search`, design C9 and C10, experiment
+(`search.search`, milestone-c.md, C9 and C10, experiment
 [C03](../results/C03-search.md)) builds them from the sound instead, after
 the paper's sequential inference [App. B.2]:
 
@@ -1067,20 +1067,20 @@ the paper's sequential inference [App. B.2]:
   `--f0-scales` in `search_scene.py`). Each hypothesis with a harmonic
   source is fitted once per scale $s$, from the detector's f0 start
   multiplied by $s$, and the fit with the highest log joint is kept. C03
-  uses the scales 0.98, 0.99, 1, 1.01 and 1.02: the just fifth's two-note
+  uses the scales 0.98, 0.99, 1, 1.01, and 1.02: the just fifth's two-note
   fit reaches the notes' f0s only from about 1% above the detector's.
 
 - **Departure.** The paper's proposals come from a trained segmentation
   network and its screening fits are variational; ours come from a
-  hand-built detector and screening uses MAP and Laplace (design C9 (A),
-  C10 (B)).
+  hand-built detector and screening uses MAP and Laplace (milestone-c.md, C9 (A)
+  and C10 (B)).
 
 The search has no closed form to check. The tests in `tests/test_search.py` check the detector and the moves on stimuli whose sources are known.
 
 ### 4.4 Online inference
 
 For streaming and buildup ([O01](../results/O01-online-buildup.md),
-[O02](../results/O02-online-speed.md); design O1 to O10), the sound arrives in
+[O02](../results/O02-online-speed.md); online.md, O1 to O10), the sound arrives in
 windows $\mathbf{y}_1, \mathbf{y}_2, \dots$ ending at times $t_1, t_2,
 \dots$ (`online.run_online`). The evidence of the sound so far is the
 product of predictive likelihoods,
@@ -1095,7 +1095,7 @@ latents still free at window $j$ and $F_j'$ is $F_j$ without the latents
 that window added. After each window a few Adam steps move only the free
 latents.
 
-- **Fixed lag** (O3 (B)). Grid deviations older than a lag $L$, and the
+- **Fixed lag** (online.md, O3 (B)). Grid deviations older than a lag $L$, and the
   timing of events that ended before $t_k - L$, are frozen at their values.
   Their prior terms stay in the log joint, so the free latents are
   conditioned on them exactly. Trajectory means and kernel latents are never
@@ -1104,7 +1104,7 @@ latents.
   free in one window term, so a source born more than $L$ after the start
   (or a grid point inside a long silence) is integrated once before its past
   freezes.
-- **Leaky decision variable** (O10). With $\Delta_j^{(a)}$ and
+- **Leaky decision variable** (online.md, O10). With $\Delta_j^{(a)}$ and
   $\Delta_j^{(b)}$ two hypotheses' window terms,
   $D_k = \sum_{j \le k} e^{-(t_k - t_j)/\tau_D} \left(\Delta_j^{(a)} - \Delta_j^{(b)}\right)$;
   $\tau_D = \infty$ is the full log odds without the structure prior.
@@ -1113,7 +1113,7 @@ latents.
   `run_online`). After a silence of at least 0.5 s, $D$ is set to 0 and
   only hypotheses whose sources end at the silence and start anew after
   it are compared, so what follows is scored as a fresh sequence.
-- **Summarizing the past** (S4, default on). The likelihood of time
+- **Summarizing the past** (online-speed.md, S4, default on). The likelihood of time
   windows that only frozen and whole-sound latents reach is replaced by
   its second-order Taylor expansion in the whole-sound latents
   (assumed-density filtering), so each step renders only the recent sound.
@@ -1124,7 +1124,7 @@ The tests `tests/test_online.py::test_window_terms_sum_to_the_exact_evidence_wit
 
 Experiments [R01](../results/R01-source-and-room.md) and
 [R02](../results/R02-atypical-rooms.md) ask whether a room's reverberation
-time can be told apart from the source from one sound (design R1 to R8).
+time can be told apart from the source from one sound (source-reverb.md, R1 to R8).
 The model is separate from §1 to §4.
 
 Every quantity, as in "The model at a glance" for §1 (all added by this
@@ -1144,7 +1144,7 @@ project; BASS has no room):
 
 Symbols as in the diagram of the default model ("The model at a glance").
 $\boldsymbol\psi_0$ stands for the ranges of the three log-uniform priors
-on $\kappa_b$, $\kappa_t$ and $s$; $k$ and $\vartheta$ are the shape and
+on $\kappa_b$, $\kappa_t$, and $s$; $k$ and $\vartheta$ are the shape and
 scale of the gamma prior on the RT60 $r$ (this $k$ is not the block index
 of the box); $\mathbf l$ is the whole grid of
 source levels (one node, because its 1,599 values are correlated with each

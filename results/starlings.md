@@ -73,7 +73,7 @@ streams, where timing across streams is harder to judge. Before changing
 anything for the bird, what does the C02 model, with its human front end
 and the paper's priors, make of the birds' stimuli? This experiment asks
 only that; N02 swaps in a starling front end and N03 maps the [log odds](README.md#log-odds) to
-the birds' task (decision N7).
+the birds' task (decision N7 of other-species.md).
 
 ### Setup
 
@@ -82,7 +82,7 @@ tones with 5 ms raised-cosine ramps, a tone slot every 80 ms (A B A
 silence), 65 dB with no level rove (the birds' ±3 dB rove is left out),
 B 0, 6 or 12 semitones above A. A at 0.5, 1 and 2 kHz, so every tone stays
 below 5 kHz, where the starling audiogram is still well below 65 dB
-(decision N4). Otherwise as [C02](scene-grammar.md#c02): four triplets in
+(decision N4 of other-species.md). Otherwise as [C02](scene-grammar.md#c02): four triplets in
 3.1 s starting 50 ms in, the same two hypotheses (one whistle with all 12
 tones, 652 parameters; one whistle for the A tones and one for the B
 tones, 1280), each started from the stimulus's own tones, trajectories, and
@@ -123,7 +123,7 @@ The ELBO and [Laplace](README.md#laplace) estimates give the same signs everywhe
 within 9.1 of this table in every cell; Laplace is within 12.6 at 0 and 6
 semitones and 24 to 28 higher at 12 semitones (`data/N01/map.txt`).
 
-No margin is under 10, so no cell is rerun on seeds 1 to 4 (decision N8).
+No margin is under 10, so no cell is rerun on seeds 1 to 4 (decision N8 of other-species.md).
 
 The birds (Itatani & Klump, Fig. 1B, read by eye): the delay threshold was
 about 28, 34 and 40.5 % of the 40 ms tone, that is about 11, 14, and 16 ms,
@@ -148,7 +148,7 @@ that maps one to the other.*
   evidence for one stream against two; the birds' data are delay
   thresholds in ms, so nothing here is compared number for number, and
   nothing in the model is a starling's yet. A prediction the birds' data
-  could refute needs the task model (N03, decision N6 (A)).
+  could refute needs the task model (N03, decision N6 (A) of other-species.md).
 - **Sign:** one stream at 0 semitones and two at 6 and 12, at every A
   frequency, by 23 or more. This was expected before the run: at 0
   semitones every tone is the same, and C02 already gave two streams at 6
@@ -219,7 +219,7 @@ showed only that the model hears one stream at 0 semitones and two at 6
 and 12. Does the model, given the birds' task, predict their thresholds?
 This experiment is [reference test 9](README.md#reference-tests).
 
-Decision N9 reads the task as an ideal observer: the sound is scored as a
+Decision N9 of other-species.md reads the task as an ideal observer: the sound is scored as a
 sham (B on time) against a delayed target. In this model the two differ in
 the rhythm prior, the normal-gamma prior on each source's log rests, so the
 task variable is how much less probable the target makes the timing of the
@@ -239,7 +239,7 @@ The recipe `N03` (design model-library K1) runs the twelve sounds of
 the first run below: A at 1000 Hz, B 0 or 6 semitones higher, 22 regular
 triplets, and a target whose B tone is 0, 16, or 36 ms late, 7.41 s in all,
 each of the two hypotheses (one stream, two streams) as its own job,
-online with the budget of design E7 (100 ms windows, each fitted until it
+online with the budget of decision E7 of order-effects.md (100 ms windows, each fitted until it
 gains less than 1 over 50 Adam steps, at most 2000; lag 1 s; the evidence
 every 0.5 s; the past summarized), on today's default model. One seed.
 The run was on Cho's PC from main at commit 7ab9e74, six jobs at a time;
@@ -476,7 +476,7 @@ From `data/N03/summary.txt` (`n03_summary.py`); drops in nats:
   threshold of about 46 ms at 6 semitones, beyond the birds' largest delay
   (36 ms), where the birds' is about 14 ms. 12 semitones would give the
   same, since its structure is as firmly two streams [N01].
-- **With the whole session's history** (N12 (A)), the closed form reverses
+- **With the whole session's history** (other-species.md, N12 (A)), the closed form reverses
   the order: two streams sharpen with every triplet and pass one stream's
   drop by about 1000 triplets, so the predicted thresholds at 6 and 12
   semitones fall below the 0-semitone one (design §9.2). The online runs
@@ -527,7 +527,7 @@ right, 6 semitones (two streams win), on a scale fifty times finer.*
   online.
 - As [reference test 9](README.md#reference-tests) this is a **miss**:
   the pass rule asks for a 6-semitone threshold within 2x of the birds'
-  14 ms, with the criterion set at 0 semitones (N10), and the model gives
+  14 ms, with the criterion set at 0 semitones (other-species.md, N10), and the model gives
   about 46 ms, more than 3 times.
 
 #### Reproduce
@@ -695,7 +695,7 @@ log posterior differs by 0.1 to 0.4, from the machine). The one-stream run
 took 69 min and the two-stream run 33 min on one thread of the cloud
 machine.
 
-There are **no posterior draws** here (decision V4 cannot apply): the
+There are **no posterior draws** here (decision V4 of listening-samples.md cannot apply): the
 online run's evidence is a Laplace estimate made window by window for the
 log odds only, and it keeps no importance draws to pick from.
 

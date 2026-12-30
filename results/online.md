@@ -48,12 +48,12 @@ runs written out by hand.
   the online climb comes from how the online run adds up the evidence
   with its past frozen and summarized; the batch log odds also rise after
   20 s, by 8.6 to 30 s.
-- **Speed (O02).** Rendering each event over its own span (S1), the
-  evidence every 0.5 s instead of every window (S2), 100 ms windows, and a
-  second-order summary of the frozen past (S4) cut the 8-semitone run's
+- **Speed (O02).** Rendering each event over its own span (online-speed.md, S1), the
+  evidence every 0.5 s instead of every window (online-speed.md, S2), 100 ms windows, and a
+  second-order summary of the frozen past (online-speed.md, S4) cut the 8-semitone run's
   window time from 5,598 s to 527 s, with the log odds within 3 of O01's
-  run of the same window length at every triplet (design S6's rule).
-  L-BFGS in place of Adam (S3) failed that rule and was dropped, and
+  run of the same window length at every triplet (the rule of decision S6 in online-speed.md).
+  L-BFGS in place of Adam (online-speed.md, S3) failed that rule and was dropped, and
   Cho's GPU was 2.5 to 4.5 times slower than the same PC's CPU.
 - **Reset after silence (O03).** The model gets both listening studies
   wrong. In Beauvois & Meddis (1997) it hears the test alone as two
@@ -65,7 +65,7 @@ runs written out by hand.
   today's default model (2026-12-11 to 2026-12-12) the second sequence's
   log odds are up to 40.5 (4 semitones) and 53.5 (6 semitones) above a
   fresh sequence's, where the test allows 3.5: as reference test 4, a
-  **miss**. With the reset rule of design E12 (an option, not the default:
+  **miss**. With the reset rule of decision E12 of order-effects-reset.md (an option, not the default:
   after 0.5 s of silence the decision is emptied and the sources end), the
   second sequence builds up like a fresh one within 3.8 at 6 semitones;
   at 4 semitones it strays by up to 18.8 at this budget, as the older
@@ -87,7 +87,7 @@ runs written out by hand.
 Listeners hearing a repeated ABA triplet report two streams more often
 over time. The paper reproduced this offline, one sequence of 1 to 6
 triplets at a time. Can the model update its belief as the sound arrives,
-window by window, and give the same curve in one pass (design online,
+window by window, and give the same curve in one pass (online.md,
 decisions O1–O9)? This experiment is [reference test 3](README.md#reference-tests).
 
 <a id="o01-the-recipe-run"></a>
@@ -101,7 +101,7 @@ onset to onset, after 50 ms of silence; described under
 semitones, identical tones, over 60 triplets (30.05 s), which is
 [reference test 5](README.md#reference-tests). Both hypotheses, one
 stream and two, run online on today's default model with the budget of
-design E7: 100 ms windows, each fitted until its log joint gains less
+decision E7 of order-effects.md: 100 ms windows, each fitted until its log joint gains less
 than 1 over 50 Adam steps (at most 2000), lag 1 s, the evidence every
 0.5 s and at each triplet's end, the past summarized (O02's S4). One
 seed. The run was on Cho's PC from main at commit 7ab9e74; the 4 and 8
@@ -368,13 +368,13 @@ frequencies and timings. One seed.
 - **Online**: one pass in 50 ms windows; each window adds its grid points
   and any tone that has started, takes 30 or 150 Adam steps on the free
   latents (or, "to convergence", until the fit gains less than 1 over 50
-  steps, at most 2000: design decision O9), and adds its term of the
+  steps, at most 2000: decision O9 of online.md), and adds its term of the
   evidence. The **lag** is how far back the latents are still refitted:
   latents of the sound more than the lag in the past are frozen at their
   fitted values. Lag infinite (nothing frozen) or 1 s; in the sweep below,
   0.5, 1 and 2 s, and windows of 10, 50, and 100 ms. A tone's event enters
   the scene once 20 ms of the tone has arrived (see the sweep).
-- **Leaky** (design decision O10, accepted 2026-10-14): the online window
+- **Leaky** (decision O10 of online.md, accepted 2026-10-14): the online window
   terms summed with weight $e^{-a/\tau}$, where $a$ is the window's age
   (seconds since it ended) and $\tau$ the decision's memory, from the
   logged terms, no new inference. A smaller $\tau$ forgets the past
@@ -412,7 +412,7 @@ step 2,000 at 4 st and from step 5,000 at 8 st, where it gains 5.1 after
 step 3,000 but the Laplace estimate moves by 26: the peak's curvature, not
 the fit (`data/O01/one_stream_10000_steps_*.txt`).
 
-Leaky log odds (decision O10) from the online runs to convergence (lag
+Leaky log odds (decision O10 of online.md) from the online runs to convergence (lag
 1 s), structure prior included (`data/O01/leaky_p50_lag1.txt`):
 
 | Triplets | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -438,7 +438,7 @@ whose one-stream fits fall short:
 
 ##### Lag and window
 
-Online, each window fitted to convergence (decision O9), log odds at the
+Online, each window fitted to convergence (decision O9 of online.md), log odds at the
 end of each triplet, and the leaky odds (τ 2.5 s) at 6 triplets
 (`data/O01/st*_p50_*.txt`):
 
@@ -621,7 +621,7 @@ not run here.
   of the first triplet went wrong (window terms near −4000, four floored
   directions); not looked into.
 - Whether 20 ms is the right time for an event to enter, and whether a
-  real detector (milestone (c), decision C9) gives the same.
+  real detector (milestone-c.md, C9) gives the same.
 - Whether the Laplace estimate's sensitivity to curvature (26 at 8 st
   for a gain of 5) needs importance sampling or variational checks.
 - One seed; whether 3000 steps is converged for every prefix (the
@@ -643,7 +643,7 @@ not run here.
 
 O01's online runs took about 1,000 s of computing per second of sound per
 hypothesis. Do the speed-ups of the design make them faster without
-changing the answer? Decision S6's rule: the online [log odds](README.md#log-odds) stay within 3
+changing the answer? The rule of decision S6 in online-speed.md: the online [log odds](README.md#log-odds) stay within 3
 of O01's at every triplet, at 8 and then 4 semitones.
 
 ### Setup
@@ -758,8 +758,8 @@ On one window from a fixed start, L-BFGS does fit better and in fewer
 evaluations (on the test's toy window, log joint −5,824 after 10 iterations
 and 31 evaluations against Adam's −5,837 after 40 steps), so the failure is
 of fitting a sound that keeps arriving, where the one-stream whistle has to
-jump to each B tone, not of the optimizer. Dropped (design S3's fallback
-options (C) and (D) remain).
+jump to each B tone, not of the optimizer. Dropped (the fallback options
+(C) and (D) of decision S3 in online-speed.md remain).
 
 #### Where the time goes after S1 and S2
 
@@ -768,13 +768,13 @@ floor of the stopping rule in nearly every window (3,696 steps over 60
 windows), and the one-stream fit spends hundreds of steps at each B tone's
 arrival (22,677 steps). The 12 Hessians per hypothesis take about 150 to
 250 s of the 835 s. So the next levers are a stopping rule that can stop
-below 50 steps (design S3 (D)), 100 ms windows (O01 found the window barely
+below 50 steps (decision S3 (D) of online-speed.md), 100 ms windows (O01 found the window barely
 matters, and it halves the floor), and S4.
 
 #### Look-back and window length
 
 The stopping rule of O9 ends a window's fit once it gains less than 1 over
-the last 50 Adam steps. Design S3 (D) and the end of the section above
+the last 50 Adam steps. Decision S3 (D) of online-speed.md and the end of the section above
 asked whether a shorter look-back, at the same gain per step (tolerance
 look-back/50), saves time without changing the answer, and whether 100 ms
 windows do. Each run had S1 and S2, one at a time on the cloud CPU
@@ -854,7 +854,7 @@ sound so far; I have not timed it separately.
 
 #### The GPU against the CPU (S5)
 
-Design S5 (B): the same code on Cho's PC (Ryzen 5 7600X3D, 6 threads; RTX
+Decision S5 (B) of online-speed.md: the same code on Cho's PC (Ryzen 5 7600X3D, 6 threads; RTX
 2070 SUPER), with `--device cuda` or `cpu` [`data/O02/s5/`]. One window of
 the 8-semitone case, median of 5, ms (Hessian in s), next to the cloud
 CPU's (4 threads, `data/O02/online_cost_st8.txt`):
@@ -876,7 +876,7 @@ in 1,288 s of windows against the cloud CPU's 528 s.
 Why, I infer: each Adam step is many small operations on vectors of a few
 thousand samples, each a separate GPU launch, and the fit reads the log
 joint back every step; the 2070 also runs float64 at a small fraction of
-its float32 rate. Design S5 (C), float32 for the fit, might change the
+its float32 rate. Decision S5 (C) of online-speed.md, float32 for the fit, might change the
 second but not the first; not tried. So the online runs stay on CPUs, and
 the PC's CPU is the faster one for long jobs [inferred from the window
 costs; no full run on the PC's CPU yet].
@@ -998,7 +998,7 @@ in the older runs: after 1 s of silence the second sequence starts from
 where the first left off, not from where a fresh sequence starts. Its
 log odds at 0.5 s after its first onset are +16.0 (4 semitones) and
 +60.4 (6 semitones), where a fresh sequence has +3.6 and +7.0. With the
-reset rule of design E12, an option the test does not judge, the second
+reset rule of decision E12 of order-effects-reset.md, an option the test does not judge, the second
 sequence follows the fresh one within 3.8 at 6 semitones. At 4
 semitones it strays from it by up to 18.8 (at 3 s). The older runs
 found the same kind of stray at this budget and traced it to a
@@ -1047,7 +1047,7 @@ plt.tight_layout()
 
 </details>
 
-*Leaky log odds (τ 2.5 s, design O10) of two streams over one, without
+*Leaky log odds (τ 2.5 s, decision O10 of online.md) of two streams over one, without
 the structure prior, against the time since a sequence's first onset:
 the first sequence's first 4 s, the second sequence's 4 s with the
 decision carried through the silence (the default), and the same 4 s
@@ -1083,13 +1083,13 @@ runs = {
 ![O03: the default model, nothing changed](plots/models/O03.svg)
 
 The model is the default; nothing in it is changed here. The reset rule
-of design E12, used in the section "With the reset rule", is a rule for
+of decision E12 of order-effects-reset.md, used in the section "With the reset rule", is a rule for
 reading out the decision (a source ends after 0.5 s of silence), applied
 in the analysis, not in the model code. The f0 floor, 87.5 or 30 Hz
 depending on the run's date, has no effect: every tone is at 400 Hz or
 above.
 
-Each study's stimuli as printed (design E2; `stimuli/reset.py` lists the
+Each study's stimuli as printed (decision E2 of order-effects.md; `stimuli/reset.py` lists the
 assumptions), after 50 ms of silence:
 
 - **Beauvois & Meddis:** A 1000 Hz, B 1420 Hz, 40 ms tones every 90 ms,
@@ -1098,13 +1098,13 @@ assumptions), after 50 ms of silence:
   500 ms ABA– triplets, 55 dB; silences 1, 2 and 5 s (10 s not run);
   the second sequence cut to its first 4 s.
 
-Four hypotheses (design E3): one whistle with every tone (**one**), one
+Four hypotheses (decision E3 of order-effects.md): one whistle with every tone (**one**), one
 with the A tones and one with the B tones (**two**), and the same two with
 their sources ending at the silence and new ones starting after it
 (**one restart**, **two restart**). Each runs online as in O01 and O02: 100 ms
 windows, lag 1 s, each window fitted until it gains less than 1 over 50
-Adam steps (at most 2000; design E7), the evidence every 0.5 s, the past
-summarized (S4). One window spans each silence (E5). Readout (E4): the
+Adam steps (at most 2000; decision E7 of order-effects.md), the evidence every 0.5 s, the past
+summarized (online-speed.md, S4). One window spans each silence (order-effects.md, E5). Readout (order-effects.md, E4): the
 leaky decision of O10, τ 2.5 s, and the window terms beside it. Log odds on
 this section leave out the structure prior, which adds under 2. One run per
 stimulus.
@@ -1286,7 +1286,7 @@ Gap × Time interaction, as Cusack et al.'s listeners. At 4 st the 5 s gap
 tracks it within 5, but after 1 and 2 s the curve runs 7 to 14 below at
 2 s and 14 to 24 above at 3 and 4 s. The check below traces this to the
 optimizer, not the rule.
-The rule does nothing for Beauvois & Meddis (design E13): the inducer adds
+The rule does nothing for Beauvois & Meddis (decision E13 of order-effects-reset.md): the inducer adds
 nothing to the decision, so the test is heard as the test alone, and
 their inducer effect stays out of reach.
 
@@ -1418,7 +1418,7 @@ steps and patience 1000 (`cu6_first3_one_20000_partial.txt`, stopped at
 1.5 s) ended 150 below the 6000-step fit at 0.5 s and 480 below by 1.5 s.
 Each window keeps its best point, so this is the online path: long fits
 of the first, partly heard windows move the events where later windows
-cannot recover them. I infer it is the drift O02 saw with L-BFGS (S3);
+cannot recover them. I infer it is the drift O02 saw with L-BFGS (online-speed.md, S3);
 not traced. So 6000 steps with patience 200 is a budget that works on
 these stimuli, not a proof of convergence.
 
@@ -1479,7 +1479,7 @@ decay, and its reset after a gap grows with the gap instead of being
 complete after 1 s. The leak (τ 2.5 s, fixed in O10 before these data)
 and the rhythm prior are the only things in it that act across a silence.
 
-With the reset rule of design E12 (after 0.5 s or more of silence, the
+With the reset rule of decision E12 of order-effects-reset.md (after 0.5 s or more of silence, the
 decision is emptied and the sources end, so what follows is heard as a new
 sound), Cusack et al.'s second sequence builds up as a fresh one does:
 at 6 st from the first run, and at 4 st within 3.5 of a fresh sequence
@@ -1518,7 +1518,7 @@ would take about a day or more [estimate].
 - The 5 s gap and 6 st with the reset rule at 6000 Adam steps (one run
   each so far at the usual budget).
 - Beauvois & Meddis's inducer effect, which the reset rule cannot give
-  (design E13: a gap; adaptation is its likely cause).
+  (decision E13 of order-effects-reset.md: a gap; adaptation is its likely cause).
 - The two-stream lean of the test alone (log odds about 100 where
   listeners hear one stream): the model's ABA streaming at about
   6 semitones and a 90 ms rate, which C02 also hears as two streams.
@@ -1565,7 +1565,7 @@ gain for all files, so loudness differences are the model's level
 differences: 55 dB tones peak 45 dB below full scale, 65 dB tones 35 dB
 below. On the project website each link has a player.
 
-There are **no posterior draws** on this page (decision V4 cannot apply):
+There are **no posterior draws** on this page (decision V4 of listening-samples.md cannot apply):
 the online run's evidence is a Laplace estimate made window by window for
 the log odds only, and it keeps no importance draws to pick from. O02
 changes how fast the online runs are, not what they hear, so it has no
@@ -1580,7 +1580,7 @@ with the 12 A tones, w0, and one with the 6 B tones, w1) are run online
 with **O02's current defaults**, not the 50 ms windows of O01's own runs: 100 ms
 windows, lag 1 s, each window fitted until it gains less than 1 over 50
 Adam steps (at most 2000), the evidence every 0.5 s and at each triplet's
-end, the past summarized (S4). The scene at the last window is rendered,
+end, the past summarized (online-speed.md, S4). The scene at the last window is rendered,
 and each stream alone for two streams. The reruns give log odds of two
 streams over one at 6 triplets of 16.6 (4 st) and 130.3 (8 st), against
 16.62 and 130.33 in `data/O02/st4_w100_p50_lag1_e0.5_s4.txt` and

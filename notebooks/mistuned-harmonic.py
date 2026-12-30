@@ -764,7 +764,7 @@ changed = {
 # rectified gammatone output), does the model hear the mistuned harmonic at
 # listeners' thresholds, about 1 to 5% of f0? And is the gain from timing, or
 # only from finer frequency, which the linear (unrectified) correlogram also
-# carries (decision T3)?
+# carries (decision T3 of timing-likelihood.md)?
 #
 # **Setup.**
 #
@@ -772,10 +772,10 @@ changed = {
 #   timing inferred, 30 Hz f0 floor) with the gammatone cochleagram.
 # - **Baseline** (step 2): the gammatone cochleagram alone, 300 Adam steps,
 #   mistunings 0–30%.
-# - **Correlogram term** (T2): lags 0–35 ms every 0.25 ms, 25 ms Hann windows
+# - **Correlogram term** (timing-likelihood.md, T2): lags 0–35 ms every 0.25 ms, 25 ms Hann windows
 #   every 10 ms, each window divided by its lag-0 value. A second Gaussian
 #   term with its own SD σ_r is added to the cochleagram's (10 dB). **Linear
-#   control** (T3): the same without rectification.
+#   control** (timing-likelihood.md, T3): the same without rectification.
 # - **Calibration** (step 3, T5): σ_r chosen so that 200/1 lands at the
 #   listeners' threshold there (2.2%). Run at σ_r 4, 6 and 9 for each term,
 #   1–5%. Rectified: σ_r 4. Linear: σ_r 8, interpolated between 6 and 9 (not

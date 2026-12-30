@@ -69,7 +69,7 @@ How does the unchanged model hear one Shepard tone: as one harmonic tone
 (and at which octave), as a set of whistles, or as a mix? Shepard's
 listeners hear one tone, not a chord [Shepard §I]. This decides what the
 pair experiments (P03, P04) compare, and whether the spectrum prior has to
-change first (decision P3). This experiment is
+change first (decision P3 of relative-pitch.md). This experiment is
 [reference test 8](README.md#reference-tests).
 
 <a id="the-recipe-run"></a>
@@ -275,8 +275,8 @@ changed = {
   frequency, 22 to 56 dB, peak at 155.6 Hz; tones 1 to 10 step through the
   octave in tenths. 125 ms, 10 ms ramps, 50 ms of silence each side
   (0.225 s). Components above 5 kHz left out. Assumptions and departures
-  are listed in `shepard.py` (decision P6).
-- **Hypotheses** (decision P4), each fitted from a start built from the
+  are listed in `shepard.py` (decision P6 of relative-pitch.md).
+- **Hypotheses** (decision P4 of relative-pitch.md), each fitted from a start built from the
   stimulus:
   - `harmonic@F`: one harmonic source with f0 started at component F, one
     per octave reading from the lowest component above 87.5 Hz up to
@@ -368,14 +368,14 @@ reading (one tone at 155.6 Hz) and 28 above the four whistles.
   to 5. Shepard's listeners hear one tone at every step.
 - **The search finds a better mix than either.** On tone 1, a tone at
   310 Hz plus a whistle at 111 Hz beats both enumerated hypotheses by about
-  30. So decision P4's enumerated set misses the model's preferred reading,
+  30. So the enumerated set of decision P4 (relative-pitch.md) misses the model's preferred reading,
   at least on tone 1.
 - **Energy below 87.5 Hz is unexplained by construction.** It costs every
   hypothesis about equally on a tone, so it does not change the rankings
   within a tone, but it changes which octave is read and makes tones
   differ from each other. A pair experiment (P03) would inherit this.
 - **Not checked here:** other seeds and other tones in the search. A lower
-  prior floor (30 Hz) and a sparse-spectrum prior (decision P3 (B))
+  prior floor (30 Hz) and a sparse-spectrum prior (decision P3 (B) of relative-pitch.md)
   together were run as [P05](#p05): one tone
   then wins at all 10 tones. The 30 Hz floor alone, which is the default
   since 2026-11-06, is [the recipe run](#the-recipe-run) above.
@@ -474,7 +474,7 @@ Its best is one harmonic tone fitted to 97 Hz alone, log posterior −95.4,
   tone's harmonics absent, which that prior penalizes, so whistles compete.
   Each whistle adds its own parameters and source prior, so 17 whistles
   lose.
-- **This bears on decision P3.** Decision P3 (A) kept the spectrum prior
+- **This bears on decision P3.** Decision P3 (A) of relative-pitch.md kept the spectrum prior
   unchanged as a prediction, to be revisited with these numbers. Options
   are (B) sparse harmonic spectra or (C) a shorter spectrum lengthscale;
   the 87.5 Hz floor of the f0 prior is a separate question.
@@ -509,8 +509,8 @@ python tools/relative_pitch/search_tone.py shepard:1:minor_third > search_step1.
 
 [P01](#p01) again, with the two options of the relative
 pitch prior design: each harmonic of a harmonic source may be absent
-(decisions P10 and P11), and the f0 and whistle-frequency floor is 30 Hz
-instead of 87.5 Hz (decision P12). Does the model now hear one Shepard tone
+(decisions P10 and P11 of relative-pitch-prior.md), and the f0 and whistle-frequency floor is 30 Hz
+instead of 87.5 Hz (decision P12 of relative-pitch-prior.md). Does the model now hear one Shepard tone
 as one tone, as Shepard's listeners do [Shepard §I], and what sets the
 octave it reads?
 
