@@ -280,9 +280,40 @@ def test_annealing_on_a_shared_power_ridge_needs_a_broad_start():
     )
     broad = mcmc.annealed_evidence(target, prior, n_particles=300, n_moves=5, seed=0)
     assert abs(broad.log_evidence - exact) < 0.35, (broad.log_evidence, exact)
-    # from the Laplace Gaussian at a point on the ridge: the particles never reach the ridge's
-    # far, curved parts, and the estimate is too low (measured 0.4 to 0.9 nats over seeds and
-    # settings, 2026-12-22); this is why evidence-check X9 needs a broad start
+    # From the Laplace Gaussian at a point on the ridge, the particles do not fully reach the
+    # ridge's far, curved parts, and the estimate is too low: 0.16 to 0.28 nats on seeds 0 to 3
+    # (2026-12-30). Before each half of the cloud was moved with the other half's covariance
+    # (issue #232), the shortfall was 0.4 to 0.9 nats (2026-12-22), so part of it came from
+    # that error. What is left is why evidence-check X9 starts broad in the level coordinates.
     reference = mcmc.laplace_gaussian(target, torch.tensor([60.0, 60.0], dtype=DTYPE))
     narrow = mcmc.annealed_evidence(target, reference, n_particles=300, n_moves=5, seed=0)
-    assert narrow.log_evidence < exact - 0.3, (narrow.log_evidence, exact)
+    assert narrow.log_evidence < exact - 0.1, (narrow.log_evidence, exact)
+
+
+def stiff_gaussian_target(dimension: int):
+    """A Gaussian posterior in ``dimension`` coordinates with SDs spread evenly in log between
+    0.02 and 1 and an arbitrary mean, times a constant, so its log evidence is that constant's
+    log (-100): the test target of issue #232, where the annealing estimate was several nats
+    off."""
+    generator = torch.Generator().manual_seed(0)
+    sd = torch.exp(torch.linspace(math.log(0.02), 0.0, dimension, dtype=DTYPE))
+    sd = sd[torch.randperm(dimension, generator=generator)]
+    mean = torch.randn(dimension, generator=generator, dtype=DTYPE)
+    posterior = torch.distributions.Normal(mean, sd)
+    log_z = -100.0
+    return mcmc.Target(mcmc.safe(lambda v: posterior.log_prob(v).sum() + log_z), dimension), log_z
+
+
+@pytest.mark.slow
+def test_annealing_moves_need_a_scale_that_does_not_depend_on_the_particle_moved():
+    target, exact = stiff_gaussian_target(40)
+    broad = torch.distributions.MultivariateNormal(
+        torch.zeros(40, dtype=DTYPE), 4.0 * torch.eye(40, dtype=DTYPE)
+    )
+    # Each half of the cloud is moved with the other half's covariance: 0.06 nats low on seed 0
+    # (0.91 and 0.83 on seeds 1 and 2; 2026-12-30). Before that change, when every particle
+    # was moved with the whole cloud's covariance, itself included, the same run was 2.00 nats
+    # low, so this test fails on the old code, and a replica of the old code was 2.9 to 3.4
+    # nats low on three seeds (tools/mcmc/anneal_replica.py; issue #232).
+    fixed = mcmc.annealed_evidence(target, broad, n_particles=64, n_moves=5, seed=0)
+    assert abs(fixed.log_evidence - exact) < 1.5, fixed.log_evidence

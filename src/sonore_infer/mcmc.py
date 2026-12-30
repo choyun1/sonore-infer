@@ -727,15 +727,23 @@ def annealed_evidence(
     moved by ``n_moves`` Hamiltonian steps that leave the current distribution unchanged.
     Because ``g`` integrates to one, the sum of the logs of the mean weights estimates
     ``log Z_H``. With fixed steps in beta it would be unbiased in ``Z_H``; here the steps
-    and the mass matrix adapt to the particles, which voids that guarantee, and on a
-    Gaussian test target it was several nats off (issue #232). The particles cover the whole
-    region of high probability at every step, so no single chain has to travel along a long,
-    curved region of it, the problem NUTS met on the two-note hypotheses.
+    and the step size adapt to the particles, which voids that guarantee. On a Gaussian test
+    target with a known answer (230 coordinates, 256 particles, issue #232) the estimate was
+    0.1 and 0.2 nats from it on two seeds. The particles cover the whole region of high
+    probability at every step, so no single chain has to travel along a long, curved region
+    of it, the problem NUTS met on the two-note hypotheses.
 
-    The Hamiltonian moves use the particles' own covariance as the inverse mass matrix; the
-    step size (in those units) is adjusted after each round of moves toward an acceptance
-    rate of 0.65. ``map_moves(function, list_of_args)`` runs the moves of all
-    particles; pass a process pool's ``map`` to spread them over cores (each worker then needs
+    The Hamiltonian moves use a covariance of the particles as the inverse mass matrix. The
+    cloud is split into two halves, and each half is moved with the covariance of the other
+    half, so that no particle's move depends on where that particle is. Until 2026-12-30
+    every particle was moved with the covariance of the whole cloud, itself included, and on
+    the same kind of test target the estimate was several nats off (5.9 and 5.0 nats low in
+    230 coordinates with 256 particles, and 14 nats high in 118 coordinates with 64
+    particles; issue #232). Runs made that way are reproduced from a
+    commit before the change (B05's from ``f7ccd9b``). The step size, in the mass matrix's
+    units, is adjusted after each round of moves toward an acceptance rate of 0.65.
+    ``map_moves(function, list_of_args)`` runs the moves of a list of particles; pass a
+    process pool's ``map`` to spread them over cores (each worker then needs
     its own copy of ``target``: see :func:`annealing_worker`). By default they run here.
     """
     started = time.perf_counter()
@@ -778,32 +786,36 @@ def annealed_evidence(
         x, log_g, log_p = x[index], log_g[index], log_p[index]
         beta = next_beta
         betas.append(beta)
-        # move every particle, with the particles' own covariance as the scale
-        # The sample covariance of fewer particles than coordinates is singular, and the moves
-        # could not leave the particles' own span, so the cloud would shrink step by step (seen
-        # on the octave's one note: 64 particles in 118 coordinates ended 25 nats above the
-        # posterior's typical log density). It is shrunk toward its diagonal by d / (n + d).
-        centered = x - x.mean(0)
-        sample = centered.T @ centered / (n_particles - 1)
-        dimension = x.shape[1]
-        shrink = dimension / (n_particles + dimension)
-        covariance = (1 - shrink) * sample + shrink * torch.diag(sample.diagonal())
-        covariance = covariance + 1e-9 * covariance.diagonal().mean() * torch.eye(dimension, dtype=x.dtype)
-        scale_tril = torch.linalg.cholesky(0.5 * (covariance + covariance.T))
+        # Move every particle, with a covariance of the particles as the scale of its moves.
+        # A particle's move must not use a scale that was computed from that particle: the
+        # move then no longer leaves the current distribution unchanged, and the error adds up
+        # over the steps (issue #232: with the whole cloud's covariance, a Gaussian test target
+        # in 230 coordinates with 256 particles came out 5 to 6 nats low). So the cloud is split
+        # into two halves, each moved with the covariance of the other, the second half after
+        # the first has moved. Copies of one particle made by the resampling sit next to each
+        # other, and the split falls between two families of copies, so no particle's copy is in
+        # the half that sets its scale.
+        split = _family_split(index)
+        halves = [torch.arange(split), torch.arange(split, n_particles)]
         # n_moves rounds of one Hamiltonian step per particle; after each round the step size
         # moves toward an acceptance rate of 0.65 (a step that suited the last temperature can
         # be far too long for this one, where the likelihood is sharper)
         accepted_total = 0
+        log_p = log_p.clone()
         for _ in range(n_moves):
-            seeds = torch.randint(0, 2**62, (n_particles,), generator=generator).tolist()
-            args = [
-                (xi, beta, reference.loc, reference.scale_tril, scale_tril, step_size, n_leapfrog, 1, s)
-                for xi, s in zip(x, seeds, strict=True)
-            ]
-            moved = (map_moves or _local_map(target))(_move_particle, args)
-            x = torch.stack([m[0] for m in moved])
-            log_p = torch.tensor([m[1] for m in moved], dtype=x.dtype)
-            accepted = sum(m[2] for m in moved)
+            accepted = 0
+            for number, half in enumerate(halves):
+                scale_tril = _particle_scale(x[halves[1 - number]])
+                seeds = torch.randint(0, 2**62, (len(half),), generator=generator).tolist()
+                args = [
+                    (x[i], beta, reference.loc, reference.scale_tril, scale_tril, step_size, n_leapfrog, 1, s)
+                    for i, s in zip(half.tolist(), seeds, strict=True)
+                ]
+                moved = (map_moves or _local_map(target))(_move_particle, args)
+                x = x.clone()
+                x[half] = torch.stack([m[0] for m in moved])
+                log_p[half] = torch.tensor([m[1] for m in moved], dtype=x.dtype)
+                accepted += sum(m[2] for m in moved)
             accepted_total += accepted
             step_size *= math.exp(2.0 * (accepted / n_particles - 0.65))
         log_g = reference.log_prob(x)
@@ -815,6 +827,34 @@ def annealed_evidence(
                 f"step {step_size:.3f}, log Z so far {log_evidence:.2f}"
             )
     return AnnealingEstimate(log_evidence, betas, effective, acceptance, time.perf_counter() - started, x)
+
+
+def _family_split(index: torch.Tensor) -> int:
+    """Where to split the resampled particles into two halves: the boundary between two
+    families of copies (runs of equal ``index``, which systematic resampling leaves sorted)
+    nearest the middle, so all copies of one particle land in the same half. If that boundary
+    would leave either half with fewer than a quarter of the particles (a few particles with
+    nearly all the weight), the middle, with one family on both sides."""
+    n = len(index)
+    boundaries = (torch.nonzero(index[1:] != index[:-1]).flatten() + 1).tolist()
+    best = min(boundaries, key=lambda b: abs(b - n / 2), default=n // 2)
+    return best if n / 4 <= best <= 3 * n / 4 else n // 2
+
+
+def _particle_scale(x: torch.Tensor) -> torch.Tensor:
+    """Cholesky factor of the covariance of the particles ``x`` (one per row), used as the
+    scale of the Hamiltonian moves. The sample covariance of fewer particles than coordinates
+    is singular, and moves could not leave the particles' span, so the cloud would shrink step
+    by step (seen on the octave's one note: 64 particles in 118 coordinates ended 25 nats
+    above the posterior's typical log density). So it is shrunk toward its diagonal by
+    d / (n + d), for n particles in d coordinates."""
+    n, dimension = x.shape
+    centered = x - x.mean(0)
+    sample = centered.T @ centered / max(n - 1, 1)
+    shrink = dimension / (n + dimension)
+    covariance = (1 - shrink) * sample + shrink * torch.diag(sample.diagonal())
+    covariance = covariance + 1e-9 * covariance.diagonal().mean() * torch.eye(dimension, dtype=x.dtype)
+    return torch.linalg.cholesky(0.5 * (covariance + covariance.T))
 
 
 def _sample(
