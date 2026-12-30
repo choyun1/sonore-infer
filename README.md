@@ -10,7 +10,7 @@ renderers are tested against.
 
 The aim is a model of auditory perception, tested on humans and other
 species: one that reproduces listening experiments, including listeners'
-errors. Research code, pre-alpha.
+errors. It is research code at a pre-alpha stage.
 This project is developed with AI assistance (Claude).
 [docs/overview.md](docs/overview.md) describes the project in a page.
 
@@ -22,10 +22,13 @@ This project is developed with AI assistance (Claude).
     mypy
     python -m pytest -q
 
-`pip install -e .` alone gives the differentiable core (numpy, scipy and torch). The
+`pip install -e .` alone gives the differentiable core (numpy, scipy, and torch). The
 `stimuli` extra adds sonore, which makes the stimuli and serves as the test
 oracle; the core never imports it (`tests/test_layers.py` checks this). CI
-runs the same commands on Linux and Windows, Python 3.11 and 3.14.
+runs the tests on Linux with Python 3.11 and 3.14, and on Windows with Python
+3.14, where it leaves out the tests marked slow. A pull request that changes
+only Markdown, other than `docs/methods.md`, skips the tests, the recipe
+checks, and the notebooks (`tools/ci_changes.py`).
 
 For a run whose results go on a results page, install the exact versions in
 `uv.lock` instead (design [model-library](docs/design/model-library.md) K6),
@@ -34,12 +37,12 @@ resolved for Linux and Windows:
     uv sync --frozen --extra dev
 
 Every experiment tool prints a `# run:` line before its results (the command,
-git commit, package versions, lock file, processor and threads) and a `# end:`
-line after them (`src/sonore_infer/provenance.py`, decision K5).
+git commit, package versions, lock file, processor, and threads) and a `# end:`
+line after them (`src/sonore_infer/provenance.py`, decision K5 of model-library.md).
 
 Each of the nine reference tests is a recipe (A08, B04, C02, O01, O03, P01,
-P12, N03; O01 holds two tests), run, checked and analyzed by its ID
-(`src/sonore_infer/recipes/`, decisions K1, K7, K8). `analyze` prints the
+P12, N03; O01 holds two tests), run, checked, and analyzed by its ID
+(`src/sonore_infer/recipes/`, decisions K1, K7, and K8 of model-library.md). `analyze` prints the
 page's table and the reference test's pass or miss:
 
     python -m sonore_infer list
@@ -47,17 +50,18 @@ page's table and the reference test's pass or miss:
     python -m sonore_infer verify B04 --quick
     python -m sonore_infer analyze B04 --out runs/B04
 
-## Directions
+## Directions of the work
 
 The work runs in seven directions, each with its own design documents in
 `docs/design/`: reproducing the paper's model (BASS) and testing it on new
 stimuli (milestones (a) and (b)); our own scene grammar (milestone (c));
 online inference; relative pitch from Shepard tones; inferring a source
 together with its room; timing in the likelihood (a correlogram term);
-and other species, starting with starlings hearing ABA sequences. Four
+and other species, starting with starlings hearing ABA sequences. Five
 further documents cut across them: how the model is tested and changed,
-priors measured from natural sound, sounds on the results pages, and
-experiments as recipes.
+priors measured from natural sound, sounds on the results pages,
+experiments as recipes, and a check of the evidence estimates with an MCMC
+sampler.
 [docs/README.md](docs/README.md) lists the documents by direction.
 
 ## Where things are
@@ -67,21 +71,21 @@ experiments as recipes.
 | `docs/` | [overview.md](docs/overview.md): the project in a page; [methods.md](docs/methods.md): the models and inference, defined mathematically. |
 | `docs/design/` | Design documents: each lists numbered decisions, the options, and what Cho accepted. Start with [docs/README.md](docs/README.md). |
 | `src/sonore_infer/` | The package (map below). |
-| `src/sonore_infer/stimuli/` | Stimuli made with sonore: from App. C of the paper (mistuned harmonic, asynchronous onsets, ABA bistability and buildup), milestone (b)'s two notes, Shepard tones, the reset-after-silence sequences of two listening studies, and the starlings' time-shift sequences (Itatani & Klump, 2014). |
+| `src/sonore_infer/stimuli/` | Stimuli made with sonore: from App. C of the paper (mistuned harmonic, asynchronous onsets, ABA bistability, and ABA buildup), milestone (b)'s two notes, Shepard tones, the reset-after-silence sequences of two listening studies, and the starlings' time-shift sequences (Itatani & Klump, 2014). |
 | `tests/` | Tests of the package's modules and of some experiment tools, plus `tests/stimuli/` for the stimuli. |
 | `tools/` | Standalone scripts: experiment runners and measurements, one folder per direction. Every number in the design documents comes from one of them or is marked as an estimate. Index: [tools/README.md](tools/README.md). |
 | `website/` | Builds the project website from this Markdown ([website/README.md](website/README.md)). |
-| `notebooks/` | `appendix_c_stimuli.ipynb`: listen to and plot the stimuli. `<page>.py` (so far `two-notes.py`, `mistuned-harmonic.py`, `scene-grammar.py`, `shepard-one-tone.py`, `shepard-pairs.py`): the source of a results page, which `tools/pages.py` builds into `results/<page>.md` (each table and figure with its code folded under it) and into `<page>.ipynb` (the same page as a notebook, from the stored full run to a refit on a changed model); CI checks both are current and runs the notebook. |
+| `notebooks/` | `appendix_c_stimuli.ipynb`: listen to and plot the stimuli. `<page>.py` (so far `two-notes.py`, `mistuned-harmonic.py`, `scene-grammar.py`, `shepard-one-tone.py`, `shepard-pairs.py`, `online.py`, `starlings.py`): the source of a results page, which `tools/pages.py` builds into `results/<page>.md` (each table and figure with its code folded under it) and into `<page>.ipynb` (the same page as a notebook, from the stored full run to a refit on a changed model); CI checks both are current and runs the notebook. |
 
 The package holds two models that share no code beyond the ERB scale
 (`erb.py`, sonore's conversions written for torch too). Both use
 `provenance.py`, which writes the `# run:` and `# end:` records around
-every experiment tool's output (command, commit, package versions,
-machine; design model-library K5).
+every experiment tool's output: the command, commit, package versions,
+and machine (model-library.md, K5).
 
-**Harmonic and whistle sources heard through a cochleagram** (milestones (a)
-to (c), online inference and relative pitch: mistuned harmonic, two notes,
-ABA streaming, Shepard tones)
+The first model hears harmonic and whistle sources through a cochleagram.
+Milestones (a) to (c), online inference, and relative pitch use it, for the
+mistuned harmonic, two notes, ABA streaming, and Shepard tones.
 
 | Module | Role |
 |---|---|
@@ -101,8 +105,8 @@ ABA streaming, Shepard tones)
 | `modes.py` | Sparse-spectrum starts and scoring of each posterior mode on its own |
 | `recipes/` | Experiments as values (`Recipe`), run and verified by `python -m sonore_infer` |
 
-**A random spectrogram heard through a room** (source and room inference,
-`docs/design/source-reverb.md`)
+The second model hears a random spectrogram through a room. The source
+and room experiments use it (`docs/design/source-reverb.md`).
 
 | Module | Role |
 |---|---|
@@ -122,13 +126,12 @@ committed outputs each number comes from, one page per phenomenon: the
 ([one tone](results/shepard-one-tone.md): P01, P02, P05, P06;
 [pairs](results/shepard-pairs.md): P03, P08, P09, P11, P12;
 [the options on earlier experiments](results/relative-pitch-options.md):
-P07, P10, P13), [starlings](results/starlings.md) (N01, N03) and
+P07, P10, P13), [starlings](results/starlings.md) (N01, N03), and
 [source and room](results/source-room.md) (R01, R02). Nine results with listener
 data are the model's
 [reference tests](results/README.md#reference-tests), rerun after every
-change to the model: today 3 pass and 6 miss (one of the misses is a
-projection, not yet run). These pages are under review and may change.
+change to the model: today 4 pass and 5 miss. These pages are under review and may change.
 
 ## License
 
-MIT.
+The code is released under the MIT license ([LICENSE](LICENSE)).

@@ -1,6 +1,7 @@
 """Experiments P03 to P12: does the model hear a pair of Shepard tones go up or down? And recipe P12.
 
-Per pair (decision P4), enumerated hypotheses, each a source with two
+Per pair, enumerated hypotheses, so every reading the stimulus allows is scored
+(relative-pitch.md, P4), each a source with two
 events, one per tone:
 
 - ``harmonic up`` and ``harmonic down``: one harmonic source whose first
@@ -21,7 +22,8 @@ hypotheses, which do not depend on the reading, are left out.
 Each hypothesis is fitted and scored as on P05. Its direction is read at its
 fitted mode, not from its start: up when the second event's mean f0 (or,
 for whistles, the mean of the whistles' frequency shifts, in ERB number) is
-higher than the first's. P(up) (decision P5 (A)) is the posterior mass of
+higher than the first's. P(up), the model's output with no lapse or noise model
+(relative-pitch.md, P5 (A)), is the posterior mass of
 the hypotheses whose fitted direction is up, each weighted by its
 variational evidence plus structure prior (the ELBO where importance
 sampling fails).
@@ -54,9 +56,9 @@ from sonore_infer.erb import freq_to_erb_float
 from sonore_infer.evidence import log_evidence, variational_evidence
 from sonore_infer.model import Model
 from sonore_infer.priors import ABSENT_OFFSET_DB
-from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes import Analysis, Conclusion, Inference, Job, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import MARGIN_LIMIT, log_mean_exp, log_posterior, mean, table, with_verdicts
 from sonore_infer.recipes.readout import hypotheses as names_of
-from sonore_infer.recipes.readout import log_mean_exp, log_posterior, mean, table
 from sonore_infer.recipes.steps import Hypothesis
 from sonore_infer.scene import GRID_STEP, Scene, SceneResult, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
@@ -295,7 +297,7 @@ def run(
     only: Sequence[str] | None = None,
 ) -> dict[int, dict[str, dict[str, float | int]]]:
     """Fit every hypothesis of each pair once and score it at each seed of ``outs`` (a stream per
-    seed), writing each seed's header, rows, relative posteriors and P(up) to its stream. Return
+    seed), writing each seed's header, rows, relative posteriors, and P(up) to its stream. Return
     each seed's numbers by pair (``"<first>-><second>"``) and quantity."""
     seeds = list(outs)
     floor = model.harmonic.frequency_floor_hz
@@ -508,7 +510,30 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             f"P(up) at 5 steps {at_five:.2f} against {GROUP_I[4]:.2f} (needs within 0.1); "
             f"{len(certain)} of {pairs} pairs at 0 or 1 (needs at most {pairs // 2}).",
         )
-    return Analysis(text, notes, (verdict,))
+    conclusions = []
+    for (first, second), value in sorted(ups.items()):
+        # P(up) is a posterior probability; the log odds of up over down that it comes from
+        # is how far it is from 0.5
+        clipped = min(max(value, 1e-300), 1 - 1e-16)
+        margin = min(abs(math.log(clipped / (1 - clipped))), MARGIN_LIMIT)
+        conclusions.append(
+            Conclusion(
+                f"pair {first} to {second}: P(up) side of 0.5", "up" if value > 0.5 else "down", margin
+            )
+        )
+    return Analysis(
+        text,
+        notes,
+        (verdict,),
+        with_verdicts(
+            conclusions,
+            (verdict,),
+            lambda c: (
+                c.name.startswith("pair ")
+                and sh.steps_clockwise(*map(int, c.name.split(":")[0].split()[1::2])) == 5
+            ),
+        ),
+    )
 
 
 P12 = Recipe(

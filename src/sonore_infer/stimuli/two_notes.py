@@ -12,14 +12,14 @@ lower one:
 - ``just_fifth``: 200 and 300 Hz, flat;
 - ``octave``: 200 and 400 Hz, flat.
 
-Each note has every harmonic up to 2400 Hz (12, 8, 8 and 6 harmonics for
+Each note has every harmonic up to 2400 Hz (12, 8, 8, and 6 harmonics for
 200, 282.8, 300 and 400 Hz), so at the octave every upper component falls on
 a lower one. Where components coincide (the fifth's even upper harmonics, all
 of the octave's), they add in phase, 6 dB above either alone, at every
 asynchrony: each asynchrony is a whole number of their periods. Levels are
 steady-state per component; components start in cosine phase at their note's
 onset; ramps are 10 ms raised cosine; 50 ms of silence before and after, as
-for the mistuned harmonic. Four controls play one note alone (200, 282.8, 300
+for the mistuned harmonic. Four controls play one note alone (200, 282.8, 300,
 or 400 Hz, flat), timed as the lower note.
 
 Assumed (the design gives the note length and that both end together):
@@ -68,7 +68,7 @@ def harmonic_levels_db(f0: float, falling: bool = False) -> np.ndarray:
 def unshared_upper_harmonics(interval: str) -> np.ndarray:
     """Harmonic numbers of the upper note that do not coincide with a harmonic of the lower note.
 
-    These are the components hypothesis (B) of decision B2 explains as whistles: all 8 for
+    These are the components hypothesis (B) of milestone-b.md, B2, explains as whistles: all 8 for
     the tritone, 1, 3, 5 and 7 for the just fifth, none for the octave.
     """
     upper = UPPER_F0S[interval]

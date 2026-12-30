@@ -65,7 +65,8 @@ class Online:
 
     Window ends every ``window`` s; a grid point is frozen ``lag`` s after it is heard; each
     window gets at most ``steps`` Adam steps and, with ``patience``, stops once its log joint
-    gains less than ``tolerance`` over that many steps (the default is design E7's budget,
+    gains less than ``tolerance`` over that many steps (the default is the fixed budget of
+    order-effects.md, E7, set once and never fitted to listeners,
     which O02 chose); a tone enters the scene ``heard`` s after its onset; the evidence is taken
     every ``evidence_every`` s (and at the times the experiment adds); with
     ``summarize_past``, the past's likelihood is a quadratic in the whole-sound latents
@@ -119,13 +120,28 @@ class Verdict:
 
 
 @dataclass(frozen=True)
+class Conclusion:
+    """One thing a results page concludes, as a discrete ``value`` that must come out the same
+    when the recipe is rerun on another machine (model-library.md, K16): the sign of a log odds
+    its table shows, which hypothesis wins, which grid steps a threshold lies between, a
+    reference test's verdict. ``margin`` is how far, in nats, the log odds it rests on would
+    have to move to change ``value``: a conclusion whose margin is within the tolerance of
+    the numbers across machines is too close to call, and ``verify`` does not compare it."""
+
+    name: str
+    value: str
+    margin: float
+
+
+@dataclass(frozen=True)
 class Analysis:
-    """What a recipe's analysis gives: the page's ``table`` (Markdown), notes on it, and a
-    verdict per reference test."""
+    """What a recipe's analysis gives: the page's ``table`` (Markdown), notes on it, a
+    verdict per reference test, and the conclusions that ``verify`` compares across machines."""
 
     table: str
     notes: tuple[str, ...] = ()
     verdicts: tuple[Verdict, ...] = ()
+    conclusions: tuple[Conclusion, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -182,7 +198,7 @@ class Recipe:
         )
 
     def as_dict(self) -> dict[str, Any]:
-        """The recipe for a run's record: its id, conditions, inference and seeds (the model is
+        """The recipe for a run's record: its id, conditions, inference, and seeds (the model is
         recorded on its own)."""
         return {
             "id": self.id,

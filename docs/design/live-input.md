@@ -7,7 +7,7 @@ L3), written with the move from sonore 0.8.0 to 0.10.0 (PR #89).
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/live-input.md).
 
@@ -71,7 +71,7 @@ functions (`start(fs)`, `step(state, block)`, `finish(state)`) and an
 immutable state. Joining the parts gives exactly what the batch view
 gives, for any way of cutting the sound into blocks (sonore's
 `docs/design/streaming.md`, accepted 2026-10-29). The views that stream:
-the STFT, the cepstrum and MFCCs (with a fixed floor), a bank of causal
+the STFT, the cepstrum, and MFCCs (with a fixed floor), a bank of causal
 gammatones run as recursive (IIR) filters with pooled envelopes (a
 cochleagram), the causal modulation spectrogram, and the F0 track (with a
 fixed decision delay). `so.live_blocks(fs, size)` reads blocks from a
@@ -86,14 +86,14 @@ window comes out as soon as the samples it needs have arrived.
 
 Every stimulus set this repository makes (two notes, bistability,
 buildup, mistuned harmonic, asynchronous onsets, all 120 Shepard single
-tones and pairs) is bit-identical under 0.8.0 and 0.10.0. Of 20 `synth_ir`
+tones, and pairs) is bit-identical under 0.8.0 and 0.10.0. Of 20 `synth_ir`
 rooms, 15 are bit-identical and 5 differ by at most 1e-17 of the peak
 (0.9.0 reads the onset levels straight from the regressions' intercepts,
 which its changelog says changes IRs by rounding only); the noises heard in
 them differ by at most 3.3e-16 of the peak, and `band_rt60s` is unchanged
 [measured: `tools/measurements/sonore_stimuli.py`, dump under each version,
 then `compare`]. The model's core does not import sonore (design D2), so
-no result page changes. The tests (248), ruff and mypy pass on 0.10.0.
+no result page changes. The tests (248), ruff, and mypy pass on 0.10.0.
 
 0.9.0's HRIR gain fix, which changes the most sounds in sonore, does not
 reach us: nothing here spatializes.
@@ -172,7 +172,7 @@ option, the phone streaming audio to a computer, gains a variant: the
 phone computes the cochleagram and sends that instead. That sends 64 channels × 100 windows per
 second, about 25.6 kB/s in float32, against 40 kB/s for 16-bit audio at
 20 kHz [arithmetic]: little saving, but no audio leaves the phone. The
-open problems of §9 (an uncalibrated microphone, rooms and noise, power)
+open problems of §9 (an uncalibrated microphone, rooms, and noise, power)
 are untouched.
 
 ## 4. sonore-sketch
@@ -213,4 +213,4 @@ with online structure search (O1 (C)). (B) Not at all.
 
 ## 6. Accepted
 
-Cho accepted L1 (A), L2 (B) and L3 (A, later) on 2026-10-29.
+Cho accepted L1 (A), L2 (B), and L3 (A, later) on 2026-10-29.

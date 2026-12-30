@@ -2,6 +2,8 @@
 
 <!-- nav: MCMC check of the evidence; group: Model and testing -->
 
+Open work on this design is tracked in GitHub issues [#220](https://github.com/choyun1/sonore-infer/issues/220) and [#232](https://github.com/choyun1/sonore-infer/issues/232).
+
 Status: **accepted by Cho on 2026-12-11**: X1 to X8 as recommended,
 including the changes made that day (X4 now (B), scattered chain starts,
 whitened coordinates chosen by measurement, the threshold table in X6,
@@ -10,9 +12,68 @@ Cho's request (2026-12-11, project chat): explore NUTS (and PyMC) as a
 check on how we compute hypothesis odds today, not as a replacement.
 AI-assisted (Claude); code as of `75ef0b5`. Design only: no code changes
 until Cho has answered the decisions below. The letter X ("cross-check")
-is used because D, B, T, C, O, S, E, L, R, P, N, G, V, M and K are taken,
+is used because D, B, T, C, O, S, E, L, R, P, N, G, V, M, and K are taken,
 and H and Q already name a hypothesis and the Hessian in
 [methods.md](../methods.md).
+
+## In short
+
+**The problem.** Every log odds on the results pages is a difference of
+two estimates of each hypothesis's evidence (the probability of the sound
+under the hypothesis, its parameters integrated out). All three estimates
+in use (Laplace, importance sampling from Laplace, variational importance
+sampling) start from one Gaussian at the best fit. They disagree by up to
+27 nats on B04's octave, and the importance estimates rest on effective
+sample sizes of 1 to 15, so none of them is shown to be right.
+
+**What was decided.** Check them with a method that assumes no Gaussian
+shape: draw from each posterior with NUTS in Pyro and turn the draws into
+an evidence by bridge sampling, with a product-space sampler as a second
+check (X1 to X4); on B04's octave and just fifth at 0 ms (X5); with
+convergence and agreement rules fixed before the runs (X6); after the code
+passes test models whose evidence is known in closed form (X7); recorded
+as experiment B05 (X8). When NUTS could not sample the two-note
+posteriors, annealing with a cloud of particles replaced it for those
+(X9), with its own pass rule (X10).
+
+**What came of it.** Recorded as
+[B05](../../results/two-notes.md#b05) (runs of 2026-12-20 and
+2026-12-22 on Cho's PC). NUTS passed the X6 checks only on the octave's
+one note, where bridge sampling agreed with all three B04 estimates within
+3 nats. On the two-note hypotheses, annealing gave the same sign of log
+odds as B04 for both stimuli (octave one note, fifth two notes), but
+differed from each of B04's estimates by more than 3 nats, so by X6's
+rule none of them is confirmed there. The octave's two annealing seeds
+missed X10's 1-nat agreement by 0.2 nats. The product-space sampler (X3,
+X4) has not been run.
+
+## Terms
+
+- **Evidence** $Z_H$: the probability of the observed cochleagram under
+  hypothesis $H$, with all of $H$'s continuous parameters integrated out.
+  Log odds between two hypotheses is the difference of their log
+  evidences, plus the log ratio of their structure priors.
+- **Nat**: the unit of a natural log. A difference of 3 nats in log
+  evidence is a factor of about 20 in the odds.
+- **MCMC** (Markov chain Monte Carlo): a method that draws from a
+  posterior by a random walk whose long-run distribution is that
+  posterior.
+- **NUTS** (No-U-Turn Sampler): an MCMC method that moves along the
+  gradient of the log posterior (Hamiltonian Monte Carlo) and chooses the
+  length of each move itself.
+- **Bridge sampling**: an estimate of the evidence from posterior draws
+  and draws from a known density (here a Gaussian), found by an iteration
+  over both sets of draws (Meng & Wong, 1996).
+- **Product-space sampler** (Carlin & Chib, 1995): one chain that moves
+  between hypotheses; the fraction of time it spends in each gives their
+  odds.
+- **Annealing** (here, sequential Monte Carlo): particles drawn from a
+  starting Gaussian are moved in steps through densities between that
+  Gaussian and the posterior, reweighted at each step; the product of the
+  mean weights estimates the evidence.
+- **R-hat**: how far separate chains disagree; 1 means they agree.
+- **Effective sample size (ESS)**: the number of independent draws that a
+  set of correlated or weighted draws is worth.
 
 **Why.** Every log odds on the results pages is a difference of two
 estimates of the **evidence** $Z_H = p(\mathbf{y} \mid H)$, the
@@ -46,8 +107,9 @@ checking:
    odds) is larger than many of the effects on the results pages.
 2. **The importance estimates rest on very few draws.** Their effective
    sample size (ESS, methods §3.3; the number of equally weighted draws
-   the weighted draws are worth) is 1 to 15 out of 128 or 256 for every
-   hypothesis in those two runs. With an ESS near 1, an importance
+   the weighted draws are worth) is 1 to 15 out of 128 or 256 for the best
+   hypotheses in those two runs (up to 19.5 for one-note starts that do not
+   win). With an ESS near 1, an importance
    estimate of $\log Z_H$ is in practice the log weight of the single best
    draw, which tends to fall below the true value by an amount that is
    unknown [inference: the log of an average of heavy-tailed weights is
@@ -73,23 +135,25 @@ that I have not checked on our model.
 
 ## Decisions at a glance
 
-| Decision | Accepted (2026-12-11) | Main alternative |
-|---|---|---|
-| X1. What the result is used for | (A) A check only. Today's estimates stay the default; a disagreement is recorded, not acted on automatically | (B) Replace the evidence method if the check disagrees |
-| X2. Which sampler, in which library | (A) The No-U-Turn Sampler (NUTS) in Pyro, run on the existing `Scene.model()` | (B) NUTS in PyMC, through a custom PyTensor operation that calls our PyTorch code |
-| X3. How to get hypothesis odds from MCMC | (C) Both: bridge sampling per hypothesis first, then a product-space (Carlin & Chib) sampler on one pair as a second, independent check | (A) Bridge sampling only; (B) product space only |
-| X4. Settings for the product-space sampler (changed 2026-12-11) | (B) Pseudo-priors fitted to each hypothesis's NUTS draws (the half not used by the bridge's proposal); working prior from the bridge estimates, corrected afterwards | (A) Laplace Gaussians as pseudo-priors, working prior from the variational estimate |
-| X5. Which stimuli | (A) B04's octave and just fifth at 0 ms asynchrony, one note against two notes | (B) Add the fifth's "note plus whistles" (542 parameters) |
-| X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs, each number with its source (X6) | (B) Judge after looking |
-| X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test |
-| X8. Where it runs, where the code and the results go | (A) Code in `src/sonore_infer/mcmc.py` with a recipe for one job; runs on Cho's PC when it is free; results as experiment B05 on the two-notes page | (B) A tool script only |
+| Decision | Accepted (2026-12-11) | Main alternative | What came of it |
+|---|---|---|---|
+| X1. What the result is used for | (A) A check only. Today's estimates stay the default; a disagreement is recorded, not acted on automatically | (B) Replace the evidence method if the check disagrees | As accepted: B05 is recorded as a check and no default changed (2026-12-30) |
+| X2. Which sampler, in which library | (A) The No-U-Turn Sampler (NUTS) in Pyro, run on the existing `Scene.model()` | (B) NUTS in PyMC, through a custom PyTensor operation that calls our PyTorch code | Pilot of 2026-12-20 failed X6 on all four hypotheses; in recentered coordinates (2026-12-22) the octave's one note passed, the other three did not |
+| X3. How to get hypothesis odds from MCMC | (C) Both: bridge sampling per hypothesis first, then a product-space (Carlin & Chib) sampler on one pair as a second, independent check | (A) Bridge sampling only; (B) product space only | Bridge sampling done (2026-12-22); the product-space sampler not run as of 2026-12-30 |
+| X4. Settings for the product-space sampler (changed 2026-12-11) | (B) Pseudo-priors fitted to each hypothesis's NUTS draws (the half not used by the bridge's proposal); working prior from the bridge estimates, corrected afterwards | (A) Laplace Gaussians as pseudo-priors, working prior from the variational estimate | Not used, since the product-space sampler has not been run (2026-12-30) |
+| X5. Which stimuli | (A) B04's octave and just fifth at 0 ms asynchrony, one note against two notes | (B) Add the fifth's "note plus whistles" (542 parameters) | As accepted (B05, 2026-12-20 to 2026-12-22) |
+| X6. When a run counts as converged, and what counts as agreement | (A) Fixed criteria, written before the runs, each number with its source (X6) | (B) Judge after looking | Applied as written: the octave's one note passed and was confirmed against B04 within 3 nats (2026-12-22) |
+| X7. Proving the code right before using it | (A) A test model whose evidence is known in closed form, run through the same code | (B) No separate test | Closed-form tests in `tests/test_mcmc.py`: bridge and product space on a regression model and a banana-shaped density, annealing on the same two (2026-12-22) |
+| X8. Where it runs, where the code and the results go | (A) Code in `src/sonore_infer/mcmc.py` with a recipe for one job; runs on Cho's PC when it is free; results as experiment B05 on the two-notes page | (B) A tool script only | Code in `src/sonore_infer/mcmc.py` and `tools/mcmc/evidence_check.py`; results as B05 on the two-notes page; no recipe yet (2026-12-30) |
+| X9. How to sample the two-note posteriors (accepted 2026-12-22; changed start accepted the same day) | (A) Annealing to the posterior with a cloud of particles (sequential Monte Carlo), which also gives the evidence, starting from a Gaussian that is wide (fitted to prior draws) in the level and spectrum coordinates and the Laplace Gaussian in f0 and timing | (B) Parallel tempering with NUTS; (C) new coordinates for the shared harmonics | Mixed start run on 2026-12-22 and made the default of `evidence_check.py anneal` |
+| X10. When the annealing result counts (accepted 2026-12-22) | (A) It must reproduce the octave's one-note bridge value within 1 nat, two runs with different seeds must agree within 1 nat, and the X7 test models must pass | (B) Only the test models | Steps 1 and 2 passed and the fifth's two seeds agreed within 0.2 nats; the octave's two seeds missed the 1-nat rule by 0.2 (2026-12-22) |
 
 ## X1. What the result is used for
 
 **Options.**
 
 - **(A) A check.** The MCMC estimate is computed for a few hypotheses
-  and compared with the Laplace, importance and variational estimates
+  and compared with the Laplace, importance, and variational estimates
   for the same fits. The default evidence method does not change. If
   the MCMC estimate disagrees, the disagreement is written on the
   results page with its size, and any change to the default comes back
@@ -210,7 +274,7 @@ MCMC:
   $Z_H$. Unlike importance sampling from $g$ alone, it does not need $g$
   to cover the posterior's tails, only to overlap it. It gives
   $\log \hat Z_H$ for each hypothesis, so it can be compared with the
-  Laplace, importance and variational columns one hypothesis at a time,
+  Laplace, importance, and variational columns one hypothesis at a time,
   and it has a standard error from the draws (Frühwirth-Schnatter, 2004,
   Econometrics Journal 7:143). The other half of the draws is kept out
   of the fit of $g$ so that $g$ does not overfit the draws it is
@@ -247,6 +311,9 @@ to powers between 0 and 1). It is the most robust of these, but it needs
 about 10 to 30 separate MCMC runs per hypothesis [inference: usual
 numbers of temperatures in the literature], and with the cochleagram
 likelihood the prior end of the path is far from the posterior.
+*Later (2026-12-30):* this rejected the method in its weakest form. The
+generalized stepping-stone method (Fan et al., 2011) starts from a fitted
+reference, not the prior, and X9 (A) adopted that path.
 
 ## X4. Settings for the product-space sampler
 
@@ -395,8 +462,8 @@ Bayes factor of 1 to 3 nats "positive" evidence and 3 to 5 nats
 "strong". So an error of 3 nats in a log odds is large when the log
 odds is near 0 (it can move a probability from 0.5 to 0.95, which is
 where thresholds are decided), and negligible when the log odds is 20
-or more, as in this pilot (it moves a probability from 1 − 2 × 10⁻⁹ to
-1 − 10⁻⁷). The 27-nat difference between Laplace and the variational
+or more, as in this pilot (from log odds 20 to 17 it moves a probability
+from 1 − 2 × 10⁻⁹ to 1 − 4 × 10⁻⁸). The 27-nat difference between Laplace and the variational
 estimate at the octave is a factor of about 5 × 10¹¹.
 
 **Convergence of NUTS, per hypothesis** (Vehtari et al., 2021, Bayesian
@@ -523,15 +590,268 @@ of 1 to 3 hours. On the PC's 6 cores, one chain per core, that is about
    measure the real time per step and tree depth, so the PC run's length
    is known before it starts.
 3. The pilot on Cho's PC, only when no other PC run is in progress (the
-   library thread's online reference tests O01, O03 and N03 may need it;
+   library thread's online reference tests O01, O03, and N03 may need it;
    checked with that thread first, and no branch switch while anything
    runs). Run scripts call `.venv\Scripts\python.exe` explicitly and
    print progress and errors to the console.
 4. B05 page section with the X6 table; then decide with Cho on X5 (B)
    and T01.
 
+## X9 and X10. The two-note posteriors (accepted 2026-12-22)
+
+**What happened.** In recentered coordinates (B05 on the two-notes page)
+the octave's one-note hypothesis passed X6 and its bridge estimate,
+-9978.24 ± 0.04, agrees with Laplace, importance and variational
+sampling within 1.2 nats [measured: `results/data/B05/recentered/`].
+Both two-note hypotheses still fail: split R-hat 3.5, a bulk effective
+sample size of 4 of the 400 that X6 asks for, every draw at the largest
+tree depth.
+
+**Why, measured.** In the four chains of each two-note hypothesis,
+the summed level at each shared harmonic (the 400, 800, 1200, and
+1600 Hz components that both notes of the octave produce; 600 to
+2400 Hz for the fifth) agrees within about 2 dB from chain to chain,
+and an unshared component (the lower note's 200 Hz) within 1 dB, but
+the difference between the two notes' levels at a shared harmonic
+ranges over 10 to 25 dB between chains [measured: 50 draws per chain,
+mid-note, in the cloud, 2026-12-22]. The sound fixes the total energy
+at a shared harmonic, not which note it belongs to, so the posterior is
+broad along that split. Because levels add as powers, the set of splits
+that give the same total is curved, and it couples both notes' level
+trajectories and spectra, so it is not one parameter that a change of
+coordinates could isolate. NUTS moves along it in steps set by the
+narrow directions and does not cross it in 1500 draws.
+
+This is a real property of the two-note posterior, not a defect of the
+sampler or the model: a listener's ear does not say either which note
+owns a shared harmonic. It is also a likely reason why Laplace's
+estimate differs from importance and variational sampling on these
+hypotheses by 15 to 33 nats [measured: B04 seed 0], since a Gaussian at the
+best fit cannot follow a curved region.
+
+### X9. How to sample the two-note posteriors
+
+**(A) Annealing from the Laplace Gaussian (recommended).** Start with
+$N$ particles (about 200) drawn from the Laplace Gaussian $g$ of the
+hypothesis, whose normalizing constant is known. Move them through a
+sequence of distributions $g^{1-\beta}\,p(\mathbf y,\boldsymbol\theta \mid H)^{\beta}$
+with $\beta$ going from 0 to 1. At each step, reweight the particles
+(the weight is the ratio of the next distribution to the current one),
+resample (the code resamples at every step), and move each particle with a
+few Hamiltonian Monte Carlo steps that leave the current distribution
+unchanged. The next $\beta$ is chosen so that the weights stay even
+(adaptive tempering; Jasra et al. 2011, Zhou, Johansen & Aston 2016). The
+log evidence is the sum over steps of the log mean weight, so the
+method gives $\log Z_H$ directly, with no bridge step. Its error can be
+measured by repeating with another seed.
+
+Why it fits this problem: the particles spread over the whole curved
+region at every step, so no single chain has to travel along it, and
+the path is short because it starts at the Laplace Gaussian, which is
+already close to the posterior (the measured gap is tens of nats, not
+the thousands between prior and posterior that made X3 reject
+thermodynamic integration). Read differently, the method measures the
+correction to Laplace's estimate.
+
+Cost [inference, not measured]: 200 particles × about 50 steps × a few
+HMC moves of about 20 gradient evaluations each, at 21 ms per
+gradient for 230 parameters, is about 6 hours on one core, so about 1 to
+2 hours per two-note hypothesis on the PC's 6 cores. Code: about 200
+lines in `mcmc.py` (Pyro has no general sequential Monte Carlo sampler;
+its `SMCFilter` is for time series), reusing `Target` and the
+recentered coordinates, plus tests.
+
+**(B) Parallel tempering with NUTS.** Run about 8 copies of the chain at
+different powers of the likelihood and let them swap states, so a
+flattened copy can carry the chain across the ridge. Rejected: it helps
+most when separate peaks are divided by low-density barriers; here the
+region is connected but curved, the copy at power 1 still has to move
+along it, and it costs about 8 chains for each one used. The evidence
+would still need the bridge step afterwards.
+
+**(C) New coordinates for the shared harmonics.** Replace the two
+notes' levels at each shared harmonic by their power sum and a split
+fraction. Rejected: levels are time trajectories and spectra are
+Gaussian processes across harmonic number, so the split at one harmonic
+is not a parameter of the model; there is no one-to-one change of
+coordinates that isolates it, and it would be special code for one
+kind of hypothesis.
+
+Also rejected: **longer NUTS runs.** The effective sample size is about
+100 times short of X6, and runs 4 times longer were estimated at about
+9 hours on the PC.
+
+**One method, not two.** If (A) passes X10, it can also be run on the
+one-note hypotheses, so the check uses one method for every
+hypothesis; the bridge results then serve as the cross-check on the
+octave's one note.
+
+**Change to X9 (2026-12-22, after X9 was accepted; the middle start
+below was accepted the same day): a broad start, not the Laplace
+Gaussian.** A test model with exactly the
+two-note problem (two levels in dB whose powers add to a measured
+63 dB, with a 0.3 dB error and normal priors of SD 10 dB; its curved
+ridge has a known log evidence of -3.053, found by numerical integration
+and checked by Monte Carlo from the prior) shows that annealing from
+the Laplace Gaussian comes out 0.4 to 0.9 nats too low over seeds and
+settings [measured: `tests/test_mcmc.py`, 2026-12-22]. The particles
+never reach the ridge's far, curved arms, and the method's own signal,
+the effective number of particles, does not show it: it only sees the
+mass near where the particles already are. Started from the prior,
+which covers the whole ridge, the same code gives -3.07 and -3.30 for
+two seeds. The proposed start is therefore a Gaussian with the mean
+and covariance of 2000 draws from the hypothesis's prior, in the
+sampler's coordinates (`mcmc.broad_gaussian`). Its cost: the path from
+the prior to the posterior is far longer than from the Laplace
+Gaussian (the log density of a typical prior draw of the octave's one
+note is about -18 000, against -9980 near the posterior), so the
+number of annealing steps and the time are to be measured in the
+cloud on the octave's one note before any PC run.
+
+**Measured on the octave's one note (cloud, 4 cores, 64 particles,
+2026-12-22).** The X10 step 2 target is the converged bridge value,
+-9978.24.
+- From the Laplace Gaussian: 8 annealing steps, 2.5 minutes,
+  -9978.03 (0.2 nats from the target).
+- From the broad start: 33 to 38 steps, 9 to 11 minutes, but -9970.8
+  to -9973.7 over four runs (5 to 7 nats too high), although the final
+  particles' log densities match the NUTS draws (-9979.7 ± 6.0 against
+  -9980.6 ± 7.6). The error therefore builds up on the long path from
+  the prior, where the f0 is not yet pinned down; its cause is not yet
+  found. *Later (2026-12-30):* the review below found errors of the same
+  kind on a Gaussian test target with no f0 at all, so the cause is in the
+  estimator, not in the f0 ([issue #232](https://github.com/choyun1/sonore-infer/issues/232)). So the broad start fails X10 step 2 as it stands, and the
+  Laplace start passes it on this unimodal posterior but misses the
+  curved ridge of the test model.
+
+**A middle start (measured the same day).** Broad (prior-fitted) only in
+the level and spectrum coordinates, where the shared-harmonic split
+lies, and the Laplace Gaussian in the others (f0, timing), which the
+sound pins down (`anneal --start mixed`). With 64 particles: octave one
+note -9977.29 and -9977.22 (seeds 0, 1; about 1 nat above the bridge
+value, at the edge of X10 step 2), 23 steps, 7 minutes; octave two notes
+-9990.58 and -9988.96, 26 to 33 steps, 12 to 15 minutes. The two-note
+particles end at a log density of -10000.5 ± 10.3, about 17 nats above
+the typical value for 230 coordinates (mode -9902.5 minus 115), so they
+are still too concentrated and these values are probably too high. The
+next run uses 256 particles and 10 moves per step on the PC.
+
+**The PC run with the middle start (2026-12-22, 256 particles, 10 moves
+per step, main at `f7ccd9b`).** Octave one note -9978.22, 0.02 nats from
+the bridge value (X10 step 2 passed). Two notes: octave -9992.67 and
+-9991.43 (seeds 0, 1; 1.24 nats apart, just over X10 step 3's 1 nat),
+fifth -9998.54 and -9998.72 (0.18 apart, passed). In all five runs the
+final particles' mean log density is within 9 nats of the typical value
+and their SD is the expected one, so the cloud no longer collapses. Log
+odds of two notes over one: octave -14.5 and -13.2 (B04 seed 0: Laplace
+-1.8, importance -34.3, variational -29.1); fifth +62.3 and +62.1
+(Laplace +70.7, importance +58.4, variational +57.6), against the
+fifth's one note annealed the same evening, -10060.80 (0.56 nats from its
+recentered NUTS bridge value, -10061.36; 31 steps, 44 minutes). Details and tables:
+[two-notes.md](../../results/two-notes.md). Whether the middle start
+replaces X9's Laplace start was Cho's decision: accepted (see below).
+
+A first fix is in the code: with fewer particles than coordinates the
+particles' covariance, used as the moves' scale, is singular, so the
+cloud could only shrink (the first broad runs ended 25 nats above the
+posterior's typical log density); it is now shrunk toward its diagonal.
+
+**What came of it (2026-12-30): the cause of issue #232 is found and
+fixed.** Every particle was moved with the covariance of the whole cloud
+as its step scale, and that covariance includes the particle being moved.
+A Hamiltonian move leaves its distribution unchanged only if its step
+scale does not depend on the point it moves, so each move was slightly
+wrong, and the error added up over the 25 to 110 annealing steps. Now the
+cloud is split into two halves (between families of copies made by the
+resampling), and each half is moved with the covariance of the other
+half, the second half after the first. Measured on the Gaussian test
+target of the issue (error in log Z, nats):
+
+| Coordinates | Particles | Start | Moves | Before (seeds 0, 1) | After (seeds 0, 1) | Code |
+|---|---|---|---|---|---|---|
+| 230 | 256 | mixed | 5 | -5.94, -4.96 | +0.09, -0.22 | `anneal_gaussian_check.py` |
+| 230 | 256 | mixed | 10 | not run | -0.07, +0.17 | `anneal_gaussian_check.py` |
+| 230 | 256 | mixed | 5 | -5.98, -3.27 | -0.02, -0.46 | `anneal_replica.py` |
+| 118 | 64 | broad | 5 | +10.83 | -0.33 | `anneal_replica.py` |
+| 60 | 128 | broad | 5 | -6.44, -7.30 | -0.15, -0.58 | `anneal_replica.py` |
+
+`tools/mcmc/anneal_replica.py` is a standalone copy of the method that
+shares no code with `mcmc.py` and works on all particles at once. With the
+tempered distribution's exact covariance as the scale, which no particle
+affects, it is -0.58 and -1.29 at 230 coordinates; with the whole cloud's
+covariance and 20 moves instead of 5 (so each particle moves further from
+where the scale was measured) it is +0.37 and +0.53; with 40 leapfrog
+steps instead of 10 it is -11.8 and -12.8. These point to the scale's
+dependence on the moved particle, not to too few moves. The cause was
+not proven beyond these runs.
+
+Two earlier observations now read differently. The broad start's 5 to 7
+nats too high on the octave's one note (64 particles, 118 coordinates,
+above) matches the +11 to +14 of the old code on the 118-coordinate
+Gaussian with 64 particles, so it was probably this error, not the long
+path from the prior. Rerun with the fix (cloud, 64 particles, 5 moves,
+recentered coordinates, seed 0, 39 steps, 21 minutes), the broad start
+gives -9979.31, 1.07 nats below the bridge value instead of 5 to 7 above
+it; that is one seed, and just outside X10 step 2's 1 nat. And on the two-level ridge test
+(`tests/test_mcmc.py`), the Laplace start is now 0.16 to 0.28 nats low on
+seeds 0 to 3, against 0.4 to 0.9 before: it still misses part of the
+ridge, which is the reason for the mixed start, but by less.
+
+B05's annealed values were made with the old code, so they wait for a
+rerun (256 particles on two seeds, and 1024 particles on one, for each
+two-note hypothesis), and the B05 page says so.
+
+### X10. When the annealing result counts
+
+**(A) Recommended.** Before any number is used:
+1. The X7 test models (closed-form regression and the curved, skewed
+   "banana") give their known log evidence within 3 standard errors.
+2. On the octave's one-note hypothesis, the result matches the
+   converged bridge estimate, -9978.24, within 1 nat. This is the one
+   number on our model that X6 has already checked.
+3. For each two-note hypothesis, two runs with different seeds agree
+   within 1 nat, and at no step does the effective number of particles
+   fall below a quarter of $N$ after resampling.
+Then, as in X6, agreement with B04's estimates within 3 nats counts as a
+confirmation, and a larger difference is recorded as B04's error.
+
+**(B)** Only the test models. Rejected: they do not have the shared
+harmonic ridge, so passing them says little about our posteriors.
+
 ## Accepted
+
+Cho accepted X9 (A) and X10 (A) on 2026-12-22 (decision card). After
+the PC run, Cho accepted the middle ("mixed") start as X9's start the
+same day (decision card): wide in the level and spectrum coordinates,
+the Laplace Gaussian in f0 and timing. It is now the default of
+`evidence_check.py anneal`.
 
 Cho accepted X1 to X8 as recommended on 2026-12-11 ("ok now i'm
 satisfied, accept all", project thread), after the changes listed under
-the status line. Next: X8 step 1, the code and the X7 tests.
+the status line.
+
+## Adversarial review (2026-12-30)
+
+A fresh Claude reviewer was given this document, the code, the tests, the
+B05 page, and its stored data, and asked to break them; every objection had
+to come with evidence. Its report is in the project files
+(`audit/adversarial-evidence-check-2026-12-30.md`). This is Claude checking
+Claude's work, so it can share the author's blind spots, and it does not
+replace a review by Cho.
+
+| # | Finding | Evidence | Done |
+|---|---|---|---|
+| 1 | The annealing code is several nats off on a Gaussian target whose log Z is known, and the "final particles at the typical value" check does not notice | Reviewer: +14.5 nats (118 coordinates, 64 particles), −6.0 (60, 128). Rerun here: −5.96 reproduced; −7.13 with seed 1; −3.24 from a mixed start with 128 particles | Confirmed. [Issue #232](https://github.com/choyun1/sonore-infer/issues/232); the B05 page now says its comparisons hold only if the annealed values hold; the docstring no longer calls the estimate unbiased. Later (2026-12-30): cause found and fixed, see "What came of it" under X9 |
+| 2 | X10's checks cannot fail on the error they are meant to catch: the effective-particle bound holds by construction (0.8 × 256 in all six runs, rechecked here), two seeds can share a bias, and the octave's one note is nearly Gaussian | Stored runs in `results/data/B05/annealing/` | Recorded in issue #232, whose "done when" asks for checks that can fail (a Gaussian test target of B05's size, and 256 against 1024 particles) |
+| 3 | The page measured B04's errors with values that failed or never had a check (the octave's two seeds 1.24 nats apart; the fifth's one note one run) | `summary.jsonl` files | The page's "What this means" qualified |
+| 4 | "B04's octave margin of 21 to 31 nats" does not reproduce: 24.9 to 31.6 without the structure prior, 27.4 to 34.1 with it | Reviewer's command, rerun here | Corrected on the page |
+| 5 | No 20-dimensional mixture test as X7 promised; no test with fewer particles than coordinates; the mixed start untested | `tests/test_mcmc.py` | Left for Cho: new tests are part of issue #232's work |
+| 6 | X8 (A)'s methods.md section and B05 recipe, and X3 (C)'s product-space run, were not done | No §3.5 in methods.md; no B05 recipe | Already recorded in the "What came of it" column (PR #200) |
+| 7 | The bridge standard error turns NaN for sharp posteriors in high dimensions (did not affect B05) | Reviewer's test at 230 coordinates, SD 0.01 | Left for Cho as a code fix |
+| 8 | The `s1` weight was attributed to Gronau et al.'s R package, which uses the median ESS over parameters | The package's `bridge_sampler.R` | Docstring corrected |
+| 9 | X3 rejected tempering in its weakest form, then X9 adopted it | X9 (A) | Dated note added under X3 |
+| 10 | Small slips: ESS "1 to 15" (up to 19.5 for one-note starts that do not win); "resample when uneven" (every step); 1 − 10⁻⁷ (1 − 4 × 10⁻⁸) | Stored B04 data, `mcmc.py` | Corrected |
+
+Nothing was disputed. The reviewer found the bridge iteration, the
+product-space weights, the Hamiltonian moves, and the coordinate changes
+right, and most stored numbers reproduced.

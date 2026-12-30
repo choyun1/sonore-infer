@@ -6,7 +6,7 @@ of f0, fits both hypotheses (one harmonic source; a harmonic source plus a
 whistle) exactly as ``tools/bass/scene_mistuned_harmonic.py --cochleagram
 gammatone`` does with the same ``--correlogram``, ``--sigma-r``,
 ``--steps`` and ``--tolerance`` (the starts, the warm start on the
-cochleagram alone with a correlogram term, Laplace and importance-sampling
+cochleagram alone with a correlogram term, Laplace, and importance-sampling
 evidence with 128 draws, seed 0), and writes into ``results/sounds/T01/``:
 the stimulus; each hypothesis's best fit, and for two sources each source
 alone; and ``--posterior-draws`` scenes picked by importance weight from the

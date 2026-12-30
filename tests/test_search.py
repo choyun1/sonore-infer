@@ -1,4 +1,4 @@
-"""The detector finds the stimuli's events, and the search builds, extends and cleans up hypotheses."""
+"""The detector finds the stimuli's events, and the search builds, extends, and cleans up hypotheses."""
 
 import math
 

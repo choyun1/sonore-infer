@@ -4,11 +4,12 @@
 
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
-> checked carefully. Numbers, methods and interpretations may change.
+> checked carefully. Numbers, methods, and interpretations may change.
 
-Not in the paper. One noise-like source plays in one room: can the model
-tell the room's reverberation time (RT60, the time sound takes to decay by
-60 dB) apart from the source, from the single sound that results? This
+The paper has no experiment on this. This page asks whether the model can
+tell a room's reverberation time (RT60, the time sound takes to decay by
+60 dB) apart from the source, given the single sound that one noise-like
+source makes in one room. This
 uses a different model from every other results page: the source is a
 Gaussian spectrogram (McDermott, Wrobleski & Oxenham, 2011), the room a
 band-by-band exponential decay with direct sound, and the likelihood
@@ -42,17 +43,11 @@ is set up is in [how the experiments work](README.md#how-the-experiments-work).
 
 ## R01. Source and room (RT60) from one reverberant sound
 
-**Status:** done (2026-10-11). The building blocks, the inference
-(step 5) and experiment (a) are merged. Experiment (b), atypical rooms,
-is [R02](#r02).
-
-**Paper target:** none in Cusimano et al. (2024), which has no room model;
-its §4.3 names reverberation as one of the aspects of sound generation a
-model of scenes should include, citing Traer & McDermott (2016). A
-comparison with Traer & McDermott's listeners is optional and, if done, will
-be labeled a comparison, not a validation. Design:
-[source and room](../docs/design/source-reverb.md) (decisions R1–R8, accepted by Cho
-2026-10-10).
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-11. The building blocks, the inference (step 5), and experiment (a) are merged; experiment (b), atypical rooms, is [R02](#r02) |
+| Compared with | None in Cusimano et al. (2024), which has no room model; its §4.3 names reverberation as one of the aspects of sound generation a model of scenes should include, citing Traer & McDermott (2016). A comparison with Traer & McDermott's listeners is optional and, if done, will be labeled a comparison, not a validation |
+| Design | [source and room](../docs/design/source-reverb.md) (decisions R1–R8, accepted by Cho 2026-10-10) |
 
 ### Question
 
@@ -82,7 +77,7 @@ downloaded, so its raw output is not here.
 
 ### Model
 
-The source-and-room model of [methods.md §5](../docs/methods.md#5-the-source-and-room-model), which lists every quantity, its distribution and a dependency diagram. It shares nothing with the default model of §1 to §4 except the ERB scale. No options. Its diagram is under In short, above.
+The source-and-room model of [methods.md §5](../docs/methods.md#5-the-source-and-room-model), which lists every quantity, its distribution, and a dependency diagram. It shares nothing with the default model of §1 to §4 except the ERB scale. No options. Its diagram is under In short, above.
 
 ### Likelihood slice
 
@@ -117,7 +112,7 @@ over truth for RT60 is 0.98 to 1.03, and the 90% interval's width (95% over
 
 *Share of runs whose 90% posterior interval contains the truth, per source setting and true RT60 (s), 9 or 10 runs each, from [`data/R01/recovery_summary.txt`](data/R01/recovery_summary.txt). The dotted line is the nominal 90%.*
 
-### What it says
+### What the results show
 
 - RT60 is recovered: the posterior median sits within about 3% of the
   truth for every room and source setting.
@@ -141,7 +136,7 @@ python tools/source_room/recovery.py --out recovery.jsonl --shard 0 --shards 4  
 python tools/source_room/recovery.py --summary recovery.jsonl
 ```
 
-Raw outputs: `data/R01/recovery.jsonl` (one line per inference) and
+The raw outputs are in `data/R01/recovery.jsonl` (one line per inference) and
 `recovery_summary.txt` (the `--summary` output; rerunning it on the
 committed file gives the same text).
 
@@ -158,13 +153,12 @@ committed file gives the same text).
 
 ## R02. Atypical rooms heard by an exponential room model
 
-**Status:** done (2026-10-12). **Paper target:** none in Cusimano et al.
-(2024); see [R01](#r01). The design's experiment (b) (decision R7),
-after Traer & McDermott (2016), who found listeners' judgments of
-reverberation biased by atypical rooms. Listeners are not compared here.
-**Code:** `tools/source_room/atypical_rooms.py`, PR
-[#37](https://github.com/choyun1/sonore-infer/pull/37) (`d03e2ef`), using
-R01's inference. Design: [source and room](../docs/design/source-reverb.md).
+| Record | |
+| --- | --- |
+| Status | Done (2026-10-12) |
+| Compared with | None in Cusimano et al. (2024); see [R01](#r01). The design's experiment (b) (decision R7), after Traer & McDermott (2016), who found listeners' judgments of reverberation biased by atypical rooms. Listeners are not compared here |
+| Code | `tools/source_room/atypical_rooms.py`, PR [#37](https://github.com/choyun1/sonore-infer/pull/37) (`d03e2ef`), using R01's inference |
+| Design | [source and room](../docs/design/source-reverb.md) |
 
 ### Question
 
@@ -184,7 +178,7 @@ The default source (sonore's `gaussian_spectrogram` defaults, 400 ms) in a
   **reduced**;
 - and the normal exponential room as the control.
 
-5 [seeds](README.md#seed) × RT60 {0.4, 0.8} s × 7 rooms × floors of 60, 40 and 20 dB below
+5 [seeds](README.md#seed) × RT60 {0.4, 0.8} s × 7 rooms × floors of 60, 40, and 20 dB below
 the peak = 210 inferences, at the measured sigma (3.6 dB). The source and
 room noise are shared across rooms within a seed, so each room hears the
 same source. For comparison, each room's RT60 is also measured from its
@@ -192,7 +186,7 @@ impulse response by Schroeder T20 × 3 (median over bands).
 
 ### Model
 
-The source-and-room model of [methods.md §5](../docs/methods.md#5-the-source-and-room-model), which lists every quantity, its distribution and a dependency diagram. It shares nothing with the default model of §1 to §4 except the ERB scale. No options. Its diagram is under In short, above.
+The source-and-room model of [methods.md §5](../docs/methods.md#5-the-source-and-room-model), which lists every quantity, its distribution, and a dependency diagram. It shares nothing with the default model of §1 to §4 except the ERB scale. No options. Its diagram is under In short, above.
 
 ### Results
 
@@ -217,7 +211,7 @@ Single seeds scatter widely (0.14 to 1.41 s). Four of the 70 fits at that
 floor failed (two returned the prior exactly, two have no finite
 posterior) and are left out.
 
-Log marginal likelihood against the control (same seed, RT60 and floor),
+Log marginal likelihood against the control (same seed, RT60, and floor),
 at floors 60 and 40: time-reversed −2,141 to −34,458 nats; the other rooms
 −1,750 to +368.
 
@@ -227,7 +221,7 @@ at floors 60 and 40: time-reversed −2,141 to −34,458 nats; the other rooms
 
 *Posterior median RT60 over the true RT60, median over 5 seeds, against T20 × 3 measured from the same impulse responses. From [`data/R02/atypical_rooms_summary.txt`](data/R02/atypical_rooms_summary.txt).*
 
-### What it says
+### What the results show
 
 - Where the room breaks an assumption, the model's RT60 is biased the same
   way as T20 × 3, by a similar amount: linear decays matched at the end
@@ -252,7 +246,7 @@ python tools/source_room/atypical_rooms.py --out atypical_rooms.jsonl --shard 0 
 python tools/source_room/atypical_rooms.py --summary atypical_rooms.jsonl
 ```
 
-Raw outputs: `data/R02/atypical_rooms.jsonl` (one line per inference) and
+The raw outputs are in `data/R02/atypical_rooms.jsonl` (one line per inference) and
 `atypical_rooms_summary.txt` (rerunning `--summary` on the committed file
 gives the same text).
 
@@ -263,7 +257,9 @@ gives the same text).
 - The fit fix for the 20 dB floor (fits now start with the audible cells
   raised to their observed level) still left 4 of 70 failures.
 
-## Listen
+<a id="listen"></a>
+
+## Sounds of the stimuli and fits
 
 Sounds and pictures as set out in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)
@@ -309,7 +305,7 @@ energy but not its waveform.
 The reruns reproduce the recovery runs to the printed digits: RT60 5%,
 50% and 95% posterior quantiles 0.187, 0.195 and 0.203 s (truth 0.2),
 0.384, 0.395 and 0.426 s (truth 0.4), and 0.793, 0.805 and 0.818 s (truth
-0.8), as in `data/R01/recovery.jsonl` (runs 0, 10 and 20 at 3.6 dB). The
+0.8), as in `data/R01/recovery.jsonl` (runs 0, 10, and 20 at 3.6 dB). The
 posterior medians of theta are band correlation 6.7 to 6.9 ERB (truth
 8.78), time correlation 102 to 218 ms (truth 154) and sd 11.4 to 13.8 dB
 (truth 14.1). The 90% posterior intervals contain the true band
@@ -374,7 +370,7 @@ clipping; the other two sounds were not.
 | Seed 2: RT60 0.42 s, band correlation 18.1 ERB, time correlation 60 ms, sd 11.9 dB | [prior-2.flac](sounds/R01/prior-2.flac) |
 
 Made by `tools/samples/source_room_samples.py` (`--priors`, then `--rt60`
-0.2, 0.4 and 0.8; 11 to 12 min each on one thread of the cloud machine)
+0.2, 0.4, and 0.8; 11 to 12 min each on one thread of the cloud machine)
 and `tools/samples/listen_tables.py R01` for the tables. 0.5 MB in all.
 
 <a id="r02-listen"></a>
@@ -397,9 +393,9 @@ Gaussian there, rendered on a new carrier in a new room.
 
 The posterior RT60 quantiles (5, 50 and 95%) reproduce
 `data/R02/atypical_rooms.jsonl` (sound 0, floor 60) to the printed digit:
-control 0.379, 0.391 and 0.403 s; linear matched at the start 0.197,
-0.209 and 0.222; matched at the end 0.578, 0.599 and 0.620; inverted
-profile 0.119, 0.131 and 0.143; time-reversed 0.770, 0.782 and 0.796. T20
+control 0.379, 0.391, and 0.403 s; linear matched at the start 0.197,
+0.209, and 0.222; matched at the end 0.578, 0.599 and 0.620; inverted
+profile 0.119, 0.131 and 0.143; time-reversed 0.770, 0.782, and 0.796. T20
 × 3 of each room's impulse response is in its stimulus row. The
 time-reversed room's fits were turned down 0.4 to 5.5 dB to fit full scale
 (its fitted source level sd is 23.3 dB, against 13.6 for the control). All

@@ -1,4 +1,4 @@
-"""Sounds and cochleagrams for experiments P07, P10 and P13 (the mistuned harmonic with the
+"""Sounds and cochleagrams for experiments P07, P10, and P13 (the mistuned harmonic with the
 relative-pitch and hearing options): their Listen sections (design listening-samples V1 to V7).
 
 For f0 ``--f0`` Hz with harmonic ``--harmonic`` mistuned by ``--percent`` %

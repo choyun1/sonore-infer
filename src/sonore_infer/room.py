@@ -22,7 +22,7 @@ for RT60s of 0.8 to 0.2 s, as found in commit 9d29ac9; RoomGain is now
 measured against renders by tools/source_room/room_gain_error.py.)
 
 Only the natural room is modeled (exponential decay, ecological frequency
-profile and onset levels); the atypical rooms appear only in observations.
+profile, and onset levels); the atypical rooms appear only in observations.
 """
 
 from __future__ import annotations
@@ -223,8 +223,8 @@ class RoomGain:
 
     ``drr_db=None`` is the tail alone, scaled as sonore scales it (RMS 1 over
     its length). The room's own filterbank and decay length are ``synth_ir``'s
-    defaults; the analysis bank is the likelihood's (design R4), by default
-    the source's bank (design R1).
+    defaults; the analysis bank is the likelihood's (source-reverb.md, R4), by default
+    the source's bank (source-reverb.md, R1).
     """
 
     fs: float = 20000.0
@@ -264,7 +264,7 @@ class RoomGain:
         """``(len(rate), n_blocks)``: for energy spread evenly over one block,
         the share that an energy decay ``exp(-rate t)``, ``0 <= t < duration``,
         moves ``d`` blocks later. That is the decay weighted by a triangle of
-        half-width one block centred on ``d`` blocks, not the decay's energy
+        half-width one block centered on ``d`` blocks, not the decay's energy
         within block ``d``: a sound's energy in a block arrives across the
         block, so its echoes do too."""
         width = self.block

@@ -10,7 +10,7 @@ the paper.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/milestone-c.md).
 
@@ -382,7 +382,7 @@ over time: candidate events with onsets in the current window are added to an
 existing source, start a new source, or are left out; each new hypothesis is
 optimized briefly (250 steps), the best five are optimized fully, and the best
 two seed the next round. Afterwards, cleanup moves remove a source or event,
-change a type, or merge sources or events [paper App. B.2.4].
+change a type, or merge sources, or events [paper App. B.2.4].
 
 **Options for the candidate events.**
 
@@ -401,7 +401,7 @@ change a type, or merge sources or events [paper App. B.2.4].
   round, ≤ 4 sources, best two kept) [paper App. B.2.2–B.2.3], plus the
   cleanup moves.
 - **(E) Stochastic search** (reversible-jump MCMC or SMC with birth, death,
-  split and merge moves).
+  split, and merge moves).
 
 **Recommendation: (A) with (B) as a second pass, and (D).** (A) gives every
 round its candidates without any fitting. (B) catches what (A) missed, such as
@@ -495,7 +495,7 @@ Each step is one PR; nothing past step 1 starts before Cho accepts this.
    `Scene.model()`), with Pyro an optional extra? (recommended: yes)
 8. **C8** ABA bistability first, buildup of streaming after? (recommended:
    yes)
-9. **C9** Detector plus residual proposals, the paper's rounds and beam?
+9. **C9** Detector plus residual proposals, the paper's rounds, and beam?
    (recommended: yes)
 10. **C10** Screen by MAP and Laplace, final by variational evidence?
     (recommended: yes)
@@ -529,10 +529,10 @@ option (C), and Cho chose it.
   Laplace) [measured]. The latent is now that inverse softplus mapped onto
   the whole real line by a scaled logistic, with the Jacobian in its prior,
   and the deviations are not whitened. On the same one-source fit,
-  Laplace, importance sampling, the ELBO and variational importance
+  Laplace, importance sampling, the ELBO, and variational importance
   sampling then agree within 1.2
   (−10009.8, −10009.8, −10010.9, −10010.5); with the kernel fixed they are
-  −10012.0, −10016.1, −10016.7 and −10014.9 [measured]. The prior on the
+  −10012.0, −10016.1, −10016.7, and −10014.9 [measured]. The prior on the
   parameter itself is unchanged, so the evidence is the same integral.
 - **C8, Adam steps.** 300 Adam steps, the setting of milestones (a) and
   (b), leave the ABA one-stream fit far from its mode. Its log joint at

@@ -11,7 +11,7 @@ grouped by what they act on:
   options (:class:`HarmonicOptions`, :class:`WhistleOptions`).
 
 ``model.priors`` (a :class:`~sonore_infer.priors.Priors`) holds the numbers
-of the prior: the structure, timing, trajectory, kernel and spectrum priors.
+of the prior: the structure, timing, trajectory, kernel, and spectrum priors.
 It is not a group of switches: each of its values is a whole prior with a
 name, the paper's by default, and a prior measured from recordings is
 another value (design model-library K2, sound-statistics G4 to G11).
@@ -27,7 +27,7 @@ from another model with those rows, for a results page's Model section.
 A ``Model`` holds settings only. :meth:`Model.observation`,
 :meth:`Model.likelihood_sd`, :meth:`Model.harmonic_source` and
 :meth:`Model.whistle_source` build the objects the rest of the package
-takes, so a tool builds its ear, noise and sources from one value instead
+takes, so a tool builds its ear, noise, and sources from one value instead
 of from its own flags. The sources it builds carry ``model.priors``, and a
 scene's prior is its sources'.
 
@@ -120,7 +120,7 @@ class HarmonicOptions:
     ``frequency_floor_hz`` is the floor [Hz] of the f0 prior; None is
     Table A.2's 3 ERB number (87.5 Hz), the floor of every run before
     2026-11-06. ``infer_kernel`` makes each GP's sigma and lengthscale
-    latents (design C3 (B)). ``sparse_spectrum`` lets harmonics be absent
+    latents, as the paper infers them (milestone-c.md, C3 (B)). ``sparse_spectrum`` lets harmonics be absent
     (design relative-pitch-prior P10).
     """
 

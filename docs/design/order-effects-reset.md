@@ -2,6 +2,8 @@
 
 <!-- nav: Reset after silence; group: Online and order effects -->
 
+Open work on this design is tracked in GitHub issue [#214](https://github.com/choyun1/sonore-infer/issues/214).
+
 Status: **E8–E11 accepted by Cho, 2026-11-02**, as recommended. E8's run
 then showed the rhythm prior is the model's only push towards a reset, so
 Cho dropped E9 the same day and asked for E10 to be designed: §6, decisions
@@ -12,7 +14,7 @@ code as of `0bd1aa3`.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/order-effects-reset.md).
 
@@ -114,8 +116,8 @@ sources crossing a Cusack gap, one stream has one.
 
 Evaluated at the tones' nominal times [measured: the calculation in O03's
 "Why" section], this prior alone moves the two-over-one log odds by −36,
-−51 and −70 for 1, 2 and 5 s gaps against no gap, and favors restarting
-by +19, +36 and +58. That matches the sign and roughly the size of O03's
+−51, and −70 for 1, 2, and 5 s gaps against no gap, and favors restarting
+by +19, +36, and +58. That matches the sign and roughly the size of O03's
 post-gap drops and restart gains. It also gives −33 for Beauvois &
 Meddis at 0 s, where O03 measured −34, but it does not explain their
 other silences.
@@ -197,7 +199,7 @@ conditions.
 
 1. E8 (B): the diagnostic run; a short note on the O03 page.
 2. If §2 holds: E9 (C) as an option, with a test; O03's Cusack runs at
-   1, 2 and 5 s rerun with it on Cho's PC (two at a time,
+   1, 2, and 5 s rerun with it on Cho's PC (two at a time,
    `OMP_NUM_THREADS=2`); page O03 updated.
 3. E10 revisited with those results.
 
@@ -210,8 +212,8 @@ E12 (C) and E13 (A) accepted as recommended, 2026-11-02.
 
 ## 6. After E8: resetting after silence (E12, E13)
 
-E8 [measured: `results/online.md#o03`, "Checked: the long rest left
-out"] showed that without the long rest in the rhythm prior the model
+E8 [measured: `results/online.md#o03`, "A check with the long rest
+left out"] showed that without the long rest in the rhythm prior the model
 gives *more* two-stream evidence after a gap than for a fresh sequence. A
 reset therefore has to come from somewhere else. E10 had one candidate,
 a gate on the decision; E12 sets it out with a stronger form.

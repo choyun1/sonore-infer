@@ -83,6 +83,7 @@ def test_bridge_matches_closed_form_regression():
     assert abs(estimate.log_evidence - exact) < max(4 * estimate.standard_error, 0.1)
 
 
+@pytest.mark.slow
 def test_bridge_matches_closed_form_banana():
     target, exact = banana_target()
     found = chains(target, draws=1000)
@@ -97,6 +98,7 @@ def test_bridge_matches_closed_form_banana():
     assert abs(laplace - exact) > 0.5
 
 
+@pytest.mark.slow
 def test_product_space_matches_closed_form_odds():
     x, y = regression(3)
     narrow, exact_narrow = regression_target(x, y, prior_sd=0.3)
@@ -145,8 +147,8 @@ def test_safe_turns_model_failure_into_minus_infinity():
     assert torch.equal(gradient, torch.zeros(3, dtype=DTYPE))
 
 
-@pytest.mark.parametrize("whiten", [False, True])
-def test_scene_target_density_is_the_log_joint_plus_jacobians(whiten):
+@pytest.mark.parametrize("coordinates", ["plain", "whitened", "recentered"])
+def test_scene_target_density_is_the_log_joint_plus_jacobians(coordinates):
     from sonore_infer.model import Model
     from sonore_infer.recipes import two_notes
 
@@ -157,7 +159,17 @@ def test_scene_target_density_is_the_log_joint_plus_jacobians(whiten):
     observed = cochleagram(two_notes.stimulus_waveform(condition))
     name, scene, starts = next(h for h in two_notes.hypotheses(condition, model) if h[0] == "one@400")
     params = starts[0]
-    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=params, whiten=whiten)
+    whiten = coordinates == "whitened"
+    # recentered coordinates are centered on the means at ``at``: take a different point, so
+    # the shift between the coordinates is not zero where the density is checked
+    at = (
+        {k: v + 0.3 if k.endswith("_mean") else v for k, v in params.items()}
+        if coordinates == "recentered"
+        else params
+    )
+    target = mcmc.scene_target(
+        scene, observed, cochleagram, sigma, at=at, whiten=whiten, recenter=coordinates == "recentered"
+    )
     vector = target.to_vector(params)
     back = target.to_params(vector)
     for key, value in params.items():
@@ -186,3 +198,122 @@ def test_scene_target_density_is_the_log_joint_plus_jacobians(whiten):
     jacobian = float(sum(record.values()))
     expected = float(scene.log_joint(observed, cochleagram, sigma)(params)) + jacobian
     assert float(target.log_density(vector)) == pytest.approx(expected, rel=1e-10, abs=1e-6)
+
+
+def test_recentered_coordinates_move_the_mean_without_moving_the_trajectory():
+    from sonore_infer.model import Model
+    from sonore_infer.recipes import two_notes
+
+    model = Model.default()
+    cochleagram = model.observation()
+    sigma = model.likelihood_sd(cochleagram)
+    condition = {"interval": "octave", "asynchrony": 0.0}
+    observed = cochleagram(two_notes.stimulus_waveform(condition))
+    name, scene, starts = next(h for h in two_notes.hypotheses(condition, model) if h[0] == "one@400")
+    params = starts[0]
+    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=params, recenter=True)
+    names = sorted(params)
+    sizes = [params[n].numel() for n in names]
+    index = sum(sizes[: names.index("h0.f0_mean")])
+    vector = target.to_vector(params)
+    moved = vector.clone()
+    moved[index] += 0.5
+    before, after = target.to_params(vector), target.to_params(moved)
+    assert not torch.allclose(before["h0.f0_mean"], after["h0.f0_mean"])
+    trajectory = before["h0.f0_mean"] + before["h0.f0_deviation"]
+    assert torch.allclose(after["h0.f0_mean"] + after["h0.f0_deviation"], trajectory, atol=1e-10)
+
+
+def test_annealing_matches_closed_form_regression():
+    x, y = regression(0)
+    target, exact = regression_target(x, y, prior_sd=2.0)
+    # the posterior mean, which is also its mode: (X^T X / noise^2 + I / prior^2)^-1 X^T y / noise^2
+    precision = x.T @ x / 0.5**2 + torch.eye(x.shape[1], dtype=DTYPE) / 2.0**2
+    mode = torch.linalg.solve(precision, x.T @ y / 0.5**2)
+    reference = mcmc.laplace_gaussian(target, mode)
+    estimate = mcmc.annealed_evidence(target, reference, n_particles=100, seed=0)
+    # the Laplace Gaussian is this posterior, so one step is enough and the estimate is exact
+    assert estimate.betas == [0.0, 1.0]
+    assert abs(estimate.log_evidence - exact) < 1e-6
+
+
+@pytest.mark.slow
+def test_annealing_matches_closed_form_banana():
+    target, exact = banana_target()
+    mode = torch.tensor([0.0, -1.0, 0.0, 0.0] + [math.log(0.5)] * 4, dtype=DTYPE)
+    # a broad start, as evidence-check X9 now proposes (the Laplace start is unreliable on the
+    # skewed coordinates' long tails)
+    reference = torch.distributions.MultivariateNormal(mode, 9.0 * torch.eye(8, dtype=DTYPE))
+    found = [mcmc.annealed_evidence(target, reference, n_particles=200, seed=s).log_evidence for s in (0, 1)]
+    # about 0.15 spread between seeds with 200 particles (measured 2026-12-22)
+    assert all(abs(f - exact) < 0.35 for f in found), found
+
+
+def shared_power_target(noise_db: float = 0.3):
+    """The shape that stopped NUTS on two notes, in two coordinates: two levels a and b (dB,
+    each with a broad normal prior, SD 10 around 60) whose powers add to an observed level of
+    63 dB with a small error. The posterior lies along the curve 10 log10(10^(a/10) +
+    10^(b/10)) = 63. Its exact log evidence is found by quadrature on a fine grid."""
+    prior = torch.distributions.Normal(torch.tensor(60.0, dtype=DTYPE), 10.0)
+    noise = torch.distributions.Normal(torch.tensor(63.0, dtype=DTYPE), noise_db)
+
+    def log_density(v: torch.Tensor) -> torch.Tensor:
+        total = (
+            10 * torch.logaddexp(v[..., 0] * math.log(10) / 10, v[..., 1] * math.log(10) / 10) / math.log(10)
+        )
+        return noise.log_prob(total) + prior.log_prob(v[..., 0]) + prior.log_prob(v[..., 1])
+
+    grid = torch.linspace(0.0, 80.0, 4001, dtype=DTYPE)
+    a, b = torch.meshgrid(grid, grid, indexing="ij")
+    values = log_density(torch.stack([a, b], dim=-1))
+    step = float(grid[1] - grid[0])
+    exact = float(torch.logsumexp(values.flatten(), 0)) + 2 * math.log(step)
+    return mcmc.Target(mcmc.safe(log_density), 2), exact
+
+
+@pytest.mark.slow
+def test_annealing_on_a_shared_power_ridge_needs_a_broad_start():
+    target, exact = shared_power_target()
+    # from the prior, which covers the whole curved ridge: close to the exact value
+    prior = torch.distributions.MultivariateNormal(
+        torch.tensor([60.0, 60.0], dtype=DTYPE), 100.0 * torch.eye(2, dtype=DTYPE)
+    )
+    broad = mcmc.annealed_evidence(target, prior, n_particles=300, n_moves=5, seed=0)
+    assert abs(broad.log_evidence - exact) < 0.35, (broad.log_evidence, exact)
+    # From the Laplace Gaussian at a point on the ridge, the particles do not fully reach the
+    # ridge's far, curved parts, and the estimate is too low: 0.16 to 0.28 nats on seeds 0 to 3
+    # (2026-12-30). Before each half of the cloud was moved with the other half's covariance
+    # (issue #232), the shortfall was 0.4 to 0.9 nats (2026-12-22), so part of it came from
+    # that error. What is left is why evidence-check X9 starts broad in the level coordinates.
+    reference = mcmc.laplace_gaussian(target, torch.tensor([60.0, 60.0], dtype=DTYPE))
+    narrow = mcmc.annealed_evidence(target, reference, n_particles=300, n_moves=5, seed=0)
+    assert narrow.log_evidence < exact - 0.1, (narrow.log_evidence, exact)
+
+
+def stiff_gaussian_target(dimension: int):
+    """A Gaussian posterior in ``dimension`` coordinates with SDs spread evenly in log between
+    0.02 and 1 and an arbitrary mean, times a constant, so its log evidence is that constant's
+    log (-100): the test target of issue #232, where the annealing estimate was several nats
+    off."""
+    generator = torch.Generator().manual_seed(0)
+    sd = torch.exp(torch.linspace(math.log(0.02), 0.0, dimension, dtype=DTYPE))
+    sd = sd[torch.randperm(dimension, generator=generator)]
+    mean = torch.randn(dimension, generator=generator, dtype=DTYPE)
+    posterior = torch.distributions.Normal(mean, sd)
+    log_z = -100.0
+    return mcmc.Target(mcmc.safe(lambda v: posterior.log_prob(v).sum() + log_z), dimension), log_z
+
+
+@pytest.mark.slow
+def test_annealing_moves_need_a_scale_that_does_not_depend_on_the_particle_moved():
+    target, exact = stiff_gaussian_target(40)
+    broad = torch.distributions.MultivariateNormal(
+        torch.zeros(40, dtype=DTYPE), 4.0 * torch.eye(40, dtype=DTYPE)
+    )
+    # Each half of the cloud is moved with the other half's covariance: 0.06 nats low on seed 0
+    # (0.91 and 0.83 on seeds 1 and 2; 2026-12-30). Before that change, when every particle
+    # was moved with the whole cloud's covariance, itself included, the same run was 2.00 nats
+    # low, so this test fails on the old code, and a replica of the old code was 2.9 to 3.4
+    # nats low on three seeds (tools/mcmc/anneal_replica.py; issue #232).
+    fixed = mcmc.annealed_evidence(target, broad, n_particles=64, n_moves=5, seed=0)
+    assert abs(fixed.log_evidence - exact) < 1.5, fixed.log_evidence

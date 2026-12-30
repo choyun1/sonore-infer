@@ -1,10 +1,12 @@
-# Online inference: buildup, speed and reset after silence
+<!-- Built by tools/pages.py from notebooks/online.py: edit that file, then run `python tools/pages.py online`. -->
+
+# Online inference: buildup, speed, and reset after silence
 
 <!-- nav: Online inference and reset -->
 
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
-> checked carefully. Numbers, methods and interpretations may change.
+> checked carefully. Numbers, methods, and interpretations may change.
 
 This page holds the experiments that run the scene model online: the
 [evidence](README.md#evidence) is added up window by window as the sound
@@ -18,54 +20,337 @@ and its old page now points here. O01 is
 How every experiment is set up is in
 [how the experiments work](README.md#how-the-experiments-work).
 
+Every table and figure that this page computes has the code that made it
+folded under it (**Code**), and the whole page is also a notebook,
+[notebooks/online.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/online.ipynb)
+([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/online.ipynb)),
+to rerun or change. The tables of the October and November runs are older
+runs written out by hand.
+
 ## In short
 
 - **Buildup (O01).** Listeners hearing a repeated ABA triplet report two
-  streams more often over the first seconds. Run online in one pass, with
-  each 50 ms window fitted until it stops improving and the latents of the
-  last 1 s still refitted, the model's [log odds](README.md#log-odds) of
-  two streams over one rise at every triplet: from −3.3 to 16.3 over 6
-  triplets at 4 semitones and from 10.0 to 131.9 at 8, close to batch fits
-  of the same prefixes (−3.6 to 11.9 and 6.1 to 118.5). As reference
+  streams more often over the first seconds. Run online in one pass, the
+  model's [log odds](README.md#log-odds) of two streams over one rise at
+  every triplet. In the recipe run on today's default model (100 ms
+  windows, each fitted until it stops improving, the latents of the last
+  1 s still refitted, 2026-12-12) they go from −3.3 to +16.6 over 6
+  triplets at 4 semitones and from +17.0 to +130.2 at 8. The October runs
+  with 50 ms windows gave −3.3 to 16.3 and 10.0 to 131.9, close to batch
+  fits of the same prefixes (−3.6 to 11.9 and 6.1 to 118.5). As reference
   test 3, a **pass** (the test asks only that the odds rise).
-- **Speed (O02).** Rendering each event over its own span (S1), the
-  evidence every 0.5 s instead of every window (S2), 100 ms windows, and a
-  second-order summary of the frozen past (S4) cut the 8-semitone run's
+- **Identical tones (O01).** With A and B the same tone (0 semitones),
+  listeners hear one stream. Over 60 triplets (30 s) the model's log odds
+  stay negative: −10.4 after the first triplet, down to −41.1 at 13 s,
+  then climbing back to −17.5 at 30 s. As reference test 5, a **pass**.
+  Batch fits of the whole sound so far (2026-12-20) favor one stream more
+  strongly at every length: −59.2 at 20 s and −50.6 at 30 s. So most of
+  the online climb comes from how the online run adds up the evidence
+  with its past frozen and summarized; the batch log odds also rise after
+  20 s, by 8.6 to 30 s.
+- **Speed (O02).** Rendering each event over its own span (online-speed.md, S1), the
+  evidence every 0.5 s instead of every window (online-speed.md, S2), 100 ms windows, and a
+  second-order summary of the frozen past (online-speed.md, S4) cut the 8-semitone run's
   window time from 5,598 s to 527 s, with the log odds within 3 of O01's
-  run of the same window length at every triplet (design S6's rule).
-  L-BFGS in place of Adam (S3) failed that rule and was dropped, and
+  run of the same window length at every triplet (the rule of decision S6 in online-speed.md).
+  L-BFGS in place of Adam (online-speed.md, S3) failed that rule and was dropped, and
   Cho's GPU was 2.5 to 4.5 times slower than the same PC's CPU.
 - **Reset after silence (O03).** The model gets both listening studies
   wrong. In Beauvois & Meddis (1997) it hears the test alone as two
   streams (log odds 122) where listeners heard one, and the 10 s inducer
   changes it in the wrong direction and with no decay over the silence.
   In Cusack et al. (2004) a 1 s gap leaves the decision leaning to two
-  streams, and how much the model resets grows with the gap, where
-  listeners start again from one stream after any gap. The cause, as far
-  as checked, is the rhythm prior. As reference test 4, a **miss**. With
-  the reset rule of design E12 (an option, not the default: after 0.5 s
-  of silence the decision is emptied and the sources end), a second
-  Cusack sequence builds up like a fresh one, within 3.5 at 4 and 6
-  semitones.
+  streams, where listeners start again from one stream after any gap.
+  The cause, as far as checked, is the rhythm prior. In the recipe run on
+  today's default model (2026-12-11 to 2026-12-12) the second sequence's
+  log odds are up to 40.5 (4 semitones) and 53.5 (6 semitones) above a
+  fresh sequence's, where the test allows 3.5: as reference test 4, a
+  **miss**. With the reset rule of decision E12 of order-effects-reset.md (an option, not the default:
+  after 0.5 s of silence the decision is emptied and the sources end), the
+  second sequence builds up like a fresh one within 3.8 at 6 semitones;
+  at 4 semitones it strays by up to 18.8 at this budget, as the older
+  runs did before a larger fit budget removed the stray.
 
 <a id="o01"></a>
 
 ## O01. Buildup of streaming, batch and online
 
-**Status:** first pass done; online fits per window to convergence added (2026-10-14); sweeps of lag and window added (2026-10-15). **Paper target:** Fig. 8F (right), App. C.11.
-**Code:** `src/sonore_infer/online.py`, `tools/online/online_buildup.py`,
-`src/sonore_infer/stimuli/buildup.py`. Design:
-[online inference](../docs/design/online.md), step 2.
+| Record | |
+| --- | --- |
+| Status | First pass done; online fits per window to convergence added (2026-10-14); sweeps of lag and window added (2026-10-15); rerun as the recipe O01 on the default model, with identical tones over 60 triplets (reference test 5) added (2026-12-12 to 2026-12-19) |
+| Compared with | Fig. 8F (right), App. C.11 |
+| Code | `src/sonore_infer/online.py`, `tools/online/online_buildup.py`, `src/sonore_infer/stimuli/buildup.py` |
+| Design | [online inference](../docs/design/online.md), step 2 |
 
 ### Question
 
 Listeners hearing a repeated ABA triplet report two streams more often
 over time. The paper reproduced this offline, one sequence of 1 to 6
 triplets at a time. Can the model update its belief as the sound arrives,
-window by window, and give the same curve in one pass (design online,
+window by window, and give the same curve in one pass (online.md,
 decisions O1–O9)? This experiment is [reference test 3](README.md#reference-tests).
 
-### Setup
+<a id="o01-the-recipe-run"></a>
+
+### The recipe run (2026-12-12 to 2026-12-19)
+
+The recipe `O01` (design model-library K1) runs App. C.11's ABA triplets
+(A at 500 Hz, B 4 or 8 semitones higher, 50 ms tones at 55 dB, 125 ms
+onset to onset, after 50 ms of silence; described under
+[the older runs](#o01-older-runs) below) over 6 triplets, and the same sequence at 0
+semitones, identical tones, over 60 triplets (30.05 s), which is
+[reference test 5](README.md#reference-tests). Both hypotheses, one
+stream and two, run online on today's default model with the budget of
+decision E7 of order-effects.md: 100 ms windows, each fitted until its log joint gains less
+than 1 over 50 Adam steps (at most 2000), lag 1 s, the evidence every
+0.5 s and at each triplet's end, the past summarized (O02's S4). One
+seed. The run was on Cho's PC from main at commit 7ab9e74; the 4 and 8
+semitone jobs took 10 and 13 minutes, the 0 semitone job a week. Its
+outputs are in [`data/O01/full/`](data/O01/full/).
+
+The 0 semitone job was stopped by hand on 2026-12-19, after its online
+run had reached 30.05 s, while it computed an optional check
+(`batch@online`, below) at each triplet's end: 26 of 60 were done and
+each took about 5 hours. The online numbers, which the reference tests
+read, are complete; the job's `# values:` line, which a finished job
+writes last, was rebuilt from the lines it printed (two decimals) by
+`tools/online/stopped_job.py`, as the file's last line says. The code
+below reads the outputs back and redraws the table with the recipe's own
+analysis, the same code as `python -m sonore_infer analyze O01`.
+
+```text
+Buildup online at 4 and 8 st, and identical tones over 60 triplets, on the default model
+3 sounds x 1 seed = 3 jobs
+```
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+import matplotlib.pyplot as plt
+from IPython.display import Audio, Markdown, display
+
+from sonore_infer.model import Model
+from sonore_infer.online import leaky_log_odds
+from sonore_infer.recipes import buildup as o01
+from sonore_infer.recipes import get
+from sonore_infer.recipes import reset as o03
+from sonore_infer.recipes.outputs import ROOT, markdown, stored, stored_outputs
+from sonore_infer.stimuli import reset as reset_stimuli
+
+recipe = get("O01")
+model = Model.default()
+ear = model.observation()
+print(recipe.title)
+print(f"{len(recipe.conditions)} sounds x {len(recipe.seeds)} seed = {len(recipe.jobs())} jobs")
+```
+
+</details>
+
+| Semitones | 1 | 2 | 3 | 4 | 5 | 6 | 10 | 20 | 30 | 40 | 50 | 60 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | -10.4 | -15.6 | -18.8 | -21.3 | -23.6 | -25.7 | -32.0 | -39.9 | -40.7 | -36.5 | -28.6 | -17.5 |
+| 4 | -3.3 | -1.7 | +2.5 | +7.1 | +11.7 | +16.6 |  |  |  |  |  |  |
+| 8 | +17.0 | +36.5 | +59.4 | +83.0 | +106.3 | +130.2 |  |  |  |  |  |  |
+
+Log odds of two streams over one at the end of each triplet (columns: triplet number; one triplet is 0.5 s), online, with the structure prior.
+
+Reference test 3 (buildup): PASS. From triplet 1 to 6: 4 st +19.9, 8 st +113.3; they rise at every triplet.
+
+Reference test 5 (identical tones stay one stream): PASS. Log odds at 60 triplets -17.5.
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+display(Markdown(markdown(stored(recipe))))
+```
+
+</details>
+
+As [reference test 3](README.md#reference-tests) this is a **pass**: the
+log odds rise at every one of the first 6 triplets at 4 and 8 semitones,
+as in October. As reference test 5 it is a **pass** too: at 60 triplets
+the model still prefers one stream, by 17.5. The curve is not flat,
+though. The log odds fall for the first 13 s (to −41.1 at 26 triplets)
+and then rise for the last 17 s, by about 1.1 per triplet over the last
+10. Model-testing.md's entry for this test, an estimate from the timing
+prior alone (PR #119), projected a miss: two streams after about 30 s.
+The batch fits below show how much of the turn is the model's own.
+
+![4 and 8 st, 6 triplets; 0 st (identical tones), 60 triplets](plots/pages/online/cell09-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+outputs = stored_outputs(recipe)
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
+for job in recipe.jobs():
+    c, values = job.condition, outputs[job.name]
+    odds = [values[f"lag1.odds.{n}"] for n in range(1, c["triplets"] + 1)]
+    ax = axes[0] if c["triplets"] == 6 else axes[1]
+    ax.plot(
+        range(1, c["triplets"] + 1), odds, marker="o", markersize=3, label=f"{c['semitones']:g} st, online"
+    )
+# the batch check at the online run's values, as far as the 0 st job got
+check = [
+    line.split()
+    for line in (ROOT / "results/data/O01/full/0st-60triplets-seed0.txt").read_text().splitlines()
+    if line.startswith("odds: 1 ")
+]
+axes[1].plot(
+    [int(f[2]) for f in check], [float(f[4]) for f in check], "x", color="gray", label="0 st, batch@online"
+)
+# batch fits of the whole sound so far, from the tones (docs/design/online-checks.md)
+batch = {}
+for path in sorted((ROOT / "results/data/O01/checks/prefix_batch").glob("t*_*.txt")):
+    for line in path.read_text().splitlines():
+        if line.startswith("result: ") and not line.startswith("result: semitones"):
+            f = line.split()
+            batch.setdefault(int(f[2]), {})[f[4]] = float(f[5])
+batch_triplets = sorted(batch)
+axes[1].plot(
+    batch_triplets,
+    [batch[n]["two"] - batch[n]["one"] for n in batch_triplets],
+    "s",
+    color="black",
+    markersize=5,
+    label="0 st, batch fit",
+)
+for ax, title in zip(axes, ["4 and 8 st, 6 triplets", "0 st (identical tones), 60 triplets"], strict=True):
+    ax.axhline(0, color="gray", linewidth=0.8)
+    ax.set(xlabel="Triplets heard (0.5 s each)", ylabel="Log odds, two streams over one", title=title)
+    ax.legend(fontsize=8)
+plt.tight_layout()
+```
+
+</details>
+
+*Log odds of two streams over one at the end of each triplet, online,
+with the structure prior. Right, gray crosses: the Laplace estimate at
+the online run's fitted values with nothing frozen (`batch@online`), for
+the 26 triplets the stopped job computed. Black squares: batch fits of
+the sound so far at 10, 20, 26, 30, 40, 50 and 60 triplets (2026-12-20).*
+
+The `batch@online` check takes the values the online run had fitted at a
+triplet's end and recomputes the evidence of the whole sound so far at
+once, with every latent free, instead of window by window with the past
+beyond 1 s frozen and summarized. Over the 26 triplets it reached, it
+agrees in sign with the online log odds, but the two part from triplet
+3 on: the batch check keeps falling, by about 1 per triplet, to −57.3 at
+triplet 26, while the online curve levels off near −41. So the online
+curve's leveling off, and perhaps its later climb, may come from how the
+online run treats the past rather than from the model itself. The check
+was stopped before the climb, and it cannot be resumed on its own,
+because the online run's fitted values were not saved.
+
+**Batch fits of the sound so far (2026-12-20).** To settle it, each
+hypothesis was fitted to the stimulus cut at 10, 20, 26, 30, 40, 50 and
+60 triplets, from the tones, with every latent free and nothing
+summarized, and its Laplace estimate taken
+([`tools/online/prefix_batch.py`](../tools/online/prefix_batch.py); design
+[online-checks.md](../docs/design/online-checks.md); outputs in
+[`data/O01/checks/prefix_batch/`](data/O01/checks/prefix_batch/)). The
+plain Laplace Hessian would have taken an estimated 250 hours at 30 s;
+built from the scene's structure it is the same matrix up to rounding
+(checked to 10⁻¹¹ of its largest entry up to 6.55 s) and took about
+5 minutes per hypothesis.
+
+| Triplets | Time (s) | Online | `batch@online` | Batch fit | Online minus batch fit |
+|---|---|---|---|---|---|
+| 10 | 5.05 | −32.0 | −36.9 | −37.2 | 5.2 |
+| 20 | 10.05 | −39.9 | −51.2 | −52.6 | 12.7 |
+| 26 | 13.05 | −41.1 | −57.3 | −56.2 | 15.1 |
+| 30 | 15.05 | −40.7 | | −58.2 | 17.5 |
+| 40 | 20.05 | −36.5 | | −59.2 | 22.7 |
+| 50 | 25.05 | −28.6 | | −56.3 | 27.7 |
+| 60 | 30.05 | −17.5 | | −50.6 | 33.1 |
+
+The batch fits reach the same log joint as the online run at the same
+time, within 0.6 (for example −612,654.6 against −612,654.1 for one
+stream at 30 s), so the two differ in how the evidence is added up, not
+in how well the sound is fitted. The online log odds sit above the batch
+ones by an amount that grows steadily with the sound, from 5 at 5 s to
+33 at 30 s; that is the error of the online run's shortcuts (the past
+frozen after 1 s and summarized), and which of the two causes it is not
+yet measured. The batch log odds themselves fall until about 20 s and
+then rise by 8.6 to 30 s, while still favoring one stream by 50.6. So
+almost half of the online climb from 20 to 30 s (8.6 of 19.0) is in
+the batch evidence too, and the rest comes from the shortcuts. Each
+batch fit stopped after 200 steps, because it gained less than 1 in log
+joint over them; one fit per length was run.
+
+### The stimuli, as the model's ear sees them
+
+The first 3 s at 0 and 8 semitones, as a listener hears them and as the
+model's ear sees them: a cochleagram, the level in dB in each of 64
+frequency channels over time.
+
+0 st, 6 triplets:
+
+[cell12-1.flac (3.0 s)](sounds/pages/online/cell12-1.flac)
+
+8 st, 6 triplets:
+
+[cell12-2.flac (3.0 s)](sounds/pages/online/cell12-2.flac)
+
+![0 st, 6 triplets; 8 st, 6 triplets](plots/pages/online/cell12-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+def show(observed, title, ax):
+    """A cochleagram [dB], channels by 10 ms frames, labeled by channel center frequency."""
+    image = ax.imshow(
+        observed.numpy(),
+        origin="lower",
+        aspect="auto",
+        cmap="magma",
+        extent=(0, observed.shape[1] * ear.hop_dur, 0, observed.shape[0]),
+    )
+    ticks = range(0, len(ear.cfs), 12)
+    ax.set_yticks([t + 0.5 for t in ticks], [f"{float(ear.cfs[t]):.0f}" for t in ticks])
+    ax.set(title=title, xlabel="Time (s)", ylabel="Channel center (Hz)")
+    plt.colorbar(image, ax=ax, label="dB")
+
+
+same = {"semitones": 0.0, "triplets": 6}
+far = {"semitones": 8.0, "triplets": 6}
+fig, axes = plt.subplots(2, 1, figsize=(12, 6))
+for ax, condition in zip(axes, [same, far], strict=True):
+    waveform = o01.stimulus(condition)
+    label = f"{condition['semitones']:g} st, {condition['triplets']} triplets"
+    show(ear(waveform), label, ax)
+    display(Markdown(f"{label}:"), Audio(waveform.numpy(), rate=ear.fs))
+plt.tight_layout()
+```
+
+</details>
+
+### Run one sound yourself
+
+The same steps the command line runs: the stimulus, the two hypotheses
+(one whistle source with every tone as its events; one with the A tones
+and one with the B tones), each run online, and the log odds of two
+streams over one. Here at the recipe's quick budget (30 Adam steps per
+window, no stopping rule) on one triplet at 8 semitones, a few minutes,
+so the numbers are rougher than the full run's. Use `recipe.inference`
+for the full budget, and another condition for a longer sound (6
+triplets take about 10 minutes on Cho's PC at the full budget).
+
+*Not run when the page is built (it takes minutes): run it in the notebook.*
+
+```python
+budget = recipe.quick().inference
+condition = {"semitones": 8.0, "triplets": 1}
+waveform = o01.stimulus(condition)
+results = {h.name: o01.fit(h, waveform, model, budget, condition) for h in o01.hypotheses(condition, model)}
+{end: round(odds, 1) for end, odds in o01.compare(results).items()}
+```
+
+<a id="o01-older-runs"></a>
+
+### The older runs (2026-10-14 to 2026-10-15)
+
+#### Setup
 
 ![O01: the model, with its differences from the default marked](plots/models/O01.svg)
 
@@ -83,19 +368,19 @@ frequencies and timings. One seed.
 - **Online**: one pass in 50 ms windows; each window adds its grid points
   and any tone that has started, takes 30 or 150 Adam steps on the free
   latents (or, "to convergence", until the fit gains less than 1 over 50
-  steps, at most 2000: design decision O9), and adds its term of the
+  steps, at most 2000: decision O9 of online.md), and adds its term of the
   evidence. The **lag** is how far back the latents are still refitted:
   latents of the sound more than the lag in the past are frozen at their
   fitted values. Lag infinite (nothing frozen) or 1 s; in the sweep below,
-  0.5, 1 and 2 s, and windows of 10, 50 and 100 ms. A tone's event enters
+  0.5, 1 and 2 s, and windows of 10, 50, and 100 ms. A tone's event enters
   the scene once 20 ms of the tone has arrived (see the sweep).
-- **Leaky** (design decision O10, accepted 2026-10-14): the online window
+- **Leaky** (decision O10 of online.md, accepted 2026-10-14): the online window
   terms summed with weight $e^{-a/\tau}$, where $a$ is the window's age
   (seconds since it ended) and $\tau$ the decision's memory, from the
   logged terms, no new inference. A smaller $\tau$ forgets the past
   faster.
 
-### Results
+#### Results
 
 Log odds of two streams over one at the end of each triplet (`data/O01/`):
 
@@ -127,7 +412,7 @@ step 2,000 at 4 st and from step 5,000 at 8 st, where it gains 5.1 after
 step 3,000 but the Laplace estimate moves by 26: the peak's curvature, not
 the fit (`data/O01/one_stream_10000_steps_*.txt`).
 
-Leaky log odds (decision O10) from the online runs to convergence (lag
+Leaky log odds (decision O10 of online.md) from the online runs to convergence (lag
 1 s), structure prior included (`data/O01/leaky_p50_lag1.txt`):
 
 | Triplets | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -151,9 +436,9 @@ whose one-stream fits fall short:
 | 8 st, τ 2.5 s | 102.7 | 36.2 | 67.7 | 79.0 | 91.9 | 92.3 |
 | 8 st, τ 5 s | 118.9 | 63.7 | 107.2 | 131.7 | 158.2 | 171.0 |
 
-#### Lag and window
+##### Lag and window
 
-Online, each window fitted to convergence (decision O9), log odds at the
+Online, each window fitted to convergence (decision O9 of online.md), log odds at the
 end of each triplet, and the leaky odds (τ 2.5 s) at 6 triplets
 (`data/O01/st*_p50_*.txt`):
 
@@ -245,7 +530,7 @@ Checks, from the same outputs:
   batch at 6 triplets with 3000 steps 652 and 797 s.
   Most of the online time is the Hessian of each window.
 
-### What it says
+#### What the results show
 
 Odds here are [log odds](README.md#log-odds) of two streams over one.
 
@@ -272,7 +557,7 @@ Odds here are [log odds](README.md#log-odds) of two streams over one.
   but more slowly each triplet, at 4 st from −3.3 to 11.1 and at 8 st
   from 8.0 to 77.6; with τ 1 s, 8 st levels off near 40.
 - The lag, not the window, sets how fast the online odds build up: a
-  0.5 s lag doubles the slope of a 1 s lag, while 10, 50 and 100 ms
+  0.5 s lag doubles the slope of a 1 s lag, while 10, 50, and 100 ms
   windows give the same curve after the first triplet. Online is
   cheapest with long windows, because each window's Hessian costs about
   the same whatever its length.
@@ -291,7 +576,7 @@ Odds here are [log odds](README.md#log-odds) of two streams over one.
   often over the same 3 s; the rule tests only the direction of the rise,
   not its size.
 
-### Reproduce
+#### How to reproduce the runs
 
 These runs predate three changes of the tool's defaults: evidence every
 0.5 s (since 2026-10-16), and 100 ms windows and the past summarized (both
@@ -325,7 +610,7 @@ The 10,000-step one-stream fits came from a session script (Adam on the
 Laplace), not committed; `--batch-steps 10000` is the tool's equivalent,
 not run here.
 
-### Open
+#### Open questions
 
 - What makes each window's Hessian cheaper; this decides whether online
   can be cheaper than batch.
@@ -336,7 +621,7 @@ not run here.
   of the first triplet went wrong (window terms near −4000, four floored
   directions); not looked into.
 - Whether 20 ms is the right time for an event to enter, and whether a
-  real detector (milestone (c), decision C9) gives the same.
+  real detector (milestone-c.md, C9) gives the same.
 - Whether the Laplace estimate's sensitivity to curvature (26 at 8 st
   for a gain of 5) needs importance sampling or variational checks.
 - One seed; whether 3000 steps is converged for every prefix (the
@@ -347,18 +632,18 @@ not run here.
 
 ## O02. Faster online inference
 
-**Status:** S1 and S2 checked (2026-10-15), S2 the online tool's default since 2026-10-16 (Cho); S3 tried in two forms, both failed its check, dropped; stopping-rule and window sweep run 2026-10-17; 100 ms windows the online tool's default since 2026-10-18 (Cho); S4 checked 2026-10-18 and the online tool's default since (Cho); S5 measured 2026-10-18.
-**Paper target:** none; this is about cost, checked against
-[O01](#o01). **Code:** `src/sonore_infer/sources.py`
-(`trajectory_event`), `src/sonore_infer/online.py` (`run_online`),
-`tools/online/online_buildup.py`, `tools/online/online_cost.py`. Design:
-[faster online inference](../docs/design/online-speed.md), decisions S1 to S6.
+| Record | |
+| --- | --- |
+| Status | S1 and S2 checked (2026-10-15), S2 the online tool's default since 2026-10-16 (Cho); S3 tried in two forms, both failed its check, dropped; stopping-rule and window sweep run 2026-10-17; 100 ms windows the online tool's default since 2026-10-18 (Cho); S4 checked 2026-10-18 and the online tool's default since (Cho); S5 measured 2026-10-18 |
+| Compared with | None; this is about cost, checked against [O01](#o01) |
+| Code | `src/sonore_infer/sources.py` (`trajectory_event`), `src/sonore_infer/online.py` (`run_online`), `tools/online/online_buildup.py`, `tools/online/online_cost.py` |
+| Design | [faster online inference](../docs/design/online-speed.md), decisions S1 to S6 |
 
 ### Question
 
 O01's online runs took about 1,000 s of computing per second of sound per
 hypothesis. Do the speed-ups of the design make them faster without
-changing the answer? Decision S6's rule: the online [log odds](README.md#log-odds) stay within 3
+changing the answer? The rule of decision S6 in online-speed.md: the online [log odds](README.md#log-odds) stay within 3
 of O01's at every triplet, at 8 and then 4 semitones.
 
 ### Setup
@@ -385,7 +670,7 @@ their tone. One [seed](README.md#seed), the cloud CPU (4 threads), as O01.
 
 ### Results
 
-#### S1 leaves every answer as it was
+#### Rendering each event over its span (S1)
 
 One online window of the 8-semitone case, before and after S1, median of 5,
 in ms (Hessian in s) [`data/O02/online_cost_st8_before_s1.txt`,
@@ -418,7 +703,7 @@ The first run of (c) with S1 crashed: an importance sample drew an
 infinite event duration, and the new span's end overflowed. Fixed in
 PR #64 before any result was made with it.
 
-#### S2 passes S6 and takes a seventh of the time
+#### The evidence every 0.5 s (S2)
 
 ![O02 speed agreement](plots/O02-speed-agreement.svg)
 
@@ -437,7 +722,7 @@ check again. The windows took 835 s in all at 8 semitones (O01: 5,598) and
 559 s at 4 (O01: 4,611), six to eight times less; the whole run took
 1,108 and 833 s.
 
-#### S3 fails S6, in both forms
+#### L-BFGS steps (S3)
 
 **Plain L-BFGS.** The online log odds at 6 triplets were −1.4 million
 against O01's 132 [`data/O02/st8_w50_lbfgs_p5_lag1.txt`]. Tracing the first
@@ -473,23 +758,23 @@ On one window from a fixed start, L-BFGS does fit better and in fewer
 evaluations (on the test's toy window, log joint −5,824 after 10 iterations
 and 31 evaluations against Adam's −5,837 after 40 steps), so the failure is
 of fitting a sound that keeps arriving, where the one-stream whistle has to
-jump to each B tone, not of the optimizer. Dropped (design S3's fallback
-options (C) and (D) remain).
+jump to each B tone, not of the optimizer. Dropped (the fallback options
+(C) and (D) of decision S3 in online-speed.md remain).
 
-#### Where the time goes now
+#### Where the time goes after S1 and S2
 
 With S1 and S2 at 8 semitones, the two-stream fit stops at the 50-step
 floor of the stopping rule in nearly every window (3,696 steps over 60
 windows), and the one-stream fit spends hundreds of steps at each B tone's
 arrival (22,677 steps). The 12 Hessians per hypothesis take about 150 to
 250 s of the 835 s. So the next levers are a stopping rule that can stop
-below 50 steps (design S3 (D)), 100 ms windows (O01 found the window barely
+below 50 steps (decision S3 (D) of online-speed.md), 100 ms windows (O01 found the window barely
 matters, and it halves the floor), and S4.
 
-#### Shorter look-backs barely save time; 100 ms windows save a sixth
+#### Look-back and window length
 
 The stopping rule of O9 ends a window's fit once it gains less than 1 over
-the last 50 Adam steps. Design S3 (D) and the end of the section above
+the last 50 Adam steps. Decision S3 (D) of online-speed.md and the end of the section above
 asked whether a shorter look-back, at the same gain per step (tolerance
 look-back/50), saves time without changing the answer, and whether 100 ms
 windows do. Each run had S1 and S2, one at a time on the cloud CPU
@@ -544,7 +829,7 @@ wall time, from fewer windows. So the cheapest runs that pass S6 (against
 O01's own 100 ms run at 8 st) are 100 ms windows with look-back 50 or 20,
 about a sixth faster than now.
 
-#### S4 changes no answer and saves a sixth more, growing with the sound
+#### Summarizing the past (S4)
 
 With S4 (`--summarize-past`), the likelihood of the cochleagram's time
 windows that only frozen latents and the trajectory means reach is
@@ -567,9 +852,9 @@ to 41 ms between 0.5 and 3 s without S4, and from 10 to 24 ms with it.
 What still grows is, I infer, the prior, whose trajectories cover the whole
 sound so far; I have not timed it separately.
 
-#### S5: Cho's GPU is slower than its CPU, in float64
+#### The GPU against the CPU (S5)
 
-Design S5 (B): the same code on Cho's PC (Ryzen 5 7600X3D, 6 threads; RTX
+Decision S5 (B) of online-speed.md: the same code on Cho's PC (Ryzen 5 7600X3D, 6 threads; RTX
 2070 SUPER), with `--device cuda` or `cpu` [`data/O02/s5/`]. One window of
 the 8-semitone case, median of 5, ms (Hessian in s), next to the cloud
 CPU's (4 threads, `data/O02/online_cost_st8.txt`):
@@ -591,7 +876,7 @@ in 1,288 s of windows against the cloud CPU's 528 s.
 Why, I infer: each Adam step is many small operations on vectors of a few
 thousand samples, each a separate GPU launch, and the fit reads the log
 joint back every step; the 2070 also runs float64 at a small fraction of
-its float32 rate. Design S5 (C), float32 for the fit, might change the
+its float32 rate. Decision S5 (C) of online-speed.md, float32 for the fit, might change the
 second but not the first; not tried. So the online runs stay on CPUs, and
 the PC's CPU is the faster one for long jobs [inferred from the window
 costs; no full run on the PC's CPU yet].
@@ -603,14 +888,14 @@ patience 50) stops the one-stream fit short. The S4 runs above, rerun
 with 6000 steps and patience 200 [`data/O02/budget/`], stay within 0.7 of
 them at 4 st and 2.3 at 8 st at every triplet, inside S6's 3, so these
 stimuli are not affected. Table in
-[O03](#o03), section "Checked: 6 st, Beauvois & Meddis and O02 at the same budget".
+[O03](#o03), section "A check of 6 st, Beauvois & Meddis, and O02 at the same budget".
 
-### What is open
+### Open questions
 
 - What still grows with the sound under S4 (the prior, inferred). S3 (D)
   is answered above and dropped; S5 (C), float32 on the GPU, not tried.
 
-### Reproduce
+### How to reproduce the runs
 
 Rebuilt on 2026-11-01 from the settings the outputs' headers and this section's
 setup record; the commands themselves were not recorded at the time and
@@ -637,13 +922,12 @@ python tools/online/online_cost.py --semitones 8 > online_cost_st8.txt
 
 ## O03. Reset of streaming after silence, online
 
-**Status:** first pass, one run per stimulus; Cusack et al.'s 10 s gaps
-not run (see Cost). **Paper target:** none (the paper has no order effects); the
-references are two listening studies.
-**Code:** `src/sonore_infer/online.py`, `src/sonore_infer/stimuli/reset.py`,
-`tools/online/online_reset.py`, `tools/online/reset_summary.py`. Design:
-[order effects](../docs/design/order-effects.md), decisions E1–E7, step 3
-of §7.
+| Record | |
+| --- | --- |
+| Status | First pass, one run per stimulus; rerun as the recipe O03 on the default model (2026-12-11 to 2026-12-12); Cusack et al.'s 10 s gaps not run (see Run time) |
+| Compared with | None (the paper has no order effects); the references are two listening studies |
+| Code | `src/sonore_infer/online.py`, `src/sonore_infer/stimuli/reset.py`, `tools/online/online_reset.py`, `tools/online/reset_summary.py` |
+| Design | [order effects](../docs/design/order-effects.md), decisions E1–E7, step 3 of §7 |
 
 ### Question
 
@@ -663,18 +947,149 @@ Does the model's time course behave like either? Design §3 wrote down
 what to expect before any run. This experiment is
 [reference test 4](README.md#reference-tests).
 
-### Setup
+<a id="o03-the-recipe-run"></a>
+
+### The recipe run (2026-12-11 to 2026-12-12)
+
+The recipe `O03` (design model-library K1) runs Cusack et al.'s
+Experiment 3 stimulus at 4 and 6 semitones with 1 s of silence: a 10 s
+ABA– sequence (A at 400 Hz, 125 ms tones in 500 ms triplets, 55 dB),
+1 s of silence, then the first 4 s of a second sequence (described under
+[the older runs](#o03-older-runs) below). The four hypotheses (one, two, one restart, two
+restart) run online on today's default model with the budget of design
+E7, as O01's recipe run: 100 ms windows, each fitted until it gains less
+than 1 over 50 Adam steps (at most 2000), lag 1 s, the evidence every
+0.5 s, the past summarized. One seed. The run was on Cho's PC from main
+at commit 7ab9e74 and took 23 hours (4 semitones) and 24 hours (6
+semitones), two jobs at once. Its outputs are in
+[`data/O03/full/`](data/O03/full/). The code below reads them back and
+redraws the table with the recipe's own analysis, the same code as
+`python -m sonore_infer analyze O03`.
+
+```text
+Reset after 1 s of silence (Cusack et al. 2004), on the default model
+```
+
+| Stimulus | Readout | 0.5 s | 1 s | 2 s | 3 s | 4 s |
+|---|---|---|---|---|---|---|
+| 4 st | first sequence | +3.6 | +7.7 | +17.8 | +25.7 | +30.6 |
+| 4 st | second sequence | +16.0 | +14.6 | +31.6 | +52.4 | +71.1 |
+| 4 st | second, reset rule (E12) | -2.5 | +8.6 | +3.2 | +44.5 | +43.7 |
+| 6 st | first sequence | +7.0 | +22.7 | +46.5 | +58.7 | +77.0 |
+| 6 st | second sequence | +60.4 | +67.8 | +78.6 | +78.8 | +83.5 |
+| 6 st | second, reset rule (E12) | +7.4 | +18.9 | +43.8 | +58.1 | +78.1 |
+
+Log odds of two streams over one, leaky decision (tau 2.5 s, online.md, O10), without the structure prior (it adds under 2), at each time after a sequence's first onset. The reset-rule row empties the decision at the second onset and compares the restart hypotheses (order-effects-reset.md, E12; an option, not the default).
+
+Reference test 4 (reset after silence): MISS. Largest difference between the second and a fresh sequence: 4 st 40.5, 6 st 53.5 (needs at most 3.5).
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+reset_recipe = get("O03")
+print(reset_recipe.title)
+display(Markdown(markdown(stored(reset_recipe))))
+```
+
+</details>
+
+As [reference test 4](README.md#reference-tests) this is a **miss**, as
+in the older runs: after 1 s of silence the second sequence starts from
+where the first left off, not from where a fresh sequence starts. Its
+log odds at 0.5 s after its first onset are +16.0 (4 semitones) and
++60.4 (6 semitones), where a fresh sequence has +3.6 and +7.0. With the
+reset rule of decision E12 of order-effects-reset.md, an option the test does not judge, the second
+sequence follows the fresh one within 3.8 at 6 semitones. At 4
+semitones it strays from it by up to 18.8 (at 3 s). The older runs
+found the same kind of stray at this budget and traced it to a
+one-restart fit that stalls and then corrects; with a larger fit budget
+(6000 steps, stopping over 200) it went away
+([the check that the 4 st stray comes from the optimizer](#a-check-that-the-4-st-stray-comes-from-the-optimizer-2026-11-05)).
+
+![4 st, 1 s of silence; 6 st, 1 s of silence](plots/pages/online/cell21-1.svg)
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+reset_outputs = stored_outputs(reset_recipe)
+
+
+def leaky(values, a, b, start):
+    """The window ends after ``start`` [s] and the leaky log odds of hypothesis ``a`` over ``b``
+    there, from the window terms in a job's ``values`` (no structure prior)."""
+    ends = sorted(
+        float(k.split(".", 1)[1][: -len(".term")])
+        for k in values
+        if k.startswith("one.") and k.endswith(".term")
+    )
+    after = [e for e in ends if e > start + 1e-6]
+    terms = [[float(values[f"{name}.{e:.3f}.term"]) for e in after] for name in (a, b)]
+    return after, leaky_log_odds(after, terms[0], terms[1], o03.TAU)
+
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharey=True)
+for ax, job in zip(axes, reset_recipe.jobs(), strict=True):
+    c, values = job.condition, reset_outputs[job.name]
+    second_onset = o03.LEAD + reset_stimuli.CU_SEQUENCE_DURATION + c["silence"]
+    times, whole = leaky(values, "two", "one", 0.0)
+    first = [(t - o03.LEAD, x) for t, x in zip(times, whole, strict=True) if t <= o03.LEAD + 4.0 + 1e-6]
+    second = [(t - second_onset, x) for t, x in zip(times, whole, strict=True) if t > second_onset + 1e-6]
+    restart_times, restart = leaky(values, "two_restart", "one_restart", second_onset)
+    ax.plot(*zip(*first, strict=True), label="first sequence (fresh)")
+    ax.plot(*zip(*second, strict=True), label="second sequence")
+    ax.plot([t - second_onset for t in restart_times], restart, "--", label="second, reset rule (E12)")
+    ax.axhline(0, color="gray", linewidth=0.8)
+    ax.set(xlabel="Time after the sequence's first onset (s)", title=f"{c['semitones']:g} st, 1 s of silence")
+axes[0].set_ylabel("Leaky log odds, two streams over one")
+axes[0].legend(fontsize=8)
+plt.tight_layout()
+```
+
+</details>
+
+*Leaky log odds (τ 2.5 s, decision O10 of online.md) of two streams over one, without
+the structure prior, against the time since a sequence's first onset:
+the first sequence's first 4 s, the second sequence's 4 s with the
+decision carried through the silence (the default), and the same 4 s
+with the reset rule (decision emptied at the second onset, restart
+hypotheses compared).*
+
+### Run one sound yourself
+
+The recipe's quick stimulus (1 s of a 6 semitone sequence, 1 s of
+silence, 1 s of a second sequence), its four hypotheses run online at the
+quick budget (250 ms windows, 30 Adam steps each), and the leaky log odds
+of two streams over one. It takes tens of minutes, so CI does not run
+it.
+
+*Not run when the page is built or by CI (it takes tens of minutes): run it in the notebook.*
+
+```python
+quick = reset_recipe.quick()
+condition = quick.conditions[0]
+waveform = o03.stimulus(condition)
+runs = {
+    h.name: o03.fit(h, waveform, model, quick.inference, condition) for h in o03.hypotheses(condition, model)
+}
+{end: round(odds, 1) for end, odds in o03.compare(runs, tau=o03.TAU).items()}
+```
+
+<a id="o03-older-runs"></a>
+
+### The older runs (2026-10-30 to 2026-11-11)
+
+#### Setup
 
 ![O03: the default model, nothing changed](plots/models/O03.svg)
 
 The model is the default; nothing in it is changed here. The reset rule
-of design E12, used in the section "With the reset rule", is a rule for
+of decision E12 of order-effects-reset.md, used in the section "With the reset rule", is a rule for
 reading out the decision (a source ends after 0.5 s of silence), applied
 in the analysis, not in the model code. The f0 floor, 87.5 or 30 Hz
 depending on the run's date, has no effect: every tone is at 400 Hz or
 above.
 
-Each study's stimuli as printed (design E2; `stimuli/reset.py` lists the
+Each study's stimuli as printed (decision E2 of order-effects.md; `stimuli/reset.py` lists the
 assumptions), after 50 ms of silence:
 
 - **Beauvois & Meddis:** A 1000 Hz, B 1420 Hz, 40 ms tones every 90 ms,
@@ -683,13 +1098,13 @@ assumptions), after 50 ms of silence:
   500 ms ABA– triplets, 55 dB; silences 1, 2 and 5 s (10 s not run);
   the second sequence cut to its first 4 s.
 
-Four hypotheses (design E3): one whistle with every tone (**one**), one
+Four hypotheses (decision E3 of order-effects.md): one whistle with every tone (**one**), one
 with the A tones and one with the B tones (**two**), and the same two with
 their sources ending at the silence and new ones starting after it
 (**one restart**, **two restart**). Each runs online as in O01 and O02: 100 ms
 windows, lag 1 s, each window fitted until it gains less than 1 over 50
-Adam steps (at most 2000; design E7), the evidence every 0.5 s, the past
-summarized (S4). One window spans each silence (E5). Readout (E4): the
+Adam steps (at most 2000; decision E7 of order-effects.md), the evidence every 0.5 s, the past
+summarized (online-speed.md, S4). One window spans each silence (order-effects.md, E5). Readout (order-effects.md, E4): the
 leaky decision of O10, τ 2.5 s, and the window terms beside it. Log odds on
 this section leave out the structure prior, which adds under 2. One run per
 stimulus.
@@ -701,13 +1116,13 @@ Fixed in `online.py` (commit ad75100) before these runs; with it, online
 and batch agree on a short Cusack stimulus (one restart −83,423 online
 against −83,419 batch).
 
-### Results
+#### Results
 
 Raw outputs are in `data/O03/` (B&M as `bm_s<silence>.txt` and
 `bm_alone.txt`, Cusack et al. as `cu<semitones>_s<silence>.txt`); the
 tables come from `tools/online/reset_summary.py`.
 
-#### Beauvois & Meddis
+##### Beauvois & Meddis
 
 ![Beauvois & Meddis](plots/O03-beauvois-meddis.svg)
 
@@ -733,7 +1148,7 @@ explain A tones alone the same way. Listeners are their fit,
   alone (113 to 137) and does not fall with the silence. Listeners' bias
   falls from 7.5 to 2.9 over the same range.
 
-#### Cusack et al.
+##### Cusack et al.
 
 ![Cusack et al.](plots/O03-cusack.svg)
 
@@ -759,7 +1174,7 @@ Window terms (two over one) of the first 0.5 s of each sequence:
 | 6 st | +7.0 | +4.7 | +1.7 | −25.3 |
 
 After that first 0.5 s, the mean term per 0.5 s window also depends on
-the gap at 4 st: +15.6, +10.7 and +3.8 after 1, 2 and 5 s, against +6.9
+the gap at 4 st: +15.6, +10.7, and +3.8 after 1, 2, and 5 s, against +6.9
 in the first sequence. At 6 st it stays close to the first sequence's:
 +17.9, +15.8 and +13.9 against +17.7. `reset_summary.py` prints every
 term.
@@ -777,7 +1192,7 @@ term.
   after 1 s, below it after 5 s. Listeners showed no Gap × Time
   interaction.
 
-#### Restart hypotheses
+##### Restart hypotheses
 
 Gain of each restart hypothesis over the one that continues through the
 silence, at the end of the test (log posterior differences):
@@ -792,7 +1207,7 @@ silence, two for Cusack et al.'s 1 and 2 s gaps, and two restart after
 5 s. The model itself prefers to start its sources afresh after a 5 s gap,
 but not after 1 s, where listeners already reset.
 
-### Why: the rhythm prior
+#### Why the reset fails: the rhythm prior carries the first sequence
 
 Each source's log rests between events share one mean and precision,
 integrated out (App. A.2; `priors.NormalGammaMarginal`). A source that has
@@ -800,8 +1215,8 @@ been regular for 10 s makes a long rest very unlikely, and each source
 that crosses the gap pays for it once. Two streams have two sources that
 cross a Cusack gap, one stream has one. Evaluated at the tones' nominal
 times (not the fitted ones), this prior alone moves the two-over-one log
-odds by −36, −51 and −70 for gaps of 1, 2 and 5 s against no gap, and
-makes two restart better than two by +19, +36 and +58. That has the sign
+odds by −36, −51, and −70 for gaps of 1, 2 and 5 s against no gap, and
+makes two restart better than two by +19, +36, and +58. That has the sign
 and roughly the size of the drops in the first window after the gap and of
 the restart gains above.
 
@@ -815,7 +1230,7 @@ Cusack effects the frequency and level priors' fading memory adds.
 So, as far as checked, the model's reset comes from rhythm, and it grows
 with the gap's length, where listeners reset fully after 1 s.
 
-#### Checked: the long rest left out (design E8, 2026-11-02)
+##### A check with the long rest left out (order-effects-reset.md, E8, 2026-11-02)
 
 [order-effects-reset.md](../docs/design/order-effects-reset.md) E8: one
 Cusack et al. stimulus (4 st, first sequence cut to 2 s, 5 s gap, all four
@@ -842,7 +1257,7 @@ it, the second sequence gives *more* two-stream evidence than a fresh one
 model then shows no reset at all. The rhythm prior is the only thing in
 the model that pushes towards a reset, and it is too weak and too slow.
 
-### With the reset rule (design E12, accepted 2026-11-02)
+#### With the reset rule (order-effects-reset.md, E12, accepted 2026-11-02)
 
 [order-effects-reset.md](../docs/design/order-effects-reset.md) E12 (C):
 after a silence of 0.5 s or more, the leaky decision is emptied and the
@@ -871,11 +1286,11 @@ Gap × Time interaction, as Cusack et al.'s listeners. At 4 st the 5 s gap
 tracks it within 5, but after 1 and 2 s the curve runs 7 to 14 below at
 2 s and 14 to 24 above at 3 and 4 s. The check below traces this to the
 optimizer, not the rule.
-The rule does nothing for Beauvois & Meddis (design E13): the inducer adds
+The rule does nothing for Beauvois & Meddis (decision E13 of order-effects-reset.md): the inducer adds
 nothing to the decision, so the test is heard as the test alone, and
 their inducer effect stays out of reach.
 
-#### Checked: the 4 st stray is the optimizer (2026-11-05)
+##### A check that the 4 st stray comes from the optimizer (2026-11-05)
 
 After the 1 and 2 s gaps, the one-stream restart fit stops for two
 evidence steps at a point that is not a maximum: one Hessian eigenvalue is
@@ -910,7 +1325,7 @@ so the 5 to 9 is a comparison across budgets (the next section reruns
 them and the gap closes). Wall time: 20,425 s for the usual budget and
 28,175 s for 6000 steps, both on two threads.
 
-#### Checked: the first sequence at the same budget (2026-11-05)
+##### A check of the first sequence at the same budget (2026-11-05)
 
 The first sequence (hypotheses one and two, `cu4_s1_fresh_long.txt`) and
 the 2 s gap (restart hypotheses, `cu4_s2_long.txt`) rerun with 6000 Adam
@@ -945,7 +1360,7 @@ two streams. The other usual-budget numbers at 4 st in this section (and the
 O02, 6 st and Beauvois & Meddis. Wall time: 17,509 s for the first sequence and 30,272 s
 for the 2 s gap, run at the same time on two threads each.
 
-#### Checked: 6 st, Beauvois & Meddis and O02 at the same budget (2026-11-05)
+##### A check of 6 st, Beauvois & Meddis, and O02 at the same budget (2026-11-05)
 
 Cheap cases rerun with 6000 Adam steps and patience 200 on the cloud CPU
 (two runs at a time, two threads each), in `results/data/O03/check/` and
@@ -1003,7 +1418,7 @@ steps and patience 1000 (`cu6_first3_one_20000_partial.txt`, stopped at
 1.5 s) ended 150 below the 6000-step fit at 0.5 s and 480 below by 1.5 s.
 Each window keeps its best point, so this is the online path: long fits
 of the first, partly heard windows move the events where later windows
-cannot recover them. I infer it is the drift O02 saw with L-BFGS (S3);
+cannot recover them. I infer it is the drift O02 saw with L-BFGS (online-speed.md, S3);
 not traced. So 6000 steps with patience 200 is a budget that works on
 these stimuli, not a proof of convergence.
 
@@ -1014,7 +1429,7 @@ an inducer. Each would need hours on Cho's PC. Wall time here: 395 s
 (B&M test), 955 s (6 st, 4.55 s of sound), 1023 s (4 st ABA) and 1346 s
 (8 st ABA).
 
-#### Checked: the 6 st reset rule at the same budget (2026-11-11)
+##### A check of the 6 st reset rule at the same budget (2026-11-11)
 
 The 1 s and 2 s gaps at 6 st (restart hypotheses, 3 s of the second
 sequence) rerun with 6000 Adam steps and patience 200 on Cho's PC
@@ -1047,7 +1462,7 @@ started from a remote session, were stopped by the machine after 4
 minutes and 2 hours, with no error; these were started from Cho's own
 terminal.
 
-### Against design §3
+#### Against the expectations of the design (order-effects.md §3)
 
 | §3 expected | Measured |
 | --- | --- |
@@ -1056,7 +1471,7 @@ terminal.
 | B&M's inducer: no effect, or one set by the f0 prior's memory, decaying with the lengthscale | An effect at 0 s in the wrong direction (rhythm); no decay from 0.5 to 8 s |
 | A restart hypothesis winning after 1 s would match Cusack et al. | It wins only after 5 s |
 
-### Against listeners
+#### Against the listening studies
 
 The model gets both studies wrong. It hears two streams in a test
 listeners hear as one, its inducer effect has the wrong sign and does not
@@ -1064,7 +1479,7 @@ decay, and its reset after a gap grows with the gap instead of being
 complete after 1 s. The leak (τ 2.5 s, fixed in O10 before these data)
 and the rhythm prior are the only things in it that act across a silence.
 
-With the reset rule of design E12 (after 0.5 s or more of silence, the
+With the reset rule of decision E12 of order-effects-reset.md (after 0.5 s or more of silence, the
 decision is emptied and the sources end, so what follows is heard as a new
 sound), Cusack et al.'s second sequence builds up as a fresh one does:
 at 6 st from the first run, and at 4 st within 3.5 of a fresh sequence
@@ -1081,7 +1496,7 @@ not start again from where a fresh sequence starts. It is a **pass** for
 the reset rule, which is an option (a readout and structure rule added
 after this miss), not part of the default model.
 
-### Cost
+#### Run time
 
 On Cho's PC, two to three runs at a time without a thread cap: 326 s for
 the test alone; 6.4 to 7.8 h for B&M up to 2 s, 11.5 h at 4 s, 23.0 h at
@@ -1097,18 +1512,18 @@ reason: two cloud runs got only partway through the first of four
 hypotheses before the cloud machine was shut down, and on the PC they
 would take about a day or more [estimate].
 
-### Open
+#### Open questions
 
-- Cusack et al.'s 10 s gaps (see Cost).
+- Cusack et al.'s 10 s gaps (see Run time).
 - The 5 s gap and 6 st with the reset rule at 6000 Adam steps (one run
   each so far at the usual budget).
 - Beauvois & Meddis's inducer effect, which the reset rule cannot give
-  (design E13: a gap; adaptation is its likely cause).
+  (decision E13 of order-effects-reset.md: a gap; adaptation is its likely cause).
 - The two-stream lean of the test alone (log odds about 100 where
   listeners hear one stream): the model's ABA streaming at about
   6 semitones and a 90 ms rate, which C02 also hears as two streams.
 
-### Reproduce
+#### How to reproduce the runs
 
     python tools/online/online_reset.py bm --silence 2 --restart
     python tools/online/online_reset.py bm --silence none
@@ -1132,7 +1547,9 @@ would take about a day or more [estimate].
     python tools/online/reset_summary.py results/data/O03/*.txt results/data/O03/e8/*.txt
     python tools/results_plots.py
 
-## Listen
+<a id="listen"></a>
+
+## Sounds of the stimuli and fits
 
 Sounds and cochleagrams as set out in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)
@@ -1148,7 +1565,7 @@ gain for all files, so loudness differences are the model's level
 differences: 55 dB tones peak 45 dB below full scale, 65 dB tones 35 dB
 below. On the project website each link has a player.
 
-There are **no posterior draws** on this page (decision V4 cannot apply):
+There are **no posterior draws** on this page (decision V4 of listening-samples.md cannot apply):
 the online run's evidence is a Laplace estimate made window by window for
 the log odds only, and it keeps no importance draws to pick from. O02
 changes how fast the online runs are, not what they hear, so it has no
@@ -1163,7 +1580,7 @@ with the 12 A tones, w0, and one with the 6 B tones, w1) are run online
 with **O02's current defaults**, not the 50 ms windows of O01's own runs: 100 ms
 windows, lag 1 s, each window fitted until it gains less than 1 over 50
 Adam steps (at most 2000), the evidence every 0.5 s and at each triplet's
-end, the past summarized (S4). The scene at the last window is rendered,
+end, the past summarized (online-speed.md, S4). The scene at the last window is rendered,
 and each stream alone for two streams. The reruns give log odds of two
 streams over one at 6 triplets of 16.6 (4 st) and 130.3 (8 st), against
 16.62 and 130.33 in `data/O02/st4_w100_p50_lag1_e0.5_s4.txt` and
@@ -1227,7 +1644,7 @@ Made by `tools/samples/online_samples.py` (`--stimuli`, `--priors`, then
 
 #### Stimuli
 
-Beauvois & Meddis: the 10 s inducer of A tones, 0, 2 or 8 s of silence,
+Beauvois & Meddis: the 10 s inducer of A tones, 0, 2, or 8 s of silence,
 then the 1.44 s ABAB test (A 1000 Hz, B 1420 Hz, 40 ms tones every 90 ms).
 
 | Sound | Cochleagram | Listen |
@@ -1248,7 +1665,7 @@ triplets), a silence, then the first 4 s of another, as run in O03.
 #### Online fits, the test alone
 
 Only the test alone is fitted here: the other stimuli took 6 to 23 hours
-per run on Cho's PC (see O03's [Cost](#cost)), which is too long to repeat for sound
+per run on Cho's PC (see O03's [Run time](#run-time)), which is too long to repeat for sound
 samples. The two hypotheses (**one stream**: one whistle source with all
 16 tones as its events; **two streams**: one whistle with the 8 A tones,
 wA, and one with the 8 B tones, wB) run online exactly as

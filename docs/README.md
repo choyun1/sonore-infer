@@ -1,9 +1,20 @@
 # Documentation
 
-Every design document follows the same pattern: the problem, numbered
-decisions with options and a recommendation, and a closing section recording
-what Cho accepted and when. Code and docstrings cite decisions by their
-number (for example "design C3 (B)"). Every document, design or
+Every design document follows the same pattern. It opens with "In short",
+a paragraph on the problem and one on what is proposed, and "Terms", which
+defines the words a reader outside the topic would not know. Then come
+numbered decisions with options and a recommendation, and a record of what
+Cho accepted and when. Once a decision is built, it gets a dated "What came
+of it" line, and a later change adds a new dated line instead of rewriting
+the old one. A design document names its GitHub issue under its title, and
+it has one adversarial review (a fresh reviewer who tries to break it, with
+evidence for each objection) before it goes to Cho; the pull request lists
+what the review found and what was fixed. Code and docstrings state the
+reason for a design choice in plain words, so they read without the design
+documents; the decision's label may follow the reason as a pointer, with
+its document named, for example "(milestone-c.md, C3 (B))" (Cho,
+2026-12-12, the same rule as in sonore and sonore-sketch). A bare label in
+place of a reason is rewritten when its file is next edited. Every document, design or
 results, follows the [writing rule](#writing-rule-every-claim-says-what-it-means) below.
 A design document that introduces an experiment also has a **Stimuli**
 section: each stimulus it will use (or, for a sweep, both ends and one in
@@ -49,6 +60,26 @@ prior on each source's GP variance and lengthscale), what the match is
 p-value tests (a bootstrap of the difference between the two models),
 and what follows for us.
 
+Text for readers outside the project (the website's pages, the results
+pages, and the READMEs) is also written plainly, as a researcher explains
+something to a student (Cho, 2026-12-30):
+
+- It uses complete sentences, with no verbless fragments or taglines. A
+  caption says "The top panel shows ..." or "This plays ...", not "Top:
+  ..." or "440 Hz: ...".
+- A heading says what its section covers ("Pitch of short tones"), not a
+  catchy phrase ("Hear it first").
+- It avoids balanced parallel lines, short punchy tails after a colon,
+  rhetorical questions, and lists whose entries all start the same way.
+- It says each thing once. A page's opening is not repeated in a list of
+  its sections and again in a summary.
+- Notes on when a checker last ran stay in the design documents.
+
+Everywhere, spelling is American (behavior, color, center, analyze), and a
+list of three or more items has a comma before its final "and" or "or"
+(the Oxford comma: "pitch, loudness, and timbre"). Quoted text, titles, and
+outside names keep their own spelling and punctuation.
+
 ## Design documents, by direction
 
 The project has seven directions, and five documents cut across them. They share the package (whose modules are
@@ -66,6 +97,7 @@ has its own design documents, tools and results.
 | | [design/online-speed.md](design/online-speed.md): faster online inference, each change checked against O1 | S1-S6 | 2026-10-15 |
 | | [design/order-effects.md](design/order-effects.md): reset after silence and the previous trial's context, run online | E1-E7 | 2026-10-28 |
 | | [design/order-effects-reset.md](design/order-effects-reset.md): why the model resets wrongly after silence (experiment O03), and the reset rule | E8-E13 | 2026-11-02 |
+| | [design/online-checks.md](design/online-checks.md): batch fits of long prefixes to check the online identical-tones result, with a batch Laplace Hessian built from the scene's structure | Y1-Y3 | Y1 2026-12-20 |
 | | [design/live-input.md](design/live-input.md): what sonore 0.10.0's streams give the online work, with the upgrade's check that no stimulus changes | L1-L3 | 2026-10-29 |
 | **Source and room** | [design/source-reverb.md](design/source-reverb.md): a random spectrogram and its room's RT60, inferred together | R1-R8 | 2026-10-10 |
 | **Relative pitch** | [design/relative-pitch.md](design/relative-pitch.md): direction of pitch change between Shepard tones (Shepard, 1964) | P1-P9 | 2026-10-18 |
@@ -79,8 +111,8 @@ has its own design documents, tools and results.
 | **Testing the model** (across directions) | [design/model-testing.md](design/model-testing.md): what "the model" is (the default configuration, with a register of parts marked BASS or added), what may justify changing it, and nine reference tests every change is checked on | G1-G3, G12 | 2026-12-04 |
 | | [design/sound-statistics.md](design/sound-statistics.md): the event-timing prior measured from speech, music, everyday and bird recordings, held-out tests of its form, and what it means for current work; a second candidate, the number of sources and their lifetimes | G4-G11, G13 | 2026-12-05 |
 | **Listening** (across directions) | [design/listening-samples.md](design/listening-samples.md): sounds and cochleagrams on every results page (stimulus, best fits, posterior and prior draws), and every experiment's stimuli listened to by Cho before it runs | V1-V9 | 2026-12-04 |
-| **Experiments as recipes** (across directions) | [design/model-library.md](design/model-library.md): the package as a model-building library, each experiment a recipe (a value holding its stimuli, model, inference and analysis), and what reproducing a result exactly takes | K1-K10 | 2026-12-05 |
-| **Checking the evidence** (across directions) | [design/evidence-check.md](design/evidence-check.md): NUTS draws from the posterior of each hypothesis, turned into evidence by bridge sampling and into odds by a product-space sampler, as a check on the Laplace, importance and variational estimates, piloted on two-notes stimuli | X1-X8 | 2026-12-11 |
+| **Experiments as recipes** (across directions) | [design/model-library.md](design/model-library.md): the package as a model-building library, each experiment a recipe (a value holding its stimuli, model, inference and analysis), and what reproducing a result exactly takes, with `verify`'s tolerances across machines | K1-K19 | K1-K10 2026-12-05, K11-K14 2026-12-11, K15-K19 2026-12-20 |
+| **Checking the evidence** (across directions) | [design/evidence-check.md](design/evidence-check.md): NUTS draws from the posterior of each hypothesis, turned into evidence by bridge sampling and into odds by a product-space sampler, as a check on the Laplace, importance and variational estimates, piloted on two-notes stimuli | X1-X10 | 2026-12-11 |
 | **Noise source** (across directions) | [design/noise-source.md](design/noise-source.md): the paper's third source kind, an aperiodic sound with a level over time and a spectral shape, its prior from Table A.2, how it enters the likelihood without the frozen-sample penalty, how the search offers it, and how the reference tests are rechecked | U1-U8 | U1-U3, U5-U8 accepted 2026-12-30; U4 open |
 
 ## Names used across the code
@@ -95,7 +127,7 @@ has its own design documents, tools and results.
   B (milestone-b), R (source-reverb), C (milestone-c), O (online),
   S (online-speed), E (order-effects, E1-E7; order-effects-reset, E8-E13), L (live-input), P (relative-pitch),
   N (other-species), T (timing-likelihood), G (model-testing, G1-G3 and G12; sound-statistics, G4-G11 and G13),
-  V (listening-samples), K (model-library), X (evidence-check).
+  V (listening-samples), K (model-library), X (evidence-check), Y (online-checks).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, N01, N03,
   O01–O03, P01–P13, R01, R02, T01; pages in [`results/`](../results/README.md)) and share
   letters with decision numbers, which have none (B1),

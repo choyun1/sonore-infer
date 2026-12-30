@@ -9,7 +9,7 @@ this.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/source-reverb.md).
 
@@ -84,7 +84,7 @@ answers in §7.
 | R4. Likelihood | Block band power in dB, a new class; σ from the measured model-to-render residual, the floor a parameter | `blockpower.py` |
 | R5. Inference | A grid over the source's hyperparameters and RT60, the source integrated out by Laplace at each point | The posterior was far narrower than the grid, so the grid is refined around the peak and the source settings integrated in closed form plus Laplace (a departure) |
 | R6. Placement | PyTorch; new modules `spectrotemporal.py`, `room.py`, `blockpower.py`; milestone (b)'s modules reused unchanged | As accepted, with `sourceroom.py` for inference |
-| R7. Experiments | (a) recovery over seeds, RT60s and source settings; (b) atypical rooms; (c) listeners, optional | (a) R01: RT60 within 3%, overconfident; (b) R02; (c) not done |
+| R7. Experiments | (a) recovery over seeds, RT60s, and source settings; (b) atypical rooms; (c) listeners, optional | (a) R01: RT60 within 3%, overconfident; (b) R02; (c) not done |
 | R8. Priors | A gamma RT60 prior fitted to the survey's IRs; the survey files are not redistributed | Gamma, shape 1.97, scale 0.220 s (median 0.362 s), fitted on Cho's PC |
 
 ---
@@ -243,13 +243,13 @@ things follow from this:
   that choice.
 - (b) depends on the floor: a linear decay matched at the end reads 2.3 to
   4.3 times the true RT60 as the floor goes from 60 to 10 dB [probe 2]. So
-  (b) is reported at floors of 20, 40 and 60 dB. 20 dB is BASS's floor.
+  (b) is reported at floors of 20, 40, and 60 dB. 20 dB is BASS's floor.
 
 ### R5. Inference
 
 **Options.** (A) A grid over the hyperparameters and RT60, with the source
 grid integrated out by Laplace at each point. (B) Joint MAP over everything.
-(C) MCMC, SMC or SVI over everything.
+(C) MCMC, SMC, or SVI over everything.
 
 **Recommendation: (A).** Joint MAP is ruled out: without an offset it prefers
 a dry room by 102 nats while the evidence does not [probe 4, case B]. With an

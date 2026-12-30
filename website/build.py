@@ -2,7 +2,7 @@
 
 The site is made of the files already in the repository, not copies kept by
 hand: ``docs/overview.md`` is the home page, then ``docs/methods.md``, the
-results pages (``results/``), the design documents (``docs/``) and the main
+results pages (``results/``), the design documents (``docs/``), and the main
 README as the code page. This script gathers them into a staging folder at
 the same relative paths, rewrites each relative link so it still points at
 its target (on the site if the target is part of it, on GitHub otherwise),
@@ -175,7 +175,7 @@ def grouped(pages: list[str], group_of, order: list[str]) -> list[dict]:
 
 
 def nav(on_site: set[str]) -> list:
-    """The navigation: home, methods, results and design (each grouped by direction), code."""
+    """The navigation: home, methods, results, and design (each grouped by direction), code."""
 
     def pages(folder: str, key) -> list[str]:
         found = (
@@ -265,7 +265,7 @@ def stage() -> set[str]:
 class _MathLeftovers(html.parser.HTMLParser):
     """Text of a page that MathJax will not see but that looks like TeX.
 
-    arithmatex wraps every formula it recognises in an element of class
+    arithmatex wraps every formula it recognizes in an element of class
     ``arithmatex``, the only elements MathJax typesets here (see
     assets/mathjax-config.js). A ``$`` or ``\\(`` left in the text outside
     those elements and outside code is a formula that did not parse and

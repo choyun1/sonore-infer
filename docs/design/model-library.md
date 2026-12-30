@@ -2,9 +2,13 @@
 
 <!-- nav: Experiments as recipes; group: Model and testing -->
 
+Open work on this design is tracked in GitHub issue [#220](https://github.com/choyun1/sonore-infer/issues/220).
+
 Status: **accepted by Cho**: K1 to K10 on 2026-12-05 (K10 as option (A),
 one model with switches; K1 to K9 as recommended, option (A) each), and K11
-to K14 on 2026-12-11 (§14 and §15; K14 replaced part of K12). Built in steps
+to K14 on 2026-12-11 (§14 and §15; K14 replaced part of K12). K15 to
+K19 (§16, `verify`'s tolerances across machines) accepted as recommended
+on 2026-12-20. Built in steps
 1 to 6 of §3 between 2026-12-05 and 2026-12-11 (§5 to §15); step 7 (K9) and
 the full runs of the reference tests on Cho's PC are still to do. Written at
 Cho's request: "is there anything stopping this repo from becoming a model
@@ -16,7 +20,7 @@ the code as of `1e87667`.
 This is the document rewritten on 2026-12-12 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means):
 an "In short" summary, the terms gathered in one place, and a "What came of
-it" column in the table of decisions. No decision, option or number
+it" column in the table of decisions. No decision, option, or number
 changed. The text before this rewrite is kept at
 [commit ddb7d07](https://github.com/choyun1/sonore-infer/blob/ddb7d07/docs/design/model-library.md).
 
@@ -27,14 +31,14 @@ of 49 scripts in `tools/`, with its conditions written inside the script and
 its model set by whatever the package's defaults were on the day it ran.
 The defaults had changed four times since October, so rerunning a results
 page's Reproduce commands on later code could run a different model, and no
-raw output recorded the commit, package versions or machine that made it.
+raw output recorded the commit, package versions, or machine that made it.
 The project's own rules ([model-testing](model-testing.md) G2 and G12) need
 the nine reference tests to be rerun, exactly and on a stated model, after
 every change to the model.
 
 **What was decided.** Each experiment becomes a recipe: a value in the
 package (`sonore_infer.recipes`) that names its stimuli, hypotheses, model,
-inference settings and seeds, run and checked with one command (K1, K7,
+inference settings, and seeds, run and checked with one command (K1, K7,
 K8). Every switch of the model is gathered into one `Model` value, grouped
 by what it acts on (K2, K10). "Exactly" means bit-identical on the same
 machine and within a measured tolerance across machines (K4). Every raw
@@ -44,7 +48,7 @@ can call (K11), and each results page is built from one runnable script
 that also becomes its notebook (K14, with K13's CI check).
 
 **What came of it.** All nine reference tests are recipes: A08, B04, C02,
-O01 (two tests), O03, P01, P12 and N03, each with `run`, `verify` and an
+O01 (two tests), O03, P01, P12, and N03, each with `run`, `verify` and an
 `analyze` that prints its page's table and pass or miss. The same job
 gives bit-identical numbers twice on one machine, but never across Cho's
 PC and the cloud, with or without PyTorch's determinism settings, which
@@ -86,7 +90,7 @@ Intel MKL) that I have not checked on our code.
   one hypothesis than another, given the sound (for example two streams
   over one).
 - **Environment**: the Python version and the exact version of every
-  installed package (torch, numpy, scipy, sonore and their own
+  installed package (torch, numpy, scipy, sonore, and their own
   dependencies).
 
 ## Decisions at a glance
@@ -98,15 +102,20 @@ Intel MKL) that I have not checked on our code.
 | K2. How the model is configured | 2026-12-05: (A), one `Model` value passed to every function that needs it, the prior's numbers included; `Model.default()` is G12's default; a test checks that every field has a row in methods.md's Options table | `Model` (§6) and `Priors`, the prior's numbers as one named value (§7); 22 short jobs gave byte-identical outputs before and after |
 | K3. Which experiments become recipes | 2026-12-05: (A), the nine reference tests first, then any page when it is next rerun; older pages stay as records of their commit | The nine are recipes, each on today's default model, not on the model of its original run (§9, following Cho's 2026-12-04 decision that past experiments need no reruns) |
 | K4. What "reproduce exactly" means | 2026-12-05: (A), bit-identical on the same machine and environment; across machines within a tolerance measured per quantity, after measuring whether determinism settings remove the difference | Same machine: bit-identical. Across machines: never bit-identical, with or without the settings, so the settings were dropped; differences start near 1e-12 relative and grow where a Hessian eigenvalue is floored or the importance sample's effective size is small (§5) |
-| K5. What every raw output records | 2026-12-05: (A), a header with the configuration, git commit, environment, machine and threads | `# run:` and `# end:` records in every experiment tool (`provenance.py`), and a `# values:` line with full-precision numbers in recipe outputs |
+| K5. What every raw output records | 2026-12-05: (A), a header with the configuration, git commit, environment, machine, and threads | `# run:` and `# end:` records in every experiment tool (`provenance.py`), and a `# values:` line with full-precision numbers in recipe outputs |
 | K6. How the environment is fixed | 2026-12-05: (A), a lock file for Linux and Windows | `uv.lock`; `uv sync --frozen --extra dev` |
-| K7. How a stored result is checked | 2026-12-05: (A), a `verify` command; a small set in CI, the full set on Cho's PC when asked | `python -m sonore_infer verify <ID> [--quick]`; CI verifies all eight recipes at the quick budget against stored references (strict on the machine that made them, report-only elsewhere). Full set on the PC: not yet run |
-| K8. How a recipe is run | 2026-12-05: (A), `python -m sonore_infer run <ID>`, resumable, one job per thread, progress and errors on the console | `list`, `show`, `run`, `job`, `verify`, and `analyze` (§13), which prints the page's table and each reference test's pass, miss or "not judged" |
+| K7. How a stored result is checked | 2026-12-05: (A), a `verify` command; a small set in CI, the full set on Cho's PC when asked | `python -m sonore_infer verify <ID> [--quick]`; CI verifies all eight recipes at the quick budget against stored references: identical numbers on the machine that made them; elsewhere, since 2026-12-20, the same conclusions and log odds within measured tolerances (§16) |
+| K8. How a recipe is run | 2026-12-05: (A), `python -m sonore_infer run <ID>`, resumable, one job per thread, progress, and errors on the console | `list`, `show`, `run`, `job`, `verify`, and `analyze` (§13), which prints the page's table and each reference test's pass, miss or "not judged" |
 | K9. What cannot be reproduced from the repository | 2026-12-05: (A), listed on each page and in each recipe (BASS's own code, restricted recordings); analysis scripts kept in the project files move into the repository | Not yet done (§3, step 7) |
 | K11. How a notebook user builds and runs a model | 2026-12-11: (A), every recipe module gives four functions, `stimulus`, `hypotheses`, `fit` and `compare`, returning Python objects; the text a job writes is a separate formatter | All eight recipe modules split into the four steps, each checked to leave `run`'s outputs identical (§15, Rollout) |
 | K12. What notebook code comes with each result | 2026-12-11: (A), one notebook per results page, paired with a plain-text copy | Its pairing was replaced by K14 the same day; its content (stored outputs redrawn, one job at the quick budget, one cell to change the model) is what K14's scripts hold |
 | K13. How the notebooks are kept working | 2026-12-11: (A), CI runs every notebook at the quick budget on each pull request | CI runs `pytest --nbmake` on every notebook, with a 30-minute limit each |
-| K14. How a results page shows its code | 2026-12-11: (A), as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`, from which `tools/pages.py` writes the page and its notebook | Built so far: mistuned harmonic, two notes, ABA, and both Shepard pages; online and starlings next (§15) |
+| K14. How a results page shows its code | 2026-12-11: (A), as sonore's gallery: the page's source is one runnable script, `notebooks/<page>.py`, from which `tools/pages.py` writes the page and its notebook | Built: mistuned harmonic, two notes, ABA, both Shepard pages, online and starlings, every page holding a reference test (§15) |
+| K15. When numbers must be identical | 2026-12-20: accepted as recommended, (A), today's rule (every `MACHINE_FIELDS` entry matches) | Built in #187 (§16, "Built") |
+| K16. What counts as a conclusion (tier 2) | 2026-12-20: accepted as recommended, (A), each recipe's analysis names its conclusions (verdicts, signs, winners, threshold brackets), compared exactly unless too close to call | Built in #187 (§16, "Built") |
+| K17. Which numbers tier 3 judges | 2026-12-20: accepted as recommended, (B), the scored log odds, with a looser tolerance where ESS is under 10; different floored counts reported as unstable | Built in #187 (§16, "Built") |
+| K18. How large the tolerances are | 2026-12-20: accepted as recommended, (A), twice the largest measured difference, per budget and ESS group, in one table in the package | Built in #187 (§16, "Built") |
+| K19. What `verify` does with each outcome | 2026-12-20: accepted as recommended, (A), fail on any judged difference; unstable and too-close lines do not fail | Built in #187 (§16, "Built") |
 
 ## 1. What stands in the way today
 
@@ -148,7 +157,7 @@ recorded. Each item below names what was checked.
 5. **Raw outputs do not say what made them.** A raw output opens with a
    line of prose listing the settings (for example T01's "6000 Adam steps
    at most, … frequency floor 30 Hz, autocorrelation correlogram term,
-   sigma_r 4"), but no commit, no package versions, no machine and no
+   sigma_r 4"), but no commit, no package versions, no machine, and no
    thread count. Two of 35 results pages name the commit a run was made at (A07 and
    B02: `c3a2968`). All 31 raw outputs of T01 were transcribed from runs on
    Cho's PC ("transcribed from the PC run timing/step3"). [measured:
@@ -173,7 +182,7 @@ recorded. Each item below names what was checked.
    (`tools/measurements/sonore_stimuli.py`, PR #89).
 8. **Some pieces are outside the repository.** BASS's code has no
    license, so A06 (BASS's own code) and the BASS-rule column of A07,
-   A08 and C01 come from local scripts in the project files. The
+   A08, and C01 come from local scripts in the project files. The
    averages of A08 and B04 and the P14 aggregate also come from scripts
    kept only in the project files. Run outputs on Cho's PC stay
    untracked in his checkout until copied into a PR. [measured: results
@@ -197,16 +206,16 @@ can mean across machines (K4). Item 9 decides where full reruns happen
 Cho's question (2026-12-05), from reading methods.md: should each
 experiment be a variation on a base model, or should there be one full
 model, as now, in which each piece is switched on or off? Decided first,
-because K1, K2 and the layout of methods.md follow from it. Either way
+because K1, K2, and the layout of methods.md follow from it. Either way
 the numbers computed are the same; this is a choice of how the model is
 built in code and described on paper.
 
 **What it is now.** One model with switches. The default model is the
 table "Every quantity in the default model" in methods.md; the nine
 rows of its "Options" table are switches scattered through the code
-(§1 item 1), and the text of §1.3, §1.4, §1.6 and §1.7 describes each
+(§1 item 1), and the text of §1.3, §1.4, §1.6, and §1.7 describes each
 switch inside the formula it changes. A reader of §1.6 (the likelihood)
-has to keep in mind the threshold floor, dominance and the correlogram
+has to keep in mind the threshold floor, dominance, and the correlogram
 term at once, although no experiment uses all three together. That is
 the complication Cho found in methods.md.
 
@@ -225,7 +234,7 @@ that part, not a part. The roles, and what fills each today:
 | Observation noise | Gaussian, $\sigma_y = 10$ dB in every cell (§1.6) | $\sigma_y$ per channel (dominance); a second observation, the correlogram |
 | Observer: from posterior to response | posterior odds, thresholds by Eqn 2 (§3) | decision noise and lapse (P15 to P18); noise on the heard interval (P24); reset after silence (E12) |
 
-Inference settings (Adam steps, evidence estimator, online window and
+Inference settings (Adam steps, evidence estimator, online window, and
 lag) are not parts of the model; they stay in the recipe's `inference`
 field (K1).
 
@@ -310,7 +319,7 @@ from the recipe alone.
 above, and the interactions between parts that interfaces would have to
 settle in advance, weigh more than a shorter methods.md, which (A) also
 gives by rewriting the text alone. Adding an option under (A) is a new
-field in `Model` whose default keeps today's behaviour, so every
+field in `Model` whose default keeps today's behavior, so every
 existing recipe runs unchanged, plus the code that reads it where it
 acts, as now. Exploration needs no change to `Model`: a notebook can
 subclass it with an extra field or call the current functions directly.
@@ -394,10 +403,10 @@ the output header (K5).
 Under K10 (A), accepted: the switches are grouped by what they act on,
 as plain groups of settings (for example `model.ear` holds the
 cochleagram kind, BASS's gain and the threshold floor; `model.noise`
-holds $\sigma_y$, dominance and the correlogram term; `model.harmonic`
+holds $\sigma_y$, dominance, and the correlogram term; `model.harmonic`
 holds the f0 floor, inferred kernels and sparse spectra), so the value
 does not become one flat list of twenty fields. A new field's default
-keeps today's behaviour, so existing recipes are unchanged. A test
+keeps today's behavior, so existing recipes are unchanged. A test
 checks that every field has a row in methods.md's Options table.
 
 **Recommendation: (A).** This is the largest piece of work in this
@@ -512,7 +521,7 @@ result cannot be checked (K7).
 - **(A) `python -m sonore_infer run <ID>`**, which replaces
   `tools/run_seeds.py`'s job runner (resumable: each finished job is a
   file; one CPU thread per job; Ctrl+C to stop) and prints each job's
-  start, end and any error to the console, as Cho asked on 2026-12-02.
+  start, end, and any error to the console, as Cho asked on 2026-12-02.
   A launcher script for the PC calls `.venv\Scripts\python.exe`
   explicitly. Scripts in `tools/` stay for measurements and one-off
   checks; the experiment runners move into recipes as each experiment
@@ -526,7 +535,7 @@ result cannot be checked (K7).
 
 - **(A) Listed, never hidden.** Each recipe and page names any input
   that is not in the repository:
-  - **BASS's own code** (A06, and the BASS-rule column of A07, A08 and
+  - **BASS's own code** (A06, and the BASS-rule column of A07, A08, and
     C01): BASS has no license, so its code, and our local fixes and
     re-implementations of its analysis rule, stay out of the repository
     (decision D7). These stay pages, not recipes; the Eqn 2 values on the
@@ -534,7 +543,7 @@ result cannot be checked (K7).
   - **Recordings that may not be redistributed** (the corpus pilot, G4
     to G11; for example HomeBank and Ego4D need an access agreement): the
     recipe that measures a prior is committed, with each corpus's name,
-    version and a list of the files used with their checksums, and the
+    version, and a list of the files used with their checksums, and the
     resulting numbers are committed (Cho agreed to publishing numbers
     from non-commercial corpora on 2026-12-04). Anyone with access can
     rerun it; anyone without can still rerun every experiment that uses
@@ -573,6 +582,8 @@ fixed set of jobs, before and after, on the same machine.
   that cross roles, and interactions between parts). K1 to K9 still
   open.
 - 2026-12-05: K1 to K9 accepted as recommended (option (A) each).
+- 2026-12-20: K15 to K19 accepted as recommended (K15 (A), K16 (A),
+  K17 (B), K18 (A), K19 (A)).
 
 ## 5. Measurement for K4 (step 1 of §3), 2026-12-05
 
@@ -667,7 +678,7 @@ differences between machines, now traced to the specific calls.
 value with four groups of switches, each named after what it acts on:
 `model.ear` (the cochleagram's filters, BASS's gain, the threshold
 floor), `model.noise` (the likelihood SD $\sigma_y$, dominance, the
-correlogram term and its $\sigma_r$), `model.harmonic` (the f0 floor,
+correlogram term, and its $\sigma_r$), `model.harmonic` (the f0 floor,
 inferred GP kernels, sparse spectra) and `model.whistle` (its frequency
 floor, inferred kernels). Each field names its row of methods.md's
 Options table, and `tests/test_model.py` fails if a field names no row
@@ -731,7 +742,7 @@ is then `Model.default().changed(priors=dict(name=..., event_timing=...))`.
 **Check.** The same 22 jobs as in §6, on this branch against `main` at
 `baeeaa5`: every output, without its record lines, is byte-identical.
 New tests check that a changed `Priors` reaches the sources and the
-structure prior, and that changing the timing, level or f0 prior
+structure prior, and that changing the timing, level, or f0 prior
 changes a source's log prior.
 
 **Not moved.** The constant-parameter priors of milestone (a)
@@ -745,8 +756,8 @@ the module constants. `Scene.sample` takes `priors`; `search` and
 methods.md §1 now describes only the default model, with every option
 off; each of the nine options has its own section in a new §2 (what it
 changes, its `Model` field and flag, which experiments used it, its
-register entry). Inference, readout and the source-and-room model
-moved from §2, §3 and §4 to §3, §4 and §5. Three more changes, from the
+register entry). Inference, readout, and the source-and-room model
+moved from §2, §3, and §4 to §3, §4 and §5. Three more changes, from the
 review of 2026-12-07: the introduction names experiments N and T; every
 fixed value in "The model at a glance" says whether it was hand-set or
 fitted to recordings (model-testing G1); and the register of parts
@@ -759,7 +770,7 @@ hearing are now written out as numbers and a formula.
 **What B04 is now.** `sonore_infer.recipes.B04` (in
 `src/sonore_infer/recipes/two_notes.py`) is milestone (b)'s experiment as
 a value: its 27 stimuli (the four intervals at 0, 10, 20, 40 and 80 ms, the
-octave also at 120, 160 and 240 ms, and the four one-note controls), the
+octave also at 120, 160, and 240 ms, and the four one-note controls), the
 hypotheses compared (`one@<f0>`, `two`, `whistles`, as in B02), the
 default model (`Model.default()`), the inference settings (at most
 15000 Adam steps, stopping once the log joint rises by less than 0.5 over
@@ -788,7 +799,7 @@ job's start, end and, for a failed job, its last 15 messages to the
 console. An output is written under a temporary name and renamed when the
 job ends, so a run stopped and started again continues with the jobs not
 done. Each output holds, in order: the `# run:` record (K5), which now also
-holds the recipe (its id, stimuli, inference settings and seeds) and the
+holds the recipe (its id, stimuli, inference settings, and seeds) and the
 job; the tool's own text; a `# values:` line with every number of the
 job at full precision (the log joint, each evidence estimate, the effective
 sample sizes and the number of floored eigenvalues of each hypothesis, as
@@ -797,7 +808,7 @@ JSON; not the run times); and the `# end:` record.
 `verify` runs the jobs again into a temporary folder and compares the
 `# values:` lines with the stored outputs. If the stored output's machine
 and environment match this one (processor, platform, Python, package
-versions, lock file hash, PyTorch's vector code path and the thread
+versions, lock file hash, PyTorch's vector code path, and the thread
 variables), any difference fails (K4: bit-identical on one machine and
 environment). On another machine every difference is printed with its
 size but does not fail, because the tolerances across machines are set in
@@ -806,7 +817,7 @@ hypothesis missing or added) fails on any machine.
 
 **The quick version.** `recipe.quick()` is the same recipe with two
 stimuli (octave 0 ms, just fifth 10 ms), seed 0, 100 Adam steps without a
-stopping rule, 32 importance samples and 200 variational steps: about 4
+stopping rule, 32 importance samples, and 200 variational steps: about 4
 minutes on two cloud cores. Its numbers are not results (100 steps do not
 reach the posterior mode); it exists to show that the code still gives the
 same numbers. Its outputs from the cloud are stored in
@@ -830,7 +841,7 @@ its flags and calls it, and the tool's output is unchanged.
 | Recipe | Code | Stimuli | Seeds | Jobs |
 |---|---|---|---|---|
 | A08 | `recipes/mistuned_harmonic.py` (was `tools/bass/scene_mistuned_harmonic.py`) | 100 Hz harmonic 1, 200 Hz harmonics 2 and 3, 400 Hz harmonic 3, each mistuned by 0 to 30% in steps of 5 | 0 to 9 | 280 |
-| C02 | `recipes/aba.py` (was `tools/grammar/compare_aba.py`) | the paper's grid: 1, 3, 6, 9 and 12 st by onset-to-onset intervals of 67 to 150 ms | 0 | 30 |
+| C02 | `recipes/aba.py` (was `tools/grammar/compare_aba.py`) | the paper's grid: 1, 3, 6, 9, and 12 st by onset-to-onset intervals of 67 to 150 ms | 0 | 30 |
 
 Both use `Model.default()` and the same inference settings as B04 (at
 most 15000 Adam steps, stopping at a rise under 0.5 over 1000; 128
@@ -854,12 +865,12 @@ C02 as separate jobs.
 **Next.** The online tests (O01 buildup, O03 reset, identical tones at
 60 triplets) need their own inference settings (window, lag, Adam steps
 per window, evidence times), so `Recipe` will take an online settings
-value as well as `Inference`. P12, P01 and N03 follow.
+value as well as `Inference`. P12, P01, and N03 follow.
 
 ## 11. Step 6, second part: the online tests as recipes, 2026-12-07
 
-Reference tests 3, 4 and 5 run online, window by window, so their
-inference settings differ from the batch fits of A08, B04 and C02.
+Reference tests 3, 4, and 5 run online, window by window, so their
+inference settings differ from the batch fits of A08, B04, and C02.
 `recipes.Online` holds them: the window (100 ms), the lag after which a
 grid point is frozen (1 s), at most 2000 Adam steps per window, stopping
 once a window gains less than 1 over 50 steps, a tone entering the scene
@@ -869,7 +880,7 @@ and O03 used. A recipe's `inference` is an `Inference` or an `Online`.
 
 | Recipe | Code | Stimuli | Reference tests |
 |---|---|---|---|
-| O01 | `recipes/buildup.py` (was `tools/online/online_buildup.py`) | App. C.11's ABA triplets, A at 500 Hz: 4 and 8 st over 6 triplets, and 0 st (identical tones) over 60 triplets, about 19 s | 3 (buildup) and 5 (identical tones) |
+| O01 | `recipes/buildup.py` (was `tools/online/online_buildup.py`) | App. C.11's ABA triplets, A at 500 Hz: 4 and 8 st over 6 triplets, and 0 st (identical tones) over 60 triplets, 30 s | 3 (buildup) and 5 (identical tones) |
 | O03 | `recipes/reset.py` (was `tools/online/online_reset.py`) | Cusack et al. (2004) at 4 and 6 st: a 10 s sequence, 1 s of silence, the second sequence's first 4 s; hypotheses one, two and their restart versions | 4 (reset) |
 
 Identical tones (reference test 5) has no results page of its own; it is
@@ -925,7 +936,7 @@ fixed here.
 **Quick versions.** P01: tone 1 with readings up to 50 Hz (one harmonic
 reading and the whistles). P12: pair 1 to 6 from the middle reading,
 seeds 0 and 1. N03: two triplets at 6 st, the target 36 ms late, hypothesis
-two, 250 ms windows and 30 steps per window. All stored and verified in CI.
+two, 250 ms windows, and 30 steps per window. All stored and verified in CI.
 
 **What is left of step 6.** Running the recipes in full on Cho's PC, and
 an analysis function per recipe that turns the outputs into the page's
@@ -959,7 +970,7 @@ default model:
 | 6 | P12 | mean P(up) per number of steps, pairs at 0 or 1 | evidence pooled over seeds (log of the mean of exp); "exactly 0 or 1" = within 0.0005 |
 | 7 | B04 | log odds of two notes and whistles over the best one note | at 0 ms, two notes beat every other hypothesis for the fifth and both tritones; a one-note hypothesis beats every other for the octave |
 | 8 | P01 | best harmonic reading against the best whistles, per tone | harmonic ahead at all 10 tones |
-| 9 | N03 | log odds, drops and task variable per delay | criterion = 0 st task variable at 11.2 ms, interpolated; 6 st threshold where the 6 st task variable reaches it, between 7 and 28 ms; not reached by 36 ms counts as beyond |
+| 9 | N03 | log odds, drops, and task variable per delay | criterion = 0 st task variable at 11.2 ms, interpolated; 6 st threshold where the 6 st task variable reaches it, between 7 and 28 ms; not reached by 36 ms counts as beyond |
 
 N03's recipe keeps N03's stimuli, which end with the target triplet (the
 setup error recorded on its page), so its threshold is read from the runs,
@@ -1120,4 +1131,290 @@ up. The online recipes (O01, O03, N03) give the
 same four steps with `OnlineHypothesis` values (a name and its whistle
 sources); their `fit` runs one hypothesis online over the waveform and
 returns its step at each window end, and `run`'s outputs are unchanged
-(`verify O01`, `O03` and `N03 --quick`: identical).
+(`verify O01`, `O03` and `N03 --quick`: identical). The online page (O01, O03) reads
+the full runs stored in `results/data/O01/full` and `results/data/O03/full`.
+O01's 0 st job was stopped by hand once its online run was done (Cho's
+choice, 2026-12-19), because its optional `batch@online` check took about
+5 hours per triplet; `tools/online/stopped_job.py` adds the `# values:`
+line such a job never wrote, rebuilt from the lines it printed (two
+decimals), and a `# end:` line saying so. The starlings page (N03) reads `results/data/N03/full`; the
+recipe run on the default model gave the first run's numbers to the
+printed digits.
+
+## 16. Tolerances across machines for `verify` (K15 to K19), accepted 2026-12-20
+
+**Why.** `verify` (K7) reruns a recipe's jobs and compares every number
+with the stored outputs. On the machine and environment that made the
+stored outputs it requires identical numbers, which §5 showed they are.
+On any other machine it prints the differences and passes, because K4's
+tolerances across machines were left to be measured. So today a rerun
+on another machine checks only that the same quantities exist (the same
+hypotheses, the same names). CI's `verify` job is such a rerun: GitHub's
+machine never matches the cloud container that stored the quick outputs,
+so it has never judged a number. Cho asked (2026-12-20) for `verify` to
+judge reruns on another machine, in three tiers: identical numbers on
+the same machine; the same conclusions on another machine; and the
+numbers within a measured tolerance, with rows known to be unstable
+marked as such instead of failing.
+
+**Terms used in this section.**
+
+- *Log odds* of hypothesis H1 over H2: log evidence of H1 plus its
+  structure prior, minus the same for H2, in nats (natural log units).
+  Positive favors H1.
+- *Scored log odds*: the log odds as the pages and `analyze` read them
+  (`readout.log_posterior`): each hypothesis's variational importance
+  estimate of the evidence (the ELBO where that is not finite) plus its
+  structure prior.
+- *ESS*: the effective sample size of an importance estimate, the
+  number of its draws that carry the weight (§5). The variational
+  importance estimate draws 256 in every recipe job; the importance
+  estimate from the Laplace proposal (`importance` in the outputs) draws
+  128 at full budget and 32 at quick budget.
+- *Floored eigenvalues*: how many eigenvalues of the Hessian at the
+  posterior mode the Laplace estimate raised to its floor (§5).
+- *Same machine*: the `# run:` records of the stored and new output agree
+  on processor, platform, Python, package versions, lock file hash,
+  PyTorch's vector code path, and the thread variables
+  (`MACHINE_FIELDS` in `__main__.py`).
+
+### Measurement, 2026-12-20
+
+`tools/measurements/cross_machine.py` (new) reads the `# values:` lines of
+two folders of outputs of one recipe and reports, for every job in both:
+each number's difference by kind; the log odds of every pair of
+hypotheses in each job, by estimate, in three groups (*floored differs*:
+a Laplace pair where either hypothesis floored a different number of
+eigenvalues on the two machines; *ESS < 10*: an importance-based pair
+where either hypothesis has ESS under 10 on either machine; *stable*:
+the rest), with the largest and median difference and how many change
+sign; and the recipe's analysis on both, compared. Two pairs of
+machines were measured:
+
+1. **Quick budget, GitHub's CI machine against the cloud container.**
+   The quick outputs stored in `results/data/<ID>/quick` (cloud: Intel
+   Xeon, Linux, Python 3.13.18) against CI's `verify --quick` run on
+   `main` at `3d35cac` (GitHub's Ubuntu runner, Python 3.14), for all
+   eight recipes, 11 jobs. CI prints every differing number at full
+   precision; the CI outputs were rebuilt from that log and the stored
+   outputs.
+2. **Full budget, Cho's PC against the cloud container.** 12 jobs of
+   A08 and 4 of B04, drawn at random (seed 20261220) from the PC's full
+   runs in `results/data/<ID>/full` (AMD Ryzen 5 7600X3D, Windows 11,
+   Python 3.14.7), rerun in this container on `main` at `3d35cac`
+   (Intel Xeon, Linux, Python 3.13.18, `uv sync --frozen`). Outputs in
+   the project files, `cross-machine/` (`ci-quick/` holds the CI outputs rebuilt for comparison 1).
+
+[measured] Results:
+
+| Quantity | Quick, CI vs cloud (11 jobs) | Full, PC vs cloud (A08, 12 jobs) | Full, PC vs cloud (B04, 4 jobs) |
+|---|---|---|---|
+| Jobs identical in every number | 3 (both C02 jobs, O03) | 0 | 0 |
+| Scored log odds, median and largest difference | 0.27 and 2.7 (B04); at most 0.33 elsewhere | 0.85 and 3.3 | 0.53 and 6.5 |
+| Scored log odds that change sign | 0 | 0 of 12 | 0 of 32 |
+| Laplace log odds, same floored count: largest difference | 3 × 10⁻⁴ | 1.7 (a fit that ended 0.29 apart in log joint) | 0.31 |
+| Laplace log odds, floored count differs | 4 pairs, 16 apart, 1 changes sign (B04) | 2 pairs, 36 apart | 4 pairs, 27 apart (whistles: 5 floored on the PC, 2 in the cloud), none changes sign |
+| Importance log odds (Laplace proposal) | up to 175 apart | up to 6 × 10⁶ apart, 2 change sign | up to 0.48 apart; 1 infinite on one machine only |
+| Online log posterior (O01, one window with a different floored count) | 7.7 apart; window log odds 2.5 apart | not measured | not measured |
+| Reference-test verdicts | all "not judged" on both (quick runs cover too few conditions) | not judged (12 of 280 jobs) | not judged |
+
+Two facts from the stored full runs bear on the tiers. [measured, PC
+full runs] The scored log odds rest on ESS under 10 almost everywhere:
+the share of hypothesis pairs whose two variational estimates both have
+ESS of 10 or more is 3% in A08 (of 280 pairs), 0% in B04 (2100), 0% in
+C02 (30), 5% in P01 (174) and 0% in P12 (3240). And the importance
+estimate from the Laplace proposal (`importance` in the outputs) is not
+read by any page or analysis; with ESS near 1 it takes values such as
+−6 × 10⁶ nats that differ by orders of magnitude between machines.
+
+What this means: (a) a rule that marks every ESS-under-10 log odds
+"unstable" and does not judge it would leave tier 3 judging 0 to 5% of
+the numbers the pages read; (b) the scored log odds of single jobs
+differed by a median of 0.5 to 0.9 nats and at most 6.5 nats between the
+PC and the cloud, without any change of sign, on this sample (44 pairs
+in 16 jobs); (c) a quick run judges no reference test,
+so a tier 2 that checks only verdicts would check nothing in CI.
+
+### K15. When numbers must be identical
+
+- **(A) Keep today's rule.** Identical numbers are required when the two
+  `# run:` records agree on all of `MACHINE_FIELDS`; otherwise tiers 2
+  and 3 apply.
+- **(B) Loosen it** to the fields that change arithmetic (vector code
+  path, package versions, Python, operating system), so that, for
+  example, two cloud containers whose kernel builds or clock speeds differ
+  (the stored quick outputs come from two such containers) count as one
+  machine.
+
+**Recommendation: (A).** Calling a machine "different" when it is the
+same only moves the check to tiers 2 and 3, which still judge; calling
+it "the same" when it is not would make `verify` fail on differences
+that §5 showed are expected. [inference] Both C02 quick jobs and O03's
+came out identical on GitHub's machine, so (B) would gain little.
+
+### K16. What counts as a conclusion (tier 2)
+
+- **(A) Each recipe's analysis names its conclusions** as discrete
+  values, compared exactly on any machine: each reference test's
+  verdict (pass, miss, not judged); the sign of each log odds its
+  table shows (per stimulus and seed-mean, or per job where the table
+  shows jobs); which hypothesis wins where the table names one (B04,
+  P01); for a threshold, the two grid steps it lies between (A08's
+  mistuning in %, N03's delay in ms); for P12, which side of 0.5 P(up)
+  is on. A sign or a side is "too close to call" and not compared when
+  the stored value lies within K18's tolerance of zero (or of 0.5, or of
+  a grid step); `verify` lists those.
+- **(B) Read the conclusions off the printed table**, as
+  `cross_machine.py` does today (the sign of every signed number in it).
+  No change to the recipes, but it depends on the table's layout, and a
+  number near zero would fail on noise.
+- **(C) Only the reference-test verdicts.** Simplest, but a quick run
+  judges none (measured above), so CI would check nothing.
+
+**Recommendation: (A).** It states the conclusions in the recipe, where
+a reader of the code can see them, and the "too close to call" rule
+stops a log odds of 0.2 from failing a rerun because it came out −0.1.
+
+### K17. Which numbers tier 3 judges
+
+- **(A) Every number, unstable ones reported only.** Each number in
+  `# values:` is compared with a tolerance for its kind; Laplace
+  estimates with a different floored count and importance-based
+  estimates with ESS under 10 are reported as "unstable" and do not
+  fail. By the measurement, this judges 0 to 5% of the scored log odds.
+- **(B) The log odds the pages read, with a looser tolerance where ESS
+  is small.** Judge each job's scored log odds for every pair of its
+  hypotheses (online recipes: each window's log odds), with one
+  tolerance when both estimates have ESS of 10 or more and a larger one
+  otherwise. Report, without judging: a Laplace log odds with a
+  different floored count (online: a window where either hypothesis's
+  floored count differs, and the windows after it); every raw evidence
+  value, ESS, log joint and `importance` estimate. Names and derived
+  numbers such as thresholds are covered by K16.
+- **(C) No tier 3.** Conclusions only.
+
+**Recommendation: (B).** It judges what the results pages say, and it
+keeps the "unstable" label of the three tiers for the one case measured to
+move a log odds by tens of nats (a different floored count), instead of
+for the ESS-under-10 case that covers nearly every number.
+
+### K18. How large the tolerances are, and where they are written
+
+- **(A) Twice the largest difference measured between two machines,
+  rounded up to a whole nat**, set separately for quick and full
+  budgets and for ESS under 10 and 10 or more, written in one table in
+  the package (`sonore_infer/tolerances.py`) with the measurement each
+  value comes from; a recipe may override a value, with its reason. From
+  the measurement above this gives, for scored log odds: quick, ESS
+  under 10: 6 nats (2 × 2.7); full, ESS under 10: 14 nats (2 × 6.5). Where no pair was
+  measured (ESS of 10 or more on both sides at full budget, online at
+  full budget), the ESS-under-10 value is used until one is.
+- **(B) A percentile of a larger sample** (for example the 99th of 100
+  or more full jobs across all recipes). More defensible, but about 2
+  days of cloud runs.
+- **(C) A round number chosen by judgment** (for example 5 nats).
+
+A tolerance of 14 nats on one job's log odds is wide: [measured,
+`analyze B04` on the stored full run] the octave's log odds of two notes
+over the best one note, mean over seeds, are −21 to −31 nats, so tier 3
+alone would let through a change of half that size in one job. Changes that move a conclusion are caught by
+tier 2 (K16), which compares the seed means the tables show.
+
+**Recommendation: (A).** It uses the differences already measured and
+names them; the factor 2 covers jobs not in the sample, and if a later
+rerun on another machine goes beyond it, the new difference is recorded
+and the table updated in a pull request that says so. [inference] The
+sample (16 full jobs, two recipes) is small; before fixing the values I
+would add full jobs of C02 (4), P01 (2), P12 (2), and N03 (4) in the
+cloud, about 6 hours on four cores.
+
+### K19. What `verify` does with each outcome
+
+- **(A) Fail on any judged difference.** Exit status 1 when: the names
+  differ (as now); numbers differ on the same machine (tier 1); a
+  conclusion differs (tier 2); or a judged log odds differs by more
+  than its tolerance (tier 3). "Unstable" and "too close to call" lines
+  are printed and counted in the summary, and do not fail. CI's
+  `verify` job then judges every recipe at the quick budget.
+- **(B) Fail on tiers 1 and 2, warn on tier 3.**
+
+**Recommendation: (A).** A rerun that is off by more than twice
+anything measured is worth stopping for; if it turns out to be machine
+noise, the tolerance table is where that is recorded. The cost is a CI
+failure that may need a tolerance raised by hand.
+
+**Order of work, once accepted.** (1) The extra full jobs of K18 in the
+cloud, compared with the PC's runs, and the tolerance table. (2)
+`Analysis.conclusions` in each of the eight recipes (K16), with a test
+that `analyze` of the stored full runs still gives today's verdicts. (3)
+`verify`'s three tiers and exit status (K17, K19), with tests on
+made-up outputs for each outcome. One pull request each (in the end, all in #187 with the design; see "Built" below).
+
+### Built, 2026-12-20
+
+All three steps of the order of work went into one pull request (#187),
+with the design.
+
+**More measurement.** Six more full jobs from the PC's runs were rerun in
+the cloud (container, as above): C02's 1 st at 100 ms and 9 st at 83 ms,
+and N03's `one` hypothesis at 6 st with 16 ms and 36 ms delays. Four more
+(two C02, two P01, two N03) and two P12 jobs were started and stopped
+unfinished: a P12 job took about five hours in the container, and the
+others ran past the container's two-hour limit for one command. Outputs
+in the project files, `cross-machine/C02` and `cross-machine/N03`.
+[measured] C02: scored log odds 2.3 apart at most (2 jobs), conclusions
+the same. N03: log posteriors 0.17 apart at most (2 jobs), no floored
+count different.
+
+**A larger difference at quick budget.** On the first CI run of this
+pull request, GitHub's machine reran C02's quick 6 st job and its scored
+log odds of one stream over two came out −1449.0 against the stored
+−1382.6, 66.4 apart; the next CI run, on another of GitHub's machines,
+gave numbers identical to the stored ones. In the stored output, the
+one-stream hypothesis's variational estimate rests on an effective sample
+size of 1.0 (a single draw of 256 carries the weight), so the estimate is
+the log weight of that one draw. [measured, PC full runs] The share of
+hypothesis pairs where either estimate has an effective sample size under
+2 is 40% in A08, 54% in B04, 37% in C02, 64% in P01 and 65% in P12. By
+K18's rule the quick tolerance became 2 × 66.4, rounded up: 133 nats.
+
+**The tolerance table** (`src/sonore_infer/tolerances.py`), each value
+twice the largest difference measured, rounded up to a whole nat:
+
+| Numbers | Quick budget | Full budget |
+|---|---|---|
+| Scored log odds of one job, an estimate with under 10 effective draws | 133 (C02 on GitHub's machine, above) | 14 (6.5, B04, PC vs cloud) |
+| Scored log odds, both estimates with 10 or more effective draws | 6 (2.7, 11 quick jobs) | 14 (none measured; the value above) |
+| Online log posterior or log odds at one window | 1 (0.007, N03) | 1 (0.17, N03) |
+
+A conclusion is too close to call when its margin is within the largest
+scored tolerance of its budget: 133 nats at quick budget, 14 at full.
+What this means: at quick budget, tier 3 fails only on a move of more
+than 133 nats, and 20 of the 26 conclusions of the stored quick runs
+have margins under 133 and are too close to call, so CI's `verify` against
+GitHub's machines checks mainly that the same quantities come out, as it
+did before. Across machines at full budget, the check has teeth: of the
+stored full runs' conclusions, those with margins over 14 nats are
+compared. On the machine that made the stored outputs, tier 1 still
+requires identical numbers.
+
+**The code.** `Conclusion` (name, value, margin in nats) and
+`Analysis.conclusions` in `sonore_infer.recipes`; each recipe's analysis
+names its conclusions with the helpers `sign`, `winner`, `shift_margin`
+and `with_verdicts` in `recipes/readout.py`. A threshold's margin is the
+smallest uniform move of the log odds it is computed from that moves it
+into another grid interval; a verdict's margin is the smallest of the
+conclusions it rests on. `verify` on another machine judges each job's
+scored log odds (`tolerances.judge_numbers`), then the conclusions of the
+jobs both runs have (`tolerances.judge_conclusions`), prints the raw
+numbers behind any failure, and exits 1 on any failure.
+`tests/test_tolerances.py` checks each outcome on made-up outputs, that
+every stored full run names its conclusions with one per verdict, and
+that `verify` fails when a conclusion flips. Analyzed on the stored
+full runs, the verdicts' margins are: test 1 (A08) 2.4, test 2 (C02)
+17.3, test 3 (O01) 19.9, test 4 (O03) 37.0, test 5 (O01) 17.6, test 6
+(P12) 0.25, test 7 (B04) 31.1, test 8 (P01) 5.1, test 9 (N03) 49.5 nats;
+so a rerun on another machine at full budget would compare tests 2, 3,
+4, 5, 7, and 9, and list tests 1, 6 and 8 as too close to call.
+`tools/measurements/cross_machine.py` now compares the named conclusions
+instead of the signs it read off the printed table.

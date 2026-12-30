@@ -32,7 +32,7 @@ from sonore_infer.fit import fit as batch_fit
 from sonore_infer.model import Model
 from sonore_infer.online import OnlineStep, Tone, WhistleSpec, batch_laplace, prefix_scene, run_online
 from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
-from sonore_infer.recipes.readout import signed, table
+from sonore_infer.recipes.readout import sign, signed, table, with_verdicts
 from sonore_infer.recipes.steps import OnlineHypothesis
 from sonore_infer.stimuli import buildup as bu
 
@@ -144,7 +144,7 @@ def run(
 ) -> dict[float, dict[str, dict[float, Any]]]:
     """Run both hypotheses online at each lag and write the windows and the log odds at each
     triplet's end to ``out`` (default standard output). Return each run's steps, by lag,
-    hypothesis and window end. ``model`` builds the observation (online.py builds its whistles
+    hypothesis, and window end. ``model`` builds the observation (online.py builds its whistles
     with the default model's settings)."""
     stream = sys.stdout if out is None else out
 
@@ -253,8 +253,35 @@ def values(runs: dict[float, dict[str, dict[float, Any]]], triplets: int) -> dic
     return out
 
 
+def values_from_printed(text: str, triplets: int) -> dict[str, float | int]:
+    """The numbers of :func:`values` rebuilt from the ``window:`` lines a job printed, for a job
+    stopped before it wrote its ``# values:`` line (O01's 0 st job, stopped by hand while it
+    computed the optional ``batch@online`` check). The printed lines round to two decimals, so
+    the numbers are as precise as that. The log posterior is the printed total plus the
+    structure prior, as :class:`sonore_infer.online.OnlineStep` adds them."""
+    out: dict[str, float | int] = {}
+    posterior: dict[tuple[str, str, float], float] = {}
+    for line in text.splitlines():
+        fields = line.split()
+        if not line.startswith("window: ") or fields[2] == "hypothesis":
+            continue
+        lag, name, end = fields[1], fields[2], float(fields[3])
+        term, total, structure = float(fields[5]), float(fields[6]), float(fields[7])
+        key = f"lag{lag}.{name}.{end:.3f}"
+        posterior[lag, name, end] = total + structure
+        out[f"{key}.log_posterior"] = total + structure
+        out[f"{key}.term"] = term
+        out[f"{key}.log_joint"] = float(fields[9])
+        out[f"{key}.floored"] = int(fields[8])
+    for lag in sorted({lag for lag, _, _ in posterior}):
+        for n in range(1, triplets + 1):
+            end = round(bu.duration(n, LEAD), 9)
+            out[f"lag{lag}.odds.{n}"] = posterior[lag, "two", end] - posterior[lag, "one", end]
+    return out
+
+
 # reference tests 3 and 5 (model-testing G2): buildup at 4 and 8 st over 6 triplets (O01), and
-# identical tones (0 st) over 60 triplets, about 19 s
+# identical tones (0 st) over 60 triplets, 30 s
 CONDITIONS: tuple[dict[str, Any], ...] = (
     {"semitones": 4.0, "triplets": 6},
     {"semitones": 8.0, "triplets": 6},
@@ -287,7 +314,7 @@ IDENTICAL = ReferenceTest(
     name="identical tones stay one stream",
     reference="Common sense, and Bendixen et al. (2010): a regular rhythm does not by itself "
     "split a sequence",
-    rule="Log odds negative at 60 triplets (about 19 s)",
+    rule="Log odds negative at 60 triplets (30 s)",
 )
 
 
@@ -330,7 +357,20 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         identical = Verdict(IDENTICAL, end < 0, f"Log odds at 60 triplets {end:+.1f}.")
     else:
         identical = Verdict(IDENTICAL, None, "the 0 st run of 60 triplets is not there")
-    return Analysis(text, notes, (buildup, identical))
+    conclusions = [
+        c
+        for st, curve in sorted(curves.items())
+        for n in shown
+        if n <= len(curve)
+        for c in sign(f"{st:g} st, triplet {n}", curve[n - 1])
+    ]
+    for st in (4.0, 8.0):
+        if len(curves.get(st, [])) >= 6:
+            conclusions += sign(f"{st:g} st, rise from triplet 1 to 6", curves[st][5] - curves[st][0])
+    # test 3 rests on the rises, test 5 on the log odds at 60 triplets
+    found = with_verdicts(conclusions, (buildup,), lambda c: "rise" in c.name)
+    found += with_verdicts(conclusions, (identical,), lambda c: c.name == "0 st, triplet 60")[-1:]
+    return Analysis(text, notes, (buildup, identical), found)
 
 
 O01 = Recipe(

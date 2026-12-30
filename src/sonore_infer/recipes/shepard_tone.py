@@ -1,7 +1,7 @@
 """How the model hears one Shepard tone: experiments P01 and P02 (docs/design/relative-pitch.md), and
 recipe P01.
 
-For each tone, these hypotheses (decision P4), each fitted from a start built
+For each tone, these hypotheses (relative-pitch.md, P4), each fitted from a start built
 from the stimulus and scored by its variational evidence:
 
 - ``harmonic@F``: one harmonic source with f0 started at component F [Hz],
@@ -23,7 +23,8 @@ In Table A.2 the f0 and whistle-frequency prior is uniform on 3 to 33.19 ERB
 number, from 87.5 Hz, so no hypothesis can explain components below 87.5 Hz
 (Shepard's tones have components down to 4.9 Hz; those from 20 Hz reach the
 cochleagram). Readings start at the lowest component above the floor.
-The model's ``frequency_floor_hz`` sets it (30 Hz by default since 2026-11-06, decision P13;
+The model's ``frequency_floor_hz`` sets it (30 Hz by default since Cho's choice of 2026-11-06,
+relative-pitch-prior.md §4;
 None for Table A.2's, as P01 and P02 ran), and
 the model's ``sparse_spectrum`` lets each harmonic be absent (design relative-pitch-prior
 P10 to P12). With a sparse spectrum the
@@ -65,7 +66,7 @@ from sonore_infer.model import Model
 from sonore_infer.priors import ABSENT_OFFSET_DB, F0_TRAJECTORY
 from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import hypotheses as names_of
-from sonore_infer.recipes.readout import log_posterior, signed, table
+from sonore_infer.recipes.readout import log_posterior, sign, signed, table, winner, with_verdicts
 from sonore_infer.recipes.steps import Hypothesis
 from sonore_infer.scene import Scene, SceneResult, SceneTiming, evaluate
 from sonore_infer.stimuli import shepard as sh
@@ -255,7 +256,7 @@ def label_of(name: str) -> str:
 
 def posteriors(results: dict[str, SceneResult], estimate: str | None = None) -> dict[str, float]:
     """The log posterior of each hypothesis: its fits' evidence by ``estimate`` (laplace,
-    importance, elbo or variational; default variational where it was run, else Laplace) plus
+    importance, elbo, or variational; default variational where it was run, else Laplace) plus
     the structure prior, summed over starts (log-sum-exp)."""
     groups: dict[str, list[float]] = {}
     for name, result in results.items():
@@ -458,7 +459,22 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             f"Whistles win at {len(lost)} of {len(margins)} tones"
             + (f" (tones {', '.join(map(str, lost))})." if lost else "."),
         )
-    return Analysis(text, notes, (verdict,))
+    conclusions = [
+        c
+        for step, margin in sorted(margins.items())
+        for c in sign(f"tone {step}: harmonic over whistles", margin)
+    ]
+    for job in recipe.jobs():
+        if job.name in outputs:
+            v = outputs[job.name]
+            harmonic = {h: log_posterior(v, h) for h in names_of(v) if h.startswith("harmonic")}
+            conclusions += winner(f"tone {job.condition['step']}: best harmonic reading", harmonic)
+    return Analysis(
+        text,
+        notes,
+        (verdict,),
+        with_verdicts(conclusions, (verdict,), lambda c: c.name.endswith("harmonic over whistles")),
+    )
 
 
 P01 = Recipe(

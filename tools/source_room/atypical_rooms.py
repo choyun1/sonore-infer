@@ -6,12 +6,12 @@ on a Gaussian noise carrier in a ``synth_ir`` room at the typical DRR (9.9
 dB), with one atypical property: a decay shape (time_reversed,
 linear_matched_start, linear_matched_end) or an RT60 profile across
 frequency (inverted, exaggerated, reduced). The exponential, ecological
-room is the control. Seeds of spectrogram, carrier and room are shared
+room is the control. Seeds of spectrogram, carrier, and room are shared
 across conditions (and distinct from each other), so each condition hears
 the same source through a room drawn from the same noise.
 
 The posterior is :func:`sonore_infer.sourceroom.infer` at floors of 20,
-40 and 60 dB below the observation's peak and the measured sigma.
+40, and 60 dB below the observation's peak and the measured sigma.
 
 Each line written holds: the condition, true RT60, floor, the posterior's
 5/50/95% RT60 quantiles, the log marginal likelihood, and
@@ -19,7 +19,7 @@ Each line written holds: the condition, true RT60, floor, the posterior's
 bands, after the direct sound; tools/source_room/rt60_prior_fit.py's ``measure``).
 ``--summary`` prints, per condition and floor, the median over seeds of
 posterior median / true RT60, next to T20 x 3 / true RT60, and the log
-marginal likelihood relative to the control (same seed, RT60 and floor).
+marginal likelihood relative to the control (same seed, RT60, and floor).
 
 Default: 5 seeds x RT60 {0.4, 0.8} s x 7 conditions x 3 floors.
 

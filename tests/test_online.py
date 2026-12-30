@@ -95,8 +95,15 @@ def test_with_no_lag_the_online_total_is_the_batch_laplace_at_the_final_mode():
     waveform, cochleagram, spec, steps = short_run(math.inf)
     last = steps[-1]
     scene, _ = prefix_scene(spec, last.window.end, bu.FS, bu.RAMP)
-    state = batch_laplace(scene, last.params, cochleagram(waveform), cochleagram)
+    # the telescoping is exact against the autograd Laplace state, the one the window terms use
+    observed = cochleagram(waveform)
+    free = {name: torch.ones(value.shape, dtype=torch.bool) for name, value in last.params.items()}
+    state = laplace(scene.log_joint(observed, cochleagram, 10.0), last.params, free)
     assert last.window.total == pytest.approx(state.value, abs=1e-6)
+    # batch_laplace may build the Hessian from the scene's structure: the same to rounding
+    assert batch_laplace(scene, last.params, observed, cochleagram).value == pytest.approx(
+        state.value, abs=1e-5
+    )
 
 
 def test_frozen_latents_do_not_move():
@@ -273,6 +280,7 @@ def test_with_no_lag_the_summary_changes_nothing():
     assert summarized[-1].window.total == pytest.approx(plain[-1].window.total, abs=1e-6)
 
 
+@pytest.mark.slow
 def test_with_a_lag_the_summary_stays_close_to_the_full_sum():
     waveform, hypothesis = _two_triplets()
     options = dict(fs=bu.FS, ramp=bu.RAMP, window=0.1, lag=0.3, steps=200, patience=20)

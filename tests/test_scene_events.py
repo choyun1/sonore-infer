@@ -1,4 +1,4 @@
-"""Milestone (c) step 2: several events per source, the prior's distributions, sampling and Pyro."""
+"""Milestone (c) step 2: several events per source, the prior's distributions, sampling, and Pyro."""
 
 import math
 from collections import Counter
@@ -69,6 +69,7 @@ def test_structure_prior_counts_events():
     assert one == pytest.approx(log_prior_structure(["whistle"], 3.1) + 11 * math.log(0.5))
 
 
+@pytest.mark.slow
 def test_sampled_structures_follow_the_structure_prior():
     # a multiset of (type, events) is drawn with probability exp(structure prior) / prod(count!):
     # the prior counts the n! labelings of a fitted mode (design C6), sampling only the distinct orders

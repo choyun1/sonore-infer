@@ -1,7 +1,7 @@
 """Print the specs of this machine that matter for timing inference (design D6).
 
 Reports the operating system, CPU model and logical cores, RAM, Python, and,
-if they are installed, torch and any NVIDIA GPU with its memory. Uses only
+if they are installed, torch, and any NVIDIA GPU with its memory. Uses only
 the standard library, so it also runs before the package is installed; torch
 and nvidia-smi are reported when present.
 

@@ -5,13 +5,17 @@
 #
 # > **Under review.** This is a working record, not reviewed
 # > results. The work was done with AI assistance (Claude) and has not yet been
-# > checked carefully. Numbers, methods and interpretations may change.
+# > checked carefully. Numbers, methods, and interpretations may change.
 #
 # This page holds every experiment on two simultaneous notes: B01 to B04
 # (2026-10-07 to 2026-10-12) and C01's octave (2026-10-11), which inferred
 # the Gaussian-process settings. Each experiment keeps its ID as a section
 # ([B01](#b01) to [B04](#b04), [C01](#c01)), and its old page now points
-# here. B04 is [reference test 7](README.md#reference-tests).
+# here. B04 is [reference test 7](README.md#reference-tests). [B05](#b05)
+# (2026-12-20) is a pilot check of B04's evidence estimates with an MCMC
+# sampler: in new coordinates the octave's one-note evidence passed its
+# checks and agrees with B04's estimates; the two-note hypotheses have not
+# converged.
 #
 # Every table and figure that this page computes has the code that made it
 # folded under it (**Code**), and the whole page is also a notebook,
@@ -38,7 +42,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # ## In short
 #
 # - **The question.** A 200 Hz note sounds together with a second note a
-#   tritone, a just fifth or an octave above, which starts 0 to 240 ms later.
+#   tritone, a just fifth, or an octave above, which starts 0 to 240 ms later.
 #   Does the model hear two notes or one, and how much onset asynchrony does
 #   it need? The paper has no two-note experiment (its closest are the
 #   simultaneous-grouping illusions of §3.1.2 and Fig. 7, with different
@@ -50,7 +54,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 #   two notes over one rise slowly with asynchrony (by about 11 from 0 to
 #   240 ms over ten seeds) but stay below zero. The design expected the
 #   octave to become two notes with enough asynchrony (milestone (b),
-#   decision B5); up to 240 ms it did not.
+#   decision B5 of milestone-b.md); up to 240 ms it did not.
 # - **What did not change it.** Variational evidence instead of Laplace
 #   ([B02](#b02)), a likelihood SD of 5 dB instead of 10 ([B03](#b03)), ten
 #   seeds ([B04](#b04)) and inferred Gaussian-process settings ([C01](#c01))
@@ -71,25 +75,28 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## Setup shared by every step
 #
-# - **Stimuli** (`sonore_infer.stimuli.two_notes`): lower note 200 Hz, 400 ms.
-#   Upper note at a tritone (282.8 Hz) with a falling spectrum (−6 dB per
-#   octave of harmonic number), a tritone with flat spectra, a just fifth
-#   (300 Hz) or an octave (400 Hz). Every harmonic up to 2400 Hz at 60 dB;
-#   components that coincide add in phase. The upper note starts 0, 10, 20,
-#   40 or 80 ms late (the octave also 120, 160 and 240 ms) and ends with the
-#   lower one. Four controls play one note alone (200, 282.8, 300 and 400 Hz).
-# - **Hypotheses.** One note: one harmonic source, fitted from three starts
-#   (200 Hz, the upper f0, and 100 Hz), keeping the best. Two notes: two
-#   harmonic sources, started at the two notes. Note plus whistles: a 200 Hz
-#   harmonic source plus one whistle at each upper component that is not a
-#   harmonic of 200 Hz (8 at the tritones, 4 at the fifth, none at the
-#   octave). For the controls, two notes means the note split into two
-#   sources an octave apart.
-# - **Model.** A05's full model (FFT cochleagram with BASS's gain,
-#   trajectories, all timing inferred), with every harmonic up to 2400 Hz.
-#   Each section's diagram marks how its model differs from today's default.
-# - **Numbers.** Log posterior odds of each alternative over the best
-#   one-note fit; positive favors the alternative. The asynchrony
+# - **Stimuli** (`sonore_infer.stimuli.two_notes`). The lower note is
+#   200 Hz and lasts 400 ms. The upper note is a tritone above (282.8 Hz)
+#   with a falling spectrum (−6 dB per octave of harmonic number), a tritone
+#   above with flat spectra, a just fifth above (300 Hz), or an octave above
+#   (400 Hz). Every harmonic up to 2400 Hz is at 60 dB, and components that
+#   coincide add in phase. The upper note starts 0, 10, 20, 40, or 80 ms late
+#   (the octave also 120, 160, and 240 ms) and ends with the lower one. Four
+#   controls play one note alone (200, 282.8, 300, and 400 Hz).
+# - **Hypotheses.** The one-note hypothesis is one harmonic source, fitted
+#   from three starts (200 Hz, the upper f0, and 100 Hz), keeping the best.
+#   The two-note hypothesis is two harmonic sources, started at the two
+#   notes. The note-plus-whistles hypothesis is a 200 Hz harmonic source plus
+#   one whistle at each upper component that is not a harmonic of 200 Hz (8
+#   at the tritones, 4 at the fifth, and none at the octave). For the
+#   controls, two notes means the note split into two sources an octave
+#   apart.
+# - **Model.** The model is A05's full model (FFT cochleagram with BASS's
+#   gain, trajectories, and all timing inferred), with every harmonic up to
+#   2400 Hz. Each section's diagram marks how its model differs from today's
+#   default.
+# - **Numbers.** The numbers are log posterior odds of each alternative over
+#   the best one-note fit; positive favors the alternative. The asynchrony
 #   [threshold](README.md#threshold) is Eqn 2 over asynchrony instead of
 #   mistuning; when one note wins everywhere it returns the largest
 #   asynchrony run.
@@ -151,15 +158,15 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## B01. Laplace evidence (first pass, superseded)
 #
-# **Done** 2026-10-07, **superseded by [B02](#b02)**. **Code:** stimuli PR
-# [#16](https://github.com/choyun1/sonore-infer/pull/16), scene module PR
-# [#15](https://github.com/choyun1/sonore-infer/pull/15),
-# `tools/bass/compare_two_notes.py` (on main since PR
-# [#23](https://github.com/choyun1/sonore-infer/pull/23), `121aab4`).
-# Design: [milestone (b)](../docs/design/milestone-b.md).
+# | Record | |
+# | --- | --- |
+# | Status | Done 2026-10-07, **superseded by [B02](#b02)** |
+# | Code | Stimuli PR [#16](https://github.com/choyun1/sonore-infer/pull/16), scene module PR [#15](https://github.com/choyun1/sonore-infer/pull/15), `tools/bass/compare_two_notes.py` (on main since PR [#23](https://github.com/choyun1/sonore-infer/pull/23), `121aab4`) |
+# | Design | [milestone (b)](../docs/design/milestone-b.md) |
 #
-# **Setup.** The shared setup with 3000 Adam steps per fit; Laplace and
-# importance-sampling evidence. Asynchronies 0 to 80 ms.
+# **Setup.** The setup is the shared one, with 3000 Adam steps per fit and
+# Laplace and importance-sampling evidence. The asynchronies run from 0 to
+# 80 ms.
 #
 # ![B01: the model, with its differences from the default marked](plots/models/B01.svg)
 #
@@ -172,7 +179,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # choice, 2026-10-10). The fifth's note plus whistles (−8.7 to +21.5) rests on
 # fits with no true peak in all but one case.
 #
-# **Reproduce.**
+# **How to reproduce the run.**
 #
 # ```
 # python tools/bass/compare_two_notes.py --interval octave --steps 3000 > octave.txt
@@ -180,23 +187,23 @@ if importlib.util.find_spec("sonore_infer") is None:
 # python tools/bass/two_notes_summary.py results/data/B01/*.txt
 # ```
 #
-# Raw outputs: [`data/B01/`](data/B01/). The 300-step pass is in the
+# The raw outputs are in [`data/B01/`](data/B01/). The 300-step pass is in the
 # project's files, not here.
 #
 # <a id="b02"></a>
 #
 # ## B02. Variational evidence
 #
-# **Done** 2026-10-10. **Code:** `tools/bass/compare_two_notes.py
-# --variational-steps`, PR [#23](https://github.com/choyun1/sonore-infer/pull/23)
-# (`121aab4`), using the variational evidence of PR
-# [#20](https://github.com/choyun1/sonore-infer/pull/20).
+# | Record | |
+# | --- | --- |
+# | Status | Done 2026-10-10 |
+# | Code | `tools/bass/compare_two_notes.py --variational-steps`, PR [#23](https://github.com/choyun1/sonore-infer/pull/23) (`121aab4`), using the variational evidence of PR [#20](https://github.com/choyun1/sonore-infer/pull/20) |
 #
 # **Question.** B01's question, with an evidence estimate that does not
 # depend on reaching a true peak, and with longer octave asynchronies (120,
 # 160, 240 ms).
 #
-# **Setup.** 300 Adam steps, then a variational fit (2000 steps), as in
+# **Setup.** Each fit takes 300 Adam steps, then a variational fit (2000 steps), as in
 # [A07](mistuned-harmonic.md#a07). The main estimate is
 # [importance sampling](README.md#importance-sampling) from the variational
 # fit; the ELBO is reported as a check. The model is B01's (same diagram).
@@ -224,11 +231,11 @@ if importlib.util.find_spec("sonore_infer") is None:
 # and every Eqn 2 threshold is unchanged. Most variational log odds move by
 # less than 4, within seed noise. The larger moves: the 400 Hz control −26.2
 # to −12.1 (still one note); note plus whistles at the tritones up by 4 to
-# 13, most of it the structure prior's new count of labelings (decision C6),
+# 13, most of it the structure prior's new count of labelings (decision C6 of milestone-c.md),
 # not the fits; the fifth's whistles at 10 ms 0.1 to 7.7, still 47 to 52
 # behind two notes.
 #
-# **Reproduce.**
+# **How to reproduce the run.**
 #
 # ```
 # python tools/bass/compare_two_notes.py --interval octave --variational-steps 2000 \
@@ -239,9 +246,9 @@ if importlib.util.find_spec("sonore_infer") is None:
 # python tools/bass/two_notes_summary.py results/data/B02/*.txt
 # ```
 #
-# Raw outputs: [`data/B02/`](data/B02/).
+# The raw outputs are in [`data/B02/`](data/B02/).
 #
-# **Open.** Two-source ELBOs were still rising slowly at 2000 steps (1 to 2
+# **Open questions.** Two-source ELBOs were still rising slowly at 2000 steps (1 to 2
 # more by 4000 steps at the octave, 20 ms), so the octave's margin may be a
 # few units smaller. Importance sampling's effective sample size is 1 to 6 of
 # 256 for most fits. BASS was not run on these stimuli (decision B6 of
@@ -251,15 +258,17 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## B03. Octave with the likelihood SD at 5 dB
 #
-# **Done** 2026-10-10. **Code:** `tools/bass/compare_two_notes.py --sigma`,
-# PR [#24](https://github.com/choyun1/sonore-infer/pull/24) (`2ee4996`).
+# | Record | |
+# | --- | --- |
+# | Status | Done 2026-10-10 |
+# | Code | `tools/bass/compare_two_notes.py --sigma`, PR [#24](https://github.com/choyun1/sonore-infer/pull/24) (`2ee4996`) |
 #
 # **Question.** Is the octave one note because the likelihood's 10 dB SD
 # (BASS's value) makes the upper note's late +6 dB on the shared harmonics
 # cheap to explain with one source?
 #
-# **Setup.** As B02 with the likelihood SD at 5 dB, for the octave at all 8
-# asynchronies and the 4 controls.
+# **Setup.** The setup is as in B02, with the likelihood SD at 5 dB, for
+# the octave at all 8 asynchronies and the 4 controls.
 #
 # ![B03: the model, with its differences from the default marked](plots/models/B03.svg)
 #
@@ -282,7 +291,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 #   misfit comes from the spectrum prior, which penalizes the alternating
 #   +6 dB even harmonics. These are readings of one fit each.
 #
-# **Reproduce.**
+# **How to reproduce the run.**
 #
 # ```
 # for a in 0 0.01 0.02 0.04 0.08 0.12 0.16 0.24; do
@@ -297,7 +306,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # the project files next to the raw outputs; their outputs are in
 # `data/B03/`.
 #
-# **Open.** One seed; effective sample sizes 1 to 7 of 256, so the ELBO is
+# **Open questions.** One seed; effective sample sizes 1 to 7 of 256, so the ELBO is
 # the safer guide; it agrees in sign everywhere.
 
 # %% [markdown]
@@ -324,6 +333,8 @@ if importlib.util.find_spec("sonore_infer") is None:
 # `python -m sonore_infer analyze B04`.
 
 # %%
+import json
+
 import matplotlib.pyplot as plt
 import numpy as np
 from IPython.display import Audio, Markdown, display
@@ -332,7 +343,7 @@ from sonore_infer.erb import erb_to_freq
 from sonore_infer.model import Model
 from sonore_infer.recipes import get
 from sonore_infer.recipes import two_notes as b04
-from sonore_infer.recipes.outputs import markdown, stored, stored_outputs
+from sonore_infer.recipes.outputs import ROOT, markdown, stored, stored_outputs
 
 recipe = get("B04")
 model = Model.default()
@@ -392,7 +403,7 @@ plt.tight_layout()
 
 # %%
 def show(observed, title, ax):
-    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    """A cochleagram [dB], channels by 10 ms frames, labeled by channel center frequency."""
     image = ax.imshow(
         observed.numpy(),
         origin="lower",
@@ -475,13 +486,10 @@ changed = {
 #
 # ### The October run (2026-10-12)
 #
-# **Done** 2026-10-12. **Code:** `--seed` in `tools/bass/compare_two_notes.py`,
-# PR [#28](https://github.com/choyun1/sonore-infer/pull/28) (`5e840c2`);
-# `tools/run_seeds.py`, PRs [#30](https://github.com/choyun1/sonore-infer/pull/30)
-# and [#33](https://github.com/choyun1/sonore-infer/pull/33); the n!
-# structure prior, PR [#31](https://github.com/choyun1/sonore-infer/pull/31).
-# The same ten-seed run covers the mistuned harmonic in
-# [A08](mistuned-harmonic.md#a08).
+# | Record | |
+# | --- | --- |
+# | Status | Done 2026-10-12 |
+# | Code | `--seed` in `tools/bass/compare_two_notes.py`, PR [#28](https://github.com/choyun1/sonore-infer/pull/28) (`5e840c2`); `tools/run_seeds.py`, PRs [#30](https://github.com/choyun1/sonore-infer/pull/30) and [#33](https://github.com/choyun1/sonore-infer/pull/33); the n! structure prior, PR [#31](https://github.com/choyun1/sonore-infer/pull/31). The same ten-seed run covers the mistuned harmonic in [A08](mistuned-harmonic.md#a08) |
 #
 # **Question.** B02 used one [seed](README.md#seed). How much do its log
 # odds move with the seed, and does any conclusion change?
@@ -524,7 +532,7 @@ changed = {
 #   bit-identical, on two machines they are not.
 # - As [reference test 7](README.md#reference-tests) this is a **pass**.
 #
-# **Reproduce.**
+# **How to reproduce the run.**
 #
 # ```
 # python tools/run_seeds.py --out seeds_out --seeds 0 1 2 3 4 5 6 7 8 9
@@ -541,17 +549,390 @@ changed = {
 # 9 on today's default model with fits to convergence; it is not the
 # October run.
 #
-# **Open.** Two-source fits start at the truth. Importance sampling's
+# **Open questions.** Two-source fits start at the truth. Importance sampling's
 # effective sample sizes stay low (mostly 1 to 10 of 256).
+
+# %% [markdown]
+# <a id="b05"></a>
+#
+# ## B05. Checking the evidence with an MCMC sampler (pilot: failed its own checks)
+#
+# **Run** 2026-12-20 on Cho's PC, main at commit c62e23d. **Design:**
+# [evidence-check.md](../docs/design/evidence-check.md), decisions X1 to X8.
+#
+# **The question.** B04's log odds rest on three estimates of each
+# hypothesis's log evidence, log p(sound | hypothesis): Laplace's Gaussian at
+# the best fit, importance sampling from that Gaussian, and variational
+# importance sampling. Their importance sampling has effective sample sizes of
+# 1 to 15 of 128, so nothing shows that the estimates are accurate. B05 tries
+# a slower method that does not rest on a Gaussian shape: NUTS (the No-U-Turn
+# sampler, a Hamiltonian Monte Carlo method) draws from each hypothesis's
+# posterior, and bridge sampling turns those draws into the log evidence.
+# B05 is a check of the estimates, not a new estimate for the results (evidence-check.md, X1).
+#
+# **What was run.** Two stimuli at 0 ms asynchrony, each with its two-note
+# hypothesis and its best one-note hypothesis from B04: the octave (one note
+# at 200 Hz, 118 parameters, against two notes, 230) and the just fifth (one
+# note at 100 Hz, 130, against two notes, 232). For each hypothesis, 4 chains
+# of 1000 warm-up steps and 1500 draws, with a tree depth of at most 8 (up to
+# 255 gradient evaluations per draw) and a dense mass matrix, in Pyro's
+# unconstrained coordinates. Chain 0 starts at B04's best fit; chains 1 to 3
+# start at random points of the Laplace Gaussian with its widths tripled, so a
+# chain that stays near its start shows up as disagreement between chains.
+# Each chain took 1 to 3.5 hours.
+#
+# **Checks fixed before the run (evidence-check.md, X6).** Split R-hat (how far the chains
+# disagree; 1 means they agree) at most 1.01 on every parameter, a bulk
+# effective sample size (the number of independent draws the correlated draws
+# are worth) of at least 400 over the 4 chains, and no divergent steps (a
+# divergence means the sampler met curvature its step size cannot follow and
+# may have skipped part of the posterior). Only if these pass is the bridge
+# estimate compared with B04's, and an agreement within 3 nats (a factor of
+# 20 in odds) would count as a confirmation.
+#
+# **Model.** The default model, as in B04; no differences.
+#
+# **Result.** All four hypotheses fail the checks, so B05 says nothing yet
+# about whether B04's estimates are accurate. The code below reads the
+# combined results back from [`data/B05/pilot/`](data/B05/pilot/), written by
+# `tools/mcmc/evidence_check.py combine --summary` (the draws themselves,
+# about 30 MB, are not committed).
+
+# %%
+lines = (ROOT / "results/data/B05/pilot/summary.jsonl").read_text(encoding="utf-8").splitlines()
+rows = [
+    "| Stimulus | Hypothesis | Parameters | Largest R-hat | Bulk ESS | Divergences "
+    "| Bridge (not valid) | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|---|---|---|---|---|",
+]
+for line in lines:
+    r = json.loads(line)
+    b04 = r["b04_seed0"]
+    rows.append(
+        f"| {r['stimulus']} | {r['hypothesis']} | {r['chains'][0]['dimension']} | {r['r_hat']:.2f} "
+        f"| {r['bulk_ess']:.0f} | {r['divergences']} "
+        f"| {r['bridge']['log_evidence']:.1f} ± {r['bridge']['standard_error']:.1f} "
+        f"| {b04['laplace']:.1f} | {b04['importance']:.1f} "
+        f"| {b04['vi_importance']:.1f} (SD {r['b04_vi_sd']:.1f}) |"
+    )
+display(Markdown("\n".join(rows)))
+
+# %% [markdown]
+# *Log evidence in nats for each hypothesis. Bulk ESS is the smallest over
+# the parameters, out of 6000 draws; X6 asks for 400. B04's values are seed 0
+# of its stored full run, with the SD of the variational estimate over its
+# ten seeds. The bridge column is printed only to show what the unconverged
+# draws give; it is not an estimate that passed X6.*
+#
+# **Why the one-note chains disagree.** The four chains of each one-note
+# hypothesis sit at the same log density (within a few nats) but in
+# different places. For the octave, the parameters with the largest R-hat
+# (2.0) are all f0 deviations, and the chains' mean deviations range from
+# -8.0 to +2.3 ERB; for the fifth (R-hat 2.6) they are the mean level and
+# the level deviations. In the model, a trajectory is its mean plus its
+# Gaussian-process deviations, and the deviations' prior lets their constant
+# part move with a standard deviation of 5.9 ERB for f0 (the kernel's
+# constant term). The sound fixes only the sum, so the posterior has a long
+# ridge along which the mean goes up and the deviations go down together, and
+# the logistic transform that maps the bounded mean to unconstrained
+# coordinates bends that ridge. NUTS crosses it slowly: in 1500 draws each
+# chain explores only its own part of it.
+#
+# **Why the two-note chains fail.** The two-note chains have not reached
+# the posterior's typical set at all. Chain 0 starts at the best fit and its
+# log density falls from -9973 (mean of its first 500 draws) to -10000 (last
+# 500); a typical draw from a 230-dimensional posterior lies about d/2 = 115
+# nats below the mode, so it is still moving down. The scattered chains sit
+# 70 to 450 nats lower and are still climbing. Their R-hat is 3.8 for both
+# stimuli, and the octave's two-note chains had 357 divergences.
+#
+# **What the unconverged numbers suggest, and do not show.** For the
+# one-note hypotheses the bridge values from the unconverged draws (octave
+# -9978.1, fifth -10063.5) are within 1 to 3 nats of B04's three estimates.
+# Since the draws cover only parts of the ridge, this agreement is not a
+# check. For the two-note hypotheses the bridge estimate is meaningless
+# (octave: effective draws 2; fifth: no number).
+#
+# **The fix (Cho's choice, 2026-12-21).** Rerun the octave's one-note hypothesis
+# in coordinates without the ridge (`--coordinates recentered`, see
+# `mcmc.scene_target`): the deviation coordinate is the deviation plus the
+# shift of the mean from its value at the best fit, so moving the mean
+# coordinate leaves the trajectory where it is and changes only the prior.
+# The change of coordinates has a Jacobian of 1, so the posterior is the same.
+# A short cloud test (200 warm-up steps, 100 draws, one chain) gave a step
+# size of 0.12 against 0.07 in plain coordinates, a median effective sample
+# size of 26 against 16 per 100 draws, and f0 mean draws that now move along
+# the ridge (SD 0.51 against 0.015 in unconstrained units). The slowest
+# parameters are still level deviations and spectrum levels (effective sample
+# size about 4 per 100 draws): the level's constant part and the spectrum's
+# overall level form a second, straight ridge that the recentering does not
+# remove. The two-note hypotheses would need much longer warm-up, and are not
+# being rerun now.
+#
+# <a id="b05-recentered"></a>
+#
+# ### Rerun in recentered coordinates: the octave's one note passes (2026-12-22)
+#
+# **Run** 2026-12-22 on Cho's PC, main at commit 8e88f31: the octave's
+# one-note hypothesis (one@200), 4 chains in recentered coordinates, with the
+# pilot's settings otherwise (1000 warm-up steps, 1500 draws, tree depth at
+# most 8; chain 0 at the best fit, chains 1 to 3 scattered).
+#
+# **Result.** The chains pass every X6 check, and the bridge estimate agrees
+# with B04's three estimates within 3 nats. The step size grew from 0.003 to
+# 0.07 in the pilot to 0.26 to 0.30, and each draw took 15 gradient
+# evaluations instead of 60 to 255, so the 1500 draws took about 4 minutes per
+# chain (warm-up about 30 minutes). The level and spectrum ridge that the
+# short cloud test pointed to did not stop the chains from converging: the
+# dense mass matrix, adapted over the full 1000 warm-up steps, follows a
+# straight ridge.
+
+# %%
+recentered = [
+    json.loads(line)
+    for line in (ROOT / "results/data/B05/recentered/summary.jsonl").read_text(encoding="utf-8").splitlines()
+]
+r = recentered[0]  # the octave's one note
+b04 = r["b04_seed0"]
+bridge = r["bridge"]["log_evidence"]
+display(
+    Markdown(
+        "\n".join(
+            [
+                "| Check or estimate | Value | X6 asks for |",
+                "|---|---|---|",
+                f"| Largest R-hat | {r['r_hat']:.4f} | at most 1.01 |",
+                f"| Smallest bulk ESS (of 6000 draws) | {r['bulk_ess']:.0f} | at least 400 |",
+                f"| Divergences | {r['divergences']} | 0 |",
+                f"| Bridge log evidence | {bridge:.2f} ± {r['bridge']['standard_error']:.2f} | |",
+                f"| B04 Laplace | {b04['laplace']:.2f} (bridge minus Laplace {bridge - b04['laplace']:+.2f}) "
+                "| within 3 nats |",
+                f"| B04 importance | {b04['importance']:.2f} ({bridge - b04['importance']:+.2f}) | within 3 nats |",
+                f"| B04 variational | {b04['vi_importance']:.2f} ({bridge - b04['vi_importance']:+.2f}; "
+                f"SD over seeds {r['b04_vi_sd']:.2f}) | within 3 nats |",
+            ]
+        )
+    )
+)
+
+# %% [markdown]
+# *Log evidence of the octave's one-note hypothesis in nats. B04's values are
+# seed 0 of its stored full run. Read back from
+# [`data/B05/recentered/`](data/B05/recentered/).*
+#
+# **What this shows.** For this one hypothesis, B04's three estimates of the
+# log evidence are within about 1.2 nats of an estimate that does not assume
+# a Gaussian posterior: Laplace and importance sampling are about 1 nat too
+# high, the variational estimate about 1 nat too low. That is well inside
+# the 3-nat agreement X6 asks for. It does not yet say anything about the
+# log odds, which also need the two-note hypothesis, whose posterior is
+# twice as large and on which the pilot's chains had not settled; B04's
+# octave log odds at 0 ms differ between Laplace (-4.3) and the variational
+# estimate (-27 to -34 over seeds), so the two-note evidence is where the
+# estimates disagree.
+#
+#
+# <a id="b05-recentered-rest"></a>
+#
+# ### The other three hypotheses in recentered coordinates (2026-12-22)
+#
+# **Run** 2026-12-22 on Cho's PC, main at the same commit, the same settings:
+# the fifth's one note and both two-note hypotheses, 4 chains each, all 12 at
+# once on 6 cores (about 4.5 hours).
+
+# %%
+rows = [
+    "| Stimulus | Hypothesis | Largest R-hat (parameter) | Bulk ESS | Divergences "
+    "| Bridge | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|---|---|---|---|",
+]
+for r in recentered[1:]:
+    b04 = r["b04_seed0"]
+    worst, _ = r["largest_r_hat"][0]
+    rows.append(
+        f"| {r['stimulus']} | {r['hypothesis']} | {r['r_hat']:.2f} ({worst}) | {r['bulk_ess']:.0f} "
+        f"| {r['divergences']} | {r['bridge']['log_evidence']:.1f} ± {r['bridge']['standard_error']:.1f} "
+        f"| {b04['laplace']:.1f} | {b04['importance']:.1f} "
+        f"| {b04['vi_importance']:.1f} (SD {r['b04_vi_sd']:.1f}) |"
+    )
+display(Markdown("\n".join(rows)))
+
+# %% [markdown]
+# *Log evidence in nats; bulk ESS out of 6000 draws (X6 asks for 400). None
+# of the three passes X6, so none of the bridge values is a checked
+# estimate.*
+#
+# **The fifth's one note** nearly passes: no divergences, R-hat 1.05 and a
+# bulk ESS of 79. The slowest parameters are now the note's onset and
+# duration, not the trajectory ridge. Its bridge value, -10061.4, is within
+# 1 nat of Laplace and 2 to 3 nats of importance and variational, but it is
+# not a checked number.
+#
+# **The two-note hypotheses** improved over the pilot (no divergences; the
+# chains' mean log densities lie within 32 nats of each other, -10029 to
+# -10060, against a spread of up to 450 in the pilot) but still
+# fail: R-hat 3.5, bulk ESS 4, every draw at the maximum tree depth, and the
+# chains started away from the best fit are still climbing slowly. The
+# parameters the chains disagree on are level deviations, inside the notes
+# as well as at their edges. In the octave, for example, the upper note's
+# level late in the note differs by 0 to 20 dB between chains, together with
+# its mean level (correlation 0.67) and its duration (−0.76). A likely cause,
+# not yet checked: the two notes share harmonics (every harmonic of 400 Hz is
+# one of 200 Hz; for 200 and 300 Hz every 600 Hz), so the energy at those
+# frequencies can be split between the notes in many ways. Levels add as
+# powers, so this ridge between the two sources is curved, and no change of
+# coordinates within one source removes it.
+#
+# **What the unconverged two-note numbers suggest.** Their bridge values
+# (octave -10015.9, fifth -10027.1) are far below Laplace (by 37 nats) and
+# closer to importance and variational sampling (4 to 22 nats below them).
+# Since the chains have not mixed, these values can be off by more than their
+# standard errors say, so this is a direction, not a measurement: Laplace
+# overstates the two-note evidence, as B04's spread between Laplace and the
+# variational estimate already suggested.
+
+# %% [markdown]
+# ### The two-note hypotheses by annealing (2026-12-22)
+#
+# **Later (2026-12-30): these runs were made with an error in the annealing
+# code, and their values wait for a rerun.** Each particle was moved with a
+# step scale (the covariance of the whole cloud of particles) that included
+# that particle's own position, so the moves did not leave the distribution
+# they sample unchanged. On a Gaussian test target with a known log evidence
+# and B05's size (230 coordinates, 256 particles, the mixed start), that code
+# was 5.9 and 5.0 nats low on two seeds; with the fix (each half of the cloud
+# moved with the covariance of the other half), it is within 0.2 nats on two
+# seeds with 10 moves, the setting used here
+# ([issue #232](https://github.com/choyun1/sonore-infer/issues/232),
+# `tools/mcmc/anneal_gaussian_check.py`). Nothing here shows how far B05's
+# own values moved: that takes the rerun, with 256 and 1024 particles. Until
+# then, the comparisons with B04 below are withdrawn. The section is kept as
+# it was run.
+#
+# **Method** ([evidence-check.md](../docs/design/evidence-check.md), X9 and
+# X10). NUTS cannot cross the curved ridge between the two notes, so the
+# two-note evidence is estimated by annealing instead: 256 particles start
+# from a Gaussian and are moved, step by step, from that Gaussian to the
+# posterior, along densities $g^{1-\beta} p^{\beta}$ with $\beta$ going from 0
+# to 1 ($g$ the starting Gaussian, $p$ the unnormalized posterior). At each
+# step the particles are reweighted, resampled and moved by 10 Hamiltonian
+# Monte Carlo moves, and the log evidence is the sum over steps of the log
+# mean weight. The start is the "mixed" one: wide (fitted to 2000 prior
+# draws) in the level and spectrum coordinates, where the split of the shared
+# harmonics lies, and the Laplace Gaussian in f0 and timing. Cho accepted
+# this start as X9's start after this run (2026-12-22). **Run** 2026-12-22 on Cho's PC, main at `f7ccd9b`
+# (`tools/mcmc/evidence_check.py anneal --start mixed --particles 256
+# --moves 10`, recentered coordinates), 26 to 53 minutes per run.
+
+# %%
+annealing = [
+    json.loads(line) for line in (ROOT / "results/data/B05/annealing/summary.jsonl").read_text().splitlines()
+]
+b04_by_hypothesis = {(r["stimulus"], r["hypothesis"]): r["b04_seed0"] for r in recentered}
+rows = [
+    "| Stimulus | Hypothesis | Seed | Annealing | Steps | Minutes "
+    "| Particles' log density | Typical value | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
+]
+for r in annealing:
+    b04 = b04_by_hypothesis[(r["stimulus"], r["hypothesis"])]
+    typical = r["log_density_at_mode"] - r["dimension"] / 2
+    spread = r["particle_log_density"]
+    rows.append(
+        f"| {r['stimulus']} | {r['hypothesis']} | {r['seed']} | {r['log_evidence']:.1f} "
+        f"| {r['steps']} | {r['seconds'] / 60:.0f} | {spread['mean']:.1f} ± {spread['sd']:.1f} "
+        f"| {typical:.1f} | {b04['laplace']:.1f} | {b04['importance']:.1f} "
+        f"| {b04['vi_importance']:.1f} |"
+    )
+display(Markdown("\n".join(rows)))
+
+# %% [markdown]
+# *Log evidence in nats. "Particles' log density" is the mean ± SD of the
+# final particles' unnormalized log posterior; "typical value" is the log
+# density at the mode minus half the number of coordinates (118 and 130 for one
+# note, 230 and 232 for two), where draws from a Gaussian posterior would
+# sit, with an SD of about the square root of half the coordinates (8 and
+# 11).*
+#
+# **The X10 checks.**
+# - Step 1 (test models): passed in the tests (`tests/test_mcmc.py`).
+# - Step 2: the octave's one note gives -9978.22 against the converged
+#   bridge value -9978.24, a difference of 0.02 nats. Passed.
+# - Step 3: the fifth's two seeds agree within 0.2 nats (-9998.5, -9998.7).
+#   The octave's differ by 1.2 nats (-9992.7, -9991.4), just over the 1-nat
+#   limit, so the octave's two-note value is not a checked number by the
+#   rule set in advance. The effective number of particles is held at 0.8
+#   of 256 by the step size in $\beta$, so its part of step 3 holds by
+#   construction and says little.
+# - In every run the final particles sit where posterior draws should: their
+#   mean log density is within 9 nats of the typical value and their SD
+#   matches the expected one. A cloud that had collapsed near the mode
+#   would sit tens of nats higher.
+#
+# **Log odds of two notes over one** (log evidence of two notes minus one
+# note, before the structure prior; B04 seed 0 for B04's estimates):
+
+# %%
+one_note = {"octave-0ms": "one@200", "just_fifth-0ms": "one@100"}
+rows = [
+    "| Stimulus | Annealing | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|",
+]
+for stimulus, one in one_note.items():
+    twos = [r["log_evidence"] for r in annealing if r["stimulus"] == stimulus and r["hypothesis"] == "two"]
+    ones = [r["log_evidence"] for r in annealing if r["stimulus"] == stimulus and r["hypothesis"] == one]
+    two_b04, one_b04 = b04_by_hypothesis[(stimulus, "two")], b04_by_hypothesis[(stimulus, one)]
+    cells = [f"{two - ones[0]:.1f}" for two in twos]
+    rows.append(
+        f"| {stimulus} | {' and '.join(cells)} "
+        + "".join(
+            f"| {two_b04[estimate] - one_b04[estimate]:.1f} "
+            for estimate in ("laplace", "importance", "vi_importance")
+        )
+        + "|"
+    )
+display(Markdown("\n".join(rows)))
+
+# %% [markdown]
+# *One value per two-note seed. Each one-note value is a single annealing
+# run (seed 0): the octave's matches its converged bridge value within 0.02
+# nats, and the fifth's (-10060.8, run the same evening) is 0.6 nats from its
+# recentered NUTS bridge value (-10061.4), which nearly passed X6.*
+#
+# **What this means.** Every estimate gives the same answers as B04's
+# conclusion: the octave is one note (log odds about -14) and the just
+# fifth two notes (about +62). The sizes differ, but the annealed two-note
+# values they are measured against are not checked: on a Gaussian test
+# target with a known answer the same annealing code was 3 to 14 nats off,
+# and B05's checks did not notice
+# ([issue #232](https://github.com/choyun1/sonore-infer/issues/232) gives
+# the test and its numbers). The
+# octave's two-note value also fails X10's seed rule (below), and the
+# fifth's one-note value is a single run. So what follows holds only if
+# these values hold. On the octave, Laplace
+# (-1.8) is too generous to two notes by about 12 nats and importance and
+# variational sampling (-34.3, -29.1) too harsh by 15 to 21; on the fifth,
+# Laplace (+70.7) is 8.5 nats high and the other two (+58.4, +57.6) 4 to 5 nats
+# low. By the rule of decision X6 in evidence-check.md (agreement within 3 nats confirms, a larger difference
+# is the estimate's error), none of B04's three estimates is confirmed on
+# the two-note hypotheses, and B04's octave margin of 25 to 32 nats (seeds
+# 0 to 9, variational, without the structure prior) would be too large. Laplace's error has the sign expected
+# from the ridge: it measures the width of the posterior at the mode only
+# and misses how the ridge curves. One caution: the octave's two seeds miss
+# the 1-nat agreement by 0.2. On the one-note hypotheses B04's estimates
+# do better: the fifth's annealed value is within 0.3 nats of Laplace and
+# within 2.7 and 3.7 nats of importance and variational sampling.
 
 # %% [markdown]
 # <a id="c01"></a>
 #
 # ## C01. Gaussian-process σ and ℓ inferred
 #
-# **Done** 2026-10-11. **Code:** `--infer-kernel`, milestone (c) step 3, PR
-# [#34](https://github.com/choyun1/sonore-infer/pull/34) (`53dcba2`). Design:
-# [milestone (c)](../docs/design/milestone-c.md), decision C3.
+# | Record | |
+# | --- | --- |
+# | Status | Done 2026-10-11 |
+# | Code | `--infer-kernel`, milestone (c) step 3, PR [#34](https://github.com/choyun1/sonore-infer/pull/34) (`53dcba2`) |
+# | Design | [milestone (c)](../docs/design/milestone-c.md), decision C3 |
 #
 # **Question.** The paper infers each Gaussian process's σ (how far a
 # source's f0 and level wander) and ℓ (over what time scale) per sound
@@ -562,7 +943,8 @@ changed = {
 # **Setup.** B02's octave at its 8 asynchronies (one@200 against two notes),
 # and [A07](mistuned-harmonic.md#a07)'s model for 100 Hz harmonic 1 at the
 # paper's 7 mistunings, with each Gaussian process's σ and ℓ added as latents
-# with the paper's priors. Variational evidence with 2000 steps, one seed.
+# with the paper's priors. The evidence is variational, with 2000 steps, on
+# one seed.
 # The structure prior counts the n! labelings (milestone (c) step 1), which
 # adds 0.69 to two sources' log odds against A07 and B02.
 #
@@ -585,7 +967,7 @@ changed = {
 #   the same from 80 ms on. Seed SDs at the octave are 1.1 to 4.6 (B04), so
 #   the shift at 0 to 40 ms is likely real but small next to the margins.
 #
-# **Reproduce.**
+# **How to reproduce the run.**
 #
 # ```
 # python tools/bass/scene_mistuned_harmonic.py --f0 100 --harmonic 1 --percents 30 \
@@ -599,13 +981,15 @@ changed = {
 # (not committed, as in A06). Eqn 2 alone can be checked with
 # `sonore_infer.thresholds` on the log odds above.
 #
-# **Open.** One seed; one@200 was the only one-note start fitted for the
+# **Open questions.** One seed; one@200 was the only one-note start fitted for the
 # octave (it was the best start at every asynchrony with the kernel fixed).
 # Two-source octave fits have floored Hessian eigenvalues at several
 # asynchronies, so the Laplace-based importance estimates there are
 # useless; the variational estimates agree with the ELBO within 11.
 #
-# ## Listen
+# <a id="listen"></a>
+#
+# ## Sounds of the stimuli and fits
 #
 # Sounds and cochleagrams as set out in
 # [docs/design/listening-samples.md](../docs/design/listening-samples.md)

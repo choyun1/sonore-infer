@@ -20,12 +20,13 @@ Each tone starts its event; where tones fill their slots (Cusack et al.),
 the event starts half a ramp shorter, since one source's events need a
 positive rest between them.
 
-The compute per window is design E7's fixed budget, the one O02 chose and
+The compute per window is a fixed budget, part of the model and never fitted to listeners
+(order-effects.md, E7), the one O02 chose and
 the O1/O2 runs used (``--window 0.1 --steps 2000 --window-patience 50``):
 each window stops once it gains less than 1 over 50 Adam steps.
 
 Window ends are multiples of ``online.window`` from the start of each part,
-with one window spanning the silence (design E5). The evidence is taken
+with one window spanning the silence, so a gap costs one update (order-effects.md, E5). The evidence is taken
 every ``online.evidence_every`` s within each part and at the ends of the parts
 and of the silence. Prints one line per evidence window and hypothesis, as
 ``online_buildup.py`` does, then at each evidence time each hypothesis's
@@ -56,8 +57,8 @@ import torch
 
 from sonore_infer.model import Model
 from sonore_infer.online import OnlineStep, Tone, WhistleSpec, leaky_log_odds, run_online
-from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
-from sonore_infer.recipes.readout import signed, table
+from sonore_infer.recipes import Analysis, Conclusion, Job, Online, Recipe, ReferenceTest, Verdict
+from sonore_infer.recipes.readout import sign, signed, table, with_verdicts
 from sonore_infer.recipes.steps import OnlineHypothesis
 from sonore_infer.stimuli import reset
 from sonore_infer.stimuli.levels import FS
@@ -67,9 +68,9 @@ LEAD = 0.05
 
 
 def whistle_specs(stimulus: reset.ResetStimulus, restart: bool) -> dict[str, tuple[WhistleSpec, ...]]:
-    """The whistle specs of each hypothesis (design E3)."""
+    """The whistle specs of each hypothesis (order-effects.md, E3)."""
     # Cusack et al.'s tones fill their 125 ms slots, so one source's events would touch, and the
-    # scene needs a positive rest between them: such events start half a ramp shorter, centred
+    # scene needs a positive rest between them: such events start half a ramp shorter, centered
     # on the tone (an initial value only; the fit moves it)
     interval = min(b.onset - a.onset for a, b in zip(stimulus.tones, stimulus.tones[1:], strict=False))
     trim = stimulus.ramp / 2 if stimulus.tone_duration >= interval else 0.0
@@ -138,7 +139,7 @@ def stimulus(condition: Condition) -> torch.Tensor:
 
 
 def hypotheses(condition: Condition, model: Model | None = None) -> list[OnlineHypothesis]:
-    """The hypotheses of one condition (design E3): ``one``, ``two`` and, unless the condition
+    """The hypotheses of one condition (order-effects.md, E3): ``one``, ``two`` and, unless the condition
     sets ``restart`` False, ``one_restart`` and ``two_restart`` (``model`` is unused: online.py
     builds its whistles with the default model's settings)."""
     specs = whistle_specs(reset_stimulus(condition), condition.get("restart", True))
@@ -203,7 +204,7 @@ def fit(
 def compare(results: dict[str, dict[float, OnlineStep]], tau: float = math.inf) -> dict[float, float]:
     """The log odds of ``two`` streams over ``one`` at each window end [s] of both runs, from
     their window terms without the structure prior: the full sum (``tau`` infinite), or the
-    leaky decision of design O10 with time constant ``tau`` [s] (the reference test reads
+    leaky decision of online.md, O10, with time constant ``tau`` [s] (the reference test reads
     ``TAU``)."""
     common = sorted(set(results["one"]) & set(results["two"]))
     terms = {n: [results[n][e].window.term for e in common] for n in ("one", "two")}
@@ -357,10 +358,11 @@ TEST = ReferenceTest(
     name="reset after silence",
     reference="Cusack et al. (2004), Exp. 3; Beauvois & Meddis (1997)",
     rule="After 1 s of silence, the log odds start again from where a fresh sequence starts",
-    reading=f"With the default readout (the leaky decision of design O10, tau {TAU:g} s, carried "
+    reading=f"With the default readout (the leaky decision of online.md, O10, tau {TAU:g} s, carried "
     "through the silence), the second sequence's log odds at 0.5, 1, 2, 3 and 4 s after its "
     "first onset are each within 3.5 of the first sequence's at the same times after its "
-    "onset, at 4 and 6 st. The reset rule of design E12, an option, is shown beside it but not "
+    "onset, at 4 and 6 st. The reset rule of order-effects-reset.md, E12, an option, is shown "
+    "beside it but not "
     "judged.",
 )
 
@@ -384,8 +386,9 @@ def _at(ends: list[float], curve: list[float], t: float) -> float:
 
 def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analysis:
     """The leaky log odds of two streams over one after each sequence's first onset, the same
-    with the reset rule (E12), and reference test 4."""
+    with the reset rule (order-effects-reset.md, E12), and reference test 4."""
     rows, differences, judged = [], {}, {}
+    conclusions: list[Conclusion] = []
     for job in recipe.jobs():
         if job.name not in outputs:
             continue
@@ -407,6 +410,10 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         label = f"{c['semitones']:g} st"
         rows.append([label, "first sequence"] + [signed(x) for x in fresh])
         rows.append([label, "second sequence"] + [signed(x) for x in second])
+        for readout, curve in (("first sequence", fresh), ("second sequence", second)):
+            conclusions += [
+                c for t, x in zip(times, curve, strict=True) for c in sign(f"{label}, {readout}, {t:g} s", x)
+            ]
         if any(name.startswith("one_restart.") for name in v):
             after = [end for end in ends if end > second_onset + 1e-6]
             gated = _curve(v, "two_restart", "one_restart", ends, second_onset)
@@ -416,10 +423,10 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
         judged[c["semitones"]] = times == list(TIMES)
     text = table(["Stimulus", "Readout"] + [f"{t:g} s" for t in TIMES], rows)
     notes = (
-        f"Log odds of two streams over one, leaky decision (tau {TAU:g} s, design O10), without "
+        f"Log odds of two streams over one, leaky decision (tau {TAU:g} s, online.md, O10), without "
         "the structure prior (it adds under 2), at each time after a sequence's first onset. The "
         "reset-rule row empties the decision at the second onset and compares the restart "
-        "hypotheses (design E12; an option, not the default).",
+        "hypotheses (order-effects-reset.md, E12; an option, not the default).",
     )
     if not all(judged.get(st) for st in (4.0, 6.0)):
         verdict = Verdict(TEST, None, "the 4 and 6 st runs with 10 s and 4 s sequences are not both there")
@@ -432,7 +439,21 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             + ", ".join(f"{st:g} st {w:.1f}" for st, w in worst.items())
             + f" (needs at most {TOLERANCE:g}).",
         )
-    return Analysis(text, notes, (verdict,))
+    for st, found in sorted(differences.items()):
+        if judged.get(st):
+            largest = max(abs(d) for d in found)
+            # the test asks whether the largest difference is within its tolerance; the
+            # margin is how far it is from that limit
+            conclusions.append(
+                Conclusion(
+                    f"{st:g} st, second sequence within {TOLERANCE:g} of a fresh one",
+                    "yes" if largest <= TOLERANCE else "no",
+                    abs(largest - TOLERANCE),
+                )
+            )
+    return Analysis(
+        text, notes, (verdict,), with_verdicts(conclusions, (verdict,), lambda c: "within" in c.name)
+    )
 
 
 O03 = Recipe(

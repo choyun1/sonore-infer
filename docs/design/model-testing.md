@@ -2,7 +2,9 @@
 
 <!-- nav: Testing and changing the model; group: Model and testing -->
 
-Status: **accepted by Cho on 2026-12-04** (G1, G2, G3 and G12, each as
+Open work on this design is tracked in GitHub issues [#211](https://github.com/choyun1/sonore-infer/issues/211), [#212](https://github.com/choyun1/sonore-infer/issues/212), [#213](https://github.com/choyun1/sonore-infer/issues/213), [#214](https://github.com/choyun1/sonore-infer/issues/214), and [#215](https://github.com/choyun1/sonore-infer/issues/215).
+
+Status: **accepted by Cho on 2026-12-04** (G1, G2, G3, and G12, each as
 recommended; see §5). Written 2026-12-03 and 2026-12-04 at Cho's request.
 Split out of the design note on priors from natural sound statistics,
 whose remaining decisions (G4 to G11: fitting the event-timing prior to
@@ -12,7 +14,7 @@ as of `9d2dcc5`. Design only.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/model-testing.md).
 
@@ -211,7 +213,7 @@ rule fixed in advance at a factor of 2, it is a miss.
 | 2 | ABA streaming: one stream or two by tone gap and rate ([C02](../../results/scene-grammar.md#c02)) | van Noorden (1975), as shown in paper Fig. 8D | Log odds negative (one stream) at 1 st, positive (two) from 6 st. 3 st not scored: listeners are near the boundary there | Pass |
 | 3 | Buildup: two streams become more likely as an ABA sequence goes on ([O01](../../results/online.md#o01)) | Listeners in paper Fig. 8F | Log odds rise over the first seconds at 4 and 8 st | Pass |
 | 4 | Reset: after a silence, buildup starts again ([O03](../../results/online.md#o03)) | Cusack et al. (2004), Exp. 3; Beauvois & Meddis (1997) | After 1 s of silence, the log odds start again from where a fresh sequence starts | Pass only with E12's reset rule; without it, miss |
-| 5 | Identical tones (ABA at 0 st) stay one stream | Common sense, and Bendixen et al. (2010) [abstract]: a regular rhythm does not by itself split a sequence | Log odds negative at 60 triplets (about 19 s) | **Projected miss**: the timing prior alone gives +228 for two streams at 60 triplets, and the full model is projected to flip to two streams after about 30 s (PR #119 §2, an estimate) |
+| 5 | Identical tones (ABA at 0 st) stay one stream | Common sense, and Bendixen et al. (2010) [abstract]: a regular rhythm does not by itself split a sequence | Log odds negative at 60 triplets (30 s; written as "about 19 s" until 2026-12-19, a slip) | **Projected miss**: the timing prior alone gives +228 for two streams at 60 triplets, and the full model is projected to flip to two streams after about 30 s (PR #119 §2, an estimate) |
 | 6 | Shepard pairs: is the step between two Shepard tones heard as up or down ([P12](../../results/shepard-pairs.md#p12)) | Shepard (1964), Group I listeners | P(up) at 5 steps within 0.1 of listeners' 0.53, and at most half of the 90 pairs with P(up) exactly 0 or 1 | P(up) 0.40–0.43, and **too certain (most pairs 0 or 1): miss** |
 | 7 | Two simultaneous notes ([B04](../../results/two-notes.md#b04)) | No graded listener data; common sense | Two notes for the fifth and the tritones starting together; one for the octave | Pass (a sanity check, not a listener comparison) |
 | 8 | One Shepard tone alone ([P01](../../results/shepard-one-tone.md#p01)) | Shepard (1964) §I: heard as one tone | One harmonic source preferred over separate whistles | **Miss**: whistles win at 7 of 10 tones |

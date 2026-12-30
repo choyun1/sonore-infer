@@ -1,4 +1,4 @@
-"""A differentiable cochleagram: gammatone envelopes pooled into time windows, in dB (design D4, option B).
+"""A differentiable cochleagram: gammatone envelopes pooled into time windows, in dB (design-v1.md, D4 (B)).
 
 The filters are sonore's gammatones (``sonore.gammatone_filterbank`` with
 ``edges=False``), re-implemented here so the core does not import sonore;
@@ -33,7 +33,7 @@ import numpy as np
 import torch
 from numpy.typing import ArrayLike
 
-# room.py, spectrotemporal.py and some tools import these from here too.
+# room.py, spectrotemporal.py, and some tools import these from here too.
 from sonore_infer.erb import erb_bandwidth, erb_to_freq, freq_to_erb
 from sonore_infer.hearing import threshold_of_hearing_db
 

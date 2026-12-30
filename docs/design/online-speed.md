@@ -9,7 +9,7 @@ speed compounds across every later experiment.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/online-speed.md).
 
@@ -74,7 +74,7 @@ All six accepted by Cho on 2026-10-15. The options and reasons are in §2.
 ## 1. What this is
 
 [online-realtime.md](online-realtime.md) measured where an online window's
-time goes. At 3.05 s of sound, 8 semitones, a 1 s lag and 50 ms windows,
+time goes. At 3.05 s of sound, 8 semitones, a 1 s lag, and 50 ms windows,
 one window took 69 to 179 s (one stream) and 86 to 121 s (two streams)
 [measured: `results/data/O01/st8_w50_p50_lag1.txt`]. Of that, the Laplace
 Hessian took 54 s (one stream) and 108 s (two), one Adam step 0.20 to

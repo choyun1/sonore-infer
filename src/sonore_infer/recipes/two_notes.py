@@ -45,7 +45,8 @@ from sonore_infer.recipes import (
     source_options,
 )
 from sonore_infer.recipes.readout import hypotheses as names_of
-from sonore_infer.recipes.readout import log_posterior, mean, signed, table
+from sonore_infer.recipes.readout import log_posterior, mean, sign, signed, table, with_verdicts
+from sonore_infer.recipes.readout import winner as winner_conclusion
 from sonore_infer.recipes.steps import Hypothesis, log_odds
 from sonore_infer.recipes.steps import fit as fit_hypothesis
 from sonore_infer.scene import Scene, SceneResult, SceneTiming
@@ -212,7 +213,7 @@ def fit(
 
 def compare(results: dict[str, SceneResult], estimate: str = "variational") -> dict[str, float]:
     """The log posterior odds of each hypothesis other than ``one@...`` over the best
-    ``one@...``, by ``estimate`` (laplace, importance, elbo or variational); empty if no
+    ``one@...``, by ``estimate`` (laplace, importance, elbo, or variational); empty if no
     one-note hypothesis was fitted."""
     return log_odds(results, lambda name: name.startswith("one@"), estimate)
 
@@ -266,7 +267,7 @@ def run(
 
 def row(name: str, hypothesis: Hypothesis, result: SceneResult, seconds: float) -> str:
     """One fit's line of a job's output: the stimulus, the hypothesis, its number of latent
-    values, its structure prior, its evidence estimates and the fit's run time."""
+    values, its structure prior, its evidence estimates, and the fit's run time."""
     e = result.evidence
     n_params = sum(value.numel() for value in hypothesis.starts[0].values())
     return (
@@ -397,7 +398,21 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             if wrong
             else "Two notes win for the fifth and the tritones, one for the octave.",
         )
-    return Analysis(text, notes, (verdict,))
+    conclusions = []
+    for condition in recipe.conditions:
+        name = label(condition)
+        by = odds.get(name, {})
+        for hypothesis in ("two", "whistles"):
+            conclusions += sign(f"{name}: {hypothesis} over best one note", mean(by.get(hypothesis, [])))
+        if name in posteriors:
+            means = {h: mean(found) for h, found in posteriors[name].items()}
+            conclusions += winner_conclusion(f"{name}: winner", means)
+    return Analysis(
+        text,
+        notes,
+        (verdict,),
+        with_verdicts(conclusions, (verdict,), lambda c: c.name in {f"{i} 0 ms: winner" for i in SCORED}),
+    )
 
 
 B04 = Recipe(

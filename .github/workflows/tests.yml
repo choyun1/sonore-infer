@@ -9,16 +9,57 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels that pull request's run still in progress, which only
+# checks a commit that is no longer the latest; runs on main are never cancelled.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Says whether the change touches anything the slow jobs below check (tools/ci_changes.py). A
+  # change to prose alone (Markdown other than docs/methods.md) skips them; the lint and pages
+  # jobs always run.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: classify
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: python3 tools/ci_changes.py "$BASE" >> "$GITHUB_OUTPUT"
+
+  # once, on the oldest supported Python, so that mypy checks the code against that version
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+
   test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # Windows because Cho's GPU machine runs it (design D6); oldest and
-        # newest supported Python.
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.11", "3.14"]
+        # Linux on the oldest and newest supported Python. Windows because Cho's PC runs the
+        # model (design D6), on the PC's Python (3.14), and without the tests marked slow: they
+        # check numbers, which the Linux jobs cover, and took about 70% of the suite's time.
+        include:
+          - {os: ubuntu-latest, python-version: "3.11", select: ""}
+          - {os: ubuntu-latest, python-version: "3.14", select: ""}
+          - {os: windows-latest, python-version: "3.14", select: "not slow"}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -27,15 +68,19 @@ jobs:
           cache: pip
       # the CPU-only torch wheels: much smaller than the default CUDA build on Linux
       - run: python -m pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: mypy
-      - run: python -m pytest -q
+      # one process per core (pytest-xdist), each with one thread, so that the processes do not
+      # compete for the cores: on the 4-core cloud machine this took the suite from 11 to 5.5 min
+      - run: python -m pytest -q -n auto -m "${{ matrix.select }}"
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
 
   # design model-library K7: rerun the quick version of each recipe and compare it with the
   # stored outputs. This machine differs from the one that stored them, so only a change in
   # which numbers a job gives fails; differences in value are printed.
   verify:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -50,10 +95,10 @@ jobs:
       - run: python -m pip install -e ".[dev]" --extra-index-url https://download.pytorch.org/whl/cpu
       - run: python -m sonore_infer verify ${{ matrix.recipe }} --quick --jobs 2
 
-  # design model-library K13, K14: each results page built from code (notebooks/<page>.py) must
-  # match its committed page and notebook, and its notebook must run, at the quick budget, so that
-  # a change to the code that breaks one fails here
-  notebooks:
+  # design model-library K14: each results page built from code (notebooks/<page>.py) must match
+  # its committed page and notebook. This runs on every change, prose included, because the
+  # pages are Markdown that is written from the scripts and must not be edited by hand.
+  pages:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -64,4 +109,23 @@ jobs:
       - run: python -m pip install -e ".[dev,notebooks]" --extra-index-url https://download.pytorch.org/whl/cpu
       - name: each page and notebook matches its script (fix with python tools/pages.py <page>)
         run: python tools/pages.py --all --check
-      - run: python -m pytest -q --nbmake --nbmake-timeout=1800 $(ls notebooks/*.py | sed "s/\.py$/.ipynb/")
+
+  # design model-library K13: each page's notebook must run at the quick budget, so that a change
+  # to the code that breaks one fails here. One job per notebook, so they run side by side.
+  notebooks:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # every notebooks/<page>.py; tests/test_ci_changes_tool.py checks that this list is complete
+        page: [mistuned-harmonic, online, scene-grammar, shepard-one-tone, shepard-pairs, starlings, two-notes]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: python -m pip install -e ".[dev,notebooks]" --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest -q --nbmake --nbmake-timeout=1800 notebooks/${{ matrix.page }}.ipynb

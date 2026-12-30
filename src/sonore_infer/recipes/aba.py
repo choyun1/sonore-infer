@@ -1,7 +1,7 @@
-"""One stream or two for ABA sequences (paper App. C.10; design C8), and recipe C02.
+"""One stream or two for ABA sequences (paper App. C.10; milestone-c.md, C8), and recipe C02.
 
 The tones start 50 ms into the 3.1 s (``LEAD``). For each stimulus, two hypotheses, each
-fitted from the stimulus's own tones (frequencies, onsets and durations), as the paper did:
+fitted from the stimulus's own tones (frequencies, onsets, and durations), as the paper did:
 
 - ``one``: one whistle source with all 12 tones as its events;
 - ``two``: one whistle source with the 8 A tones and one with the 4 B tones.
@@ -31,7 +31,7 @@ import torch
 
 from sonore_infer.model import Model
 from sonore_infer.recipes import Analysis, Inference, Job, Recipe, ReferenceTest, Verdict
-from sonore_infer.recipes.readout import log_posterior, mean, signed, table
+from sonore_infer.recipes.readout import log_posterior, mean, sign, signed, table, with_verdicts
 from sonore_infer.recipes.steps import Hypothesis
 from sonore_infer.recipes.steps import log_odds as odds_against
 from sonore_infer.scene import Scene, SceneResult, SceneTiming, evaluate
@@ -151,7 +151,7 @@ def fit(
 
 def compare(results: dict[str, SceneResult], estimate: str = "variational") -> dict[str, float]:
     """The log posterior odds of ``two`` streams over ``one`` by ``estimate`` (laplace,
-    importance, elbo or variational); positive favors two streams."""
+    importance, elbo, or variational); positive favors two streams."""
     return odds_against(results, lambda name: name == "one", estimate)
 
 
@@ -339,6 +339,11 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
             "positive favors two streams), mean over seeds.",
         ),
         (verdict,),
+        with_verdicts(
+            [c for (st, i), x in sorted(cells.items()) for c in sign(f"{st:g} st {1000 * i:g} ms", x)],
+            (verdict,),
+            lambda c: float(c.name.split()[0]) in scored,
+        ),
     )
 
 

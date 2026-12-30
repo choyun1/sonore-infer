@@ -2,7 +2,8 @@
 
 The gammatone filters of a :class:`~sonore_infer.cochleagram.Cochleagram`
 are applied to the waveform. Each channel's output is half-wave rectified (a
-crude inner hair cell; ``rectify=False`` gives T3's linear control). Then,
+crude inner hair cell; ``rectify=False`` gives the linear control of timing-likelihood.md, T3,
+which asks whether a gain comes from timing or from the rectification itself). Then,
 for every time window of the cochleagram (``win_dur`` long, every
 ``hop_dur``), one of two measures is computed over lags 0 to ``max_lag``:
 

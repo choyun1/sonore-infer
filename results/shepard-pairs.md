@@ -6,10 +6,11 @@
 
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
-> checked carefully. Numbers, methods and interpretations may change.
+> checked carefully. Numbers, methods, and interpretations may change.
 
-Two Shepard tones in a row: does the second go up or down? Shepard's
-(1964) listeners mostly hear the shorter way round the circle of 12 steps,
+This page asks whether the model hears the second of two Shepard tones as
+higher or lower than the first. Shepard's (1964) listeners mostly hear the
+shorter way round the circle of 12 steps,
 with the most disagreement at half an octave (6 steps). This page holds
 the pair experiments, all with the sparse-spectrum and 30 Hz-floor options
 of [P05](shepard-one-tone.md#p05): [P03](#p03) runs all 90 pairs of tones
@@ -61,15 +62,12 @@ are older runs written out by hand.
 
 ## P03. Shepard pairs: up or down, all 90 pairs
 
-**Status:** (page first committed 2026-10-25) all 90 ordered pairs, one seed.
-**Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-Fig. 3.
-**Code:** `src/sonore_infer/stimuli/shepard.py`,
-`tools/relative_pitch/pair.py` (with `--sparse-spectrum --floor 30`),
-`tools/relative_pitch/pair_summary.py`, `tools/results_plots.py`.
-Design: [relative pitch](../docs/design/relative-pitch.md), experiments P03
-and P04 and decisions P1 (B), P4, P5 and P8; [relative pitch
-prior](../docs/design/relative-pitch-prior.md) for the options.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-10-25) all 90 ordered pairs, one seed |
+| Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 |
+| Code | `src/sonore_infer/stimuli/shepard.py`, `tools/relative_pitch/pair.py` (with `--sparse-spectrum --floor 30`), `tools/relative_pitch/pair_summary.py`, `tools/results_plots.py` |
+| Design | [relative pitch](../docs/design/relative-pitch.md), experiments P03 and P04 and decisions P1 (B), P4, P5 and P8; [relative pitch prior](../docs/design/relative-pitch-prior.md) for the options |
 
 ### Question
 
@@ -85,9 +83,9 @@ Shepard does not report)?
 
 - **Stimuli.** `shepard.pair(i, k)` for every first tone i and second tone
   k ≠ i: tone i, a 0.125 s gap, tone k, 0.125 s each, with 0.05 s of
-  silence before and after (0.475 s). Shepard's parameters (decision P6).
+  silence before and after (0.475 s). Shepard's parameters (decision P6 of relative-pitch.md).
   Tones played twice in a row are not in Shepard's set and are not run.
-- **Hypotheses** (decision P4, with one reading per pair). Each is one
+- **Hypotheses** (decision P4 of relative-pitch.md, with one reading per pair). Each is one
   scene whose sources have two events, one per tone:
   - `harmonic up` and `harmonic down`: one harmonic source starting at the
     first tone's component between 52 and 104 Hz (the reading
@@ -102,7 +100,7 @@ Shepard does not report)?
   frequency, as on P05. The harmonic source starts with the harmonics the
   first tone lacks marked absent, the start that won at every tone on P05;
   it gets no dense start.
-- **Readout** (decisions P1 (B) and P5). Each hypothesis's direction is read
+- **Readout** (decisions P1 (B) and P5 of relative-pitch.md). Each hypothesis's direction is read
   at its fitted mode, from the mean f0 (for whistles, the mean whistle
   frequency) over the second tone minus that over the first, in ERB number.
   P(up) is the posterior mass of the hypotheses whose fitted shift is
@@ -122,12 +120,12 @@ repeated fits matched to the printed digits.
 
 ![P03: the model, with its differences from the default marked](plots/models/P03.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - Sparse harmonic spectra (§1.4).
 - The 30 Hz floor, chosen as an option before it became the default.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -167,7 +165,7 @@ best. P(up) is between 0.01 and 0.99 in 9 pairs, all at 3 to 5 steps, where
 up and down are within 3.5 of each other. Effective sample sizes are 1 to 4
 of 128, as on P05, so the importance estimates are rough.
 
-### What it says
+### What the results show
 
 - **The model hears the shorter way round at small and large steps.** At
   1 and 2 steps every starting tone goes up, and at 6 to 9 every one goes
@@ -189,19 +187,19 @@ of 128, as on P05, so the importance estimates are rough.
   the band looks costly and pulls the answer toward the in-band reading;
   this is inferred from the pattern, not tested.
 - **So the half octave depends on the starting tone** (experiment P04): up
-  from tones 6 and 7, down from tones 1 to 5, 8 and 10, graded (0.38) from
+  from tones 6 and 7, down from tones 1 to 5, 8, and 10, graded (0.38) from
   tone 9. The design records this as a prediction; Shepard reports no
   data by starting tone.
 - **It is far too sure.** P(up) is 0 or 1 in 81 of 90 pairs, where even
   Group I is graded from 3 to 6 steps and Group III never goes beyond 0.83
   or below 0.24. This is the same overconfidence as for one tone against
-  two on [P07](relative-pitch-options.md#p07). Decision P9 plans to model
+  two on [P07](relative-pitch-options.md#p07). Decision P9 of relative-pitch.md plans to model
   listener differences as fitted noise per group; nothing here does that
   yet.
 - **Not like for like.** Only one reading of the first tone is tried (the
   component in 52 to 104 Hz), though P05 found the reading an octave down
   only 11 and 15 behind at tones 1 and 2; a hypothesis starting there would compete
-  at the band's edges. The interval latent of decision P1 (D) is not built
+  at the band's edges. The interval latent of decision P1 (D) of relative-pitch.md is not built
   yet.
 - **Not checked:** other readings, other seeds, the options off, and
   listener data by starting tone (none read; Shepard pools over tones).
@@ -226,14 +224,12 @@ python tools/results_plots.py
 
 ## P08. Shepard pairs: the first tone heard an octave down or up
 
-**Status:** (page first committed 2026-10-28) first pass, one seed, the 30 pairs 3 to 5 steps apart.
-**Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-Fig. 3.
-**Code:** `tools/relative_pitch/pair.py` (with `--octave -1` and
-`--octave 1`, `--sparse-spectrum --floor 30`),
-`tools/relative_pitch/pair_summary.py`.
-Design: [relative pitch](../docs/design/relative-pitch.md), experiments P03
-and P04, decision P4 (hypotheses: one harmonic source per octave reading).
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-10-28) first pass, one seed, the 30 pairs 3 to 5 steps apart |
+| Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 |
+| Code | `tools/relative_pitch/pair.py` (with `--octave -1` and `--octave 1`, `--sparse-spectrum --floor 30`), `tools/relative_pitch/pair_summary.py` |
+| Design | [relative pitch](../docs/design/relative-pitch.md), experiments P03 and P04, decision P4 (hypotheses: one harmonic source per octave reading) |
 
 ### Question
 
@@ -269,12 +265,12 @@ importance estimate failed and no fit's shift changed sign.
 
 ![P08: the model, with its differences from the default marked](plots/models/P08.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - Sparse harmonic spectra (§1.4).
 - The 30 Hz floor, chosen as an option before it became the default.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -324,7 +320,7 @@ By steps clockwise, P(up) averaged over the 10 starting tones (1, 2 and 6 to
 | Shepard Group I | 0.89 | 0.75 | 0.53 |
 | Shepard Group III | 0.83 | 0.75 | 0.52 |
 
-### What it says
+### What the results show
 
 - **P03's starting-tone effect at 3 and 4 steps came from the single
   reading.** With the first tone free to be heard an octave lower, tones 3
@@ -332,7 +328,7 @@ By steps clockwise, P(up) averaged over the 10 starting tones (1, 2 and 6 to
   up at 1 to 4 steps (P(up) 0.75 or more). P03's statement that the switch
   moves by up to 3 steps with the starting tone does not hold.
 - **The half octave still depends on the starting tone**, less than on P03:
-  up from tones 5, 6 and 7, down from 1, 2, 4, 8 and 10, graded from 3
+  up from tones 5, 6 and 7, down from 1, 2, 4, 8, and 10, graded from 3
   (0.23) and 9 (0.38). Tone 5 changed (down to up). This is experiment P04's
   question; Shepard reports no data by starting tone, so it stays a
   prediction, and the octave-down reading adds more up than down
@@ -340,7 +336,7 @@ By steps clockwise, P(up) averaged over the 10 starting tones (1, 2 and 6 to
 - **Against listeners the curve is now too steep the other way:** up with
   near certainty at 3 and 4 steps, where listeners are at 0.89 and 0.75,
   then 0.37 at 5 against 0.53. Overconfidence (P(up) 0 or 1 almost
-  everywhere) is unchanged; that is decision P9's question.
+  everywhere) is unchanged; that is the question of decision P9 in relative-pitch.md.
 - **Not checked:** other readings at 1, 2 and 6 to 9 steps (P03's margins
   there are large but an octave-down up step was not fitted), other seeds,
   and a start an octave down for the second tone alone.
@@ -349,7 +345,7 @@ By steps clockwise, P(up) averaged over the 10 starting tones (1, 2 and 6 to
 
 Rebuilt on 2026-11-01 from the settings the outputs' headers and this experiment's
 setup record; the commands themselves were not recorded at the time and
-have not been rerun. One file per pair, octave and direction, harmonic hypotheses
+have not been rerun. One file per pair, octave, and direction, harmonic hypotheses
 only (`--octave` fits no whistles):
 
 ```
@@ -363,13 +359,12 @@ python tools/relative_pitch/pair_summary.py --by-steps results/data/P03/[0-9]*.t
 
 ## P09. Shepard pairs: listener noise against Shepard's groups
 
-**Status:** (page first committed 2026-10-28) first pass, one seed.
-**Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-Fig. 3 and §IV.
-**Code:** `tools/relative_pitch/listener_noise.py`,
-`tools/relative_pitch/pair.py` (`--sigma 25.4` for the check).
-Design: [relative pitch listeners](../docs/design/relative-pitch-listeners.md),
-decisions P15 to P18 and the guards against overfitting under P16.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-10-28) first pass, one seed |
+| Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 and §IV |
+| Code | `tools/relative_pitch/listener_noise.py`, `tools/relative_pitch/pair.py` (`--sigma 25.4` for the check) |
+| Design | [relative pitch listeners](../docs/design/relative-pitch-listeners.md), decisions P15 to P18 and the guards against overfitting under P16 |
 
 ### Question
 
@@ -400,7 +395,7 @@ with 260 trials per step for Group I and 140 for Group III [estimate, 26
 or 14 listeners × 10 pairs]. The likelihood values below share these
 counts, so only differences between them mean anything.
 
-The check of decision P18 refitted six pairs (one at 3, 4 and 6 steps,
+The check of decision P18 of relative-pitch-listeners.md refitted six pairs (one at 3, 4, and 6 steps,
 three at 5) with all their hypotheses at the likelihood SD that Group I's β
 implies, 10/√β = 25.4 dB: 38 fits, one [seed](README.md#seed), cloud CPU, 510 to 1435 s
 each; 3 importance estimates failed and their ELBOs stand in.
@@ -409,15 +404,15 @@ each; 3 importance estimates failed and their ELBOs stand in.
 
 ![P09: the model, with its differences from the default marked](plots/models/P09.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - Sparse harmonic spectra (§1.4).
 - The 30 Hz floor, chosen as an option before it became the default.
-- The check of decision P18: likelihood SD $\sigma_y$ = 25.4 dB, not 10 dB.
+- The check of decision P18 of relative-pitch-listeners.md: likelihood SD $\sigma_y$ = 25.4 dB, not 10 dB.
 - The sections from "With a hearing threshold and spectral dominance" on: the threshold floor and dominance (§1.6).
 - A listener-noise readout on top of the model: P(up) = λ/2 + (1 − λ) · logistic(β · L), with β and λ fitted per group; this is a readout, not a change to the model.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -465,7 +460,7 @@ log odds would match β times the 10 dB log odds:
 | 9 → 4 | 5 | −0.5 | −0.08 | −0.23 |
 | 3 → 9 | 6 | −36.5 | −5.65 | −4.00 |
 
-### What it says
+### What the results show
 
 - **For Group I the model adds nothing over the number of steps; it does
   worse.** A curve in steps alone beats the model-based fit by 46 in log
@@ -490,8 +485,8 @@ log odds would match β times the 10 dB log odds:
   likelihood for one parameter fewer, and Group III's β is poorly
   determined once its λ is 0.5.
 - **Not checked:** other seeds; the refits at other SDs; fitting the
-  likelihood SD per group directly (decision P15 (B)), which the P18
-  result makes the relevant next step if a perceptual-noise account is
+  likelihood SD per group directly (decision P15 (B) of relative-pitch-listeners.md), which the result of the
+  P18 check makes the relevant next step if a perceptual-noise account is
   wanted.
 
 ### Why the crossover is too sharp
@@ -584,7 +579,7 @@ odds of the harmonic hypotheses by the ELBO with both options [measured,
 - At the half octave the model now leans up by 5 to 8 from both tones.
 - **The importance estimates are less clear.** With an effective sample
   size of 1 to 7 they differ from the ELBO by up to 5.9 in one
-  hypothesis, and their log odds from tone 1 are +24.0, +4.7, +3.4, +1.6
+  hypothesis, and their log odds from tone 1 are +24.0, +4.7, +3.4, +1.6,
   and −13.2 at 2, 4, 5, 6 and 8 steps, so by them the crossover from tone
   1 is between 6 and 8 steps. P09's fit used the importance estimate where
   it was finite; the rerun should report both.
@@ -599,7 +594,7 @@ of the first tone (the 52 to 104 Hz reading and an octave either side, as
 P08 did for 3 to 5 steps): 510 fits, one seed [measured, `pair.py`,
 outputs in `results/data/P09/options/all/`; fit by `listener_noise.py`,
 output in `results/data/P09/options/fit_all.txt`]. A first fit with the
-extra readings at 3 to 5 steps only, as decision P17 had it, made the
+extra readings at 3 to 5 steps only, as decision P17 of relative-pitch-listeners.md had it, made the
 predicted fraction rise from 0.40 at 5 steps to 0.46 at 6, because at 5
 steps the extra readings turned 5 of the 10 pairs from up to down and at
 6 steps there were none (`fit_all_p17.txt`); so all steps now have them.
@@ -631,7 +626,7 @@ Fitted fractions at 1 to 9 steps, Group I: 0.99 0.97 0.89 0.69 0.42 0.21
   at the grid's upper bound of 1, so it is not determined.
 - **Not checked:** other seeds; the importance estimates (the log odds
   above use them where finite, as before, with effective sample sizes of
-  a few); whether the options should become defaults (decision P13); the
+  a few); whether the options should become defaults (decision P13 of relative-pitch-prior.md); the
   options' effect on the other experiments.
 
 ### Reproduce
@@ -662,12 +657,12 @@ python tools/relative_pitch/listener_noise.py results/data/P09/options/all/*.txt
 
 ## P11. Shepard pairs: Group III's errors at small steps as noise on the interval
 
-**Status:** (page first committed 2026-11-02) first pass; seed 0 (cloud) above, rechecked on seeds 0 to 2 (PC) and their average below; no new fits of its own.
-**Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-Fig. 3 and §IV.
-**Code:** `tools/relative_pitch/listener_noise.py --interval-noise`.
-Design: [relative pitch, Group III](../docs/design/relative-pitch-group-iii.md),
-decisions P24 to P26.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-11-02) first pass; seed 0 (cloud) above, rechecked on seeds 0 to 2 (PC) and their average below; no new fits of its own |
+| Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 and §IV |
+| Code | `tools/relative_pitch/listener_noise.py --interval-noise` |
+| Design | [relative pitch, Group III](../docs/design/relative-pitch-group-iii.md), decisions P24 to P26 |
 
 ### Question
 
@@ -708,12 +703,12 @@ one step out and Shepard's adjacent pairs as in P09.
 
 ![P11: the model, with its differences from the default marked](plots/models/P11.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
-- The model's [log odds](README.md#log-odds) L are P09's last section: sparse harmonic spectra, the 30 Hz floor, the threshold floor and dominance.
+- The model's [log odds](README.md#log-odds) L are P09's last section: sparse harmonic spectra, the 30 Hz floor, the threshold floor, and dominance.
 - A readout on top of the model: interval noise of SD s steps, then P09's listener-noise readout; this is a readout, not a change to the model.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -751,7 +746,7 @@ step, and the 9-step point is 2.5 above the 8-step point. Presentations
 from one listener are not independent and Fig. 3 is read by eye, so these
 overstate the certainty. Group I has no dip: 0.990, 0.990, 0.900, 0.750.
 
-### What it says
+### What the results show
 
 - **Noise on the interval describes Group III best, with one parameter
   and no model.** It beats every P09 fit, by 8.3 in log likelihood over
@@ -762,7 +757,7 @@ overstate the certainty. Group I has no dip: 0.990, 0.990, 0.900, 0.750.
   Shepard's per-pair range than P09's.
 - **Put on the model's log odds it gains 3.8 but loses held out** (−752.2
   against P09's −749.7). The noise then carries the model's slightly early
-  crossover (P09) to the neighbouring steps, and three parameters on nine
+  crossover (P09) to the neighboring steps, and three parameters on nine
   points overfit. So for Group III the scene model adds nothing beyond the
   number of steps; what it lacks is a limit on how finely the interval is
   heard (its f0 posteriors are far narrower than a tenth of an octave).
@@ -783,14 +778,14 @@ overstate the certainty. Group I has no dip: 0.990, 0.990, 0.900, 0.750.
   steps (0.32 against 0.40). The dip and the rise together are what the
   fit rests on.
 - **Not checked:** per-trial noise
-  in the sensory representation (design P25 (B), not run); Group II, which
+  in the sensory representation (decision P25 (B) of relative-pitch-group-iii.md, not run); Group II, which
   Fig. 3 does not plot; a mixture of guessers and circle-followers within
   Group III, which needs per-listener data Shepard does not give.
 
 ### On three seeds
 
 [P12](#p12) refitted all of P09's pairs on seeds 0, 1 and
-2 on Cho's PC (decision P27) and averaged them (each hypothesis's
+2 on Cho's PC (decision P27 of relative-pitch-seeds.md) and averaged them (each hypothesis's
 evidence the log of the mean over seeds of its exponential). Group III,
 from `data/P09/seeds/fit_s0.txt`, `fit_s1.txt`, `fit_s2.txt` and
 `fit_mean.txt` [measured, `listener_noise.py --interval-noise`]:
@@ -832,14 +827,12 @@ Takes about a minute on one CPU. For the three seeds and their average,
 
 ## P12. Shepard pairs on three seeds
 
-**Status:** (page first committed 2026-11-03) done, seeds 0 to 2 on Cho's PC. Rerun as the recipe P12 on the default model (2026-12-09 to 2026-12-11).
-**Paper target:** none in Cusimano et al.; listeners in Shepard (1964)
-Fig. 3 and §IV.
-**Code:** `tools/relative_pitch/pair.py --seeds`,
-`tools/relative_pitch/run_seeds.py`, `tools/relative_pitch/average_seeds.py`,
-`tools/relative_pitch/listener_noise.py --interval-noise`.
-Design: [relative pitch, seeds](../docs/design/relative-pitch-seeds.md),
-decision P27.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-11-03) done, seeds 0 to 2 on Cho's PC. Rerun as the recipe P12 on the default model (2026-12-09 to 2026-12-11) |
+| Compared with | None in Cusimano et al.; listeners in Shepard (1964) Fig. 3 and §IV |
+| Code | `tools/relative_pitch/pair.py --seeds`, `tools/relative_pitch/run_seeds.py`, `tools/relative_pitch/average_seeds.py`, `tools/relative_pitch/listener_noise.py --interval-noise` |
+| Design | [relative pitch, seeds](../docs/design/relative-pitch-seeds.md), decision P27 |
 
 ### Question
 
@@ -855,7 +848,7 @@ noise and a lapse, P(up) $= \lambda/2 + (1-\lambda)\,\mathrm{logistic}(\beta L)$
 with $\beta$ (how strongly the answer follows $L$) and $\lambda$ (the
 fraction of trials answered at random) fitted per listener group. Fits are
 compared by their binomial log likelihood of Shepard's counts (higher is
-better; "behind" means lower), in the fit and held out (P09, decision P16).
+better; "behind" means lower), in the fit and held out (P09, decision P16 of relative-pitch-listeners.md).
 The **curve in steps alone** is the same readout on the number of steps
 between the tones instead of the model's log odds.
 
@@ -983,7 +976,7 @@ Tone 1 then tone 3:
 
 ```python
 def show(observed, title, ax):
-    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    """A cochleagram [dB], channels by 10 ms frames, labeled by channel center frequency."""
     image = ax.imshow(
         observed.numpy(),
         origin="lower",
@@ -1083,12 +1076,12 @@ own; the runner is now fixed.
 
 ![P12: the model, with its differences from the default marked](plots/models/P12.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - Sparse harmonic spectra (§1.4), the 30 Hz floor (an option at the time), the threshold floor and dominance (§1.6).
 - P09's listener-noise readout; this is a readout, not a change to the model.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 #### Results
 
@@ -1112,7 +1105,7 @@ noise on the model's log odds:
 | Group III, interval noise on L, log likelihood | −741.3 | −740.9 | −738.7 | −745.1 | −743.7 | nominal circle −736.8 |
 | Group III, interval noise on L, held out | −752.2 | −752.3 | −748.5 | −756.0 | −754.3 | nominal circle −738.3 |
 
-#### What it says
+#### What the results show
 
 - **P09's seed gave the smallest Group I gap of the four runs.** On the
   cloud seed the model was 12 behind the curve in steps alone in log
@@ -1128,7 +1121,7 @@ noise on the model's log odds:
   to 0.13 below, at or past the limit) and at most half of the 90 pairs at exactly 0 or 1 (most
   pairs are, as model-testing.md reads it). These runs have the
   threshold-of-hearing and dominance options on, which the default model
-  does not (decision P13). On the default model it is still a miss
+  does not (decision P13 of relative-pitch-prior.md). On the default model it is still a miss
   ([the recipe run](#the-recipe-run) above).
 - **The machine matters less than the seed.** Seed 0 gives −716.5 on the
   cloud and −717.1 on the PC. Seeds 1 and 2 on the same PC give −720.7
@@ -1142,7 +1135,7 @@ noise on the model's log odds:
   few. At Group I's β of about 0.24, that is about 0.7 on the logit scale,
   which is enough to move pairs near the crossover. Comparisons between
   hypotheses on these importance estimates should allow for it.
-- **Not checked:** more seeds (decision P27 (B), about 45 h for five);
+- **Not checked:** more seeds (decision P27 (B) of relative-pitch-seeds.md, about 45 h for five);
   more samples per seed, which would shrink the noise without more seeds;
   P03 and P08 without the options.
 
@@ -1166,11 +1159,13 @@ The same two fit commands with `s1`, `s2` and `mean` in place of `s0`.
 
 #### Open
 
-- More seeds (decision P27 (B), about 45 h for five) or more importance
+- More seeds (decision P27 (B) of relative-pitch-seeds.md, about 45 h for five) or more importance
   samples per seed, to shrink the seed noise of about 3 per pair.
 - The early crossover, which holds on every seed.
 
-## Listen
+<a id="listen"></a>
+
+## Sounds of the stimuli and fits
 
 Sounds and cochleagrams as set out in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)
@@ -1212,7 +1207,7 @@ importance estimate is −∞, as in `data/P03/1-9.txt`, where the page uses
 its ELBO instead), so it has no posterior draws.
 
 The refits reproduce `data/P03/1-2.txt`, `1-5.txt` and `1-9.txt` to the
-printed digits: the same ELBO, variational importance estimate and fitted
+printed digits: the same ELBO, variational importance estimate, and fitted
 shift (in ERB number) for all twelve fits. For example
 at 4 steps, harmonic up −9593.9 and harmonic down −9593.8, the tie behind
 P(up) 0.47. All numbers are in the manifests in
@@ -1278,7 +1273,7 @@ events each), seeds 0 to 11, not chosen. Harmonic seed 6 could not be
 rendered (its spectrum prior is undefined for that draw's f0, as for the
 draws that failed on A05). Of the three written as sounds, harmonic seed 2
 was turned down by 4.5 dB to avoid clipping, and whistle seeds 0, 1 and 2
-by 22.0, 16.0 and 8.1 dB.
+by 22.0, 16.0, and 8.1 dB.
 
 One harmonic source:
 

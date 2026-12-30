@@ -6,7 +6,7 @@
 
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
-> checked carefully. Numbers, methods and interpretations may change.
+> checked carefully. Numbers, methods, and interpretations may change.
 
 This page holds every experiment on the mistuned harmonic: A01 to A08
 (2026-10-05 to 2026-10-12), which rebuild the paper's model, and T01
@@ -69,27 +69,28 @@ point at "never" means two sources were never preferred up to 50%; "over
 
 ## Setup shared by every step
 
-- **Stimuli** (App. C.6): f0 100, 200 or 400 Hz; harmonic 1, 2 or 3
-  mistuned (9 conditions, written "100/1" for 100 Hz harmonic 1); 12
-  harmonics at 60 dB each, 400 ms. The paper's mistuning grid is 0, 5, 10,
-  20, 30, 40 and 50% of f0; most steps add finer levels (each section says
-  which).
-- **Hypotheses.** One source: a harmonic tone. Two sources: a harmonic
-  tone plus a whistle (a sinusoid) at the mistuned component.
-- **Fitting.** Adam gradient ascent on the log posterior from the paper's
-  two starting points for each hypothesis (300 steps unless a section says
-  otherwise), keeping the better mode.
-- **Evidence and threshold.** The [log odds](README.md#log-odds) of two
-  sources over one, from the [Laplace](README.md#laplace) estimate and
+- **Stimuli** (App. C.6). The f0 is 100, 200, or 400 Hz, and harmonic 1,
+  2, or 3 is mistuned (9 conditions, written "100/1" for 100 Hz harmonic
+  1). Each tone has 12 harmonics at 60 dB each and lasts 400 ms. The
+  paper's mistuning grid is 0, 5, 10, 20, 30, 40, and 50% of f0; most steps
+  add finer levels (each section says which).
+- **Hypotheses.** The one-source hypothesis is a harmonic tone. The
+  two-source hypothesis is a harmonic tone plus a whistle (a sinusoid) at
+  the mistuned component.
+- **Fitting.** Each hypothesis is fitted by Adam gradient ascent on the
+  log posterior from the paper's two starting points (300 steps unless a
+  section says otherwise), keeping the better mode.
+- **Evidence and threshold.** The numbers are the
+  [log odds](README.md#log-odds) of two sources over one, from the
+  [Laplace](README.md#laplace) estimate and
   [importance sampling](README.md#importance-sampling) from it (128
   draws); from A07 on also the [variational](README.md#variational)
-  estimate. The threshold is Eqn 2 as we read it
-  ([methods.md §4.2](../docs/methods.md#42-thresholds)): the lowest level
-  run plus the area under the posterior probability of one source over the
-  levels run. "n.m." (not measurable): two sources were never preferred up
-  to 50%, as the paper reports it. A row whose Laplace estimate had to
-  floor a Hessian eigenvalue (the fit stopped at a point that is not a
-  peak) is left out, except in T01, which keeps them and says so.
+  estimate. The [threshold](README.md#threshold) is Eqn 2 as defined in
+  [the common setup](README.md#the-common-setup). "n.m." (not measurable)
+  means that two sources were never preferred up to 50%, as the paper
+  reports it. A row whose Laplace estimate is
+  [unreliable](README.md#unreliable) is left out, except in T01, which
+  keeps such rows and says so.
 - **The model diagrams.** Each section shows its model as the default
   model's diagram ([methods.md](../docs/methods.md#the-model-at-a-glance))
   with that experiment's differences marked: a quantity that is set
@@ -138,19 +139,20 @@ What changes from one column to the next:
 
 ## A01. Gammatone cochleagram
 
-**Done** 2026-10-05. **Code:** PRs
-[#8](https://github.com/choyun1/sonore-infer/pull/8) (priors, evidence) and
-[#9](https://github.com/choyun1/sonore-infer/pull/9) (thresholds), first on
-main at `ce484ce`.
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-05 |
+| Code | PRs [#8](https://github.com/choyun1/sonore-infer/pull/8) (priors, evidence) and [#9](https://github.com/choyun1/sonore-infer/pull/9) (thresholds), first on main at `ce484ce` |
 
 **Question.** Does a re-implementation built only from the paper show a
 mistuned-harmonic effect, and at what thresholds?
 
-**Setup.** A cochleagram of 64 true half-ERB gammatone channels, 20–9423 Hz,
-20 dB floor. Priors from the paper, with the Gaussian-process
-hyperparameters fixed at the medians of Table A.2. The whistle's timing
-given (the stimulus's). The paper's 7 levels plus a 1% grid inside each
-crossing. 1 row left out.
+**Setup.** The ear is a cochleagram of 64 true half-ERB gammatone
+channels from 20 to 9423 Hz, with a 20 dB floor. The priors are the
+paper's, with the Gaussian-process hyperparameters fixed at the medians of
+Table A.2. The whistle is given the stimulus's timing. The mistuning runs
+over the paper's 7 levels plus a 1% grid inside each crossing, and 1 row
+is left out.
 
 ![A01: the model, with its differences from the default marked](plots/models/A01.svg)
 
@@ -162,7 +164,7 @@ The importance-sampling thresholds agree with Laplace within 0.3
 (`data/A01/thresholds.txt`), though the importance estimate for two sources
 rests on 5 to 112 effective samples of 128.
 
-**Reproduce.** On today's main the gammatone cochleagram is selected with
+**How to reproduce the run.** On today's main the gammatone cochleagram is selected with
 `--cochleagram gammatone`. Not re-run on today's main.
 
 ```
@@ -172,25 +174,27 @@ python tools/bass/compare_mistuned_harmonic.py --f0 200 --harmonic 3 --cochleagr
 python tools/bass/mistuning_thresholds.py results/data/A01/coarse/f0-*.txt results/data/A01/fine/f0-*.txt
 ```
 
-Raw outputs: [`data/A01/coarse/`](data/A01/coarse) (7 levels) and
+The raw outputs are in [`data/A01/coarse/`](data/A01/coarse) (7 levels) and
 [`data/A01/fine/`](data/A01/fine) (the 1% grids).
 
 <a id="a02"></a>
 
 ## A02. BASS's FFT cochleagram
 
-**Done** 2026-10-05. **Code:** PR
-[#11](https://github.com/choyun1/sonore-infer/pull/11), first on main at
-`40f7da4`.
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-05 |
+| Code | PR [#11](https://github.com/choyun1/sonore-infer/pull/11), first on main at `40f7da4` |
 
 **Question.** Does the cochleagram explain why A01's thresholds are far
 below the paper's model? BASS computes its cochleagram with an FFT
 approximation (Ellis, 2009): a 25 ms spectrogram pooled into
 gammatone-shaped channels, rather than a gammatone filterbank.
 
-**Setup.** As A01 with the FFT cochleagram, calibrated per channel (the
-calibration is removed in A04). Mistuning 0–10% in 1% steps, 12–20 in 2s,
-25–50 in 5s. 1 row left out. Below about 600 Hz the FFT channels are 2.1 to
+**Setup.** The setup is as in A01, with the FFT cochleagram, calibrated
+per channel (the calibration is removed in A04). The mistuning runs from
+0 to 10% in 1% steps, 12 to 20% in steps of 2, and 25 to 50% in steps
+of 5, and 1 row is left out. Below about 600 Hz the FFT channels are 2.1 to
 3.6 times wider than true half-ERB channels (64.4 Hz against 18.0 Hz at
 104 Hz; 72.1 Hz against 34.0 Hz at 401 Hz; `data/A02/bandwidths.txt`, from
 `tools/measurements/channel_bandwidths.py`).
@@ -204,7 +208,7 @@ this stage and ruled out as causes (a plain 50% crossing agrees within
 0.4%; the paper's 7-level grid gives the same thresholds within 2% of f0);
 those checks are recorded in PR #11, not in committed outputs.
 
-**Reproduce.** On today's main `--cochleagram fft-calibrated` selects this
+**How to reproduce the run.** On today's main `--cochleagram fft-calibrated` selects this
 cochleagram (`fft` now means A04's). Not re-run on today's main.
 
 ```
@@ -213,7 +217,7 @@ python tools/bass/compare_mistuned_harmonic.py --f0 100 --harmonic 1 --cochleagr
 python tools/bass/mistuning_thresholds.py results/data/A02/f0-*.txt
 ```
 
-Raw outputs: [`data/A02/`](data/A02/). The first run of 400/2 stopped at 7%
+The raw outputs are in [`data/A02/`](data/A02/). The first run of 400/2 stopped at 7%
 with an error (its traceback is kept in `f0-400_h2.txt`);
 `f0-400_h2_rest.txt` is the rerun of the remaining levels.
 
@@ -221,18 +225,20 @@ with an error (its traceback is kept in `f0-400_h2.txt`);
 
 ## A03. Whistle onset and duration inferred
 
-**Done** 2026-10-05. **Code:** PR
-[#12](https://github.com/choyun1/sonore-infer/pull/12), first on main at
-`12305f6`.
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-05 |
+| Code | PR [#12](https://github.com/choyun1/sonore-infer/pull/12), first on main at `12305f6` |
 
 **Question.** In the paper every event's onset and duration are unknowns
 with a prior. A01 and A02 gave the whistle the stimulus's timing. How much
 does inferring it change the thresholds?
 
-**Setup.** As A02, plus the whistle's onset (uniform over the scene) and log
-duration (Student-t from Table A.1's normal-gamma prior) inferred. Cosine
-component phases. 25 levels (0–10 in 1s, 12–30 in 2s, 35–50 in 5s). 5 rows
-left out.
+**Setup.** The setup is as in A02, and the whistle's onset (uniform over
+the scene) and log duration (Student-t from Table A.1's normal-gamma
+prior) are inferred. The components have cosine phases. The mistuning runs
+over 25 levels (0 to 10% in steps of 1, 12 to 30% in steps of 2, and 35 to
+50% in steps of 5), and 5 rows are left out.
 
 ![A03: the model, with its differences from the default marked](plots/models/A03.svg)
 
@@ -243,7 +249,7 @@ within about 3 points of the paper's model, counting 100 Hz harmonics 2 and
 3, which become not measurable as in the paper. Still off: 100/1 (15.0
 against about 45) and 200/2 (13.5 against about 20).
 
-**Reproduce.** Not re-run on today's main.
+**How to reproduce the run.** Not re-run on today's main.
 
 ```
 python tools/bass/compare_mistuned_harmonic.py --f0 100 --harmonic 1 --cochleagram fft-calibrated \
@@ -251,15 +257,16 @@ python tools/bass/compare_mistuned_harmonic.py --f0 100 --harmonic 1 --cochleagr
 python tools/bass/mistuning_thresholds.py results/data/A03/f0-*.txt
 ```
 
-Raw outputs: [`data/A03/`](data/A03/).
+The raw outputs are in [`data/A03/`](data/A03/).
 
 <a id="a04"></a>
 
 ## A04. BASS's uncalibrated channel gain
 
-**Done** 2026-10-06. **Code:** PR
-[#13](https://github.com/choyun1/sonore-infer/pull/13), first on main at
-`ceccaee`.
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-06 |
+| Code | PR [#13](https://github.com/choyun1/sonore-infer/pull/13), first on main at `ceccaee` |
 
 **Question.** BASS's FFT cochleagram divides magnitudes by the FFT length
 and does not calibrate each channel. Run through BASS's own code, a 60 dB
@@ -268,14 +275,14 @@ tone reads about 47 dB at 100 Hz and about 56 dB at 3 kHz, closer to the
 PR #13). Does matching that change the thresholds?
 
 **Setup.** As A03 with the channel gain left uncalibrated, as in BASS. This
-became the default on 2026-10-06 (Cho's choice). 7 rows left out.
+became the default on 2026-10-06 (Cho's choice). 7 rows are left out.
 
 ![A04: the model, with its differences from the default marked](plots/models/A04.svg)
 
 **Result.** The gain moves 100/1 from 15.0% to 23.5% and changes the rest
 by at most 0.9.
 
-**Reproduce.** `--cochleagram fft` (the default) is this cochleagram. Not
+**How to reproduce the run.** `--cochleagram fft` (the default) is this cochleagram. Not
 re-run on today's main.
 
 ```
@@ -283,26 +290,26 @@ python tools/bass/compare_mistuned_harmonic.py --f0 100 --harmonic 1 --whistle-t
 python tools/bass/mistuning_thresholds.py results/data/A04/f0-*.txt
 ```
 
-Raw outputs: [`data/A04/`](data/A04/).
+The raw outputs are in [`data/A04/`](data/A04/).
 
 <a id="a05"></a>
 
 ## A05. Full model: trajectories and harmonic timing
 
-**Done** 2026-10-06; milestone (a) closed 2026-10-07 with the 100/1 gap
-recorded. **Code:** PR [#13](https://github.com/choyun1/sonore-infer/pull/13)
-(`ceccaee`); re-run through the scene module of PR
-[#15](https://github.com/choyun1/sonore-infer/pull/15) (`393ed82`), which
-reproduces all 225 rows identically as printed.
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-06; milestone (a) closed 2026-10-07 with the 100/1 gap recorded |
+| Code | PR [#13](https://github.com/choyun1/sonore-infer/pull/13) (`ceccaee`); re-run through the scene module of PR [#15](https://github.com/choyun1/sonore-infer/pull/15) (`393ed82`), which reproduces all 225 rows identically as printed |
 
 **Question.** What is left after adding the rest of BASS's harmonic and
 whistle sources?
 
-**Setup.** As A04, plus f0, whistle frequency and both levels as
-trajectories on a 10 ms grid with the paper's Gaussian-process priors
-(hyperparameters fixed at the medians of Table A.2), and the harmonic
-source's own onset and duration inferred. 25 levels. 48 of 225 rows left
-out, most at 400/2, whose threshold rests on 9 of the 25 levels.
+**Setup.** The setup is as in A04. In addition, the f0, the whistle
+frequency, and both levels are trajectories on a 10 ms grid with the
+paper's Gaussian-process priors (hyperparameters fixed at the medians of
+Table A.2), and the harmonic source's own onset and duration are
+inferred. The mistuning runs over 25 levels. 48 of the 225 rows are left
+out, most of them at 400/2, whose threshold rests on 9 of the 25 levels.
 
 ![A05: the model, with its differences from the default marked](plots/models/A05.svg)
 
@@ -311,8 +318,8 @@ about 45, and 200/2 is 15.7% against about 20. 200/3 moves past the paper's
 model (24.8 against about 21). A06 shows that the 200/2 gap comes from the
 threshold rule, and 100/1's from the model.
 
-**Reproduce.** Re-run on main through the scene module (identical outputs,
-PR #15). Rechecked on main on 2026-11-02 at 400/1, mistunings 0, 4 and 10%:
+**How to reproduce the run.** Re-run on main through the scene module (identical outputs,
+PR #15). Rechecked on main on 2026-11-02 at 400/1, mistunings 0, 4, and 10%:
 the Laplace estimates and the working importance estimates match the
 committed rows to the printed digit; the failed importance estimate at 4%
 (1 effective sample) moves by 0.3.
@@ -322,25 +329,28 @@ python tools/bass/scene_mistuned_harmonic.py --f0 100 --harmonic 1 --percents 0 
 python tools/bass/mistuning_thresholds.py results/data/A05/f0-*.txt
 ```
 
-Raw outputs: [`data/A05/`](data/A05/).
+The raw outputs are in [`data/A05/`](data/A05/).
 
 <a id="a06"></a>
 
 ## A06. BASS's own code on two conditions
 
-**Done** 2026-10-07. **Code:** BASS (github.com/mcusi/bass at `48e3755`),
-run locally on Cho's PC. BASS has no license, so none of its code, or our
-local fixes to it, is in this repository; only its printed results are.
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-07 |
+| Code | BASS (github.com/mcusi/bass at `48e3755`), run locally on Cho's PC. BASS has no license, so none of its code, or our local fixes to it, is in this repository; only its printed results are |
 
 **Question.** A05 leaves two gaps, 100/1 and 200/2. Which come from our
 model, and which from how the paper turned evidence into a threshold?
 
 **Setup.** BASS's `full_enumerative` configuration (8000 variational steps
-per hypothesis), seed 0, on an RTX 2070 SUPER; all 42 jobs finished (about
-23 h). 100/1 and 200/2 at the paper's 7 levels; hypotheses harmonic,
-harmonic plus whistle, and harmonic plus whistle plus noise. Log odds as in
-BASS's analysis: max(ELBO with whistle, ELBO with whistle and noise) − ELBO
-harmonic alone. Thresholds by Eqn 2 and by
+per hypothesis), seed 0, ran on an RTX 2070 SUPER, and all 42 jobs
+finished (about 23 h). It ran 100/1 and 200/2 at the paper's 7 levels,
+with three hypotheses: a harmonic source, a harmonic source plus a
+whistle, and a harmonic source plus a whistle plus noise. The log odds are
+taken as in BASS's analysis: max(ELBO with whistle, ELBO with whistle and
+noise) − ELBO of the harmonic source alone. The thresholds are found by
+Eqn 2 and by
 [BASS's rule](README.md#bass-rule), which snaps the threshold to a level or
 to the midpoint between two levels. The model is BASS's own, with its
 sigmoid ramps, noise sources, inferred Gaussian-process σ and ℓ, and its own
@@ -368,7 +378,7 @@ BASS-rule values come from a local script that re-implements BASS's
 analysis rule; it is not committed, for the license reason above. Ours by
 BASS's rule on all 9 conditions: `data/A06/ours_bass_rule.txt`.
 
-**Open.** One seed against the paper's 10: at 100/1 the 50% level swings
+**Open questions.** One seed against the paper's 10: at 100/1 the 50% level swings
 back to one source (log odds −9.0), so more seeds would show whether 40
 holds. Which rule made the paper's figure is not known; BASS's code
 suggests its own.
@@ -377,19 +387,20 @@ suggests its own.
 
 ## A07. Variational evidence
 
-**Done** 2026-10-10. **Code:** PR
-[#20](https://github.com/choyun1/sonore-infer/pull/20), first on main at
-`73da5f7`.
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-10 |
+| Code | PR [#20](https://github.com/choyun1/sonore-infer/pull/20), first on main at `73da5f7` |
 
 **Question.** The two-notes experiments needed a more robust evidence
 estimate than Laplace ([B01](two-notes.md#b01)). Does variational
 evidence, as the paper estimates it (App. B), change these thresholds?
 
-**Setup.** A05's model through the scene module, plus a variational fit: a
+**Setup.** A05's model runs through the scene module, with a variational fit: a
 diagonal Gaussian in Laplace-whitened coordinates, fitted by the ELBO
 (Adam, learning rate 0.01, 10 draws per step, 2000 steps), then importance
-sampling from it. 100/1, 200/2, 200/3 and 400/3 at the paper's 7 levels.
-The model is A05's (same diagram).
+sampling from it. It runs 100/1, 200/2, 200/3, and 400/3 at the paper's 7
+levels. The model is A05's (same diagram).
 
 | Condition | Paper's model (by eye) | Eqn 2 | BASS's rule |
 | --- | --- | --- | --- |
@@ -435,7 +446,7 @@ shared point keeps its sign. Two values moved by more than seed noise:
 variational estimate failed (−inf; Laplace −3.9). So none of the
 conclusions above depends on the 300-step fits.
 
-**Reproduce.**
+**How to reproduce the run.**
 
 ```
 python tools/bass/scene_mistuned_harmonic.py --f0 100 --harmonic 1 --variational-steps 2000
@@ -573,7 +584,7 @@ level in dB in each of 64 frequency channels over time.
 
 ```python
 def show(observed, title, ax):
-    """A cochleagram [dB], channels by 10 ms frames, labelled by channel center frequency."""
+    """A cochleagram [dB], channels by 10 ms frames, labeled by channel center frequency."""
     image = ax.imshow(
         observed.numpy(),
         origin="lower",
@@ -665,11 +676,10 @@ changed = {
 
 ### The October run (2026-10-12)
 
-**Done** 2026-10-12. **Code:** `tools/run_seeds.py`, PRs
-[#30](https://github.com/choyun1/sonore-infer/pull/30) and
-[#33](https://github.com/choyun1/sonore-infer/pull/33); its comment on the
-grid fixed in PR [#36](https://github.com/choyun1/sonore-infer/pull/36). The
-same run covers the two notes in [B04](two-notes.md#b04).
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-12 |
+| Code | `tools/run_seeds.py`, PRs [#30](https://github.com/choyun1/sonore-infer/pull/30) and [#33](https://github.com/choyun1/sonore-infer/pull/33); its comment on the grid fixed in PR [#36](https://github.com/choyun1/sonore-infer/pull/36). The same run covers the two notes in [B04](two-notes.md#b04) |
 
 **Question.** A07's thresholds come from one [seed](README.md#seed). Do ten
 seeds change them, and is the gap at 100/1 (25% against about 45% in the
@@ -723,7 +733,7 @@ Bars are ± 1 SD over seeds. Above zero favors two sources.*
   27.4% is more than 5 times the highest listener value. The recipe run
   [above](#the-recipe-run) gives the same verdict.
 
-**Reproduce.** The October run:
+**How to reproduce the run.** The October run:
 
 ```
 python tools/run_seeds.py --out seeds_out --seeds 0 1 2 3 4 5 6 7 8 9
@@ -735,7 +745,7 @@ because it also computes BASS's threshold rule. The same experiment is now
 the recipe A08, [above](#the-recipe-run), which runs it on today's default
 model with fits to convergence; it is not the October run.
 
-**Open.** The same seed and code on two machines differ by more than the
+**Open questions.** The same seed and code on two machines differ by more than the
 seed noise in a few cells (200/3 at 10%, 400/3 at 5% and 20%, where the
 variational log odds move by 1 to 7); see [B04](two-notes.md#b04).
 The determinism measurement of design model-library K4 (PR #138) found the
@@ -747,16 +757,16 @@ importance sample is small. Mistunings above 30% were not rerun.
 
 ## C01. Gaussian-process σ and ℓ inferred (100/1)
 
-**Done** 2026-10-11. Its full section, with the octave, is on the
-[Two notes](two-notes.md#c01) page.
+This experiment was done on 2026-10-11. Its full section, with the
+octave, is on the [Two notes](two-notes.md#c01) page.
 
 **Question.** The paper infers each Gaussian process's σ (how far a
 source's f0 and level wander) and ℓ (over what time scale) per sound; A01
 to A08 fix them at Table A.2's medians. Does inferring them raise 100/1's
 threshold toward the paper's model?
 
-**Setup.** A07's model for 100/1 at the paper's 7 levels, with σ and ℓ as
-latents with the paper's priors; variational evidence, one seed. The
+**Setup.** A07's model runs 100/1 at the paper's 7 levels, with σ and ℓ as
+latents with the paper's priors, and variational evidence on one seed. The
 structure prior counts the n! labelings (milestone (c) step 1), which adds
 0.69 to two sources' log odds compared with A07.
 
@@ -776,36 +786,36 @@ the paper's model.
 
 ## T01. A correlogram term in the likelihood
 
-**First pass, one seed** (2026-12-03), with checks to 2026-12-06. **Paper
-target:** none; the reference is the listeners. **Design:**
-[timing-likelihood.md](../docs/design/timing-likelihood.md), decisions T1 to
-T7, §5 steps 2 to 4 (P06 not yet run). **Code:** PR
-[#103](https://github.com/choyun1/sonore-infer/pull/103) (correlogram option),
-PR [#117](https://github.com/choyun1/sonore-infer/pull/117) (warm start).
+| Record | |
+| --- | --- |
+| Status | First pass, one seed (2026-12-03), with checks to 2026-12-06 |
+| Compared with | None in the paper; the reference is the listeners |
+| Design | [timing-likelihood.md](../docs/design/timing-likelihood.md), decisions T1 to T7, §5 steps 2 to 4 (P06 not yet run) |
+| Code | PR [#103](https://github.com/choyun1/sonore-infer/pull/103) (correlogram option), PR [#117](https://github.com/choyun1/sonore-infer/pull/117) (warm start) |
 
 **Question.** The cochleagram keeps no timing. If the likelihood also
 compares a correlogram (the per-channel autocorrelation of the half-wave
 rectified gammatone output), does the model hear the mistuned harmonic at
 listeners' thresholds, about 1 to 5% of f0? And is the gain from timing, or
 only from finer frequency, which the linear (unrectified) correlogram also
-carries (decision T3)?
+carries (decision T3 of timing-likelihood.md)?
 
 **Setup.**
 
-- Today's default sources (whistle timing, trajectories and harmonic
+- Today's default sources (whistle timing, trajectories, and harmonic
   timing inferred, 30 Hz f0 floor) with the gammatone cochleagram.
 - **Baseline** (step 2): the gammatone cochleagram alone, 300 Adam steps,
   mistunings 0–30%.
-- **Correlogram term** (T2): lags 0–35 ms every 0.25 ms, 25 ms Hann windows
+- **Correlogram term** (timing-likelihood.md, T2): lags 0–35 ms every 0.25 ms, 25 ms Hann windows
   every 10 ms, each window divided by its lag-0 value. A second Gaussian
   term with its own SD σ_r is added to the cochleagram's (10 dB). **Linear
-  control** (T3): the same without rectification.
+  control** (timing-likelihood.md, T3): the same without rectification.
 - **Calibration** (step 3, T5): σ_r chosen so that 200/1 lands at the
   listeners' threshold there (2.2%). Run at σ_r 4, 6 and 9 for each term,
   1–5%. Rectified: σ_r 4. Linear: σ_r 8, interpolated between 6 and 9 (not
   run at 8).
 - **Held out** (step 4): the other 8 conditions with each calibrated term,
-  at 1, 2, 3, 5 and 10%.
+  at 1, 2, 3, 5, and 10%.
 - Fits with a correlogram term start on the cochleagram alone, then use
   both terms, Adam up to 6000 steps, stopping at a rise under 0.5 over 1000
   (`--tolerance 0.5 --steps 6000`). One job per mistuning, 8 at a time, on
@@ -837,7 +847,7 @@ Laplace. On the 1, 2, 3, 5, 10% grid Eqn 2 lands on half steps (1.5, 2.5,
 
 "Over 10": two sources never preferred on the grid. The calibration used
 the interpolated zero crossing (rectified σ_r 4: 2.15%; linear σ_r 6:
-1.72%, σ_r 9: 2.46%); Eqn 2 on the same rows gives 2.5, 1.5 and 2.5.
+1.72%, σ_r 9: 2.46%); Eqn 2 on the same rows gives 2.5, 1.5, and 2.5.
 
 ![T01 thresholds against listeners](plots/T01-thresholds.svg)
 
@@ -905,7 +915,7 @@ repeated for comparison.
   and their importance estimate is −inf or off by 10⁴ or more, so their
   Laplace value is not reliable. The baseline has one such row too (400/3,
   +5.8). These rows are not used for the thresholds, which use 1–10% only;
-  adding them would lower 200/2, 400/1, 400/2 and 400/3 by 0.5 each, from
+  adding them would lower 200/2, 400/1, 400/2, and 400/3 by 0.5 each, from
   rows we do not trust.
 - At 400/1 with the rectified term, the only condition where two sources
   are preferred at 1%, the in-tune row is −18.5, so the +4.5 at 1% is a
@@ -948,7 +958,7 @@ in [`data/T01/dip-check/`](data/T01/dip-check).
 The variational evidence (as in [A07](#a07)): a Gaussian fitted to each
 hypothesis's posterior by the ELBO (500 Adam steps, 10 draws a step), then
 importance sampling from it (256 draws, "VI-IS"). Its width is fitted, not
-read off the Hessian. 4 condition and term pairs at 0, 1 and 3%, on main at
+read off the Hessian. 4 condition and term pairs at 0, 1, and 3%, on main at
 `8bb44fb`. Outputs in [`data/T01/variational/`](data/T01/variational).
 
 | Condition, term | Estimate | 0% | 1% | 3% |
@@ -983,7 +993,7 @@ read off the Hessian. 4 condition and term pairs at 0, 1 and 3%, on main at
   estimate has a floored Hessian eigenvalue is rerun with the variational
   evidence, which replaces it.
 
-**Reproduce.**
+**How to reproduce the run.**
 
 ```
 python tools/bass/scene_mistuned_harmonic.py --f0 100 --harmonic 2 --cochleagram gammatone \
@@ -1003,7 +1013,7 @@ term with the mistunings merged: [`data/T01/baseline/`](data/T01/baseline)
 [`data/T01/dip-check/`](data/T01/dip-check) and
 [`data/T01/variational/`](data/T01/variational) (the two checks).
 
-**Open.**
+**Open questions.**
 
 - The baseline was fitted with 300 Adam steps, the correlogram runs to
   convergence (up to 6000); a converged baseline on all 9 conditions was
@@ -1016,7 +1026,9 @@ term with the mistunings merged: [`data/T01/baseline/`](data/T01/baseline)
 - Not yet run: P06's minor-third complex and P05's single Shepard tone as a
   no-harm check (§5 step 4; T6 needs a sine start phase in the renderer).
 
-## Listen
+<a id="listen"></a>
+
+## Sounds of the stimuli and fits
 
 Sounds and cochleagrams as set out in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)

@@ -1,0 +1,37 @@
+start: 30 triplets, two
+start: 30 triplets, one
+result: 0  30  15.050  one  -310668.9667  -310593.1462  -75.8205  -306674.7240  0  3194  200  53  65
+result: 0  30  15.050  two  -310727.2009  -310652.9932  -74.2077  -302983.1894  0  6208  200  53  75
+odds: triplets  log odds two vs one (batch, structure prior included)
+odds: 30  -58.23
+start: 60 triplets, two
+start: 60 triplets, one
+start: 50 triplets, two
+start: 50 triplets, one
+start: 40 triplets, two
+start: 40 triplets, one
+start: 26 triplets, two
+start: 26 triplets, one
+start: 20 triplets, two
+start: 20 triplets, one
+start: 10 triplets, two
+start: 10 triplets, one
+result: 0  60  30.050  one  -620652.0008  -620499.4885  -152.5122  -612654.6154  0  6374  200  137  297
+result: 0  60  30.050  two  -620702.6333  -620552.4253  -150.2080  -605208.0253  0  12388  200  133  364
+result: 0  50  25.050  two  -517382.3453  -517257.5677  -124.7776  -504472.8633  0  10328  200  99  232
+result: 0  50  25.050  one  -517326.0140  -517199.1141  -126.8998  -510664.6402  0  5314  200  101  195
+result: 0  40  20.050  two  -414058.1229  -413958.6944  -99.4284  -403731.7552  0  8268  200  69  138
+result: 0  40  20.050  one  -413998.9305  -413897.6024  -101.3280  -408671.6090  0  4254  200  71  109
+result: 0  26  13.050  one  -269335.7085  -269270.0632  -65.6453  -265874.6038  0  2770  200  38  43
+result: 0  26  13.050  two  -269391.8574  -269327.6822  -64.1751  -262681.1342  0  5384  200  39  50
+result: 0  20  10.050  two  -207387.0139  -207337.7930  -49.2209  -202224.4981  0  4148  200  29  26
+result: 0  20  10.050  one  -207334.4097  -207283.9799  -50.4298  -204672.5501  0  2134  200  28  24
+result: 0  10  5.050  two  -104031.1886  -104006.3922  -24.7964  -101449.8659  0  2088  200  12  6
+result: 0  10  5.050  one  -103994.0035  -103968.6863  -25.3172  -102661.8560  0  1074  200  12  6
+odds: triplets  log odds two vs one (batch, structure prior included)
+odds: 10  -37.19
+odds: 20  -52.60
+odds: 26  -56.15
+odds: 40  -59.19
+odds: 50  -56.33
+odds: 60  -50.63

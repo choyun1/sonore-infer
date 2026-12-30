@@ -1,4 +1,4 @@
-"""Scenes: rendering, priors and step sizes add up over sources, and the evaluation keeps the best fit."""
+"""Scenes: rendering, priors, and step sizes add up over sources, and the evaluation keeps the best fit."""
 
 import math
 

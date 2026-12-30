@@ -3,7 +3,8 @@
 These are sonore's ``freq_to_erb``, ``erb_to_freq`` and ``erb_bandwidth``
 (``sonore.core.utils``), with the same constants and the same order of
 operations. They are written again here because the core does not import
-sonore (design D2) and because f0 and frequency are inferred in ERB number,
+sonore, so that a change in sonore cannot change the model's numbers (design-v1.md, D2), and
+because f0 and frequency are inferred in ERB number,
 so the conversion has to pass gradients. ``tests/test_erb.py`` holds them to
 sonore's.
 

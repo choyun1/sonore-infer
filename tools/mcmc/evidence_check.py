@@ -7,7 +7,9 @@ progress goes to standard output::
     python tools/mcmc/evidence_check.py chain --stimulus octave-0ms --hypothesis one@200 \\
         --chain 0 --warmup 1000 --draws 1000 --out runs/B05
 
-``--whiten`` samples the Gaussian-process values in whitened coordinates (X2). Chain 0 starts at
+``--coordinates`` chooses the coordinates NUTS moves in: ``plain`` (Pyro's unconstrained
+coordinates), ``white`` (Gaussian-process values whitened, X2) or ``recentered`` (each trajectory's
+mean can move without moving the trajectory; see ``mcmc.scene_target``). Chain 0 starts at
 the posterior mode that B04's fit finds; other chains start at a draw from the Laplace Gaussian
 with three times its widths (X2), drawn with the chain's number as seed. The mode is fitted once
 and kept in ``<out>/<stimulus>-<hypothesis>-mode.pt`` for the other chains.
@@ -89,14 +91,111 @@ def mode_of(out: Path, stimulus: str, hypothesis: str, scene, starts, observed, 
     return mode
 
 
+def annealing_target(stimulus: str, hypothesis: str, out: str, coordinates: str):
+    """The target of one hypothesis, built from the mode saved in ``out`` (for each worker
+    process of ``anneal``, which cannot be sent a target)."""
+    _, cochleagram, sigma, observed, scene, _ = setting(stimulus, hypothesis)
+    mode = torch.load(Path(out) / f"{stimulus}-{hypothesis}-mode.pt")
+    return mcmc.scene_target(
+        scene,
+        observed,
+        cochleagram,
+        sigma,
+        at=mode,
+        whiten=coordinates == "white",
+        recenter=coordinates == "recentered",
+    )
+
+
+def anneal(args: argparse.Namespace) -> int:
+    """log Z of one hypothesis by annealing particles to the posterior (evidence-check X9)."""
+    import multiprocessing
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(1)
+    _, cochleagram, sigma, observed, scene, starts = setting(args.stimulus, args.hypothesis)
+    mode = mode_of(out, args.stimulus, args.hypothesis, scene, starts, observed, cochleagram, sigma)
+    target = annealing_target(args.stimulus, args.hypothesis, args.out, args.coordinates)
+    if args.start == "laplace":
+        reference = mcmc.laplace_gaussian(target, target.to_vector(mode))
+    elif args.start == "mixed":
+        # broad (prior-fitted) in the level and spectrum coordinates, where the shared-harmonic
+        # split lies; Laplace in the others (f0, timing), which the sound pins down
+        assert target.prior_draws is not None
+        labels = [name for name in sorted(mode) for _ in range(mode[name].numel())]
+        loose = torch.tensor(["level" in n or "spectrum" in n for n in labels])
+        laplace = mcmc.laplace_gaussian(target, target.to_vector(mode))
+        broad = mcmc.broad_gaussian(target.prior_draws(args.prior_draws, args.seed))
+        covariance = laplace.covariance_matrix.clone()
+        covariance[loose] = 0.0
+        covariance[:, loose] = 0.0
+        covariance[loose.nonzero()[:, 0, None], loose.nonzero()[:, 0]] = broad.covariance_matrix[loose][
+            :, loose
+        ]
+        reference = torch.distributions.MultivariateNormal(laplace.loc, covariance_matrix=covariance)
+        say(
+            f"mixed start: {int(loose.sum())} level/spectrum coordinates broad, {int((~loose).sum())} Laplace"
+        )
+    else:
+        assert target.prior_draws is not None
+        reference = mcmc.broad_gaussian(target.prior_draws(args.prior_draws, args.seed))
+    say(f"{target.dimension} coordinates; start: {args.start}; {args.particles} particles; seed {args.seed}")
+    context = multiprocessing.get_context("spawn")
+    with context.Pool(
+        args.workers,
+        initializer=mcmc.annealing_worker,
+        initargs=(annealing_target, args.stimulus, args.hypothesis, args.out, args.coordinates),
+    ) as pool:
+        result = mcmc.annealed_evidence(
+            target,
+            reference,
+            args.particles,
+            n_moves=args.moves,
+            n_leapfrog=args.leapfrog,
+            seed=args.seed,
+            map_moves=pool.map,
+            report=say,
+        )
+    name = f"{args.stimulus}-{args.hypothesis}-anneal-{args.start}-seed{args.seed}"
+    summary = {
+        "stimulus": args.stimulus,
+        "hypothesis": args.hypothesis,
+        "coordinates": args.coordinates,
+        "start": args.start,
+        "particles": args.particles,
+        "moves": args.moves,
+        "leapfrog": args.leapfrog,
+        "seed": args.seed,
+        "log_evidence": result.log_evidence,
+        "steps": len(result.betas) - 1,
+        "seconds": result.seconds,
+        "betas": result.betas,
+        "effective_particles": result.effective_particles,
+        "acceptance": result.acceptance,
+    }
+    (out / f"{name}.json").write_text(json.dumps(summary), encoding="utf-8")
+    torch.save({"particles": result.particles, "summary": summary}, out / f"{name}.pt")
+    say(f"log evidence {result.log_evidence:.2f} after {len(result.betas) - 1} steps, {result.seconds:.0f} s")
+    return 0
+
+
 def chain(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     _, cochleagram, sigma, observed, scene, starts = setting(args.stimulus, args.hypothesis)
     mode = mode_of(out, args.stimulus, args.hypothesis, scene, starts, observed, cochleagram, sigma)
-    coordinates = "white" if args.whiten else "plain"
-    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=mode, whiten=args.whiten)
+    coordinates = args.coordinates
+    target = mcmc.scene_target(
+        scene,
+        observed,
+        cochleagram,
+        sigma,
+        at=mode,
+        whiten=coordinates == "white",
+        recenter=coordinates == "recentered",
+    )
     start = target.to_vector(mode)
     say(f"{target.dimension} coordinates; log density at the mode {float(target.log_density(start)):.1f}")
     if args.chain > 0:
@@ -159,7 +258,7 @@ def stored(stimulus: str, hypothesis: str) -> dict:
 
 def combine(args: argparse.Namespace) -> int:
     out = Path(args.out)
-    coordinates = "white" if args.whiten else "plain"
+    coordinates = args.coordinates
     paths = sorted(out.glob(f"{args.stimulus}-{args.hypothesis}-{coordinates}-chain*.pt"))
     if not paths:
         raise SystemExit(f"no chains in {out} for {args.stimulus} {args.hypothesis} ({coordinates})")
@@ -186,7 +285,15 @@ def combine(args: argparse.Namespace) -> int:
     )
     _, cochleagram, sigma, observed, scene, _ = setting(args.stimulus, args.hypothesis)
     mode = torch.load(out / f"{args.stimulus}-{args.hypothesis}-mode.pt")
-    target = mcmc.scene_target(scene, observed, cochleagram, sigma, at=mode, whiten=args.whiten)
+    target = mcmc.scene_target(
+        scene,
+        observed,
+        cochleagram,
+        sigma,
+        at=mode,
+        whiten=coordinates == "white",
+        recenter=coordinates == "recentered",
+    )
     bridge = mcmc.bridge_evidence(target, chains, generator=torch.Generator().manual_seed(0))
     say(
         f"bridge log evidence {bridge.log_evidence:.2f} +- {bridge.standard_error:.2f} "
@@ -204,6 +311,30 @@ def combine(args: argparse.Namespace) -> int:
         f"variational {b04.get('vi_importance', math.nan):.2f} (SD over {len(b04['vi_by_seed'])} seeds "
         f"{spread:.2f}); Laplace recomputed in these coordinates {laplace_here:.2f}"
     )
+    # which parameters the chains disagree on most (each coordinate named by its parameter)
+    labels = [f"{n}[{i}]" for n in sorted(mode) for i in range(mode[n].numel())] + ["log density"]
+    assert check.r_hat_by_coordinate is not None
+    order = torch.argsort(check.r_hat_by_coordinate, descending=True)[:5].tolist()
+    worst = [(labels[i], round(float(check.r_hat_by_coordinate[i]), 3)) for i in order]
+    say(f"largest R-hat: {worst}")
+    if args.summary:
+        record = {
+            "stimulus": args.stimulus,
+            "hypothesis": args.hypothesis,
+            "coordinates": coordinates,
+            "chains": [d["summary"] for d in loaded],
+            "r_hat": check.r_hat,
+            "bulk_ess": check.bulk_ess,
+            "divergences": check.divergences,
+            "passed": check.passed,
+            "largest_r_hat": worst,
+            "bridge": {"log_evidence": bridge.log_evidence, "standard_error": bridge.standard_error},
+            "laplace_here": laplace_here,
+            "b04_seed0": {k: b04.get(k, math.nan) for k in ("laplace", "importance", "vi_importance")},
+            "b04_vi_sd": spread,
+        }
+        with open(args.summary, "a", encoding="utf-8") as file:
+            file.write(json.dumps(record) + "\n")
     return 0
 
 
@@ -212,12 +343,28 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("chain", "combine"):
+    for name in ("chain", "combine", "anneal"):
         command = commands.add_parser(name)
         command.add_argument("--stimulus", choices=sorted(STIMULI), required=True)
         command.add_argument("--hypothesis", required=True, help="e.g. one@200, two")
         command.add_argument("--out", required=True)
-        command.add_argument("--whiten", action="store_true")
+        command.add_argument("--coordinates", choices=["plain", "white", "recentered"], default="plain")
+    annealing = commands.choices["anneal"]
+    annealing.add_argument(
+        "--start",
+        choices=["prior", "laplace", "mixed"],
+        default="mixed",
+        help="mixed (default; evidence-check.md, X9): wide in level and spectrum, Laplace in f0 and timing",
+    )
+    annealing.add_argument("--particles", type=int, default=200)
+    annealing.add_argument("--moves", type=int, default=5)
+    annealing.add_argument("--leapfrog", type=int, default=10)
+    annealing.add_argument("--prior-draws", type=int, default=2000)
+    annealing.add_argument("--seed", type=int, default=0)
+    annealing.add_argument("--workers", type=int, default=6)
+    commands.choices["combine"].add_argument(
+        "--summary", help="append the results as one JSON line to this file"
+    )
     run = commands.choices["chain"]
     run.add_argument("--chain", type=int, default=0)
     run.add_argument("--warmup", type=int, default=1000)
@@ -225,7 +372,7 @@ def main() -> int:
     run.add_argument("--max-tree-depth", type=int, default=8)
     args = parser.parse_args()
     record_run()
-    return chain(args) if args.command == "chain" else combine(args)
+    return {"chain": chain, "combine": combine, "anneal": anneal}[args.command](args)
 
 
 if __name__ == "__main__":

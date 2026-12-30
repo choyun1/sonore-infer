@@ -1561,7 +1561,7 @@ def t01_conditions(folder, pattern):
 
 
 def t01_thresholds():
-    """Thresholds per condition on a log axis: listeners, the baseline and both correlogram terms.
+    """Thresholds per condition on a log axis: listeners, the baseline, and both correlogram terms.
 
     A term never at two sources on its grid is drawn just past the grid's last level."""
     series = [

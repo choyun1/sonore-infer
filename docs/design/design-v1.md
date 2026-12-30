@@ -4,12 +4,12 @@
 
 Status: **accepted by Cho on 2026-10-05** (D1 to D8 as recommended; see §5 for
 the answers to D3 and D6).
-Written 2026-10-04. AI-assisted (Claude), from HANDOFF.md, bass-vs-sonore.md and
+Written 2026-10-04. AI-assisted (Claude), from HANDOFF.md, bass-vs-sonore.md, and
 a full read of the paper.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/design-v1.md).
 
@@ -102,7 +102,7 @@ records the two answers that needed detail.
 | D2. Relation to sonore | sonore is a test oracle and an optional extra; core never imports it | As accepted; sonore makes the stimuli and checks the cochleagram |
 | D3. First milestone | (a) the mistuned harmonic, then (b‴) two simultaneous notes | A01 to A08, then B01 to B04; the 100 Hz harmonic 1 gap left open |
 | D4. Likelihood | sonore's ERB envelopes behind one likelihood interface, with BASS's floor (20 dB) and σ (10) as defaults | Moved in milestone (a) to BASS's FFT cochleagram with its channel gain (A02, A04), kept since ([milestone-b.md](milestone-b.md) §1) |
-| D5. Inference | MAP by gradient for (b); enumerative inference (fit each hypothesis, compare by evidence) at (c) | Enumerative inference from milestone (a) on, with Laplace, importance and variational estimates; a search over structures in [C03](../../results/scene-grammar.md#c03) |
+| D5. Inference | MAP by gradient for (b); enumerative inference (fit each hypothesis, compare by evidence) at (c) | Enumerative inference from milestone (a) on, with Laplace, importance, and variational estimates; a search over structures in [C03](../../results/scene-grammar.md#c03) |
 | D6. Compute | Cho's laptop (CPU only) and a Windows PC with an NVIDIA GPU; sized for CPU, GPU optional, OS-independent | As accepted; the PC's CPU is the fastest machine, its GPU slower ([O02](../../results/online.md#o02)) |
 | D7. License | MIT; write our own code (amended 2026-10-17: reading BASS's code to check details is fine) | As accepted, with the amendment |
 | D8. Source-count prior | One Poisson prior for sampling and scoring: rate per second, zero-truncated, λ a parameter | As accepted ([methods.md §1.1](../methods.md#11-prior-on-the-structure)); BASS's code scores Poisson(1) per scene instead |
@@ -128,7 +128,7 @@ items are marked "check in code".
    inference and the paper's "rate 1 per second" describes data generation.
    The authors report that the parameters of this prior had little effect on
    their results [App. A.4]. The number of events per source is
-   Geometric(p = 0.5) and the source type is uniform over noise, harmonic and
+   Geometric(p = 0.5) and the source type is uniform over noise, harmonic, and
    whistle [Table A.1]. See D8.
 2. **Event ramps.** Sigmoid on and off ramps, 18 ms in total, with the sampled
    onset and offset at the ramp maxima, chosen for differentiability
@@ -223,7 +223,7 @@ items are marked "check in code".
   with SVI, without the proposal network [§2.4]. This is the cheapest route to
   meaningful results (D5).
 - **The stimuli are fully specified in the paper.** Appendix C gives levels,
-  durations, ramps, frequencies and filter specs for every illusion. Milestone
+  durations, ramps, frequencies, and filter specs for every illusion. Milestone
   (a) can be built from the paper text, which is CC BY 4.0, without touching
   the unlicensed code (D7). The Darwin & Sutherland vowels were made with a
   Python Klatt synthesizer (Sprouse's klsyn) [App. C.7], which sonore's
@@ -333,7 +333,7 @@ stochastic outputs only by statistics stated in the test.
 - **(a) Stimuli.** Regenerate three of the paper's stimuli from the
   specifications in Appendix C using sonore, in a notebook: mistuned harmonic
   [C.6], ABA bistability [C.10] and the Darwin & Sutherland vowels [C.7] (a
-  harmonic, a tone sequence and a Klatt vowel). No inference. Comparing with
+  harmonic, a tone sequence, and a Klatt vowel). No inference. Comparing with
   BASS's generators means running their code, which needs github.com access
   from wherever it runs.
 - **(b) One richer source, recovered by gradient descent.** A harmonic source
@@ -459,7 +459,7 @@ bounds scene length and the number of hypotheses at (c).
 
 **Reuse of BASS.** The repository has no license [code], so its code cannot
 be copied without permission. The paper is CC BY 4.0 [paper, p. 1], and the
-model, algorithms and stimulus specifications it describes can be
+model, algorithms, and stimulus specifications it describes can be
 re-implemented from the text with citation. Running BASS's code to compare
 outputs copies nothing into this project.
 
@@ -472,7 +472,7 @@ it is used even as a test dependency.
 
 **Amended 2026-10-17 (Cho).** "Implement only from the paper" was a margin
 of caution, not a legal need: copyright covers code as written, not the
-model, equations or parameter values. The rule is now: write our own code,
+model, equations, or parameter values. The rule is now: write our own code,
 cite the paper (and BASS where a value comes from its code), and never
 commit BASS's files or a line-by-line translation of them. Reading BASS's
 code to check details is fine, as `bass-code-check.md` did.
@@ -568,7 +568,7 @@ recording as the long-term goal.
 instrument-identification or timbre experiment. Instrument identity is
 implicit: a source has one spectral shape shared by all its events (the
 paper's example is "a filter corresponds to the instrument body") plus its own
-priors on f0, level and timing [App. A.2], so notes are grouped into a source,
+priors on f0, level, and timing [App. A.2], so notes are grouped into a source,
 not labeled. The harmonic spectrum prior was fitted to classical-instrument
 recordings (URMP) and birdsong [App. A.3]. Instruments appear among the
 everyday-sound failures, and each failure points to a missing piece:

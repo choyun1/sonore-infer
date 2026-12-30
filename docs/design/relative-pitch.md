@@ -2,6 +2,8 @@
 
 <!-- nav: Shepard tones; group: Relative pitch -->
 
+Open work on this design is tracked in GitHub issues [#212](https://github.com/choyun1/sonore-infer/issues/212) and [#213](https://github.com/choyun1/sonore-infer/issues/213).
+
 Status: **accepted by Cho on 2026-10-18** (P1 to P9 as recommended; see
 §6). Written 2026-10-15; P8's cost updated 2026-10-18 for the speed-ups
 (S1); P1, P2 and P9 revised the same day after Cho's questions.
@@ -11,7 +13,7 @@ note (§2), and the code as of `151018e` (P8 as of `0798ab8`).
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/relative-pitch.md).
 
@@ -87,13 +89,13 @@ the learned intervals of P9 (C) have not been built.
 
 - **[Shepard §x]**: Shepard, R. N. (1964). Circularity in judgments of
   relative pitch. *J. Acoust. Soc. Am.* 36(12), 2346–2353, at the section,
-  equation or figure given. Read from a scan; figure values are read by eye.
+  equation, or figure given. Read from a scan; figure values are read by eye.
 - **[paper §x]**: Cusimano, Hewitt & McDermott (2024), *Listening with
   generative models*, Cognition 253, 105874.
 - **[measured]**: from a script, with its path.
 - **[estimate]**: my estimate, with its basis next to it.
 
-Decision numbers use the letter P (pitch). The letters D, B, C, R, O, S and E
+Decision numbers use the letter P (pitch). The letters D, B, C, R, O, S, and E
 belong to other documents.
 
 ## Decisions at a glance

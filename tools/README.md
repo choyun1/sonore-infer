@@ -22,7 +22,7 @@ repository root, for example `python tools/grammar/compare_aba.py`.
 | `rhythm/` | Candidate timing (rhythm) priors scored in closed form |
 | `corpora/` | Lists of the recordings for the corpus pilot (sound-statistics G4 to G11); no audio |
 | `samples/` | Sounds and cochleagram pictures for the results pages' Listen sections and the design documents' Stimuli sections |
-| (top level) | `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md, and each experiment's model with its differences from the default marked, in `results/plots/models/<ID>.svg`), which serve several directions |
+| (top level) | `ci_changes.py` (whether a change needs CI's slow jobs), `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md, and each experiment's model with its differences from the default marked, in `results/plots/models/<ID>.svg`), which serve several directions |
 
 In sonore's terms (its docs/design/philosophy.md), the scripts that import
 `sonore_infer` measure what this package does; none of them is an
@@ -116,6 +116,7 @@ not import the package.
 | `online/online_reset.py` | Reset of streaming after silence: Beauvois & Meddis (1997) and Cusack et al. (2004) sequences online, with restart hypotheses (order-effects E3) |
 | `online/reset_summary.py` | O03's numbers from `online_reset.py` outputs: evidence over the test, leaky decision, restart gains, second sequence against the first, no new inference |
 | `online/reset_rest_check.py` | Order-effects E8's diagnostic: `online_reset.py` with rests longer than a cutoff left out of the rhythm prior |
+| `online/stopped_job.py` | Closes the output of an O01 job stopped by hand before its `# values:` line: adds that line, rebuilt from the printed window lines (two decimals), and a `# end:` line saying so; no new inference |
 | `online/online_cost.py` | Where an online window's time goes (render, cochleagram, prior, Adam step, Hessian) as the sound grows |
 
 ## Measurements of the cochleagram, and readings of the paper
