@@ -50,7 +50,7 @@ Conventions on every page:
 - **f0 floor.** Runs before 2026-11-06 used Table A.2's floor of the f0
   and whistle-frequency prior (87.5 Hz) unless a page says 30 Hz; since
   then 30 Hz is the default ([P13](relative-pitch-options.md#p13),
-  decision P13). P13 found the same modes with either floor, the only
+  decision P13 of relative-pitch-prior.md). P13 found the same modes with either floor, the only
   change being 0.06 nats per source, so earlier pages are not rerun. Their
   Reproduce commands need `--paper-floor` where a tool has it.
 - **Plots** in [`plots/`](plots/) are drawn from those outputs by
@@ -239,7 +239,7 @@ What every experiment here shares unless its page says otherwise:
 Nine of these results are the model's **reference tests**
 ([model-testing.md, decision G2](../docs/design/model-testing.md#3-the-reference-tests-g2-g3)):
 each has listener data and a pass rule written before any rerun, and all
-nine are rerun after every change to the model (design G3: a change is
+nine are rerun after every change to the model (decision G3 of model-testing.md: a change is
 kept only if no pass becomes a miss). "Today" is the
 verdict of `python -m sonore_infer analyze <ID>` on the latest full run of
 the test's recipe on the default model (design model-library K3); the run's
@@ -281,7 +281,7 @@ as recipes keep model-testing.md's reading of the older result, marked
 | [N01](starlings.md#n01) | Starlings' ABA stimuli (Itatani & Klump 2014), human front end, A at 0.5, 1 and 2 kHz | none (Itatani & Klump 2014, Fig. 1B) | first pass, seed 0; a baseline, not a prediction | One stream at 0 semitones, two at 6 and 12 at every A (margins 23 or more), as expected; the log odds do not rise consistently from 6 to 12 as the birds' thresholds do |
 | [N03](starlings.md#n03) | Starlings' time-shift task (Itatani & Klump 2014): a regular background, then a delayed B tone, scored online by the rhythm prior | none (Itatani & Klump 2014, Fig. 1B) | first pass, online check on 6 stimuli; recipe run on the default model 2026-12-19 (same numbers) | With 7 s of history, the model's delay threshold at 6 semitones is about 46 ms against the birds' 14 ms (a miss); the online fits match the closed form |
 | [O01](online.md#o01) | Buildup of streaming, batch and online | Fig. 8F, App. C.11 | first pass, sweeps; recipe run on the default model 2026-12-12, with identical tones over 60 triplets | Converged batch odds rise with triplets; online with per-window convergence reproduces them in one pass; the lag, not the window, sets the slope. Identical tones stay one stream over 30 s (−17.5 at the end) |
-| [O02](online.md#o02) | Faster online inference | none (cost; checked against O01) | S1, S2, S4 checked; S3 dropped; S5 measured; stopping-rule sweep run | Rendering each event over its span (S1) and the evidence every 0.5 s (S2) keep the log odds within 1.2 of O01 in a seventh of the time, and summarizing the past (S4) changes no answer; L-BFGS (S3) failed online and was dropped |
+| [O02](online.md#o02) | Faster online inference | none (cost; checked against O01) | S1, S2, S4 checked; S3 dropped; S5 measured; stopping-rule sweep run | Rendering each event over its span (online-speed.md, S1) and the evidence every 0.5 s (online-speed.md, S2) keep the log odds within 1.2 of O01 in a seventh of the time, and summarizing the past (online-speed.md, S4) changes no answer; L-BFGS (online-speed.md, S3) failed online and was dropped |
 | [O03](online.md#o03) | Reset of streaming after silence (Beauvois & Meddis 1997; Cusack et al. 2004, Exp. 3), online | none (listening studies) | first pass, one run each; Cusack 10 s gaps not run; recipe run on the default model 2026-12-12 (Cusack, 1 s gap) | Without a reset, both studies come out wrong, because the rhythm prior carries the lean of the first sequence across the silence; with E12's reset rule (decision and sources cleared after 0.5 s of silence) the second sequence builds up as a fresh one does at 6 semitones, and at 4 semitones within 3.5 of a fresh one once both are fitted with 6000 Adam steps |
 | [P01](shepard-one-tone.md#p01) | One Shepard tone alone: one tone or whistles, which octave | none (Shepard 1964 §I) | first pass, one seed | Whistles win by 9–20 at 7 of 10 tones, within noise at the other 3; the octave read is set by the 87.5 Hz f0 prior floor; search finds a tone plus a whistle better still |
 | [P02](shepard-one-tone.md#p02) | Octave against minor-third spacing | none (Shepard 1964 §V) | first pass, one seed, 2 tones | Minor-third complex heard as one low tone by about 270: Shepard's contrast backwards |
@@ -332,7 +332,7 @@ are these:
   [sound-statistics.md](../docs/design/sound-statistics.md).
 
 The sparse-spectra, threshold-of-hearing, and dominance options stay off
-by default (decision P13, 2026-11-05), because each makes an earlier result
+by default (decision P13 of relative-pitch-prior.md, 2026-11-05), because each makes an earlier result
 worse (P07, P10, and P13). The 30 Hz floor has been the default since
 2026-11-06.
 

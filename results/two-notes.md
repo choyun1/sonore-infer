@@ -40,7 +40,7 @@ written out by hand.
   two notes over one rise slowly with asynchrony (by about 11 from 0 to
   240 ms over ten seeds) but stay below zero. The design expected the
   octave to become two notes with enough asynchrony (milestone (b),
-  decision B5); up to 240 ms it did not.
+  decision B5 of milestone-b.md); up to 240 ms it did not.
 - **What did not change it.** Variational evidence instead of Laplace
   ([B02](#b02)), a likelihood SD of 5 dB instead of 10 ([B03](#b03)), ten
   seeds ([B04](#b04)) and inferred Gaussian-process settings ([C01](#c01))
@@ -217,7 +217,7 @@ joint rose by less than 0.5 over 1000 steps (at most 15000), seed 0
 and every Eqn 2 threshold is unchanged. Most variational log odds move by
 less than 4, within seed noise. The larger moves: the 400 Hz control −26.2
 to −12.1 (still one note); note plus whistles at the tritones up by 4 to
-13, most of it the structure prior's new count of labelings (decision C6),
+13, most of it the structure prior's new count of labelings (decision C6 of milestone-c.md),
 not the fits; the fifth's whistles at 10 ms 0.1 to 7.7, still 47 to 52
 behind two notes.
 
@@ -625,7 +625,7 @@ importance sampling. Their importance sampling has effective sample sizes of
 a slower method that does not rest on a Gaussian shape: NUTS (the No-U-Turn
 sampler, a Hamiltonian Monte Carlo method) draws from each hypothesis's
 posterior, and bridge sampling turns those draws into the log evidence.
-B05 is a check of the estimates, not a new estimate for the results (X1).
+B05 is a check of the estimates, not a new estimate for the results (evidence-check.md, X1).
 
 **What was run.** Two stimuli at 0 ms asynchrony, each with its two-note
 hypothesis and its best one-note hypothesis from B04: the octave (one note
@@ -638,7 +638,7 @@ start at random points of the Laplace Gaussian with its widths tripled, so a
 chain that stays near its start shows up as disagreement between chains.
 Each chain took 1 to 3.5 hours.
 
-**Checks fixed before the run (X6).** Split R-hat (how far the chains
+**Checks fixed before the run (evidence-check.md, X6).** Split R-hat (how far the chains
 disagree; 1 means they agree) at most 1.01 on every parameter, a bulk
 effective sample size (the number of independent draws the correlated draws
 are worth) of at least 400 over the 4 chains, and no divergent steps (a
@@ -1011,7 +1011,7 @@ these values hold. On the octave, Laplace
 (-1.8) is too generous to two notes by about 12 nats and importance and
 variational sampling (-34.3, -29.1) too harsh by 15 to 21; on the fifth,
 Laplace (+70.7) is 8.5 nats high and the other two (+58.4, +57.6) 4 to 5 nats
-low. By X6's rule (agreement within 3 nats confirms, a larger difference
+low. By the rule of decision X6 in evidence-check.md (agreement within 3 nats confirms, a larger difference
 is the estimate's error), none of B04's three estimates is confirmed on
 the two-note hypotheses, and B04's octave margin of 25 to 32 nats (seeds
 0 to 9, variational, without the structure prior) would be too large. Laplace's error has the sign expected
