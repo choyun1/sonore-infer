@@ -6,6 +6,11 @@ research code, developed with AI assistance; Cho reviews and merges every
 pull request. This file is for AI coding tools; people should start with
 the README.
 
+Cho's own sessions also follow Cho's working-rules skill, which holds
+the rules Cho uses in every project. Everything a contributor or another
+AI tool needs for this repository stays in this file and the documents it
+links.
+
 ## Read first
 
 - [README.md](README.md): install, tests, recipes and where things are.
@@ -34,12 +39,9 @@ For a run whose results go on a results page, install from the lock file
 
 - **Design document first,** with numbered decisions, and Cho's answer
   before code.
-- **Reasons in words; a decision's label is only a pointer** (the same
-  rule as sonore's philosophy.md, "Code", and docs/README.md). Code, docstrings and tests
-  state the reason for a design choice in plain words, so they read
-  without the design documents. The decision's label may follow the
-  reason, with its document named: "(source-reverb.md, R3)". Many existing comments
-  cite a bare label; rewrite one when its file is next edited.
+- **Reasons in words; a decision's label is only a pointer**, as in
+  "(source-reverb.md, R3)". The rule is in docs/README.md; many existing
+  comments cite a bare label, so rewrite one when its file is next edited.
 - **Listen before running.** An experiment's stimuli are made with
   `tools/samples/preview_stimulus.py` and Cho listens to them before the
   experiment runs (docs/design/listening-samples.md, V9).
