@@ -88,12 +88,9 @@ recipe that can be rerun and checked exactly.
 estimates with an MCMC sampler.
 
 The [results index](../results/README.md) lists every experiment with its
-result in one line, and what is planned. The main next step is the corpus
-pilot of sound-statistics.md (decisions G4 to G11): measure the
-event-timing prior from recordings of speech, music, everyday sounds and
-birdsong, then rerun the reference tests with it. Also planned: more order
-effects in streaming (the previous trial's context, attention), and the
-timing likelihood on Shepard's minor-third complex.
+result in one line. The work still to do is tracked in the repository's
+[GitHub issues](https://github.com/choyun1/sonore-infer/issues), and the results index lists the open
+experiments with their issues.
 
 ## Code
 

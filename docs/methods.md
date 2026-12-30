@@ -673,8 +673,9 @@ True gammatone filters are an option (§2.8).
   reproduce the paper ([A02](../results/A02-fft-cochleagram.md),
   [A04](../results/A04-bass-gain.md)). Neither is a claim about the ear.
 - **What it leaves out.** The cochleagram keeps no phase, and smooths
-  envelope modulation above a few tens of Hz. See "Timing in the
-  likelihood" under [Planned](../results/README.md#planned).
+  envelope modulation above a few tens of Hz. The design
+  [timing-likelihood.md](design/timing-likelihood.md) and its first
+  result, [T01](../results/mistuned-harmonic.md#t01), are about this.
 
 The test `tests/test_cochleagram.py::test_calibrated_fft_cochleagram_reads_a_tone_at_a_center` checks that a 60 dB tone at a channel's center reads 60 dB within 0.01 dB, and the tests `::test_fft_channels_are_wider_at_low_frequencies` and `::test_bass_gain_is_a_fixed_offset_per_channel_and_largest_at_low_frequencies` check the channel widths and gains. BASS's code itself is not run in the tests. Its channel gains were compared with BASS's code once, on 2026-10-06, and agreed within 0.6 dB per channel (design-v1.md, D4).
 
