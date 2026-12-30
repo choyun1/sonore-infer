@@ -11,6 +11,8 @@ estimates that rest on few effective draws move by a few nats.
 So ``verify`` judges a rerun on another machine in two ways (tier 1, the
 identical numbers on one machine, is in :mod:`sonore_infer.__main__`):
 
+The K labels are decisions of docs/design/model-library.md.
+
 - **Conclusions** (tier 2, K16): every :class:`~sonore_infer.recipes.Conclusion`
   of the recipe's analysis must have the same value, unless its margin
   on either machine is within the scored tolerance below, in which case

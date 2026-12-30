@@ -22,7 +22,8 @@ Both infer their onset and log duration under
 are ``"<source name>.<parameter>"``, e.g. ``"h0.f0_mean"``.
 
 The sigma and lengthscale of each Gaussian process are fixed at the
-Table A.2 medians unless a source has ``infer_kernel=True`` (design C3 (B)).
+Table A.2 medians unless a source has ``infer_kernel=True``, as the paper infers them
+(milestone-c.md, C3 (B)).
 Then each is a latent too, named e.g. ``"h0.f0_sigma_free"``: the value
 mapped to the whole real line, under the paper's truncated normal prior
 (see :class:`~sonore_infer.priors.KernelParameterPrior`).
@@ -182,7 +183,7 @@ class _Events:
     ) -> tuple[list[torch.Tensor], list[torch.Tensor]]:
         """Each event's onset and duration [s], from the source's timing sites [App. A.2, Eqns A.8-A.12]:
         the first onset uniform over the scene, then log durations and log rests
-        whose shared (mu, lambda) are integrated out (design C2, C3 (D))."""
+        whose shared (mu, lambda) are integrated out exactly (milestone-c.md, C2 and C3 (D))."""
         key, prior = source.key, source.priors.event_timing
         onset = sample(key("onset"), BoundedUniform(0.0, timing.total_duration, dtype), TERM_TIMING)
         if source.n_events == 1:
@@ -207,7 +208,7 @@ class _Events:
         durations: Sequence[torch.Tensor],
         dtype: torch.dtype,
     ) -> torch.Tensor | None:
-        """How much each grid point lies inside each event (None with one event; design C4)."""
+        """How much each grid point lies inside each event (None with one event; milestone-c.md, C4)."""
         if source.n_events == 1:
             return None
         t = torch.arange(timing.n_grid, dtype=dtype) * GRID_STEP
@@ -690,7 +691,7 @@ class Scene:
         """A scene and its parameters drawn from the prior, from the same
         distributions that :meth:`log_prior` and :meth:`structure_log_prior` score.
 
-        Noise sources are not implemented (design C5), so the structure is
+        Noise sources are not implemented (milestone-c.md, C5, left for later), so the structure is
         drawn from the prior conditioned on having none. Harmonic sources get
         ``n_harmonics`` harmonics, a simplification: the paper's have every
         harmonic below the Nyquist frequency. With ``infer_kernel`` the GPs'
@@ -727,7 +728,7 @@ class Scene:
         Needs Pyro (the optional ``pyro`` extra). The structure is fixed, so
         :meth:`structure_log_prior` is not a site; a trace's log density is
         :meth:`log_prior` (plus the likelihood), not the hypothesis's whole
-        log joint (design C6, C7).
+        log joint (milestone-c.md, C6 and C7).
 
         With ``whiten`` (design evidence-check X2), each Gaussian-process
         deviation ``<name>`` is instead the site ``<name>_white``, standard

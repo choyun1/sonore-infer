@@ -28,7 +28,8 @@ length, and the analysis filter's after it. In the lowest bands both last
 tens of ms.
 
 What is left out is the carrier's fluctuation inside each block, and the
-room's (R3). tools/source_room/block_power_error.py measures both against renders; the
+room's: the forward model predicts expected band power only (source-reverb.md, R3).
+tools/source_room/block_power_error.py measures both against renders; the
 likelihood takes them as a bias and a noise in dB.
 """
 

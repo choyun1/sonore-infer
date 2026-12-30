@@ -25,7 +25,7 @@ Assumed, because the texts do not say or the model needs it:
 - Cusack et al.'s B tones are ``400 * 2 ** (semitones / 12)`` Hz, which
   rounds to their printed values.
 - Cusack et al.'s second sequence is cut to ``test_duration`` s (4 s by
-  default, where their reset shows; design E2); 10 s gives theirs.
+  default, where their reset shows; order-effects.md, E2); 10 s gives theirs.
 - dB SPL is read as the model's dB (re 1e-6, :mod:`.levels`), as for the
   paper's own stimuli; each tone starts in cosine phase; ``lead`` s of
   silence come first (0 by default), as in :mod:`.buildup`.

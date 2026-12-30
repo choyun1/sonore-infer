@@ -120,7 +120,7 @@ class HarmonicOptions:
     ``frequency_floor_hz`` is the floor [Hz] of the f0 prior; None is
     Table A.2's 3 ERB number (87.5 Hz), the floor of every run before
     2026-11-06. ``infer_kernel`` makes each GP's sigma and lengthscale
-    latents (design C3 (B)). ``sparse_spectrum`` lets harmonics be absent
+    latents, as the paper infers them (milestone-c.md, C3 (B)). ``sparse_spectrum`` lets harmonics be absent
     (design relative-pitch-prior P10).
     """
 

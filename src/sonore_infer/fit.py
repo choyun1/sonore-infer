@@ -1,4 +1,4 @@
-"""Point estimates by gradient ascent on the likelihood (design D5, first step).
+"""Point estimates by gradient ascent on the likelihood (design-v1.md, D5, first step).
 
 A hypothesis is a function from named parameter tensors to a waveform. The
 fit maximizes the Gaussian log likelihood of the observed cochleagram with

@@ -1,8 +1,9 @@
-"""Search over scene structures: hypotheses built from the sound, not written by hand (design C9, C10).
+"""Search over scene structures: hypotheses built from the sound, not written by hand
+(milestone-c.md, C9 and C10; the C labels below are its decisions).
 
 The paper's sequential inference [App. B.2 of Cusimano et al., 2024], with
-its segmentation network replaced by :mod:`sonore_infer.detect` (design C1,
-C9 (A)):
+its segmentation network replaced by :mod:`sonore_infer.detect`, since the paper's learned
+proposals were the costliest part of its system to build (C1, C9 (A)):
 
 1. **Rounds.** The detector's onset groups are taken in time order, one per
    round. Round ``j`` sees the sound up to the next group's onset (the last
@@ -16,7 +17,8 @@ C9 (A)):
    ``max_per_round`` hypotheses per round, fewest sources first.
 2. **Screening.** Every hypothesis is fitted (MAP, Adam) on the round's part of
    the sound, from its candidates, and ranked by its Laplace log posterior
-   (evidence plus structure prior; design C10 (B)). The best ``beam`` go on to
+   (evidence plus structure prior), which is cheap enough to run on every hypothesis; the
+   variational evidence decides among those kept (C10 (B)). The best ``beam`` go on to
    the next round [the paper keeps two, App. B.2.3].
 3. **Residual proposals** (design C9 (B)). After the last round, the best
    hypothesis is rendered and the detector is run again on what it leaves

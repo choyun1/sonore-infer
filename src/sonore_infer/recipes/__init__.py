@@ -65,7 +65,8 @@ class Online:
 
     Window ends every ``window`` s; a grid point is frozen ``lag`` s after it is heard; each
     window gets at most ``steps`` Adam steps and, with ``patience``, stops once its log joint
-    gains less than ``tolerance`` over that many steps (the default is design E7's budget,
+    gains less than ``tolerance`` over that many steps (the default is the fixed budget of
+    order-effects.md, E7, set once and never fitted to listeners,
     which O02 chose); a tone enters the scene ``heard`` s after its onset; the evidence is taken
     every ``evidence_every`` s (and at the times the experiment adds); with
     ``summarize_past``, the past's likelihood is a quadratic in the whole-sound latents

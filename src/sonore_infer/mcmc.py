@@ -4,23 +4,27 @@ The evidence ``Z_H = p(sound | H)`` of :mod:`sonore_infer.evidence` is estimated
 posterior mode and the Hessian there. This module estimates it without that assumption:
 
 - :func:`nuts_chain` draws from the posterior ``p(theta | sound, H)`` with Pyro's No-U-Turn
-  Sampler (NUTS), on unconstrained coordinates (X2);
+  Sampler (NUTS), on unconstrained coordinates, because it runs on the existing ``Scene.model()``
+  with no second copy of the model (evidence-check.md, X2);
 - :func:`convergence` gives the checks of X6 on several chains: rank-normalized split R-hat,
   bulk effective sample size, divergences (Vehtari et al., 2021);
 - :func:`bridge_evidence` turns the draws into ``log Z_H`` by bridge sampling (Meng & Wong,
-  1996; Gronau et al., 2017), with its standard error (Fruhwirth-Schnatter, 2004) (X3);
+  1996; Gronau et al., 2017), with its standard error (Fruhwirth-Schnatter, 2004)
+  (evidence-check.md, X3);
 - :func:`product_space` estimates log odds between hypotheses by Carlin & Chib's (1995)
   product-space sampler, with Gaussian pseudo-priors and a working prior over hypotheses that
-  is divided out afterwards (X3, X4);
+  is divided out afterwards, as a second check whose errors differ from the bridge's
+  (evidence-check.md, X3 and X4);
 - :func:`annealed_evidence` estimates ``log Z_H`` by annealing a cloud of particles from the
   Laplace Gaussian (:func:`laplace_gaussian`) to the posterior, for posteriors that NUTS
-  chains cannot cross in a practical time (X9).
+  chains cannot cross in a practical time (evidence-check.md, X9).
 
 Every method works on a :class:`Target`: a log density on a flat vector of unconstrained
 coordinates, ``log p(sound, theta | H)`` plus the log Jacobian of the change of coordinates,
 so that it integrates to the same ``Z_H``. :func:`scene_target` makes one from a
-:class:`~sonore_infer.scene.Scene`; nothing here reads a prior's value (X1). This is a check,
-not the default evidence method (X1).
+:class:`~sonore_infer.scene.Scene`; nothing here reads a prior's value. This is a check,
+not the default evidence method, so a disagreement is recorded and changes no result by itself
+(evidence-check.md, X1).
 """
 
 from __future__ import annotations
@@ -88,7 +92,8 @@ def scene_target(
     Built from :meth:`Scene.model` with Pyro's own transforms to unconstrained coordinates
     (bounded uniform priors through a scaled logistic), whose log Jacobians Pyro adds. With
     ``whiten``, the Gaussian-process deviations and spectra are sampled as standard normals
-    (X2). Pyro's set-up pass evaluates the model at ``at`` (the scene's parameters, such as the
+    (evidence-check.md, X2). Pyro's set-up pass evaluates the model at ``at`` (the scene's
+    parameters, such as the
     fit's start or mode) rather than at a draw from the prior, which can fail (a prior draw of
     a very low f0 makes the spectrum's covariance singular). ``to_vector`` and ``to_params``
     convert between the scene's parameters (as
@@ -257,7 +262,8 @@ def nuts_chain(
     seed: int = 0,
     report: Callable[[str], None] | None = None,
 ) -> Chain:
-    """One NUTS chain on ``target`` from ``start`` (X2): ``warmup`` steps adapting the step size
+    """One NUTS chain on ``target`` from ``start`` (evidence-check.md, X2): ``warmup`` steps
+    adapting the step size
     and the (dense) mass matrix, then ``draws`` kept draws. ``report``, if given, receives a
     progress line every tenth of the steps."""
     import pyro
@@ -411,7 +417,7 @@ def bridge_evidence(
     tolerance: float = 1e-10,
     max_iterations: int = 1000,
 ) -> BridgeEstimate:
-    """``log Z_H`` by bridge sampling from ``chains`` (X3).
+    """``log Z_H`` by bridge sampling from ``chains`` (evidence-check.md, X3).
 
     The first half of every chain's draws fits the Gaussian proposal ``g`` (their mean and
     covariance); the second half are the posterior draws of the bridge equation, solved by
@@ -503,7 +509,8 @@ def product_space(
     seed: int = 0,
     report: Callable[[str], None] | None = None,
 ) -> ProductSpaceEstimate:
-    """Log posterior odds between hypotheses by Carlin & Chib's (1995) product space (X3, X4).
+    """Log posterior odds between hypotheses by Carlin & Chib's (1995) product space (evidence-check.md, X3
+    and X4).
 
     Each hypothesis's NUTS kernel is first warmed up on its own (``warmup`` steps from its
     start). Then each of ``steps`` steps: the current hypothesis's parameters take one NUTS

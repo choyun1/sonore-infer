@@ -1,4 +1,4 @@
-"""Candidate events read off an observed cochleagram, for the search (design C9 (A)).
+"""Candidate events read off an observed cochleagram, for the search (milestone-c.md, C9 (A)).
 
 The paper proposes candidate events with a segmentation network [App. B.2.1
 of Cusimano et al., 2024]. Design C1 rules out a learned proposer, so this

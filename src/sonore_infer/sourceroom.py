@@ -54,7 +54,7 @@ DB = 10 / math.log(10)  # d(dB)/d(ln energy)
 
 # Log-uniform prior box of theta = (band correlation [ERB], time correlation
 # [s], sd [dB]): a factor of 10 around sonore's correlation lengths, and
-# 3-30 dB for the sd (design R1).
+# 3-30 dB for the sd, an estimate (sonore's 14.1 dB default was itself arbitrary; source-reverb.md, R1).
 THETA_DEFAULT = (8.78, 0.154, 14.1)
 THETA_LOW = (8.78 / math.sqrt(10), 0.154 / math.sqrt(10), 3.0)
 THETA_HIGH = (8.78 * math.sqrt(10), 0.154 * math.sqrt(10), 30.0)
