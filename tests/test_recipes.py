@@ -122,6 +122,7 @@ def test_a08_is_four_conditions_at_seven_mistunings_and_a_job_returns_both_hypot
     assert stream.getvalue().startswith("f0 200 Hz, harmonic 3 mistuned; 2 Adam steps")
 
 
+@pytest.mark.slow
 def test_c02_is_the_papers_grid_and_a_job_returns_both_streams():
     recipe = recipes.get("C02")
     assert recipe.model == Model.default()
@@ -155,6 +156,7 @@ def test_every_reference_test_has_a_recipe():
     assert set(recipes.recipes()) == {"A08", "B04", "C02", "O01", "O03", "P01", "P12", "N03"}
 
 
+@pytest.mark.slow
 def test_p12_scores_one_mode_at_each_seed_and_n03_has_one_hypothesis_per_job():
     p12, n03 = recipes.get("P12"), recipes.get("N03")
     assert len(p12.jobs()) == 90 * 3

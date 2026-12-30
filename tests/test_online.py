@@ -273,6 +273,7 @@ def test_with_no_lag_the_summary_changes_nothing():
     assert summarized[-1].window.total == pytest.approx(plain[-1].window.total, abs=1e-6)
 
 
+@pytest.mark.slow
 def test_with_a_lag_the_summary_stays_close_to_the_full_sum():
     waveform, hypothesis = _two_triplets()
     options = dict(fs=bu.FS, ramp=bu.RAMP, window=0.1, lag=0.3, steps=200, patience=20)

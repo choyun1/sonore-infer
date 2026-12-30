@@ -25,7 +25,10 @@ This project is developed with AI assistance (Claude).
 `pip install -e .` alone gives the differentiable core (numpy, scipy, and torch). The
 `stimuli` extra adds sonore, which makes the stimuli and serves as the test
 oracle; the core never imports it (`tests/test_layers.py` checks this). CI
-runs the same commands on Linux and Windows, Python 3.11 and 3.14.
+runs the tests on Linux with Python 3.11 and 3.14, and on Windows with Python
+3.14, where it leaves out the tests marked slow. A pull request that changes
+only Markdown, other than `docs/methods.md`, skips the tests, the recipe
+checks, and the notebooks (`tools/ci_changes.py`).
 
 For a run whose results go on a results page, install the exact versions in
 `uv.lock` instead (design [model-library](docs/design/model-library.md) K6),

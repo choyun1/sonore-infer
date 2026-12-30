@@ -43,7 +43,8 @@ Source = "https://github.com/choyun1/sonore-infer"
 stimuli = ["sonore==0.11.0"]
 # Scene.model() hands a scene to Pyro (design C7); the core never needs it.
 pyro = ["pyro-ppl>=1.9"]
-dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.11", "sonore==0.11.0", "pyro-ppl>=1.9"]
+# pytest-xdist runs the tests in parallel processes, which halves CI's test time
+dev = ["pytest>=8", "pytest-xdist>=3", "ruff>=0.5", "mypy>=1.11", "sonore==0.11.0", "pyro-ppl>=1.9"]
 # results pages built from code and their notebooks (design model-library K12 to K14): plots, sound
 # players, and running the notebooks as tests (nbmake)
 notebooks = ["matplotlib>=3.8", "ipykernel>=6", "nbmake>=1.5"]
@@ -62,6 +63,12 @@ packages = ["src/sonore_infer"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = ["error::RuntimeWarning"]
+markers = [
+    # the eight tests that took over 15 s each on the cloud machine (2026-12-30), about 70% of the
+    # suite's time; CI's Windows job leaves them out because they test numbers, which the Linux
+    # jobs check, not anything that differs between operating systems
+    "slow: takes over 15 s; left out of the Windows CI job",
+]
 
 [tool.mypy]
 # default (non-strict) checking of src/ only; tools/ and tests/ are scripts

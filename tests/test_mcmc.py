@@ -83,6 +83,7 @@ def test_bridge_matches_closed_form_regression():
     assert abs(estimate.log_evidence - exact) < max(4 * estimate.standard_error, 0.1)
 
 
+@pytest.mark.slow
 def test_bridge_matches_closed_form_banana():
     target, exact = banana_target()
     found = chains(target, draws=1000)
@@ -97,6 +98,7 @@ def test_bridge_matches_closed_form_banana():
     assert abs(laplace - exact) > 0.5
 
 
+@pytest.mark.slow
 def test_product_space_matches_closed_form_odds():
     x, y = regression(3)
     narrow, exact_narrow = regression_target(x, y, prior_sd=0.3)
@@ -235,6 +237,7 @@ def test_annealing_matches_closed_form_regression():
     assert abs(estimate.log_evidence - exact) < 1e-6
 
 
+@pytest.mark.slow
 def test_annealing_matches_closed_form_banana():
     target, exact = banana_target()
     mode = torch.tensor([0.0, -1.0, 0.0, 0.0] + [math.log(0.5)] * 4, dtype=DTYPE)
@@ -268,6 +271,7 @@ def shared_power_target(noise_db: float = 0.3):
     return mcmc.Target(mcmc.safe(log_density), 2), exact
 
 
+@pytest.mark.slow
 def test_annealing_on_a_shared_power_ridge_needs_a_broad_start():
     target, exact = shared_power_target()
     # from the prior, which covers the whole curved ridge: close to the exact value
