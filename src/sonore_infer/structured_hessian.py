@@ -3,9 +3,9 @@
 :func:`sonore_infer.online.batch_laplace` builds the Hessian of the negative
 log joint one row at a time with autograd. On a long sound that is slow: at
 30 s of the identical-tones stimulus of recipe O01 the two-stream hypothesis
-has 12,388 latents, and one row took 66 s on the cloud machine, so the
-Hessian would take about 228 hours (measured row time times the number of
-rows). About nine tenths of each row's time went to the prior, because every
+has 12,388 latents, and one row took 57 s on the cloud machine, so the
+Hessian would take about 196 hours (measured row time times the number of
+rows; results/data/O01/checks/structured_hessian_time.txt). About nine tenths of each row's time went to the prior, because every
 row differentiates twice through the Cholesky factor of a Gaussian-process
 covariance with one row and column per 10 ms grid point.
 
