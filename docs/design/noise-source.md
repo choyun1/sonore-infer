@@ -2,6 +2,8 @@
 
 <!-- nav: Noise source; group: Model and testing -->
 
+This design is tracked in GitHub issue [#201](https://github.com/choyun1/sonore-infer/issues/201).
+
 Status: **proposed** (2026-12-12; revised 2026-12-30 after an adversarial
 review, which changed the recommendations of U4 and U7 and the reasons of
 U5 and U6; the pull request lists what the review found). Decisions U1 to
@@ -11,7 +13,7 @@ only code in this pull request is two measurement scripts,
 `tools/measurements/noise_likelihood.py`, whose numbers decision U4 uses.
 AI-assisted (Claude); code as of `6a57c69`.
 The letter U ("unpitched") is used because D, B, T, C, O, S, E, L, R, P, N,
-G, V, M, K, X and W are taken, and H and Q already name a hypothesis and
+G, V, M, K, X, and W are taken, and H and Q already name a hypothesis and
 the Hessian in [methods.md](../methods.md).
 
 **Why.** The model's scenes are built from two kinds of source:
@@ -58,7 +60,7 @@ Terms used throughout:
 
 | Decision | Recommended | Alternatives |
 |---|---|---|
-| U1. Scope of this job | (A) The noise source as the paper defines it, through the model, the hand-written hypotheses, the search and the checks below. No composite sources, no proposer or speed work beyond U6 | (B) Also sources that emit noise and harmonics together (breath on a flute note, a voiced "z") |
+| U1. Scope of this job | (A) The noise source as the paper defines it, through the model, the hand-written hypotheses, the search, and the checks below. No composite sources, no proposer or speed work beyond U6 | (B) Also sources that emit noise and harmonics together (breath on a flute note, a voiced "z") |
 | U2. What a noise source is | (A) The paper's: per event, a level trajectory over time; per source, one spectral shape on a 0.3 ERB grid, shared by its events; timing as for the other kinds | (B) The spectral shape on the 64 cochleagram channels instead of the 0.3 ERB grid |
 | U3. The numbers of its prior | (A) Table A.2's noise rows, which the paper fitted to recorded sound textures, as part of the "BASS" prior; refitted later by the corpus pilot | (B) Fit our own from corpora before building; (C) set by hand |
 | U4. How a noise source enters the likelihood | (D) Approximate the likelihood averaged over noise samples by a Gaussian per cell: mean the expected cochleagram, variance the observation noise's plus the noise's own fluctuation. The paper's fixed sample stays as an option and for listening | (A) One fixed ("frozen") noise sample, as the paper; (B) the average of 8 fixed samples' cochleagrams; (C) the expected cochleagram with the observation noise's variance only |
@@ -164,7 +166,7 @@ The paper fitted these to about one minute of two-second clips from the
 sound-texture set of McDermott & Simoncelli (2011), choosing clips that
 were plainly aperiodic, by variational inference with one noise source
 per clip [App. A.3]. The type prior needs no change: it is already
-uniform over noise, harmonic and whistle, so every existing hypothesis's
+uniform over noise, harmonic, and whistle, so every existing hypothesis's
 structure prior already includes the factor 1/3 per source that a world
 with three kinds gives (`priors.log_prior_structure`, methods.md §1.1).
 
@@ -289,8 +291,8 @@ total RMS):
 
 - The correction must be applied to the noise's power before the tone's
   power is added. Applied after, as this document first wrote it, the
-  prediction in the tone's channel is 0.80, 1.37 and 1.50 dB low for tones
-  at −10, 0 and +10 dB; applied before, 0.27, 0.05 and 0.01 dB.
+  prediction in the tone's channel is 0.80, 1.37, and 1.50 dB low for tones
+  at −10, 0, and +10 dB; applied before, 0.27, 0.05, and 0.01 dB.
 - A correction measured at 70 dB does not hold near the floor: for pink
   noise alone, the largest bias over channels is 0.07 dB at 70 dB, 0.51
   dB at 50 dB, 0.87 dB at 40 dB and 0.47 dB at 35 dB. The correction must
@@ -441,7 +443,7 @@ hypotheses' log evidences differ by less than the disagreement between
 our own estimates of one evidence, our estimates cannot say which is
 larger, so the test is rerun in full.
 
-**Online tests.** O01, O03 and N03 are online recipes, and the online code
+**Online tests.** O01, O03, and N03 are online recipes, and the online code
 holds only whistles (`recipes/steps.py`: `OnlineHypothesis.sources:
 tuple[WhistleSpec, ...]`). Their noise alternatives need the noise source
 in the online code first ("What changes where", step 6); until then they
@@ -540,7 +542,7 @@ Cho to listen to before they are run.
 5. The U8 synthetic checks (stimuli first, for listening), then the U7
    checks, then U6 in the search and the U8 natural clips.
 6. The noise source in the online code (`OnlineHypothesis`, the online
-   renderer), then U7's screen of O01, O03 and N03.
+   renderer), then U7's screen of O01, O03, and N03.
 
 ## Cho's answers
 
