@@ -2,6 +2,8 @@
 
 <!-- nav: Comparison with Larigaldie et al.; group: Model and testing -->
 
+This design is tracked in GitHub issue [#203](https://github.com/choyun1/sonore-infer/issues/203).
+
 Status: **proposed, 2026-12-12; revised 2026-12-30 after an adversarial
 review (see the pull request); W1 to W7 wait for Cho's answers.** Written
 at Cho's request (2026-12-12, a follow-up of the other-senses literature
@@ -31,7 +33,7 @@ copied here, see W5). [inference]: my reasoning, with its basis.
   already has, and has one parameter, α, for how readily a new group
   starts. Within a source, the step from one tone to the next is likely
   when the rate of pitch change (semitones per second across the silent
-  gap between them) is small. The input is each tone's frequency, onset
+  gap between them) is small. The input is each tone's frequency, onset,
   and offset, given exactly, not a sound. Three parameters are fitted to
   each listener: α, the width σ of the pitch-rate term, and a response
   slope β. Its answer "two streams" is not the posterior probability of a
@@ -44,7 +46,7 @@ copied here, see W5). [inference]: my reasoning, with its basis.
 - **Their Experiment 1 matches our C02 stimuli.** Both are independent
   replicas of van Noorden's ABA- sequence. A at 1000 Hz, B 3 to 15
   semitones (st) higher, 50 ms tones with 10 ms ramps, onset-to-onset
-  intervals 67, 83, 100 and 117 ms, ABA- triplets. 16 of their 20 cells
+  intervals 67, 83, 100, and 117 ms, ABA- triplets. 16 of their 20 cells
   are cells of C02's grid. The differences: they play 10 triplets, C02
   plays 4; they add 15 st; C02 adds 1 st and 134 and 150 ms. 15 listeners
   reported "one stream" or "two streams" at the end of each sequence,
@@ -96,7 +98,7 @@ copied here, see W5). [inference]: my reasoning, with its basis.
 **Input.** A sequence of tones $i = 1, 2, \dots$, each given as its
 frequency $f_i$ (in semitones, a log scale), onset $t^\text{on}_i$ and
 offset $t^\text{off}_i$, with no noise [paper, Model]. There is no sound,
-no cochlea and no level: the model sees the stimulus's own parameters.
+no cochlea, and no level: the model sees the stimulus's own parameters.
 
 **Hidden variables.** One source label $S_i$ per tone. Labels are only
 names: the first tone is source 1, and tone $i$ can join any source used
@@ -172,7 +174,7 @@ with slope $\beta$, $e^{\beta S}/(e^{\beta S} + e^{\beta D})$. Their code
 (`loop_gen_exp1`) uses instead $P(\text{two}) = D^\beta / (S^\beta +
 D^\beta)$, a logistic in $\beta \ln(D/S)$ rather than in $\beta (D - S)$,
 so a β fitted with one rule cannot be used with the other. The answer is
-graded by construction, and the free parameters per listener are α, σ
+graded by construction, and the free parameters per listener are α, σ,
 and β.
 
 What $S$ and $D$ measure matters for any comparison with our model. Put
@@ -206,7 +208,7 @@ C: 0.5 each) all fit worse than the CRP for every listener.
 `/mnt/project-files/larigaldie/exp1_first_look.py`]. 15 listeners,
 LHL- triplets: L = A at 1000 Hz, H = B at 3, 6, 9, 12 or 15 st above,
 50 ms tones including 10 ms raised-cosine ramps, offset-to-onset gaps of
-16.7, 33.3, 50 and 66.7 ms (onset-to-onset 66.7 to 116.7 ms), the silent
+16.7, 33.3, 50, and 66.7 ms (onset-to-onset 66.7 to 116.7 ms), the silent
 slot ("-") one tone plus one gap long, 10 triplets (30 tones). Level given
 only as "comfortable" (the files store a digital amplitude, 0.005, not a
 level in dB SPL). Listeners answered at the end of each sequence whether
@@ -215,7 +217,7 @@ trials per listener and cell, 5,980 in all.
 
 **Experiment 2** [paper]. 24 listeners kept (of 26), L-M1-H-M2
 quadruplets, 100 ms tones, 16.7 ms gaps, L at 440 Hz, M2 3 st above M1,
-gaps L–M1 and M2–H of 3, 9 or 15 st. A sequence of 22 quadruplets, 2 s of
+gaps L–M1 and M2–H of 3, 9, or 15 st. A sequence of 22 quadruplets, 2 s of
 silence, then 11 quadruplets in which M1 and M2 may have swapped; the
 listener says "same" or "different". If M1 and M2 form a stream of their
 own, the swap is hard to hear. Result: sensitivity d′ (how well "different"
@@ -233,7 +235,7 @@ empty, checked 2026-12-12 and again 2026-12-30). W5 says what follows.
 
 | | Larigaldie et al. (2025) | sonore-infer |
 |---|---|---|
-| Input | Each tone's frequency, onset and offset, exact | The sound, through a cochleagram (64 channels); timing and frequency inferred |
+| Input | Each tone's frequency, onset, and offset, exact | The sound, through a cochleagram (64 channels); timing and frequency inferred |
 | Sources | Any number, CRP prior with parameter α | A fixed list of hypotheses per experiment (C02: one stream or two), each with BASS's structure prior |
 | Within a source | Step to the next tone scored by pitch rate across the gap (σ) | Whistle source with a Gaussian-process frequency trajectory, and the rhythm prior on rests between events |
 | Inference | Exact over label sequences, pruned at 0.001, 30-tone memory | Fits of each hypothesis (Adam), evidence by Laplace or variational importance sampling |
