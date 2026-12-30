@@ -13,7 +13,7 @@ A dashed arrow from a count to a plate means that the count sets how many
 times the plate repeats. Colors follow the reader's light or dark theme, as
 the results plots do (tools/results_plots.py).
 
-A diagram is a list of nodes, edges and plates (see ``default_model``), so a
+A diagram is a list of nodes, edges, and plates (see ``default_model``), so a
 variant of the model for one experiment is a copy of the list with nodes and
 edges added or taken away. ``overlaps`` lists every edge that passes through
 a node it does not join, so a change of layout can be checked before it is
@@ -80,11 +80,11 @@ class Node:
     label: str
     x: float
     y: float
-    kind: str = "latent"  # latent, structure, integrated, observed, computed or fixed
+    kind: str = "latent"  # latent, structure, integrated, observed, computed, or fixed
     name: str = ""  # a word or two under the node (beside a fixed dot)
     radius: float = RADIUS
     name_side: str = "below"  # for a fixed dot: left, right, above or below
-    mark: str = ""  # in a variant: "changed", "added" or "omitted"
+    mark: str = ""  # in a variant: "changed", "added", or "omitted"
     badge: str = ""  # in a variant: the number of the note that explains the mark
 
     @property
@@ -105,7 +105,7 @@ class Plate:
 class Group:
     """A tinted area behind the quantities that together make up one circle of the outline diagram.
 
-    ``tone`` names the tint (timing, frequency or level); the outline draws
+    ``tone`` names the tint (timing, frequency, or level); the outline draws
     the same tint behind that circle, and the key names the circle.
     """
 
@@ -316,7 +316,7 @@ def text_boxes(node: Node) -> list[tuple[float, float, float, float, str, str, s
 
 
 def badge_place(diagram: Diagram, node: Node) -> tuple[float, float]:
-    """The first corner of ``node`` where its badge clears every text, node and edge."""
+    """The first corner of ``node`` where its badge clears every text, node, and edge."""
     nodes = {other.key: other for other in diagram.nodes}
     reach = node.size + 7
     for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, -1.35), (-1.35, 0), (1.35, 0)):

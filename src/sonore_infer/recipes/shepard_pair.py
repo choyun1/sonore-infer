@@ -297,7 +297,7 @@ def run(
     only: Sequence[str] | None = None,
 ) -> dict[int, dict[str, dict[str, float | int]]]:
     """Fit every hypothesis of each pair once and score it at each seed of ``outs`` (a stream per
-    seed), writing each seed's header, rows, relative posteriors and P(up) to its stream. Return
+    seed), writing each seed's header, rows, relative posteriors, and P(up) to its stream. Return
     each seed's numbers by pair (``"<first>-><second>"``) and quantity."""
     seeds = list(outs)
     floor = model.harmonic.frequency_floor_hz

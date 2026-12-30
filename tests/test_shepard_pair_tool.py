@@ -21,7 +21,7 @@ def pair():
 
 
 @pytest.mark.parametrize("sparse", [False, True])
-def test_starts_move_as_labelled(pair, sparse):
+def test_starts_move_as_labeled(pair, sparse):
     for label, _scene, start, names in pair.hypotheses(
         1, 3, None, SPARSE if sparse else Model.default(), 30.0
     ):

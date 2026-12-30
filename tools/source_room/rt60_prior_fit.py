@@ -22,7 +22,7 @@ is a prior on ``synth_ir``'s parameter.
 
 Printed: how many IRs were read and measured, the lognormal fit to the
 RT60s (median and sigma of the natural log, the two numbers the prior
-needs) against an exponential, raw and mapped, and the DRR's median and
+needs) against an exponential, raw, and mapped, and the DRR's median and
 quartiles.
 ``--synthetic`` runs the same measurement on ``synth_ir`` rooms of known
 RT60 and DRR instead, to show what it recovers.

@@ -1,6 +1,6 @@
 """Are reruns of the same job bit-identical, on one machine and across machines? (design model-library K4)
 
-Runs three existing jobs, one each from experiments B04, A08 and C02, each
+Runs three existing jobs, one each from experiments B04, A08, and C02, each
 ``--repeats`` times under two settings, and records every value the fits and
 evidence estimates return, to the last bit:
 

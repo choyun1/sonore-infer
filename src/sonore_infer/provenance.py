@@ -11,7 +11,7 @@ and, when the process exits, one line after everything else::
 The ``# run:`` line holds the command line, the git commit of the package
 and whether the checkout had uncommitted changes to tracked files, the
 version of Python and of every package the results depend on, the lock
-file's hash, the operating system and processor, PyTorch's vector code path
+file's hash, the operating system and processor, PyTorch's vector code path,
 and the number of threads. The two lines are JSON after their prefix, so
 :func:`read_record` gives them back as dictionaries, and :func:`strip_records`
 removes them for a reader that expects only the tool's own output.

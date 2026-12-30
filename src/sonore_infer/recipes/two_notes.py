@@ -213,7 +213,7 @@ def fit(
 
 def compare(results: dict[str, SceneResult], estimate: str = "variational") -> dict[str, float]:
     """The log posterior odds of each hypothesis other than ``one@...`` over the best
-    ``one@...``, by ``estimate`` (laplace, importance, elbo or variational); empty if no
+    ``one@...``, by ``estimate`` (laplace, importance, elbo, or variational); empty if no
     one-note hypothesis was fitted."""
     return log_odds(results, lambda name: name.startswith("one@"), estimate)
 
@@ -267,7 +267,7 @@ def run(
 
 def row(name: str, hypothesis: Hypothesis, result: SceneResult, seconds: float) -> str:
     """One fit's line of a job's output: the stimulus, the hypothesis, its number of latent
-    values, its structure prior, its evidence estimates and the fit's run time."""
+    values, its structure prior, its evidence estimates, and the fit's run time."""
     e = result.evidence
     n_params = sum(value.numel() for value in hypothesis.starts[0].values())
     return (

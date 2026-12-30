@@ -1,4 +1,4 @@
-"""Sounds and cochleagrams for experiments P01, P02, P05 and P06 (one Shepard tone): their
+"""Sounds and cochleagrams for experiments P01, P02, P05, and P06 (one Shepard tone): their
 Listen sections (design listening-samples V1 to V7).
 
 With ``--stimuli``: tones 1 to 10 with octave spacing (``--minor-third``:

@@ -50,7 +50,7 @@ LINK = re.compile(r"(!?\[[^\]]*\]\()([^)\s]+)((?:\s+\"[^\"]*\")?\))")
 
 @dataclass
 class Cell:
-    kind: str  # markdown, code, slow, manual or setup
+    kind: str  # markdown, code, slow, manual, or setup
     source: str
 
 

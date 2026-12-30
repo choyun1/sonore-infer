@@ -1,7 +1,7 @@
 """ABA bistability (App. C.10, after Bregman & Ahad, 1996, and van Noorden, 1975).
 
 From the paper: three tones (A B A) followed by a silence as long as one
-onset-to-onset interval; onset-to-onset intervals of 67, 83, 100, 117, 134 or
+onset-to-onset interval; onset-to-onset intervals of 67, 83, 100, 117, 134, or
 150 ms; A at 1000 Hz and B 1, 3, 6, 9 or 12 semitones higher; tones at 70 dB,
 50 ms long, with 10 ms raised-cosine ramps; the triplet repeated four times;
 every stimulus padded with silence to 3.1 s; 30 stimuli.

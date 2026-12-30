@@ -28,7 +28,7 @@ def test_spacing_matches_sonore():
 
 @pytest.mark.parametrize("seed", [0, 1, 7])
 def test_whitening_recovers_sonores_normals(seed):
-    # Same mean, spacing, correlations and recursion as sonore: whitening its
+    # Same mean, spacing, correlations, and recursion as sonore: whitening its
     # drawn levels gives back the standard normals it started from. Its last
     # window center lies past the end of the sound, so the grid is a prefix.
     prior = SpectrogramPrior()

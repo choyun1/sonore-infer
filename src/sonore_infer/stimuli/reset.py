@@ -10,7 +10,7 @@ A 1000 Hz, B 1420 Hz; 40 ms tones with 5 ms raised-cosine ramps; 90 ms
 onset to onset ("TRT") in both the inducer and the test; 65 dB SPL.
 
 **Cusack, Deeks, Aikman & Carlyon (2004), JEP:HPP 30:643-656, Experiment 3.**
-10 s sequences of ABA- triplets separated by silences of 1, 2, 5 or 10 s.
+10 s sequences of ABA- triplets separated by silences of 1, 2, 5, or 10 s.
 A 400 Hz, B 4 or 6 semitones higher (504 or 566 Hz as printed); 125 ms
 tones with 20 ms linear ramps; a 125 ms silence after each triplet, so a
 triplet takes 500 ms; 55 dB SPL.

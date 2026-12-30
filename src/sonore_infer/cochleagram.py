@@ -33,7 +33,7 @@ import numpy as np
 import torch
 from numpy.typing import ArrayLike
 
-# room.py, spectrotemporal.py and some tools import these from here too.
+# room.py, spectrotemporal.py, and some tools import these from here too.
 from sonore_infer.erb import erb_bandwidth, erb_to_freq, freq_to_erb
 from sonore_infer.hearing import threshold_of_hearing_db
 

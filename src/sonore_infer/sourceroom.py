@@ -245,7 +245,7 @@ def fit_mode(
 @dataclass
 class Expansion:
     """The log likelihood to second order in the levels around ``levels``
-    (at one RT60): value, gradient and the Hessian of its negative."""
+    (at one RT60): value, gradient, and the Hessian of its negative."""
 
     levels: torch.Tensor
     value: float

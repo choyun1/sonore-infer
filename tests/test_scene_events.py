@@ -1,4 +1,4 @@
-"""Milestone (c) step 2: several events per source, the prior's distributions, sampling and Pyro."""
+"""Milestone (c) step 2: several events per source, the prior's distributions, sampling, and Pyro."""
 
 import math
 from collections import Counter

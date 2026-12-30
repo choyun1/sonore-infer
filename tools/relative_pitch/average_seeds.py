@@ -7,7 +7,7 @@ pair_summary.py reads it) is the log of the mean over seeds of exp(evidence):
 the importance estimate one would get by pooling the seeds' samples, with
 equal weight per seed. The ``vi_importance`` column holds that value, the
 ``elbo`` column the mean ELBO and ``vi_ess`` the summed effective sample
-size; the mode, Laplace and shift columns are the first seed's (the mode fit
+size; the mode, Laplace, and shift columns are the first seed's (the mode fit
 does not use the seed). It also prints, per pair, the log odds of up against
 down on each seed, their range, and the same summed over steps clockwise.
 
