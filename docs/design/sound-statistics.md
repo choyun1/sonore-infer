@@ -2,7 +2,7 @@
 
 <!-- nav: Priors from natural sound; group: Model and testing -->
 
-Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 to G17 accepted 2026-12-12.** G18 proposed 2026-12-12, revised 2026-12-30 after an adversarial review. Decisions G4 to G11, split from the
+Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G15 to G17 accepted 2026-12-12.** G18 accepted 2026-12-30 as recommended (revised that day after an adversarial review): G5 (B) and G15 to G17 stay for the first fit. Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
 note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
@@ -93,7 +93,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G15. What ends an event (added and accepted 2026-12-12) | (B) A silence, or a new onset (a new note, syllable, or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Built with G16 |
 | G16. How to find an onset with no silence before it (added and accepted 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, threshold 4 dB chosen on the fit half of URMP | Prototype: URMP test-half note onsets found 0.51 to 0.83; over-splits noisy sounds (open item) |
 | G17. The shortest gap and event the detector resolves (added and accepted 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | As accepted |
-| G18. What counts as an event (added 2026-12-12; proposed, not accepted) | Recommended (revised 2026-12-30): keep G5 (B) and G15 to G17 for the first fit; take up the model's own inferred events as the reference, an amendment of G5 (B), only once a noise source and a natural-sound proposer exist and a simulation check recovers a known prior | Pilots 2026-12-12: the search cannot yet label natural recordings; with events proposed, neither the one-event nor the two-event fit found the cello's two notes, so the pilot does not say which the model prefers |
+| G18. What counts as an event (added 2026-12-12; accepted 2026-12-30) | Recommended (revised 2026-12-30): keep G5 (B) and G15 to G17 for the first fit; take up the model's own inferred events as the reference, an amendment of G5 (B), only once a noise source and a natural-sound proposer exist and a simulation check recovers a known prior | Pilots 2026-12-12: the search cannot yet label natural recordings; with events proposed, neither the one-event nor the two-event fit found the cello's two notes, so the pilot does not say which the model prefers |
 
 ## 1. What the paper already measured from sound, and what it showed
 
@@ -1065,13 +1065,12 @@ McDermott, Wrobleski & Oxenham, 2011). It has nothing on event timing.
   committed.
 - 2026-12-05: G4 to G11 accepted, all as recommended. G13 accepted as recommended.
 - 2026-12-12: G15 accepted, option (B): a new onset with no silence before it also ends an event. G16 accepted, option (A): onsets from a rise across the cochleagram's channels. G17 accepted, option (A): the model's 25 ms window.
+- 2026-12-30: G18 accepted as recommended: G5 (B) and G15 to G17 stay
+  for the first fit; the model's own inferred events become the reference
+  (amending G5 (B)) only once a noise source and a proposer that works on
+  natural sound exist and a simulation check recovers a known timing
+  prior.
 
 ## 7. Questions for Cho
-
-- G18: should the events the model itself infers become the reference
-  for what counts as an event, amending G5 (B)? Recommended (revised
-  2026-12-30): not for the first fit. Keep G5 (B) and G15 to G17, and
-  take up (A) once a noise source and a proposer that works on natural
-  sound are built and a simulation check recovers a known timing prior.
 
 Open item from G16: the rule over-splits noisy sounds.
