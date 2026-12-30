@@ -2,6 +2,8 @@
 
 <!-- nav: Proposals on natural sound; group: Scene grammar -->
 
+This design is tracked in GitHub issue [#202](https://github.com/choyun1/sonore-infer/issues/202).
+
 Status: **proposed**, F1 to F7 for Cho to accept or change. Written
 2026-12-12 at Cho's request (thread "Make the search work on natural
 recordings"), after the pilot recorded in sound-statistics G18 (PR #180,
@@ -14,7 +16,7 @@ for the search, with the causal variant measured; F5 adds a test of the
 search's final log posterior; F6 drops its one-hour target. AI-assisted
 (Claude); code as of `6a57c69`. Design only: no code changes until Cho has
 answered the decisions below. The letter F is used because D, B, T, C, O,
-S, E, L, R, P, N, G, V, M, K, W and X are taken, and H and Q already name a
+S, E, L, R, P, N, G, V, M, K, W, and X are taken, and H and Q already name a
 hypothesis and the Hessian in [methods.md](../methods.md).
 
 **In short.** *The problem:* the search (`search.py`, design C9 and C10)
@@ -43,7 +45,7 @@ meets the noise source being designed in another thread.
 
 - **Candidate event** (`Candidate` in `detect.py`): a proposed event with a
   kind (whistle or harmonic source), onset, duration, f0 or frequency,
-  level, spectrum and a salience. The search builds hypotheses from
+  level, spectrum, and a salience. The search builds hypotheses from
   candidates and starts each fit from their values.
 - **Onset group** (`OnsetGroup`): the candidates that start at one onset,
   arranged as alternative explanations (all peaks as whistles, or one or
@@ -92,7 +94,7 @@ start of "four"). It was stopped because:
 1. **Too many onsets.** The detector marks an onset wherever the summed
    rise in level across channels, from one 10 ms window to the next,
    peaks above 40 dB (`detect.onset_windows`). On the cello cut this
-   happened 20 times for 2 notes. Bow noise, vibrato and level changes
+   happened 20 times for 2 notes. Bow noise, vibrato, and level changes
    within a note each raise many channels at once, which is exactly what
    the rule counts as a new event. The search runs one round per onset
    (search.py step 1), so 20 onsets mean 20 rounds.
@@ -161,7 +163,7 @@ also noted that "the search in (B) takes its candidate events through one
 interface, so a learned proposer could replace the hand-built one later."
 
 - *The compute reason.* Generating the data is cheap: sampling a 2 s
-  scene from `Scene.sample`, rendering it and computing its FFT
+  scene from `Scene.sample`, rendering it, and computing its FFT
   cochleagram takes 0.028 s with 10 harmonics and 0.156 s with 266
   harmonics (every harmonic below 8 kHz at the 30 Hz f0 floor), on one
   thread of the cloud machine [measured:
@@ -185,7 +187,7 @@ proposer:
 1. *Which hypotheses exist.* A hypothesis is built from one explanation per
    onset group; an event that is never proposed is never fitted.
 2. *Where each fit starts.* `search.build` takes each event's starting f0,
-   level, onset, duration and spectrum from its candidate.
+   level, onset, duration, and spectrum from its candidate.
 3. *Which hypotheses are fitted within the cap.* `capped` ranks plans by
    their candidates' salience and fits at most `max_per_round`.
 
@@ -304,7 +306,7 @@ still needed with a learned f0 map (F5, test 2 includes the octave
 stimulus).
 
 The trained weights are committed to the repository with the training
-script, seed and machine record (K4, K5): training is bit-identical only
+script, seed, and machine record (K4, K5): training is bit-identical only
 on the same machine, so the committed weights are what makes results
 reproducible elsewhere.
 
