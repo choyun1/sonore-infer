@@ -10,7 +10,7 @@ AI-assisted (Claude); code as of `8c3f772`.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/listening-samples.md).
 
@@ -45,7 +45,7 @@ with full-length sounds.
   posterior given the stimulus; **prior draw**: a scene drawn from the
   hypothesis's prior, before any sound is heard.
 - **Importance-sampling proposal**, **effective sample size**: as in the
-  [results index, Terms](../../results/README.md#importance-sampling)
+  [results index, Terms](../../results/README.md#importance-sampling),
   and [relative-pitch-seeds.md, Terms](relative-pitch-seeds.md#terms).
 - **Cochleagram**: as in [design-v1.md, Terms](design-v1.md#terms).
 - **Clipping**: a sample beyond the file format's largest value, which
@@ -54,7 +54,7 @@ with full-length sounds.
 **Why.** Cho (2026-12-04): every experiment page should let the reader hear
 draws from the generative process, with spectrograms of typical draws, so
 that a result can be checked by ear. A page now gives numbers (log posterior
-odds, thresholds) and plots of them. A reader cannot tell from those numbers
+odds, thresholds), and plots of them. A reader cannot tell from those numbers
 whether the scene the model settled on sounds like the stimulus, whether the
 losing hypothesis lost because it really cannot produce the sound, or
 whether the prior produces sounds like the stimulus at all. Listening to the
@@ -237,7 +237,7 @@ of WAV to 0.23 MB, N03 4.15 to 0.31 MB, P03 0.82 to 0.13 MB), since these
 sounds are mostly silence and pure tones. Every page so far is now under
 1 MB including its pictures (0.5 to 0.9 MB), with no excerpts: C02's
 files are back to the whole 3.1 s. FLAC plays in the website's players in
-current Chrome, Firefox, Edge and Safari; on GitHub the links download the
+current Chrome, Firefox, Edge, and Safari; on GitHub the links download the
 file, which common players open. The writer is `write_flac` in
 `tools/samples/sound_files.py`, using soundfile (libsndfile), which sonore
 already requires. Gain, clipping rule and sampling rate are unchanged.

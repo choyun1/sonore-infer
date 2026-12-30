@@ -2,6 +2,8 @@
 
 <!-- nav: Priors from natural sound; group: Model and testing -->
 
+Open work on this design is tracked in GitHub issues [#204](https://github.com/choyun1/sonore-infer/issues/204), [#205](https://github.com/choyun1/sonore-infer/issues/205), [#206](https://github.com/choyun1/sonore-infer/issues/206), [#208](https://github.com/choyun1/sonore-infer/issues/208), [#209](https://github.com/choyun1/sonore-infer/issues/209), and [#210](https://github.com/choyun1/sonore-infer/issues/210).
+
 Status: **G4 to G11 and G13 accepted 2026-12-05** (Cho, all as recommended). **G14 accepted 2026-12-12** (Cho, as recommended). Decisions G4 to G11, split from the
 note whose G1 to G3 and G12 were accepted on 2026-12-04 and are now
 [model-testing.md](model-testing.md) (PR #120). Numbers are kept from that
@@ -10,7 +12,7 @@ note. Written 2026-12-03 and 2026-12-04 at Cho's request. AI-assisted
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/sound-statistics.md).
 
@@ -42,7 +44,7 @@ model's priors (its built-in beliefs about what sound sources are like) to
 be set only from recordings, by a procedure fixed before the numbers are
 seen. This note proposes that procedure for one prior, event timing, and
 says what it means for current work. The hand-set values, the reference
-tests and the register of the model's parts are in model-testing.md.
+tests, and the register of the model's parts are in model-testing.md.
 
 **How sources are marked.**
 
@@ -313,7 +315,7 @@ and stops. This must happen for one source at a time, since rests belong
 to a source.
 
 - **(A) Each corpus's own labels**: note times for music, syllables for
-  birdsong, syllables or words for speech. But each corpus then defines an
+  birdsong, syllables, or words for speech. But each corpus then defines an
   event its own way (is a speech event a syllable or a word?), a free
   choice per corpus that can shift the statistics.
 - **(B) One detector for every corpus**: on a recording of one source,
@@ -341,7 +343,7 @@ pages where marked; the rest to check before any download.
 |---|---|---|---|
 | Speech | LibriSpeech, a subset (one talker per file) | CC BY 4.0 [from memory: OpenSLR]. Word and phone timings made with the Montreal Forced Aligner exist (Zenodo 2619474; one mirror states CC BY 4.0) | Read speech, with timings to check the detector. Conversation would differ; noted, not in the pilot |
 | Music | URMP: each instrument recorded separately, with note times. The paper used it | **Not found.** The site asks for a registration form and a citation [license page] | One instrument per file is one source. If its terms do not allow publishing numbers derived from it, MAESTRO instead (piano, with aligned note times, CC BY-NC-SA 4.0 [from memory]) |
-| Everyday sounds | FSD50K clips with one label each: footsteps, knocking, dripping, hammering | Per clip CC0, CC BY or CC BY-NC [from memory] | Everyday sources with a rhythm |
+| Everyday sounds | FSD50K clips with one label each: footsteps, knocking, dripping, hammering | Per clip CC0, CC BY, or CC BY-NC [from memory] | Everyday sources with a rhythm |
 | Birdsong | xeno-canto, one species at a time, focal recordings (2184 *Sturnus* recordings listed [xeno-canto genus page]) | Per recording, mostly CC BY-NC-SA [from memory] | Also the starling corpus (G10) |
 
 Rules, as for BASS's code (license check, 2026-10-16): no audio is
@@ -710,7 +712,7 @@ each difference.
   sets the model: the model's prior stays θ_corpus, as model-testing.md
   G1 (A) requires (priors set only from recordings).
 - **(B) Use the reference tests as the listener data.** Fit θ to the
-  listener results of reference tests 4, 5 and 9 (the ones the timing
+  listener results of reference tests 4, 5, and 9 (the ones the timing
   prior affects). Rejected: those results are what the model is tested
   on, so a prior fitted to them can no longer be tested by them.
 - **(C) Not now.** Keep the pilot as accepted; add this later.
@@ -755,7 +757,7 @@ test misses.
   on main (`tools/rhythm/`), so every PR #119 number cited here can be
   recomputed. Its forms M2
   to M4 become G7's candidates. M6's τ_m comes from G7, not from listener
-  data. M1's four checks become results 4, 5 and 9 and G7's held-out
+  data. M1's four checks become results 4, 5, and 9 and G7's held-out
   test. Its tool scores any fitted prior in closed form.
 - **Starlings:** N03's miss stays recorded as it is. The next step is the
   same model with the timing prior fitted to starling song (xeno-canto,

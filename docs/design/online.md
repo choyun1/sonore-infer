@@ -8,7 +8,7 @@ added the same day at Cho's request.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/online.md).
 
@@ -57,7 +57,7 @@ built on this code. Online structure search (O1 (C)) has not been built.
 - **Filtering**: updating a belief about a changing state from each new
   observation, using only the old belief, never the old observations
   again. The Kalman filter is the best-known case.
-- **Triplet**: one ABA– unit, A tone, B tone, A tone and a silent slot;
+- **Triplet**: one ABA– unit, A tone, B tone, A tone, and a silent slot;
   Δf is the frequency difference between A and B, in semitones (st).
 - **Log odds** of two streams over one: the difference in log posterior
   (evidence plus structure prior) between the two hypotheses, in nats
@@ -168,7 +168,7 @@ approximation loses.
 
 **Cost now.** One ABA hypothesis (3.1 s, 12 whistle tones) takes
 5,704–5,774 s for one stream and 6,621–6,695 s for two on the cloud CPU,
-for 300 Adam steps, Laplace, importance sampling and 2,000 variational
+for 300 Adam steps, Laplace, importance sampling, and 2,000 variational
 steps [measured: four cells at 1 semitone, 67–117 ms,
 `results/aba/raw/st1_dt*.txt` at the time, now under `results/data/C02/`; `seconds` column]. That is about 1,840 to
 2,160 s of computing per second of sound for one hypothesis [measured,
@@ -234,7 +234,7 @@ checking between triplets.
 - **(C) A filter proper**: a Kalman or Rao–Blackwellized particle filter
   [Särkkä §4.3, §7.5], which needs Markov dynamics (O4 (C)).
 
-**Recommendation: (B), with L swept over 0.5, 1 and 2 s, and (A) run once
+**Recommendation: (B), with L swept over 0.5, 1, and 2 s, and (A) run once
 as a check.** (B) is the fixed-lag smoother in the form closest to our
 code: the same `log_joint`, the same Adam, with some latents held fixed.
 The sweep shows how much revision of the recent past the answer needs. Two
@@ -333,7 +333,7 @@ Listeners and animals work online, and one thing that buys them is that
 most of the time the next moment is predicted by the current scene. The
 predictive term of O5 (B), log p(xₖ | x₁:ₖ₋₁), measures exactly that: how
 surprising the new window is under the current belief. This is the
-predictive-processing view of auditory scene analysis (Winkler, Denham and
+predictive-processing view of auditory scene analysis (Winkler, Denham, and
 colleagues; reviewed in Szabó, Denham & Winkler, 2016, Front. Neurosci.).
 
 **Options.**
@@ -411,7 +411,7 @@ does; whether its shape matches listeners is a separate question.
    on the PC (no new code).
 2. `online.py` on one stimulus (8 semitones, 6 triplets), with the toy-model
    test of O5 (B); compare with the reference at every triplet (PR).
-3. Sweeps of L, window and steps; both Δf; results page and step log (PR).
+3. Sweeps of L, window, and steps; both Δf; results page and step log (PR).
 4. A short note: what it would take to reach real time (O4 (C), O1 (C)),
    with the numbers from steps 2–3, as the input to the next design. Written: [online-realtime.md](online-realtime.md) (2026-10-15).
 

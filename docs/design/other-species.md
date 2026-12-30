@@ -2,21 +2,23 @@
 
 <!-- nav: Starlings; group: Other species -->
 
+Open work on this design is tracked in GitHub issues [#215](https://github.com/choyun1/sonore-infer/issues/215) and [#216](https://github.com/choyun1/sonore-infer/issues/216).
+
 Status: **N1 to N8 accepted by Cho on 2026-12-01** (§8); N9 to N12 (§9)
 accepted on 2026-12-02. Written 2026-11-30. AI-assisted
 (Claude), from a conversation with Cho on the same date, the repository at
-9e00cfc, and a first literature search. No library code, tools or runs until
+9e00cfc, and a first literature search. No library code, tools, or runs until
 Cho accepts this. The papers in §5 have not been read in full: every claim
 about their methods or numbers is marked **[to read]** and is to be checked
 against the paper before anything rests on it. Updated 2026-12-01: Itatani &
 Klump (2014) read (§5.1); MacDougall-Shackleton et al. (1998), Dooling et
-al. (1986), Bee et al. (2010) and Dolležal et al. (2012) read (§5.2 to
+al. (1986), Bee et al. (2010), and Dolležal et al. (2012) read (§5.2 to
 §5.5). Bee & Micheyl (2008) read (§5.6). Still unread: Langemann et al. (1995),
 Buus et al. (1995) and the Springer chapter.
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/other-species.md).
 
@@ -65,7 +67,7 @@ form. The starling front end (N02) has not been run.
   harder to hear against the A tones, so thresholds rise with the
   frequency difference.
 - **Front end**: the part of the model that turns sound into what the
-  likelihood compares (here a cochleagram, human or starling).
+  likelihood compares (here a cochleagram, human, or starling).
 - **Audiogram**: the threshold of hearing against frequency.
 - **Log likelihood ratio**: log p(sound | B delayed) − log p(sound | no
   delay); an ideal observer answers Go when it exceeds a criterion.
@@ -80,7 +82,7 @@ form. The starling front end (N02) has not been run.
 
 - **[code]**: read in this repository at 9e00cfc.
 - **[C02]**, **[O03]**, ...: from that experiment's results page.
-- **[search]**: from an abstract, snippet or citing paper found by web
+- **[search]**: from an abstract, snippet, or citing paper found by web
   search on 2026-11-30, not from the paper itself.
 - **[to read]**: a claim about a paper that must be checked in the paper.
 - **[IK14 §, Fig.]**: read in Itatani & Klump (2014), PNAS 111(29),
@@ -198,7 +200,7 @@ yet; S is online-speed); experiment IDs N01, N02, ... in `results/`.
   Gentner & White (1998), JASA 103, 3581-3587. Seven birds learned to peck
   one key for a galloping rhythm and another for either of two isochronous
   rhythms, all at one frequency; unrewarded galloping probes then had
-  their middle tone at 1000 Hz and the outer tones at 1050, 1710 or
+  their middle tone at 1000 Hz and the outer tones at 1050, 1710, or
   4538 Hz (0.8, 9.3 and 26.2 semitones). "Isochronous" responses rose
   from about 25 % to 61 % and 67 % [MS98 Fig. 3, read off]; the 0.8
   semitone probe did not differ from the galloping baseline, and the two
@@ -381,8 +383,8 @@ numbered 10739.
   separation, with shallower functions at larger separations (shift ×
   separation interaction, F(10, 1091) = 12.5). Thresholds rise with
   separation, F(2, 126) = 46.8, every pair different (P < 0.001); about
-  28, 34 and 40.5 % of 40 ms, i.e. about 11, 14 and 16 ms [Fig. 1B, read
-  off]. d′ at 90 % shift is about 3.7, 3.5 and 3.1 [Fig. 1A, read off].
+  28, 34 and 40.5 % of 40 ms, i.e. about 11, 14, and 16 ms [Fig. 1B, read
+  off]. d′ at 90 % shift is about 3.7, 3.5, and 3.1 [Fig. 1A, read off].
   False alarms average 4.1 %; almost no Go responses at 10 % and nearly
   100 % hits at 90 % [Results].
 - **About MacDougall-Shackleton et al. (1998)**, as Itatani & Klump
@@ -416,7 +418,7 @@ From the PDF Cho supplied on 2026-12-01.
   (tones every 100 ms within a triplet, a triplet every 400 ms).
   Isochronous 1: a tone every 400 ms. Isochronous 2: a tone every 200 ms.
   Training used one frequency per sequence. Probes are galloping with the
-  middle tone at 1000 Hz and the outer tones at 1050, 1710 or 4538 Hz, so
+  middle tone at 1000 Hz and the outer tones at 1050, 1710, or 4538 Hz, so
   the outer tones alone form isochronous 2 and the middle tones
   isochronous 1. (Fig. 2's "4358 Hz" is a misprint for 4538: the
   difference it gives, 3538 Hz, fits 4538.)
@@ -452,7 +454,7 @@ From the PDF Cho supplied on 2026-12-01.
   thresholds except at very low frequencies [Results].
 - **Critical ratios** [Results, Fig. 2, read off]: starling about 20 dB at
   0.5 kHz, 22.5 at 1, 25.5 at 2, 28 at 4, 33 at 5.7; human (Hawkins &
-  Stevens 1950, replotted) about 16.5, 17, 20.5 and 24.5 at 0.5, 1, 2 and
+  Stevens 1950, replotted) about 16.5, 17, 20.5, and 24.5 at 0.5, 1, 2 and
   5.7 kHz. The text gives only the slope, "about 3 dB per octave", like
   most vertebrates including humans [Abstract, Discussion].
 - **Absolute pitch** [Discussion]: cites Hulse, Cynx & Humpal (1984a, b)
@@ -517,7 +519,7 @@ data.
 ## 6. Order of work
 
 1. Cho answers N1 to N8 (§8), and obtains the papers.
-2. I read them and update N2, N3 and N6 with what they say, marked by
+2. I read them and update N2, N3, and N6 with what they say, marked by
    source.
 3. N1: README and index changes (one PR).
 4. N01 (one PR: tool, outputs, results page).
@@ -535,7 +537,7 @@ Steps 5 and 6 were swapped on 2026-12-01 (§8, amendment to N7).
   different priors reproduce that difference.
 - **Field recordings and counting callers.** Planned as a separate
   repository that depends on sonore-infer; it needs sonore-infer to keep a
-  stable public interface for scenes, search and evidence. That would be a
+  stable public interface for scenes, search, and evidence. That would be a
   decision in its own right when the time comes. Papers Cho supplied on
   2026-12-01 for it (read for their bearing only, not in full): BioCPPNet
   (Bermant 2021, Sci Rep 11, 23502), supervised U-Net separation of two
@@ -550,14 +552,14 @@ Steps 5 and 6 were swapped on 2026-12-01 (§8, amendment to N7).
   handoff. AVES or BEANS-trained detectors could serve as proposals, and
   BEANS's detection sets as test data. NatureLM-audio 2.0 (Earth Species
   Project, announcement of 2026-11-30, read from that page only; no model
-  paper, benchmark numbers or license given there; weights and code
+  paper, benchmark numbers, or license given there; weights and code
   promised "in the coming months") is an audio language model (BEATs
   encoder and a spectrogram read by Qwen3.5's vision encoder, into
   Qwen3.5-9B) that turns recordings into annotations: event detection in
   time and frequency, species, call type, and the units of a song, with
   pitch contours and query by example as experimental. It names birds as
   its best-supported taxa. It does not list counting callers, caller
-  identity or source separation, and says nothing on how animals hear, so
+  identity, or source separation, and says nothing on how animals hear, so
   it changes neither N1-N8 nor the niche; once released it would be the
   strongest candidate for proposals (detections and species labels to
   start the search from).
@@ -629,7 +631,7 @@ Regensburg refused access). Cho accepted both stand-ins:
   assumption, so the bandwidths are marked [estimate] wherever they
   appear, with their dependence on it shown.
 - **N02 run first as a sensitivity test**: N01's stimuli with the human
-  filters widened by factors of 2, 3 and 4 (`bandwidth_factor`, already an
+  filters widened by factors of 2, 3, and 4 (`bandwidth_factor`, already an
   argument of the cochleagram), to learn whether filter width moves the
   pattern at 0, 6 and 12 semitones before a starling value is fixed.
 
@@ -725,7 +727,7 @@ background of n triplets [estimate: `tools/other_species/rhythm_surprise.py
 | 1000 (5.3 min) | 0.43 | 0.40 | 1.65 | 8.2 |
 | 2000 (10.7 min) | 0.43 | 0.80 | 3.30 | 16.4 |
 
-- **One stream levels off.** Its rests alternate 40, 40 and 120 ms; an
+- **One stream levels off.** Its rests alternate 40, 40, and 120 ms; an
   exchangeable prior learns that spread and gets no sharper.
 - **Two streams keep sharpening.** The B source's rests are all alike, so
   the learned spread keeps shrinking with every triplet.
@@ -766,7 +768,7 @@ background of n triplets [estimate: `tools/other_species/rhythm_surprise.py
 fits (N11) checking that the likelihood terms indeed cancel. None of the
 three is taken from a paper: the rhythm prior is the paper's (App. A.2)
 and the task's logic is Itatani & Klump's, but reading the bird's
-judgement this way is our proposal. The literature on models of
+judgment this way is our proposal. The literature on models of
 time-shift detection in streaming has not been searched.
 
 ### N10. From the variable to Go responses
@@ -802,7 +804,7 @@ time-shift detection in streaming has not been searched.
 
 **Recommendation: (C).** Proposed for (B): A at 1000 Hz, 0 and 6
 semitones, 23 triplets of background (about 7 s, the longest of the
-birds' waits) then a target delayed by 0, 16 or 36 ms: 6 stimuli, each
+birds' waits) then a target delayed by 0, 16, or 36 ms: 6 stimuli, each
 with both structures and both task hypotheses [estimate of cost: at least
 803 s × 7.4 / 3.05, about 33 min, per stimulus, and more because the time
 per step grows with the sound, so perhaps 1 to 2 h each on the cloud CPU

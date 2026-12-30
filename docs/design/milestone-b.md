@@ -7,7 +7,7 @@ chose to include option (B) as well. Follows design v1, D3 (b‴).
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/milestone-b.md).
 
@@ -85,7 +85,7 @@ equal spectra, a just fifth (3:2), and an octave.
 
 What carries over from (a) unchanged: the FFT cochleagram with BASS's gain,
 the Gaussian likelihood, the paper's priors with GP hyperparameters fixed at
-the Table A.2 medians, f0 and level trajectories, inferred onsets and
+the Table A.2 medians, f0 and level trajectories, inferred onsets, and
 durations, MAP fits with Laplace and importance-sampling evidence, float64.
 
 ## 2. Decisions
@@ -96,7 +96,7 @@ durations, MAP fits with Laplace and importance-sampling evidence, float64.
 
 - **(A) Fixed set.** The four D3 steps once each, synchronous onsets.
 - **(B) Each step swept along one cue.** The four D3 steps, each at onset
-  asynchronies of 0, 10, 20, 40 and 80 ms (the upper note starts later). This
+  asynchronies of 0, 10, 20, 40, and 80 ms (the upper note starts later). This
   gives a log-odds curve and a threshold per interval, as mistuning did in (a).
 - **(C) Interval swept continuously** (for example 0–12 semitones in
   half-semitone steps), synchronous.
@@ -109,7 +109,7 @@ nothing else can separate the notes. Proposed values, all assumptions:
 | --- | --- | --- |
 | Lower note f0 | 200 Hz | Where (a) matched the paper best |
 | Upper note f0 | 282.8 Hz (tritone), 300 Hz (just fifth), 400 Hz (octave) | D3 steps |
-| Harmonics | All up to 2400 Hz, equal level: 12, 8, 8 and 6 for 200, 282.8, 300 and 400 Hz | One ceiling for both notes, so that at the octave every upper component lands on a lower harmonic; 2400 Hz is the mistuned harmonic's top at 200 Hz |
+| Harmonics | All up to 2400 Hz, equal level: 12, 8, 8, and 6 for 200, 282.8, 300, and 400 Hz | One ceiling for both notes, so that at the octave every upper component lands on a lower harmonic; 2400 Hz is the mistuned harmonic's top at 200 Hz |
 | Level | 60 dB per component | As (a) |
 | Spectra, step 1 | lower flat; upper falling 6 dB per octave of harmonic number | "Different spectra" |
 | Spectra, steps 2–4 | both flat | "Same spectrum" |
@@ -198,7 +198,7 @@ stimuli where they are surprising.
 ## 3. Size (estimate)
 
 A two-source fit has about twice the parameters of (a)'s. (a)'s fits took
-about 22 s each on the cloud CPU. With 24 stimuli, 2 hypotheses and 2–3
+about 22 s each on the cloud CPU. With 24 stimuli, 2 hypotheses, and 2–3
 starting points each, that is about 120 fits, roughly 1.5 h on one CPU, plus about 1 h for
 B2's third hypothesis (its whistle fits are larger).
 To be measured on the first stimulus before the rest are run.

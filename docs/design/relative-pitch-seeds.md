@@ -11,7 +11,7 @@ P24 to P26); this note takes P27. AI-assisted (Claude); code as of
 
 This is the document rewritten on 2026-12-07 to the
 [writing rule](../README.md#writing-rule-every-claim-says-what-it-means);
-no decision, option or number changed. The text as accepted, with its
+no decision, option, or number changed. The text as accepted, with its
 later answers, is kept at
 [commit 753953c](https://github.com/choyun1/sonore-infer/blob/753953c/docs/design/relative-pitch-seeds.md).
 
@@ -75,7 +75,7 @@ not the mode or the Laplace estimate. A different machine does change the
 mode a little (the 10-seed runs of milestones (a) and (b)).
 
 Measured on one fit (pair 1 → 2, harmonic up, cloud CPU, 4 threads,
-alone): mode fit 42 s, Laplace and importance sampling 15 s, variational
+alone): mode fit 42 s, Laplace, and importance sampling 15 s, variational
 fit 254 s, importance sampling from it 3 s [measured, `pair.py`]. So the
 part that uses the seed is about 80% of a fit, and a seed costs nearly a
 whole rerun. P09's last section (both options, three readings) is 459
