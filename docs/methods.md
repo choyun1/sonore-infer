@@ -23,6 +23,13 @@ There are two models. They share only the ERB scale:
 
 ## Notation
 
+Each formula's section ends with a *Checked by* line naming the test that checks it
+against a second computation of the same quantity: a closed form, draws from the
+generative model, sonore's own code, or the sums written out directly. The test and the
+implementation were both written with AI assistance, so a shared wrong assumption can
+pass both; where a section has no such check, its line says so.
+
+
 | Symbol | Meaning |
 |---|---|
 | $\mathbf{y}$ | the observation: the cochleagram of the sound heard |
@@ -396,6 +403,8 @@ relabelings are other modes of equal mass, so the prior counts them
   ([bass-code-check.md](design/bass-code-check.md), item 1). We follow the
   paper.
 
+*Checked by* `tests/test_priors_and_evidence.py::test_structure_prior_matches_sampling_from_the_generative_model` (a million scenes drawn from the generative model with numpy; the fraction with a given structure matches the formula within 6%) and `::test_structure_prior` (the formula written out term by term).
+
 ### 1.2 Event timing
 
 For a source with events $j = 1, \dots, m$: the first onset $a_1$, the
@@ -440,6 +449,8 @@ $$
 - **Departure.** The paper's ramps are sigmoids, 18 ms in all [App. A.5].
   The gate is a smooth function of $a_j$ and $d_j$, so timing can be
   fitted by gradient.
+
+*Checked by* `tests/test_priors_and_evidence.py::test_event_timing_prior_is_the_normal_gamma_marginal` (400 000 log durations drawn from the normal-gamma with numpy; the closed-form density's 10%, 50% and 90% quantiles match theirs within 0.02) and `::test_event_timing_prior_integrates_to_one`.
 
 ### 1.3 Trajectories
 
@@ -491,6 +502,8 @@ are as in BASS's configuration.
   uniform, which costs each source 0.06 nats. Runs before that date used
   the paper's floor (§2.2).
 
+*Checked by* `tests/test_priors_and_evidence.py::test_trajectory_prior_covariance_and_density` (covariance entries written out from the kernel formula, and the density against a dense multivariate normal).
+
 ### 1.4 Harmonic spectrum
 
 A harmonic source with $K$ harmonics (given per experiment) has a spectrum
@@ -510,6 +523,8 @@ the f0 at the source's mean ERB number.
 - **Departure.** The paper's harmonic sources have every harmonic below
   the Nyquist frequency; ours have $K$, set by the experiment.
 - **Option.** Sparse spectra let harmonics be absent (§2.3).
+
+*Checked by* `tests/test_priors_and_evidence.py::test_spectrum_prior_matches_numpy` (the Gaussian-process density computed with numpy's solve and log determinant).
 
 ### 1.5 Rendering
 
@@ -544,6 +559,8 @@ sum of the sources' waveforms.
 A component at steady level $L$ has RMS $r_0 10^{L/20}$, so $L$ is its
 level in dB re $r_0$.
 
+*Checked by* `tests/test_scene.py::test_constant_harmonic_source_reproduces_the_stimulus` (a constant harmonic source rendered here against the same stimulus made by sonore) and `::test_a_scene_sums_its_sources`.
+
 ### 1.6 Likelihood
 
 The observation is a cochleagram $\mathbf{y}$: an auditory spectrogram,
@@ -569,6 +586,8 @@ differentiation.
 - **Options.** Another $\sigma_y$ (§2.4), a floor at the threshold of
   hearing (§2.5), an SD per channel by spectral dominance (§2.6), and a
   second observation, the correlogram (§2.7).
+
+*Checked by* `tests/test_cochleagram.py::test_gaussian_log_likelihood` (the Gaussian log density written out cell by cell) and `tests/test_scene.py::test_the_likelihood_sd_reaches_the_fit_and_the_evidence`.
 
 ### 1.7 The cochleagram
 
@@ -618,6 +637,8 @@ True gammatone filters are an option (§2.8).
   envelope modulation above a few tens of Hz. See "Timing in the
   likelihood" under [Planned](../results/README.md#planned).
 
+*Checked by* `tests/test_cochleagram.py::test_calibrated_fft_cochleagram_reads_a_tone_at_a_center` (a 60 dB tone at a channel's center reads 60 dB within 0.01 dB), `::test_fft_channels_are_wider_at_low_frequencies` and `::test_bass_gain_is_a_fixed_offset_per_channel_and_largest_at_low_frequencies`. BASS's code itself is not run in the tests; its channel gains were compared with BASS's code once, on 2026-10-06 (within 0.6 dB per channel; design-v1.md, D4).
+
 ## 2. Options
 
 Each section below is one option: what it changes in §1, its field in
@@ -664,6 +685,8 @@ puts mass outside the bounds. A fit starts with $\psi$ at the median.
   ([C01](../results/C01-kernel-inferred.md)); BASS's configuration also
   has 0.01.
 
+*Checked by* `tests/test_kernel_latents.py::test_kernel_priors_reproduce_the_quartiles_of_table_a2` and `tools/measurements/table_a2_quartiles.py` (the quartiles printed in Table A.2, from draws of each prior), and `::test_truncated_normal_is_a_density_on_its_interval`.
+
 ### 2.2 The paper's f0 floor
 
 `model.harmonic.frequency_floor_hz = None` and the same for whistles
@@ -674,6 +697,8 @@ The floor of the mean frequency $\bar\phi$ (§1.3) goes back to Table
 A.2's 3 Cams (87.5 Hz): $\bar\phi \sim \mathcal U(3, 33.19)$ Cams. Other
 floors in Hz can be set the same way (`--floor`; design
 relative-pitch-prior P12).
+
+*Checked by* `tests/test_sparse_spectrum.py::test_the_default_floor_is_30_hz_and_none_is_table_a2` and `::test_the_floor_admits_lower_frequencies_and_widens_the_uniform`.
 
 ### 2.3 Sparse spectra
 
@@ -702,11 +727,15 @@ A fit from one start rarely moves a harmonic between present and absent,
 so the tools fit each start on its own and add up the evidence of the
 distinct modes (design relative-pitch-prior P14).
 
+*Checked by* `tests/test_sparse_spectrum.py::test_presence_mixture_sums_present_and_absent_per_harmonic` (the mixture written out harmonic by harmonic) and `::test_standard_logistic_is_beta_one_one_in_logit_coordinates`.
+
 ### 2.4 Another likelihood SD
 
 `model.noise.sigma_db` (`--sigma`). Used by B03 (5 dB) and P09 (a check
 at 25.4 dB). $\sigma_y$ of §1.6 takes the given value instead of
 BASS's 10 dB.
+
+*Checked by* `tests/test_scene.py::test_the_likelihood_sd_reaches_the_fit_and_the_evidence`.
 
 ### 2.5 Threshold floor
 
@@ -724,6 +753,8 @@ $$
 
 converted to the channel's own units. This reads dB re $r_0$ as dB SPL.
 
+*Checked by* `tests/test_hearing.py::test_threshold_matches_eq_8` (Terhardt's Eq. 8 written out) and `::test_threshold_floor_only_raises_low_channels`.
+
 ### 2.6 Dominance
 
 `model.noise.dominance` (`--dominance`; design relative-pitch-dominance
@@ -740,6 +771,8 @@ $$
 ($f$ in Hz; Terhardt et al., 1982, Eq. 12), so a channel counts in
 proportion to its spectral dominance, which is largest at 700 Hz
 (`hearing.dominance_sigma`).
+
+*Checked by* `tests/test_hearing.py::test_dominance_peaks_at_700_hz_and_is_symmetric_in_log_frequency` and `::test_dominance_sigma_shape_and_value`.
 
 ### 2.7 Correlogram term
 
@@ -778,6 +811,8 @@ $$
 with $\rho$ the chosen measure. Fits start from a fit on the cochleagram
 alone (T7).
 
+*Checked by* `tests/test_correlogram.py::test_matches_direct_sums` (both measures against the sums over samples computed directly in the test), `::test_autocorrelation_peaks_at_the_period` and `::test_joined_likelihood_is_the_sum_of_both_terms`.
+
 ### 2.8 Gammatone cochleagram
 
 `model.ear.filters = "gammatone"` (`--cochleagram gammatone`;
@@ -795,6 +830,8 @@ so a sinusoid at $f_c$ and level $L$ reads $L$. Unlike the FFT
 cochleagram, each channel has the gammatone's own bandwidth at every
 center frequency.
 
+*Checked by* `tests/test_cochleagram.py::test_filters_match_sonore`, `::test_envelopes_match_sonore` and `::test_levels_match_sonore_time_domain_envelopes` (against sonore's own filterbank).
+
 ### 2.9 Calibrated FFT channels
 
 `model.ear.bass_gain = False` (`--cochleagram fft-calibrated` in
@@ -803,6 +840,8 @@ center frequency.
 Each channel of the FFT cochleagram (§1.7) is divided by its response
 to a sinusoid of RMS 1 at $f_c$ instead of by BASS's $N$, so that
 sinusoid reads its level.
+
+*Checked by* `tests/test_cochleagram.py::test_calibrated_fft_cochleagram_reads_a_tone_at_a_center`.
 
 ## 3. Inference for one hypothesis
 
@@ -837,6 +876,8 @@ detector's candidates in the search (§4.3). Milestones (a) and (b) ran 300
 steps; from 2026-10-15 fits run until the objective rises by less than a
 tolerance over 1000 steps.
 
+*Checked by* No formula to check; `tests/test_sources_and_fit.py::test_fit_recovers_f0_and_level` checks that a fit recovers a tone's known f0 and level.
+
 ### 3.2 Laplace estimate
 
 With $\mathbf{Q}$ the Hessian of $-\log p(\mathbf{y}, \boldsymbol\theta \mid H)$
@@ -852,6 +893,8 @@ An eigenvalue raised to $10^{-6}$ means the mode is not a true peak (a flat
 direction, or a saddle); the estimate is then marked unreliable and left
 out of the results.
 
+*Checked by* `tests/test_priors_and_evidence.py::test_evidence_of_a_gaussian_model` (a model whose evidence is known in closed form and for which Laplace is exact).
+
 ### 3.3 Importance sampling
 
 The Laplace Gaussian $q = \mathcal{N}(\boldsymbol\theta^*, \mathbf{Q}^{-1})$
@@ -866,6 +909,8 @@ $$
 unbiased for $Z_H$. The effective sample size
 $\left(\sum_s w_s\right)^2 / \sum_s w_s^2$ says how well $q$ covers the
 posterior.
+
+*Checked by* `tests/test_priors_and_evidence.py::test_evidence_of_a_gaussian_model` (the same closed form) and `::test_draws_the_model_rejects_carry_no_weight`.
 
 ### 3.4 Variational estimate
 
@@ -896,6 +941,8 @@ steps; the importance estimate uses $q$ with $S = 256$ draws.
   starting from its proposals. We start from the posterior mode and whiten
   by its Hessian. A07 found the same thresholds by Laplace and by this.
 
+*Checked by* `tests/test_priors_and_evidence.py::test_variational_evidence_of_a_gaussian_model` (the same closed form) and `::test_variational_evidence_where_the_curvature_at_the_mode_misleads`. These test models have priors with full support; the case where draws fall outside a bounded prior is not tested.
+
 ## 4. From evidence to what the model hears
 
 ### 4.1 Posterior over hypotheses
@@ -915,6 +962,8 @@ $$
 $\log Z_H$ is whichever estimate the page says: Laplace, importance from
 Laplace, or importance from the variational fit (the ELBO where
 importance sampling fails).
+
+*Checked by* `tests/test_thresholds.py::test_probability_from_log_odds` (two values written out). The sum over hypotheses itself has no separate check.
 
 ### 4.2 Thresholds
 
@@ -936,6 +985,8 @@ computed outside this repository because BASS has no license
 For Shepard pairs ([P03](../results/P03-shepard-pairs.md)), P(up) is the
 posterior mass of the hypotheses whose fitted f0 (or whistle frequency)
 rises from the first tone to the second.
+
+*Checked by* `tests/test_thresholds.py::test_both_sides_of_eqn_2_balance` (the two sides of Eqn 2 integrated numerically on a fine grid) and `::test_step_gives_the_crossing`.
 
 ### 4.3 Search over structures
 
@@ -971,6 +1022,8 @@ the paper's sequential inference [App. B.2]:
   network and its screening fits are variational; ours come from a
   hand-built detector and screening uses MAP and Laplace (design C9 (A),
   C10 (B)).
+
+*Checked by* No closed form to check; `tests/test_search.py` checks the detector and the moves on known stimuli.
 
 ### 4.4 Online inference
 
@@ -1012,6 +1065,8 @@ latents.
   windows that only frozen and whole-sound latents reach is replaced by
   its second-order Taylor expansion in the whole-sound latents
   (assumed-density filtering), so each step renders only the recent sound.
+
+*Checked by* `tests/test_online.py::test_window_terms_sum_to_the_exact_evidence_with_no_lag` and `::test_with_no_lag_the_online_total_is_the_batch_laplace_at_the_final_mode` (with no lag the window terms telescope to the batch Laplace estimate), `::test_the_past_summary_is_exact_at_its_expansion_point` and `::test_leaky_log_odds` (the leaky sum against its geometric-series limit).
 
 ## 5. The source-and-room model
 
@@ -1072,6 +1127,8 @@ $$
   Both factors are first-order autoregressions, so the density needs no
   dense covariance matrix.
 
+*Checked by* `tests/test_sourceroom.py::test_prior_matches_the_spectrogram_prior`, `tests/test_spectrotemporal.py::test_log_prob_matches_dense_gaussian` and `tests/test_room.py::test_rt60_prior_is_the_gamma_density`.
+
 ### 5.2 Likelihood
 
 The representation is the energy of each of the 39 half-cosine ERB bands
@@ -1093,6 +1150,8 @@ $$
 \log p(\mathbf{Y} \mid \mathbf{l}, r) = \sum_{b,k} \log \mathcal{N}\left(\max(Y_{bk}, F);\ \max(P_{bk}, F),\ \sigma_e^2\right).
 $$
 
+*Checked by* `tests/test_blockpower.py::test_phase_correlation_is_the_hypergeometric_function`, `::test_source_energy_matches_renders_on_average` (against sonore renders), `tests/test_room.py::test_gain_predicts_reverberant_noise_on_average`, and `tools/source_room/block_power_error.py` for $\sigma_e$.
+
 ### 5.3 Inference
 
 (`sourceroom.infer`.) At fixed $(r, \boldsymbol\psi)$ the 1,599 levels are
@@ -1108,6 +1167,8 @@ $\boldsymbol\psi$ is maximized and integrated out by Laplace in log
 coordinates, and $r$ is placed on a grid of 15 points from 0.1 to 2 s,
 refined where the posterior has mass, and integrated on those points to
 give $p(r \mid \mathbf{Y})$.
+
+*Checked by* `tests/test_sourceroom.py::test_likelihood_derivatives_are_exact`, `::test_evidence_gradient_in_theta_is_exact` and `::test_laplace_at_the_mode_equals_log_evidence`.
 
 ## References
 
