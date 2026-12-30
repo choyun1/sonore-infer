@@ -5,12 +5,12 @@
 #
 # > **Under review.** This is a working record, not reviewed
 # > results. The work was done with AI assistance (Claude) and has not yet been
-# > checked carefully. Numbers, methods and interpretations may change.
+# > checked carefully. Numbers, methods, and interpretations may change.
 #
 # The first experiments with another species as the listener. Itatani &
 # Klump (2014) trained European starlings to detect a delayed B tone in a
 # run of regular ABA- triplets; the delay a bird needed rose with the
-# frequency gap between A and B, about 11, 14 and 16 ms at 0, 6 and 12
+# frequency gap between A and B, about 11, 14, and 16 ms at 0, 6 and 12
 # semitones, which they read as the birds hearing A and B in separate
 # streams. [N01](#n01) asks what the model, with its human front end, makes
 # of the birds' stimuli; [N03](#n03) gives it the birds' task and predicts
@@ -72,12 +72,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## N01. Starlings' ABA stimuli, human front end
 #
-# **Status:** first pass, seed 0 (2026-12-01); a baseline for N02 and N03, not a prediction. **Target:** none in
-# Cusimano et al.; the birds' data are Itatani & Klump (2014), *PNAS*
-# 111(29), Fig. 1B. **Code:** `tools/grammar/compare_aba.py --stimulus
-# time-shift`, `src/sonore_infer/stimuli/time_shift.py`. Design:
-# [other species](../docs/design/other-species.md), decisions N2 and N7, and
-# the N01 settings in its §8.
+# | Record | |
+# | --- | --- |
+# | Status | First pass, seed 0 (2026-12-01); a baseline for N02 and N03, not a prediction |
+# | Compared with | None in Cusimano et al.; the birds' data are Itatani & Klump (2014), *PNAS* 111(29), Fig. 1B |
+# | Code | `tools/grammar/compare_aba.py --stimulus time-shift`, `src/sonore_infer/stimuli/time_shift.py` |
+# | Design | [other species](../docs/design/other-species.md), decisions N2 and N7, and the N01 settings in its §8 |
 #
 # ### Question
 #
@@ -101,7 +101,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # (decision N4). Otherwise as [C02](scene-grammar.md#c02): four triplets in
 # 3.1 s starting 50 ms in, the same two hypotheses (one whistle with all 12
 # tones, 652 parameters; one whistle for the A tones and one for the B
-# tones, 1280), each started from the stimulus's own tones, trajectories and
+# tones, 1280), each started from the stimulus's own tones, trajectories, and
 # all timing inferred, each GP's sigma and lengthscale inferred, the
 # human-ERB FFT cochleagram with BASS's gain. Both hypotheses are fitted
 # until the best log joint rises by less than 0.5 over 1000 Adam steps (at
@@ -117,12 +117,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ![N01: the model, with its differences from the default marked](plots/models/N01.svg)
 #
-# How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+# How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 #
 # - Each GP's $\sigma$ and $\ell$ inferred (`infer_kernel`), with Table A.2's priors.
 # - The cochleagram is the human one (ERB-spaced channels), though the listener is a starling.
 #
-# Everything else as the default.
+# Everything else is as in the default model.
 #
 # ### Results
 #
@@ -142,7 +142,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # No margin is under 10, so no cell is rerun on seeds 1 to 4 (decision N8).
 #
 # The birds (Itatani & Klump, Fig. 1B, read by eye): the delay threshold was
-# about 28, 34 and 40.5 % of the 40 ms tone, that is about 11, 14 and 16 ms,
+# about 28, 34 and 40.5 % of the 40 ms tone, that is about 11, 14, and 16 ms,
 # at 0, 6 and 12 semitones.
 #
 # For comparison, C02's nearest cell (A at 1000 Hz, 83 ms, but 50 ms tones at
@@ -158,7 +158,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # Fig. 1B. The two panels are different measures; N03 is the experiment
 # that maps one to the other.*
 #
-# ### What it says
+# ### What the results show
 #
 # - **This is a baseline, not a prediction.** The model's output is
 #   evidence for one stream against two; the birds' data are delay
@@ -182,7 +182,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 #   carry it is N03's question.
 # - **A frequency:** at 6 semitones the log odds grow with A frequency (50.5,
 #   76.0, 98.9). Part of this may be the filters: on the Glasberg & Moore ERB
-#   scale a 6-semitone gap spans about 2.3, 2.7 and 2.9 ERBs at A = 0.5, 1
+#   scale a 6-semitone gap spans about 2.3, 2.7, and 2.9 ERBs at A = 0.5, 1
 #   and 2 kHz [estimate, calculated from the formula, not from the run],
 #   because human filters are relatively wider at low frequencies. The 12
 #   semitone row does not follow the same order, so this is not checked.
@@ -191,7 +191,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 # - **Front end:** these are human filters. The starling's are wider
 #   (Dooling et al.'s critical ratios are 3.5 to 8 dB above human, §5.3 of
 #   the design), which should push towards one stream at 6 semitones. N02
-#   tests that, first with the human filters widened 2, 3 and 4 times.
+#   tests that, first with the human filters widened 2, 3, and 4 times.
 #
 # ### Reproduce
 #
@@ -219,12 +219,12 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # ## N03. The starlings' time-shift task in the model, online
 #
-# **Status:** first pass, online check on 6 stimuli (2026-12-02); rerun as the recipe N03 on the default model (2026-12-19), the same to the printed digits; the
-# prediction for a whole session is the closed form. **Target:** Itatani &
-# Klump (2014), *PNAS* 111(29), Fig. 1B. **Code:**
-# `tools/other_species/time_shift_online.py`, `tools/other_species/n03_summary.py`,
-# `tools/other_species/rhythm_surprise.py`. Design:
-# [other species](../docs/design/other-species.md) §9, decisions N9 to N12.
+# | Record | |
+# | --- | --- |
+# | Status | First pass, online check on 6 stimuli (2026-12-02); rerun as the recipe N03 on the default model (2026-12-19), the same to the printed digits; the prediction for a whole session is the closed form |
+# | Compared with | Itatani & Klump (2014), *PNAS* 111(29), Fig. 1B |
+# | Code | `tools/other_species/time_shift_online.py`, `tools/other_species/n03_summary.py`, `tools/other_species/rhythm_surprise.py` |
+# | Design | [other species](../docs/design/other-species.md) §9, decisions N9 to N12 |
 #
 # ### Question
 #
@@ -255,7 +255,7 @@ if importlib.util.find_spec("sonore_infer") is None:
 #
 # The recipe `N03` (design model-library K1) runs the twelve sounds of
 # the first run below: A at 1000 Hz, B 0 or 6 semitones higher, 22 regular
-# triplets and a target whose B tone is 0, 16 or 36 ms late, 7.41 s in all,
+# triplets, and a target whose B tone is 0, 16, or 36 ms late, 7.41 s in all,
 # each of the two hypotheses (one stream, two streams) as its own job,
 # online with the budget of design E7 (100 ms windows, each fitted until it
 # gains less than 1 over 50 Adam steps, at most 2000; lag 1 s; the evidence
@@ -406,12 +406,12 @@ results = {h.name: n03.fit(h, waveform, model, budget, condition) for h in n03.h
 #
 # ![N03: the default model, nothing changed](plots/models/N03.svg)
 #
-# How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+# How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 #
 # - The cochleagram is the human one (ERB-spaced channels), though the listener is a starling.
 # - The task variable is read from the timing prior of §1.2 (the drop in the B source's rhythm prior); this is a readout, not a change to the model.
 #
-# Everything else as the default.
+# Everything else is as in the default model.
 #
 # #### Results
 #
@@ -473,7 +473,7 @@ results = {h.name: n03.fit(h, waveform, model, budget, condition) for h in n03.h
 # birds heard it), and N10's criterion. Left, 0 semitones (one stream wins);
 # right, 6 semitones (two streams win), on a scale fifty times finer.*
 #
-# #### What it says
+# #### What the results show
 #
 # - The model, read through the birds' task, fails against them, and in the
 #   way the design estimated before any run: with a few seconds of history,
@@ -524,7 +524,9 @@ results = {h.name: n03.fit(h, waveform, model, budget, condition) for h in n03.h
 #   unless 6 semitones becomes ambiguous.
 
 # %% [markdown]
-# ## Listen
+# <a id="listen"></a>
+#
+# ## Sounds of the stimuli and fits
 #
 # Sounds and cochleagrams as set out in
 # [docs/design/listening-samples.md](../docs/design/listening-samples.md)
@@ -556,7 +558,7 @@ results = {h.name: n03.fit(h, waveform, model, budget, condition) for h in n03.h
 #
 # Refit against `data/N01/map.txt` (variational log odds of two streams over
 # one): −26.2 at 0 semitones (map −24.5), 75.7 at 6 (map 76.0) and 81.4 at 12
-# (map 76.2). The one-stream fits stopped after 1166, 6213 and 7496 steps
+# (map 76.2). The one-stream fits stopped after 1166, 6213, and 7496 steps
 # (the page's range is 1165 to 8374). The 12-semitone value is 5.2 higher,
 # within the spread of these variational estimates between runs on
 # different machines seen on [C02](scene-grammar.md#listen) and

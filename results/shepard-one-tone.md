@@ -6,7 +6,7 @@
 
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
-> checked carefully. Numbers, methods and interpretations may change.
+> checked carefully. Numbers, methods, and interpretations may change.
 
 Shepard's (1964) tones have components an octave apart under a fixed
 spectral envelope, so stepping a tone up the scale twelve times brings it
@@ -27,7 +27,7 @@ Every table and figure that this page computes has the code that made it
 folded under it (**Code**), and the whole page is also a notebook,
 [notebooks/shepard-one-tone.ipynb](https://github.com/choyun1/sonore-infer/blob/main/notebooks/shepard-one-tone.ipynb)
 ([open in Colab](https://colab.research.google.com/github/choyun1/sonore-infer/blob/main/notebooks/shepard-one-tone.ipynb)),
-to rerun or change. The tables of the October P01 run and of P02, P05
+to rerun or change. The tables of the October P01 run and of P02, P05,
 and P06 are older runs written out by hand.
 
 ## In short
@@ -56,12 +56,12 @@ and P06 are older runs written out by hand.
 ## P01. One Shepard tone alone
 
 **Rerun** with sparse spectra and a 30 Hz floor: [P05](#p05).
-**Status:** (page first committed 2026-10-18) first pass, one seed, all 10 tones; search on tone 1; rerun as the recipe P01 on the default model (2026-12-08 to 2026-12-09).
-**Paper target:** none in Cusimano et al.; listeners in Shepard (1964) §I.
-**Code:** `src/sonore_infer/stimuli/shepard.py`,
-`tools/relative_pitch/one_tone.py`, `tools/relative_pitch/search_tone.py`.
-Design: [relative pitch](../docs/design/relative-pitch.md), decisions P3,
-P4 and P7.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-10-18) first pass, one seed, all 10 tones; search on tone 1; rerun as the recipe P01 on the default model (2026-12-08 to 2026-12-09) |
+| Compared with | None in Cusimano et al.; listeners in Shepard (1964) §I |
+| Code | `src/sonore_infer/stimuli/shepard.py`, `tools/relative_pitch/one_tone.py`, `tools/relative_pitch/search_tone.py` |
+| Design | [relative pitch](../docs/design/relative-pitch.md), decisions P3, P4 and P7 |
 
 ### Question
 
@@ -309,11 +309,11 @@ so the times are rough.
 
 ![P01: the model, with its differences from the default marked](plots/models/P01.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 #### Results
 
@@ -345,14 +345,14 @@ agree in sign at 8 of 10 tones (`data/P01/step*.txt`).
 
 **Search on tone 1** (`data/P01/search_step1.txt`, 17 hypotheses, 29 min).
 The detector offered whistles at the four components and harmonic tones at
-155, 309 and 77 Hz. Its best is a harmonic tone fitted to 310 Hz plus a
+155, 309, and 77 Hz. Its best is a harmonic tone fitted to 310 Hz plus a
 whistle at 111 Hz, log posterior −88.9: 37 above the best enumerated
 reading (one tone at 155.6 Hz) and 28 above the four whistles.
 
 **Time per hypothesis**, fitted to convergence plus the variational fit:
 86 to 247 s; 11 to 15 min per tone for 4 or 5 hypotheses.
 
-#### What it says
+#### What the results show
 
 - **The octave the model hears is set by the prior floor, not by
   Shepard's envelope.** The best reading is always the lowest component
@@ -403,11 +403,12 @@ python tools/relative_pitch/search_tone.py shepard:1 > search_step1.txt
 ## P02. Octave against minor-third spacing
 
 **Rerun** with sparse spectra and a 30 Hz floor: [P06](#p06).
-**Status:** (page first committed 2026-10-18) first pass, one seed, tones 1 and 4; search on tone 1.
-**Paper target:** none in Cusimano et al.; listeners in Shepard (1964) §V.
-**Code:** as [P01](#p01), with `--minor-third`.
-Design: [relative pitch](../docs/design/relative-pitch.md), decisions P3,
-P4 and P7.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-10-18) first pass, one seed, tones 1 and 4; search on tone 1 |
+| Compared with | None in Cusimano et al.; listeners in Shepard (1964) §V |
+| Code | As [P01](#p01), with `--minor-third` |
+| Design | [relative pitch](../docs/design/relative-pitch.md), decisions P3, P4 and P7 |
 
 ### Question
 
@@ -435,11 +436,11 @@ a lower bound.
 
 ![P02: the model, with its differences from the default marked](plots/models/P02.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - The floor of the mean frequency at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -459,7 +460,7 @@ Its best is one harmonic tone fitted to 97 Hz alone, log posterior −95.4,
 5.2 above the enumerated reading at 92.5 Hz. Two whistles (305 and
 113 Hz) came out 99 below it.
 
-### What it says
+### What the results show
 
 - **The model gets Shepard's contrast backwards.** It hears the
   minor-third complex as one low tone, by about 270, and the octave
@@ -497,12 +498,12 @@ python tools/relative_pitch/search_tone.py shepard:1:minor_third > search_step1.
 
 ## P05. One Shepard tone, sparse spectra and a 30 Hz floor
 
-**Status:** (page first committed 2026-10-20) first pass, one seed, all 10 tones.
-**Paper target:** none in Cusimano et al.; listeners in Shepard (1964) §I.
-**Code:** `src/sonore_infer/stimuli/shepard.py`,
-`tools/relative_pitch/one_tone.py`, `tools/relative_pitch/combine_starts.py`.
-Design: [relative pitch prior](../docs/design/relative-pitch-prior.md),
-decisions P10 to P14.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-10-20) first pass, one seed, all 10 tones |
+| Compared with | None in Cusimano et al.; listeners in Shepard (1964) §I |
+| Code | `src/sonore_infer/stimuli/shepard.py`, `tools/relative_pitch/one_tone.py`, `tools/relative_pitch/combine_starts.py` |
+| Design | [relative pitch prior](../docs/design/relative-pitch-prior.md), decisions P10 to P14 |
 
 ### Question
 
@@ -543,12 +544,12 @@ a time; 130 fits took 189 to 922 s each.
 
 ![P05: the model, with its differences from the default marked](plots/models/P05.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - Sparse harmonic spectra (§1.4).
 - The 30 Hz floor, chosen as an option before it became the default.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -594,7 +595,7 @@ start only, which is the better mode for every reading on this tone).
 
 P01 had no tone-plus-whistle hypotheses; its search found one at −88.9.
 
-### What it says
+### What the results show
 
 - **With both options the model hears one tone at every step**, as
   Shepard's listeners do [Shepard §I]. One harmonic source beats the
@@ -643,11 +644,12 @@ python tools/relative_pitch/combine_starts.py results/data/P05/*.txt
 
 ## P06. Octave against minor-third spacing, sparse spectra and a 30 Hz floor
 
-**Status:** (page first committed 2026-10-20) first pass, one seed, tones 1 and 4.
-**Paper target:** none in Cusimano et al.; listeners in Shepard (1964) §V.
-**Code:** as [P05](#p05), with `--minor-third`.
-Design: [relative pitch prior](../docs/design/relative-pitch-prior.md),
-decisions P10 to P14.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-10-20) first pass, one seed, tones 1 and 4 |
+| Compared with | None in Cusimano et al.; listeners in Shepard (1964) §V |
+| Code | As [P05](#p05), with `--minor-third` |
+| Design | [relative pitch prior](../docs/design/relative-pitch-prior.md), decisions P10 to P14 |
 
 ### Question
 
@@ -676,12 +678,12 @@ chord took about 30 min per start.
 
 ![P06: the model, with its differences from the default marked](plots/models/P06.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - Sparse harmonic spectra (§1.4).
 - The 30 Hz floor, chosen as an option before it became the default.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -716,7 +718,7 @@ sparse runs there have the sparse start only):
 The sparse-start-only runs fit the minor-third complex 40 to 52 worse than
 the GP, which is what led to the second start.
 
-### What it says
+### What the results show
 
 - **The model still gets Shepard's contrast half backwards.** It now hears
   the octave complex as one tone ([P05](#p05)), as
@@ -755,7 +757,9 @@ python tools/relative_pitch/one_tone.py --minor-third --steps-of-circle 1 --spar
 python tools/relative_pitch/one_tone.py --minor-third --steps-of-circle 1 --sparse-spectrum --highest 200 --start 1 > mt_sparse_87.txt
 ```
 
-## Listen
+<a id="listen"></a>
+
+## Sounds of the stimuli and fits
 
 Sounds and cochleagrams as set out in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)

@@ -6,7 +6,7 @@
 
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
-> checked carefully. Numbers, methods and interpretations may change.
+> checked carefully. Numbers, methods, and interpretations may change.
 
 This page holds every experiment on two simultaneous notes: B01 to B04
 (2026-10-07 to 2026-10-12) and C01's octave (2026-10-11), which inferred
@@ -28,7 +28,7 @@ written out by hand.
 ## In short
 
 - **The question.** A 200 Hz note sounds together with a second note a
-  tritone, a just fifth or an octave above, which starts 0 to 240 ms later.
+  tritone, a just fifth, or an octave above, which starts 0 to 240 ms later.
   Does the model hear two notes or one, and how much onset asynchrony does
   it need? The paper has no two-note experiment (its closest are the
   simultaneous-grouping illusions of §3.1.2 and Fig. 7, with different
@@ -61,25 +61,28 @@ mean over ten seeds ± 1 SD. Drawn by `tools/results_plots.py` from
 
 ## Setup shared by every step
 
-- **Stimuli** (`sonore_infer.stimuli.two_notes`): lower note 200 Hz, 400 ms.
-  Upper note at a tritone (282.8 Hz) with a falling spectrum (−6 dB per
-  octave of harmonic number), a tritone with flat spectra, a just fifth
-  (300 Hz) or an octave (400 Hz). Every harmonic up to 2400 Hz at 60 dB;
-  components that coincide add in phase. The upper note starts 0, 10, 20,
-  40 or 80 ms late (the octave also 120, 160 and 240 ms) and ends with the
-  lower one. Four controls play one note alone (200, 282.8, 300 and 400 Hz).
-- **Hypotheses.** One note: one harmonic source, fitted from three starts
-  (200 Hz, the upper f0, and 100 Hz), keeping the best. Two notes: two
-  harmonic sources, started at the two notes. Note plus whistles: a 200 Hz
-  harmonic source plus one whistle at each upper component that is not a
-  harmonic of 200 Hz (8 at the tritones, 4 at the fifth, none at the
-  octave). For the controls, two notes means the note split into two
-  sources an octave apart.
-- **Model.** A05's full model (FFT cochleagram with BASS's gain,
-  trajectories, all timing inferred), with every harmonic up to 2400 Hz.
-  Each section's diagram marks how its model differs from today's default.
-- **Numbers.** Log posterior odds of each alternative over the best
-  one-note fit; positive favors the alternative. The asynchrony
+- **Stimuli** (`sonore_infer.stimuli.two_notes`). The lower note is
+  200 Hz and lasts 400 ms. The upper note is a tritone above (282.8 Hz)
+  with a falling spectrum (−6 dB per octave of harmonic number), a tritone
+  above with flat spectra, a just fifth above (300 Hz), or an octave above
+  (400 Hz). Every harmonic up to 2400 Hz is at 60 dB, and components that
+  coincide add in phase. The upper note starts 0, 10, 20, 40, or 80 ms late
+  (the octave also 120, 160, and 240 ms) and ends with the lower one. Four
+  controls play one note alone (200, 282.8, 300, and 400 Hz).
+- **Hypotheses.** The one-note hypothesis is one harmonic source, fitted
+  from three starts (200 Hz, the upper f0, and 100 Hz), keeping the best.
+  The two-note hypothesis is two harmonic sources, started at the two
+  notes. The note-plus-whistles hypothesis is a 200 Hz harmonic source plus
+  one whistle at each upper component that is not a harmonic of 200 Hz (8
+  at the tritones, 4 at the fifth, and none at the octave). For the
+  controls, two notes means the note split into two sources an octave
+  apart.
+- **Model.** The model is A05's full model (FFT cochleagram with BASS's
+  gain, trajectories, and all timing inferred), with every harmonic up to
+  2400 Hz. Each section's diagram marks how its model differs from today's
+  default.
+- **Numbers.** The numbers are log posterior odds of each alternative over
+  the best one-note fit; positive favors the alternative. The asynchrony
   [threshold](README.md#threshold) is Eqn 2 over asynchrony instead of
   mistuning; when one note wins everywhere it returns the largest
   asynchrony run.
@@ -141,15 +144,15 @@ best one note, and for the fifth also note plus whistles.*
 
 ## B01. Laplace evidence (first pass, superseded)
 
-**Done** 2026-10-07, **superseded by [B02](#b02)**. **Code:** stimuli PR
-[#16](https://github.com/choyun1/sonore-infer/pull/16), scene module PR
-[#15](https://github.com/choyun1/sonore-infer/pull/15),
-`tools/bass/compare_two_notes.py` (on main since PR
-[#23](https://github.com/choyun1/sonore-infer/pull/23), `121aab4`).
-Design: [milestone (b)](../docs/design/milestone-b.md).
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-07, **superseded by [B02](#b02)** |
+| Code | Stimuli PR [#16](https://github.com/choyun1/sonore-infer/pull/16), scene module PR [#15](https://github.com/choyun1/sonore-infer/pull/15), `tools/bass/compare_two_notes.py` (on main since PR [#23](https://github.com/choyun1/sonore-infer/pull/23), `121aab4`) |
+| Design | [milestone (b)](../docs/design/milestone-b.md) |
 
-**Setup.** The shared setup with 3000 Adam steps per fit; Laplace and
-importance-sampling evidence. Asynchronies 0 to 80 ms.
+**Setup.** The setup is the shared one, with 3000 Adam steps per fit and
+Laplace and importance-sampling evidence. The asynchronies run from 0 to
+80 ms.
 
 ![B01: the model, with its differences from the default marked](plots/models/B01.svg)
 
@@ -162,7 +165,7 @@ trajectory. This is why B02 switched to variational evidence (Cho's
 choice, 2026-10-10). The fifth's note plus whistles (−8.7 to +21.5) rests on
 fits with no true peak in all but one case.
 
-**Reproduce.**
+**How to reproduce the run.**
 
 ```
 python tools/bass/compare_two_notes.py --interval octave --steps 3000 > octave.txt
@@ -170,23 +173,23 @@ python tools/bass/compare_two_notes.py --controls --steps 3000 > controls.txt
 python tools/bass/two_notes_summary.py results/data/B01/*.txt
 ```
 
-Raw outputs: [`data/B01/`](data/B01/). The 300-step pass is in the
+The raw outputs are in [`data/B01/`](data/B01/). The 300-step pass is in the
 project's files, not here.
 
 <a id="b02"></a>
 
 ## B02. Variational evidence
 
-**Done** 2026-10-10. **Code:** `tools/bass/compare_two_notes.py
---variational-steps`, PR [#23](https://github.com/choyun1/sonore-infer/pull/23)
-(`121aab4`), using the variational evidence of PR
-[#20](https://github.com/choyun1/sonore-infer/pull/20).
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-10 |
+| Code | `tools/bass/compare_two_notes.py --variational-steps`, PR [#23](https://github.com/choyun1/sonore-infer/pull/23) (`121aab4`), using the variational evidence of PR [#20](https://github.com/choyun1/sonore-infer/pull/20) |
 
 **Question.** B01's question, with an evidence estimate that does not
 depend on reaching a true peak, and with longer octave asynchronies (120,
 160, 240 ms).
 
-**Setup.** 300 Adam steps, then a variational fit (2000 steps), as in
+**Setup.** Each fit takes 300 Adam steps, then a variational fit (2000 steps), as in
 [A07](mistuned-harmonic.md#a07). The main estimate is
 [importance sampling](README.md#importance-sampling) from the variational
 fit; the ELBO is reported as a check. The model is B01's (same diagram).
@@ -218,7 +221,7 @@ to −12.1 (still one note); note plus whistles at the tritones up by 4 to
 not the fits; the fifth's whistles at 10 ms 0.1 to 7.7, still 47 to 52
 behind two notes.
 
-**Reproduce.**
+**How to reproduce the run.**
 
 ```
 python tools/bass/compare_two_notes.py --interval octave --variational-steps 2000 \
@@ -229,9 +232,9 @@ python tools/bass/compare_two_notes.py --interval just_fifth --variational-steps
 python tools/bass/two_notes_summary.py results/data/B02/*.txt
 ```
 
-Raw outputs: [`data/B02/`](data/B02/).
+The raw outputs are in [`data/B02/`](data/B02/).
 
-**Open.** Two-source ELBOs were still rising slowly at 2000 steps (1 to 2
+**Open questions.** Two-source ELBOs were still rising slowly at 2000 steps (1 to 2
 more by 4000 steps at the octave, 20 ms), so the octave's margin may be a
 few units smaller. Importance sampling's effective sample size is 1 to 6 of
 256 for most fits. BASS was not run on these stimuli (decision B6 of
@@ -241,15 +244,17 @@ few units smaller. Importance sampling's effective sample size is 1 to 6 of
 
 ## B03. Octave with the likelihood SD at 5 dB
 
-**Done** 2026-10-10. **Code:** `tools/bass/compare_two_notes.py --sigma`,
-PR [#24](https://github.com/choyun1/sonore-infer/pull/24) (`2ee4996`).
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-10 |
+| Code | `tools/bass/compare_two_notes.py --sigma`, PR [#24](https://github.com/choyun1/sonore-infer/pull/24) (`2ee4996`) |
 
 **Question.** Is the octave one note because the likelihood's 10 dB SD
 (BASS's value) makes the upper note's late +6 dB on the shared harmonics
 cheap to explain with one source?
 
-**Setup.** As B02 with the likelihood SD at 5 dB, for the octave at all 8
-asynchronies and the 4 controls.
+**Setup.** The setup is as in B02, with the likelihood SD at 5 dB, for
+the octave at all 8 asynchronies and the 4 controls.
 
 ![B03: the model, with its differences from the default marked](plots/models/B03.svg)
 
@@ -272,7 +277,7 @@ to 240 ms.
   misfit comes from the spectrum prior, which penalizes the alternating
   +6 dB even harmonics. These are readings of one fit each.
 
-**Reproduce.**
+**How to reproduce the run.**
 
 ```
 for a in 0 0.01 0.02 0.04 0.08 0.12 0.16 0.24; do
@@ -287,7 +292,7 @@ The decomposition scripts (`decompose.py`, `channels.py`) are local, in
 the project files next to the raw outputs; their outputs are in
 `data/B03/`.
 
-**Open.** One seed; effective sample sizes 1 to 7 of 256, so the ELBO is
+**Open questions.** One seed; effective sample sizes 1 to 7 of 256, so the ELBO is
 the safer guide; it agrees in sign everywhere.
 
 <a id="b04"></a>
@@ -539,13 +544,10 @@ changed = {
 
 ### The October run (2026-10-12)
 
-**Done** 2026-10-12. **Code:** `--seed` in `tools/bass/compare_two_notes.py`,
-PR [#28](https://github.com/choyun1/sonore-infer/pull/28) (`5e840c2`);
-`tools/run_seeds.py`, PRs [#30](https://github.com/choyun1/sonore-infer/pull/30)
-and [#33](https://github.com/choyun1/sonore-infer/pull/33); the n!
-structure prior, PR [#31](https://github.com/choyun1/sonore-infer/pull/31).
-The same ten-seed run covers the mistuned harmonic in
-[A08](mistuned-harmonic.md#a08).
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-12 |
+| Code | `--seed` in `tools/bass/compare_two_notes.py`, PR [#28](https://github.com/choyun1/sonore-infer/pull/28) (`5e840c2`); `tools/run_seeds.py`, PRs [#30](https://github.com/choyun1/sonore-infer/pull/30) and [#33](https://github.com/choyun1/sonore-infer/pull/33); the n! structure prior, PR [#31](https://github.com/choyun1/sonore-infer/pull/31). The same ten-seed run covers the mistuned harmonic in [A08](mistuned-harmonic.md#a08) |
 
 **Question.** B02 used one [seed](README.md#seed). How much do its log
 odds move with the seed, and does any conclusion change?
@@ -588,7 +590,7 @@ close cases (`data/B04/`, seed 0 from `data/B02/`): octave 0 ms −34.4 ±
   bit-identical, on two machines they are not.
 - As [reference test 7](README.md#reference-tests) this is a **pass**.
 
-**Reproduce.**
+**How to reproduce the run.**
 
 ```
 python tools/run_seeds.py --out seeds_out --seeds 0 1 2 3 4 5 6 7 8 9
@@ -605,7 +607,7 @@ recipe B04, [above](#the-recipe-run), which runs 27 stimuli × seeds 0 to
 9 on today's default model with fits to convergence; it is not the
 October run.
 
-**Open.** Two-source fits start at the truth. Importance sampling's
+**Open questions.** Two-source fits start at the truth. Importance sampling's
 effective sample sizes stay low (mostly 1 to 10 of 256).
 
 <a id="b05"></a>
@@ -1023,9 +1025,11 @@ within 2.7 and 3.7 nats of importance and variational sampling.
 
 ## C01. Gaussian-process σ and ℓ inferred
 
-**Done** 2026-10-11. **Code:** `--infer-kernel`, milestone (c) step 3, PR
-[#34](https://github.com/choyun1/sonore-infer/pull/34) (`53dcba2`). Design:
-[milestone (c)](../docs/design/milestone-c.md), decision C3.
+| Record | |
+| --- | --- |
+| Status | Done 2026-10-11 |
+| Code | `--infer-kernel`, milestone (c) step 3, PR [#34](https://github.com/choyun1/sonore-infer/pull/34) (`53dcba2`) |
+| Design | [milestone (c)](../docs/design/milestone-c.md), decision C3 |
 
 **Question.** The paper infers each Gaussian process's σ (how far a
 source's f0 and level wander) and ℓ (over what time scale) per sound
@@ -1036,7 +1040,8 @@ harmonic (25% against about 45% for the paper's model)?
 **Setup.** B02's octave at its 8 asynchronies (one@200 against two notes),
 and [A07](mistuned-harmonic.md#a07)'s model for 100 Hz harmonic 1 at the
 paper's 7 mistunings, with each Gaussian process's σ and ℓ added as latents
-with the paper's priors. Variational evidence with 2000 steps, one seed.
+with the paper's priors. The evidence is variational, with 2000 steps, on
+one seed.
 The structure prior counts the n! labelings (milestone (c) step 1), which
 adds 0.69 to two sources' log odds against A07 and B02.
 
@@ -1059,7 +1064,7 @@ importance estimate, `data/C01/`):
   the same from 80 ms on. Seed SDs at the octave are 1.1 to 4.6 (B04), so
   the shift at 0 to 40 ms is likely real but small next to the margins.
 
-**Reproduce.**
+**How to reproduce the run.**
 
 ```
 python tools/bass/scene_mistuned_harmonic.py --f0 100 --harmonic 1 --percents 30 \
@@ -1073,13 +1078,15 @@ python tools/bass/two_notes_summary.py results/data/C01/octave_*.txt
 (not committed, as in A06). Eqn 2 alone can be checked with
 `sonore_infer.thresholds` on the log odds above.
 
-**Open.** One seed; one@200 was the only one-note start fitted for the
+**Open questions.** One seed; one@200 was the only one-note start fitted for the
 octave (it was the best start at every asynchrony with the kernel fixed).
 Two-source octave fits have floored Hessian eigenvalues at several
 asynchronies, so the Laplace-based importance estimates there are
 useless; the variational estimates agree with the ELBO within 11.
 
-## Listen
+<a id="listen"></a>
+
+## Sounds of the stimuli and fits
 
 Sounds and cochleagrams as set out in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)

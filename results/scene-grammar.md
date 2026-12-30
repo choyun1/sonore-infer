@@ -6,7 +6,7 @@
 
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
-> checked carefully. Numbers, methods and interpretations may change.
+> checked carefully. Numbers, methods, and interpretations may change.
 
 This page holds the scene-grammar experiments of milestone (c) that give a
 source several events: [C02](#c02), ABA streaming against the paper's
@@ -46,11 +46,12 @@ older runs written out by hand.
 
 ## C02. ABA sequences: one stream or two
 
-**Status:** map done (2026-10-14); seeds 0–4 for the two cells under 10
-done (2026-10-14); rerun as the recipe C02 on the default model
-(2026-12-08 to 2026-12-09). **Paper target:** Fig. 8D (right), App. C.10. **Code:**
-`tools/grammar/compare_aba.py`, milestone (c) step 4. Design:
-[milestone (c)](../docs/design/milestone-c.md), decision C8.
+| Record | |
+| --- | --- |
+| Status | Map done (2026-10-14); seeds 0–4 for the two cells under 10 done (2026-10-14); rerun as the recipe C02 on the default model (2026-12-08 to 2026-12-09) |
+| Compared with | Fig. 8D (right), App. C.10 |
+| Code | `tools/grammar/compare_aba.py`, milestone (c) step 4 |
+| Design | [milestone (c)](../docs/design/milestone-c.md), decision C8 |
 
 ### Question
 
@@ -260,7 +261,7 @@ because a fit cannot move an onset that starts exactly at 0 s, the edge of
 the onset prior.
 
 Two hypotheses, each started from the stimulus's own tone frequencies,
-onsets and durations, as the paper did:
+onsets, and durations, as the paper did:
 
 - **one stream:** one whistle source with all 12 tones as its events
   (652 parameters);
@@ -320,9 +321,9 @@ gives 6.0 and 5.4. Every seed prefers two streams, by 8 to 10.5, so the
 
 *Log odds of two streams over one, variational importance estimate, seed 0, from [`data/C02/`](data/C02/). Top: the map with its color scale stopping at ±20, as in the paper's Fig. 8D, for comparison by eye. Bottom: the same values on their full scale.*
 
-#### What it says
+#### What the results show
 
-- The sign follows the expected pattern at 1, 6, 9 and 12 semitones: one
+- The sign follows the expected pattern at 1, 6, 9, and 12 semitones: one
   stream at 1 semitone, two from 6 up. At 3 semitones the model prefers two
   streams by 8 to 13, where the paper's model is slightly negative and
   listeners are below or near Van Noorden's two-stream boundary (about 3 to
@@ -378,11 +379,12 @@ PC, variational evidence within 5.
 
 ## C03. Search over scene structures
 
-**Status:** first pass on four (b) stimuli and three ABA stimuli; the (b) stimuli rerun with five f0 starts (2026-10-18). **Paper target:**
-App. B.2 (sequential inference); no figure. **Code:**
-`src/sonore_infer/detect.py`, `src/sonore_infer/search.py`,
-`tools/grammar/search_scene.py`, milestone (c) step 5. Design:
-[milestone (c)](../docs/design/milestone-c.md), decisions C9 to C11.
+| Record | |
+| --- | --- |
+| Status | First pass on four (b) stimuli and three ABA stimuli; the (b) stimuli rerun with five f0 starts (2026-10-18) |
+| Compared with | App. B.2 (sequential inference); no figure |
+| Code | `src/sonore_infer/detect.py`, `src/sonore_infer/search.py`, `tools/grammar/search_scene.py`, milestone (c) step 5 |
+| Design | [milestone (c)](../docs/design/milestone-c.md), decisions C9 to C11 |
 
 ### Question
 
@@ -480,8 +482,8 @@ below B02's? The same two-note hypothesis was fitted from five starts,
 on current main, as the C03 search was (fits to convergence, 2000 variational
 steps; `data/C03/fifth_starts/`). The detector's candidates sit at 197
 and 304 Hz. Their spectra come from the peaks. The lower note's harmonics 4, 7
-and 10 (800, 1400 and 2000 Hz) start at the −30 dB floor, because no peak was resolved there
-next to the upper note's 900, 1500 and 2100 Hz:
+and 10 (800, 1400, and 2000 Hz) start at the −30 dB floor, because no peak was resolved there
+next to the upper note's 900, 1500, and 2100 Hz:
 
 | Start | Variational log posterior, seed 0 | Seeds 0–4, mean (SD) |
 | --- | --- | --- |
@@ -552,10 +554,10 @@ threads, the others with one. The ABA searches are unchanged, because
 their candidates are all single tones (whistles), which `f0_scales` does
 not touch.
 
-### What it says
+### What the results show
 
 - **Seven of seven match with five f0 starts.** With one start, six of seven
-  matched: the control, the octave, the tritone and all three ABA sequences
+  matched: the control, the octave, the tritone, and all three ABA sequences
   ended with the enumerative winner's structure, and the fifth did not. On ABA
   the search's log posteriors are within 1.2 of C02's, despite the kernel
   difference.
@@ -619,7 +621,9 @@ Defaults: `--steps 15000 --tolerance 0.5 --variational-steps 2000 --keep 5
   rerun with them; their candidates have no f0.
 - More (b) stimuli and asynchronies, and more seeds.
 
-## Listen
+<a id="listen"></a>
+
+## Sounds of the stimuli and fits
 
 Sounds and cochleagrams as set out in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)
@@ -654,7 +658,7 @@ The refits reproduce the map: log odds of two streams over one
 (variational importance estimate plus structure prior) −19.4 at 1 st
 100 ms (map −18.7), 8.6 at 3 st 83 ms (map 7.8), and 96.7 at 6 st 100 ms
 (map 97.2); the one-stream fits stopped after 1215, 1919 and 5732 steps
-(map 1215, 1924 and 5718). All numbers are in the manifests in
+(map 1215, 1924, and 5718). All numbers are in the manifests in
 [`sounds/C02/`](sounds/C02/).
 
 #### 1 semitone, 100 ms
@@ -780,7 +784,7 @@ in [`sounds/C03/`](sounds/C03/).
 | Finalist 1, posterior draw 2 | ![two-tritone-0.04-final-1-posterior-1](sounds/C03/two-tritone-0.04-final-1-posterior-1.svg) | [two-tritone-0.04-final-1-posterior-1.flac](sounds/C03/two-tritone-0.04-final-1-posterior-1.flac) |
 | Finalist 2, best fit: two notes plus a whistle at 1708 Hz | ![two-tritone-0.04-final-2-fit](sounds/C03/two-tritone-0.04-final-2-fit.svg) | [two-tritone-0.04-final-2-fit.flac](sounds/C03/two-tritone-0.04-final-2-fit.flac) |
 | Finalist 3, best fit: a note at 199 Hz plus whistles at 266 and 1706 Hz | ![two-tritone-0.04-final-3-fit](sounds/C03/two-tritone-0.04-final-3-fit.svg) | [two-tritone-0.04-final-3-fit.flac](sounds/C03/two-tritone-0.04-final-3-fit.flac) |
-| Finalist 4, best fit: three notes, 200, 274 and 1711 Hz | ![two-tritone-0.04-final-4-fit](sounds/C03/two-tritone-0.04-final-4-fit.svg) | [two-tritone-0.04-final-4-fit.flac](sounds/C03/two-tritone-0.04-final-4-fit.flac) |
+| Finalist 4, best fit: three notes, 200, 274, and 1711 Hz | ![two-tritone-0.04-final-4-fit](sounds/C03/two-tritone-0.04-final-4-fit.svg) | [two-tritone-0.04-final-4-fit.flac](sounds/C03/two-tritone-0.04-final-4-fit.flac) |
 | Finalist 5, best fit: three notes, 201, 254 and 275 Hz | ![two-tritone-0.04-final-5-fit](sounds/C03/two-tritone-0.04-final-5-fit.svg) | [two-tritone-0.04-final-5-fit.flac](sounds/C03/two-tritone-0.04-final-5-fit.flac) |
 
 Made by `tools/samples/search_samples.py two:just_fifth:0.0` and

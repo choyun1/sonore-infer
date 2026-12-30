@@ -4,13 +4,13 @@
 
 > **Under review.** This is a working record, not reviewed
 > results. The work was done with AI assistance (Claude) and has not yet been
-> checked carefully. Numbers, methods and interpretations may change.
+> checked carefully. Numbers, methods, and interpretations may change.
 
 Four options were built for Shepard tones: sparse harmonic spectra, a
 30 Hz floor on f0 (BASS's is 87.5 Hz), a threshold of hearing, and
 spectral dominance. Before any of them could become a default (decision
 P13), these experiments ran them on earlier results they were not built
-for: the mistuned harmonic, two simultaneous notes and ABA streaming.
+for: the mistuned harmonic, two simultaneous notes, and ABA streaming.
 [P07](#p07) runs sparse spectra with the 30 Hz floor, [P10](#p10) adds the
 threshold of hearing and dominance, and [P13](#p13) runs the 30 Hz floor
 and the threshold of hearing each alone. Each keeps its ID as a section,
@@ -41,15 +41,12 @@ experiments themselves are on [Shepard tones](shepard-one-tone.md) and
 
 ## P07. Mistuned harmonic and two notes, sparse spectra and a 30 Hz floor
 
-**Status:** (page first committed 2026-10-24) first pass, one seed, 2 mistuning conditions and 2 intervals.
-**Paper target:** Fig. 7D (mistuned harmonic); none for two notes (closest
-§3.1.2).
-**Code:** `tools/bass/scene_mistuned_harmonic.py`,
-`tools/bass/compare_two_notes.py` (both with `--sparse-spectrum --floor 30`),
-`tools/bass/sparse_options.py`, `tools/bass/variational_thresholds.py`,
-`tools/bass/two_notes_summary.py`.
-Design: [relative pitch prior](../docs/design/relative-pitch-prior.md),
-decision P14, second check.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-10-24) first pass, one seed, 2 mistuning conditions, and 2 intervals |
+| Compared with | Fig. 7D (mistuned harmonic); none for two notes (closest §3.1.2) |
+| Code | `tools/bass/scene_mistuned_harmonic.py`, `tools/bass/compare_two_notes.py` (both with `--sparse-spectrum --floor 30`), `tools/bass/sparse_options.py`, `tools/bass/variational_thresholds.py`, `tools/bass/two_notes_summary.py` |
+| Design | [relative pitch prior](../docs/design/relative-pitch-prior.md), decision P14, second check |
 
 ### Question
 
@@ -94,13 +91,13 @@ time: 28 to 37 min per mistuning level, 5 to 17 min per two-note hypothesis.
 
 ![P07: the model, with its differences from the default marked](plots/models/P07.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - Sparse harmonic spectra (§1.4).
 - The 30 Hz floor, chosen as an option before it became the default.
 - The baseline runs: dense spectra and the 87.5 Hz (BASS's 3 Cams), not 30 Hz.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -151,7 +148,7 @@ but quiet it scores −10053.2 (baseline −10064.0); with them marked absent
 it scores −9999.8, 54 higher, and wins
 (`data/P07/two_notes/just_fifth_0ms_one@100.txt`).
 
-### What it says
+### What the results show
 
 - **The mistuned harmonic moves as expected, a little.** At 100 Hz
   harmonic 1 the threshold drops from about 25% to 22%, and the log odds
@@ -212,16 +209,12 @@ python tools/bass/two_notes_summary.py results/data/P07/two_notes/*.txt
 
 ## P10. Mistuned harmonic, two notes and ABA with a hearing threshold and spectral dominance
 
-**Status:** (page first committed 2026-10-30) first pass, one seed, 2 mistuning conditions, 2 intervals, 3
-ABA stimuli.
-**Paper target:** Fig. 7D (mistuned harmonic); Fig. 8D (ABA); none for two
-notes (closest §3.1.2).
-**Code:** `tools/bass/scene_mistuned_harmonic.py`,
-`tools/bass/compare_two_notes.py` and `tools/grammar/compare_aba.py`, each
-with `--threshold-floor --dominance`; `tools/bass/variational_thresholds.py`,
-`tools/bass/two_notes_summary.py`.
-Design: [relative-pitch-dominance.md](../docs/design/relative-pitch-dominance.md),
-decisions P22 and P23.
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-10-30) first pass, one seed, 2 mistuning conditions, 2 intervals, 3 ABA stimuli |
+| Compared with | Fig. 7D (mistuned harmonic); Fig. 8D (ABA); none for two notes (closest §3.1.2) |
+| Code | `tools/bass/scene_mistuned_harmonic.py`, `tools/bass/compare_two_notes.py` and `tools/grammar/compare_aba.py`, each with `--threshold-floor --dominance`; `tools/bass/variational_thresholds.py`, `tools/bass/two_notes_summary.py` |
+| Design | [relative-pitch-dominance.md](../docs/design/relative-pitch-dominance.md), decisions P22 and P23 |
 
 ### Question
 
@@ -234,7 +227,7 @@ bring the model's crossover close to listeners'
 
 ### Setup
 
-P07's runs repeated with both options added, and C02's ABA runs at 1, 3 and
+P07's runs repeated with both options added, and C02's ABA runs at 1, 3, and
 6 semitones, 100 ms, repeated with both options added:
 
 - **Mistuned harmonic** (100 Hz harmonic 1, 200 Hz harmonic 2, 0 to 30% in
@@ -260,13 +253,13 @@ hypothesis, 5 to 16 min per two-note hypothesis.
 
 ![P10: the model, with its differences from the default marked](plots/models/P10.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - Mistuned harmonic and two notes: sparse harmonic spectra (§1.4) and the 30 Hz floor, chosen as options before it became the default.
 - ABA: each GP's $\sigma$ and $\ell$ inferred (`infer_kernel`), and the f0 floor at 87.5 Hz (BASS's 3 Cams), not 30 Hz (no effect: whistles at 1000 Hz or above).
 - All runs: the threshold floor and dominance (§1.6).
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -328,7 +321,7 @@ Log odds of two streams over one, variational importance estimate
 | 3 | 13.2 | 13.5 |
 | 6 | 97.2 | 96.0 |
 
-### What it says
+### What the results show
 
 - **ABA and two notes are unchanged** (within 4). ABA's tones are at 1000
   Hz and above, where the threshold floor does nothing and dominance is
@@ -354,7 +347,7 @@ Log odds of two streams over one, variational importance estimate
   sources from being preferred at 100/1 up to 30% (log odds −2 to −27), so
   dominance is not the only cause.)
 - **For decision P13:** the two options help on Shepard pairs and change
-  nothing measurable on two notes, streaming or 200/2, but they widen the
+  nothing measurable on two notes, streaming, or 200/2, but they widen the
   existing gap with listeners at 100/1. Dominance as a fixed per-channel
   weight treats a resolved low component as weak evidence everywhere, which
   Terhardt's weight was not built for (it scores the pitch salience of a
@@ -378,23 +371,19 @@ python tools/bass/scene_mistuned_harmonic.py --f0 100 --harmonic 1 --percents 0 
 python tools/bass/two_notes_summary.py results/data/P10/two_notes/*.txt
 ```
 
-One run per mistuning level, two-note hypothesis and ABA hypothesis, as
+One run per mistuning level, two-note hypothesis, and ABA hypothesis, as
 in `data/P10/`.
 
 <a id="p13"></a>
 
 ## P13. Mistuned harmonic, two notes and ABA with the 30 Hz floor or the threshold of hearing alone
 
-**Status:** (page first committed 2026-11-05) first pass, one seed, 2 mistuning conditions, 2 intervals, 3
-ABA stimuli (threshold only).
-**Paper target:** Fig. 7D (mistuned harmonic); Fig. 8D (ABA); none for two
-notes (closest §3.1.2).
-**Code:** `tools/bass/scene_mistuned_harmonic.py`,
-`tools/bass/compare_two_notes.py` and `tools/grammar/compare_aba.py`, with
-`--floor 30` or `--threshold-floor`; `tools/bass/variational_thresholds.py`,
-`tools/bass/two_notes_summary.py`.
-Design: [relative-pitch-prior.md §4](../docs/design/relative-pitch-prior.md#4-chos-answers)
-(decision P13, 2026-11-05).
+| Record | |
+| --- | --- |
+| Status | (page first committed 2026-11-05) first pass, one seed, 2 mistuning conditions, 2 intervals, 3 ABA stimuli (threshold only) |
+| Compared with | Fig. 7D (mistuned harmonic); Fig. 8D (ABA); none for two notes (closest §3.1.2) |
+| Code | `tools/bass/scene_mistuned_harmonic.py`, `tools/bass/compare_two_notes.py` and `tools/grammar/compare_aba.py`, with `--floor 30` or `--threshold-floor`; `tools/bass/variational_thresholds.py`, `tools/bass/two_notes_summary.py` |
+| Design | [relative-pitch-prior.md §4](../docs/design/relative-pitch-prior.md#4-chos-answers) (decision P13, 2026-11-05) |
 
 ### Question
 
@@ -412,7 +401,7 @@ repeated twice, once with each option added:
 - **Mistuned harmonic:** 100 Hz harmonic 1 and 200 Hz harmonic 2, 0 to 30% in
   steps of 5.
 - **Two notes:** the octave and the just fifth at 0 ms, every hypothesis.
-- **ABA, threshold only:** as P10, C02's runs at 1, 3 and 6 semitones,
+- **ABA, threshold only:** as P10, C02's runs at 1, 3, and 6 semitones,
   100 ms, kernels inferred. One stream is run to the stopping rule and two
   streams for 300 steps. C02 is the comparison. The floor is not run here:
   `compare_aba.py` has no `--floor` flag, and every ABA tone is 400 Hz or
@@ -428,13 +417,13 @@ ABA hypothesis.
 
 ![P13: the model, with its differences from the default marked](plots/models/P13.svg)
 
-How the model differs from the default (every quantity, its distribution and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
+How the model differs from the default (every quantity, its distribution, and the dependency diagram are in [methods.md, "The model at a glance"](../docs/methods.md#the-model-at-a-glance)):
 
 - Baseline: dense spectra and the f0 floor at 87.5 Hz (BASS's 3 Cams), not 30 Hz.
 - Then each option alone: the 30 Hz floor, or the threshold floor (§1.6).
 - ABA: each GP's $\sigma$ and $\ell$ inferred (`infer_kernel`); the threshold floor only.
 
-Everything else as the default.
+Everything else is as in the default model.
 
 ### Results
 
@@ -489,7 +478,7 @@ structure prior, as P10 (`data/P13/threshold/aba/`):
 | 3 | 13.2 | 13.5 | 12.1 |
 | 6 | 97.2 | 96.0 | 96.7 |
 
-### What it says
+### What the results show
 
 - **The 30 Hz floor changes nothing.** Every fit reaches the same mode as
   the baseline. Laplace estimates are within 0.1 everywhere, so the only
@@ -541,7 +530,9 @@ python tools/bass/two_notes_summary.py results/data/P13/floor30/two_notes/*.txt
 Each command's output is one file under `results/data/P13/<option>/`, and
 `data/P13/jobs.tsv` lists all 52 jobs. Each ran with `OMP_NUM_THREADS=1`.
 
-## Listen
+<a id="listen"></a>
+
+## Sounds of the stimuli and fits
 
 Sounds and cochleagrams as set out in
 [docs/design/listening-samples.md](../docs/design/listening-samples.md)
