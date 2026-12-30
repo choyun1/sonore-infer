@@ -301,58 +301,40 @@ as recipes keep model-testing.md's reading of the older result, marked
 
 ## Planned
 
-Experiments agreed on but not yet run. Each has, or gets, a design
-document with its decisions for Cho before any run.
+Work agreed on but not yet done is tracked in the repository's
+[GitHub issues](https://github.com/choyun1/sonore-infer/issues), one issue per piece of work, each with how it
+was found and what would count as done. Each experiment gets a design
+document with its decisions for Cho before any run. The open experiments
+are these:
 
-- **Order effects in streaming** (design accepted 2026-10-28, decisions
-  E1 to E7: [order-effects.md](../docs/design/order-effects.md)). Reset
-  after silence done as [O03](online.md#o03), first pass. Next: the
-  context of the previous trial, which the model is expected to get wrong
-  (assimilation where listeners show contrast), once Snyder et al. (2008)
-  can be obtained. Later: attention as a gate on what is integrated
-  (E7 (D)), tested on Carlyon et al. (2001), Experiment 1.
-- **Relative pitch from Shepard tones** (design
-  [relative-pitch.md](../docs/design/relative-pitch.md) and its five
-  follow-ups, decisions P1 to P27; done as P01 to P13). Next: the
-  crossover of P(up) that comes too early, P(up) 0.40 to 0.43 at 5 steps
-  on every seed against Group I's 0.53 ([P12](shepard-pairs.md#p12);
-  reference test 6). The sparse-spectra, threshold-of-hearing and
-  dominance options stay off by default (decision P13, 2026-11-05): each
-  makes an earlier result worse (P07, P10, P13). The 30 Hz floor is the
-  default since 2026-11-06.
-- **ABA margins against graded listener data.** C02's log odds are far
-  larger than the paper's (up to +217); whether that matters is deferred
-  until graded listener data are compared (the "Against the paper"
-  section below).
-- **Timing in the likelihood** (Cho, 2026-10-18; design accepted
-  2026-12-01, decisions T1 to T7:
-  [timing-likelihood.md](../docs/design/timing-likelihood.md)). First
-  pass on the mistuned harmonic done as [T01](mistuned-harmonic.md#t01);
-  next: P06's minor-third complex and P05 as a no-harm check. The likelihood compares
-  BASS's cochleagram: 64 half-ERB channels from a magnitude spectrum,
-  25 ms windows every 10 ms. It keeps no phase, so no phase locking,
-  temporal fine structure, or interaural time differences, and it smooths
-  envelope modulation above a few tens of Hz. The paper lowered a
-  modulation cutoff from 50 to 10 Hz for this reason [App. C.4] and puts
-  periodic notes heard as noise down to the cochleagram's poor
-  periodicity resolution [Fig. G.7]. The question is whether a likelihood
-  that keeps periodicity changes what the model hears.
-  - *Candidates:* a correlogram (per-channel autocorrelation), envelope
-    modulation channels, or fine structure itself. Only the last makes each
-    harmonic's phase a latent to infer.
-  - *Likely test cases:* pitch from unresolved harmonics; the 100 Hz
-    mistuned-harmonic gap of A05 to A08 (whether it is related is not
-    checked); co-modulation masking release at the original 50 Hz cutoff;
-    interaural time differences.
+- The previous trial's context in streaming, then attention as a gate on
+  what is integrated ([#217](https://github.com/choyun1/sonore-infer/issues/217); design
+  [order-effects.md](../docs/design/order-effects.md)).
+- The reference tests that miss: the mistuned harmonic at 100 Hz
+  ([#211](https://github.com/choyun1/sonore-infer/issues/211)), the Shepard pairs' early crossover ([#212](https://github.com/choyun1/sonore-infer/issues/212)), one Shepard
+  tone heard as whistles at tones 6 and 7 ([#213](https://github.com/choyun1/sonore-infer/issues/213)), the reset after
+  silence ([#214](https://github.com/choyun1/sonore-infer/issues/214)), and the starlings' time-shift threshold ([#215](https://github.com/choyun1/sonore-infer/issues/215)).
+- The starling front end, experiment N02 ([#216](https://github.com/choyun1/sonore-infer/issues/216)).
+- The timing likelihood on P06's minor-third complex and P05 as a
+  no-harm check ([#218](https://github.com/choyun1/sonore-infer/issues/218); design
+  [timing-likelihood.md](../docs/design/timing-likelihood.md), which also
+  lists the other candidate likelihood terms and test cases).
+- ABA streaming against Larigaldie et al.'s (2025) graded listener data,
+  which also decides whether C02's large log odds (up to +217) matter
+  ([#203](https://github.com/choyun1/sonore-infer/issues/203)).
+- ABA at 0 semitones past 30 s, and the gap between the online and batch
+  log odds ([#219](https://github.com/choyun1/sonore-infer/issues/219)).
+- The corpus pilot of priors from natural sound: the event detector
+  ([#205](https://github.com/choyun1/sonore-infer/issues/205)), what counts as an event ([#204](https://github.com/choyun1/sonore-infer/issues/204)), the timing prior fitted
+  on held-out corpus halves ([#206](https://github.com/choyun1/sonore-infer/issues/206)), a prior on the number and lifetime
+  of sources ([#208](https://github.com/choyun1/sonore-infer/issues/208)), a check against listeners' rhythm reproductions
+  ([#209](https://github.com/choyun1/sonore-infer/issues/209)), and two more kinds of corpora ([#210](https://github.com/choyun1/sonore-infer/issues/210)); design
+  [sound-statistics.md](../docs/design/sound-statistics.md).
 
-- **Priors from natural sound: the corpus pilot** (design accepted
-  2026-12-05, decisions G4 to G11 and G13:
-  [sound-statistics.md](../docs/design/sound-statistics.md)). Measure the
-  prior on event timing (how long a source's events and rests are, and how
-  regular) from four corpora (speech, music, everyday sounds, birdsong),
-  fitted on half of each and tested on the other half, then rerun the
-  reference tests with it. Next after that (G13): the number of sources
-  and how long each lasts.
+The sparse-spectra, threshold-of-hearing, and dominance options stay off
+by default (decision P13, 2026-11-05), because each makes an earlier result
+worse (P07, P10, and P13). The 30 Hz floor has been the default since
+2026-11-06.
 
 ## Against the paper
 
