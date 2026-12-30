@@ -90,7 +90,7 @@ tests and the register of the model's parts are in model-testing.md.
 | G10. Current work | Timing likelihood runs go on unchanged. PR #119 stays on hold. The starlings' next step is a starling corpus. N03's miss stays recorded as it is | As accepted |
 | G11. Order of work | Accept this note, freeze the nine reference tests, gather corpora, fit, check in closed form, then rerun | Corpora gathered; detector settled; fits next |
 | G13. Second candidate: number of sources and how long each lasts (added 2026-12-05) | (A) Measure the arrival rate of new sources, events per source and lifetimes in scenes labeled by source, after the timing fits; compare today's form with a birth-and-death form | Waits for the timing fits |
-| G15. What ends an event (added and accepted 2026-12-12) | (B) A silence, or a new onset (a new note, syllable or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Built with G16 |
+| G15. What ends an event (added and accepted 2026-12-12) | (B) A silence, or a new onset (a new note, syllable, or re-attack) with no silence before it; the rest before such an onset is recorded as one 10 ms frame | Built with G16 |
 | G16. How to find an onset with no silence before it (added and accepted 2026-12-12) | (A) A sudden rise in level across the cochleagram's channels, threshold 4 dB chosen on the fit half of URMP | Prototype: URMP test-half note onsets found 0.51 to 0.83; over-splits noisy sounds (open item) |
 | G17. The shortest gap and event the detector resolves (added and accepted 2026-12-12) | (A) Keep the model's own 25 ms window and 10 ms step | As accepted |
 | G18. What counts as an event (added 2026-12-12; proposed, not accepted) | Recommended (revised 2026-12-30): keep G5 (B) and G15 to G17 for the first fit; take up the model's own inferred events as the reference, an amendment of G5 (B), only once a noise source and a natural-sound proposer exist and a simulation check recovers a known prior | Pilots 2026-12-12: the search cannot yet label natural recordings; with events proposed, neither the one-event nor the two-event fit found the cello's two notes, so the pilot does not say which the model prefers |
@@ -677,7 +677,7 @@ worth running once G16 is settled, to confirm the reasoning above.
   end. θ is chosen once, on the fit half of URMP, and checked on the
   test half. Works for any sound, pitched or not.
 - **(B) A jump in a pitch tracker's output.** Only works for pitched
-  sounds, so it would treat footsteps, knocks and noisy bird calls
+  sounds, so it would treat footsteps, knocks, and noisy bird calls
   differently from notes and vowels, against G5's one rule for every
   corpus.
 
@@ -844,7 +844,7 @@ Known limits of (A), before any pilot:
   where some detector proposed them.
 - **There is no noise source** (design C5 in
   [milestone-c.md](milestone-c.md); proposed design U1 to U8 in PR #182).
-  Fricatives, footsteps and scuffs have to be explained with tones or
+  Fricatives, footsteps, and scuffs have to be explained with tones or
   harmonic sounds. Until a noise source is built, the model's events for
   speech and everyday sounds are not a sound reference. G8 counts a
   prediction only if all four corpora give it, so until then (A) cannot
