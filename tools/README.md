@@ -21,6 +21,7 @@ repository root, for example `python tools/grammar/compare_aba.py`.
 | `other_species/` | Other species: the starlings' time-shift task |
 | `rhythm/` | Candidate timing (rhythm) priors scored in closed form |
 | `corpora/` | Lists of the recordings for the corpus pilot (sound-statistics G4 to G11); no audio |
+| `larigaldie/` | Checks for the comparison with Larigaldie et al. (2025); their data and code are read, never committed |
 | `samples/` | Sounds and cochleagram pictures for the results pages' Listen sections and the design documents' Stimuli sections |
 | (top level) | `results_plots.py`, `run_seeds.py` and `model_diagrams.py` (the plate diagrams of docs/methods.md, and each experiment's model with its differences from the default marked, in `results/plots/models/<ID>.svg`), which serve several directions |
 
@@ -179,6 +180,13 @@ delay that reaches it.
 |---|---|
 | `corpora/list_xeno_canto.py` | Lists the xeno-canto birdsong recordings for the timing corpus (one species; quality A or B, focal, no playback), each with its license and its half, fit or test, by recordist (G6, G7). Needs a personal API key in `XC_API_KEY`; downloads no audio |
 | `corpora/select_fsd50k.py` | Selects the FSD50K clips with a single labeled source (footsteps, knocking, dripping, hammering) for the everyday-sound timing corpus, CC0 or CC BY only, split fit or test by uploader (G5 to G7); reads the ground truth and metadata, no audio |
+
+## Comparison with Larigaldie et al. 2025 (docs/design/larigaldie-comparison.md)
+
+| Script | What it does |
+|---|---|
+| `larigaldie/response_rule.py` | Properties of their response rule and CRP prior in closed form: the summed same-source and different-source pair probabilities of a clean two-stream split, the exact answer for identical tones, the pitch rate with and without the 10 ms their code adds to each gap, and the chance that a model with no tempo effect passes W6's tempo rule. Reads no data |
+| `larigaldie/exp1_listeners.py` | Per-listener checks of W6's pass rule on their Experiment 1 data; takes the folder of OSF `.mat` files as its argument (the files have no license and are not in the repository) |
 
 ## Machine and timing
 

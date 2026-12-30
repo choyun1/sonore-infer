@@ -2,7 +2,8 @@
 
 <!-- nav: Comparison with Larigaldie et al.; group: Model and testing -->
 
-Status: **proposed, 2026-12-12; W1 to W7 wait for Cho's answers.** Written
+Status: **proposed, 2026-12-12; revised 2026-12-30 after an adversarial
+review (see the pull request); W1 to W7 wait for Cho's answers.** Written
 at Cho's request (2026-12-12, a follow-up of the other-senses literature
 survey, its sections 8a and 8b). AI-assisted (Claude); repository as of
 `ddb7d07`. Design only: no code in the repository and no model runs until
@@ -33,8 +34,15 @@ copied here, see W5). [inference]: my reasoning, with its basis.
   gap between them) is small. The input is each tone's frequency, onset
   and offset, given exactly, not a sound. Three parameters are fitted to
   each listener: α, the width σ of the pitch-rate term, and a response
-  slope β.
-- **Their Experiment 1 uses our C02 stimuli.** A at 1000 Hz, B 3 to 15
+  slope β. Its answer "two streams" is not the posterior probability of a
+  two-source split: it compares, over all pairs of tones, the summed
+  probability that the pair shares a source with the summed probability
+  that it does not (§1, "Response rule"). On a 10-triplet sequence a
+  clean split into an A stream and a B stream has more same-source pairs
+  (235) than different-source pairs (200), so by that rule it reads as
+  "one stream".
+- **Their Experiment 1 matches our C02 stimuli.** Both are independent
+  replicas of van Noorden's ABA- sequence. A at 1000 Hz, B 3 to 15
   semitones (st) higher, 50 ms tones with 10 ms ramps, onset-to-onset
   intervals 67, 83, 100 and 117 ms, ABA- triplets. 16 of their 20 cells
   are cells of C02's grid. The differences: they play 10 triplets, C02
@@ -65,21 +73,22 @@ copied here, see W5). [inference]: my reasoning, with its basis.
 - **Proposed** (W1 to W7, recommendations in the table): compare both
   models with Experiment 1's listeners on their own 20 cells; rerun our
   model on their exact 10-triplet stimuli after timing one cell; write
-  our own implementation of their model from the paper's equations and
-  run it on our other reference stimuli; keep their unlicensed data out
-  of the repository; and add Experiment 1 as a reference test with a
-  graded pass rule written now, before the runs.
+  our own implementation of their model, following their published code
+  where it differs from the paper, check it against their code run under
+  GNU Octave, and run it on our other reference stimuli; keep their
+  unlicensed data out of the repository; and add Experiment 1 as a
+  reference test with a graded pass rule written now, before the runs.
 
 ## Decisions at a glance
 
 | Decision | Recommended | Main alternative |
 |---|---|---|
 | W1. Which of their experiments to compare with | (A) Experiment 1 now; Experiment 2 later, after W3's cost is known | (B) Both now |
-| W2. How the model's log odds become a listener's answer | (C) Both: rank order and boundary with no fitted parameter as the main result; a two-parameter logistic readout, fitted per listener, for a likelihood comparison with their model | (A) Rank order only; (B) fitted readout only |
+| W2. How the model's log odds become a listener's answer | (C) Both: rank order and boundary with no fitted parameter as the main result; a two-parameter logistic readout, fitted per listener, for a likelihood comparison with their model. Their model's own readout is reported as the summed same-source and different-source pair probabilities, not as a probability of two streams | (A) Rank order only; (B) fitted readout only |
 | W3. Which runs of our model | (A) Batch runs of their exact stimuli (10 triplets, 20 cells, two hypotheses, default model), after timing the longest cell | (B) Online runs, one per cell, giving every triplet; (C) C02's 4-triplet values only |
-| W4. Running their model ourselves | (A) Our own Python implementation from the paper's equations, checked by refitting Experiment 1 and recovering their parameter means; then run on our other reference stimuli | (B) Their MATLAB code; (C) their published numbers only |
-| W5. Their data and code, which have no licence | (A) A download script in the repository; only derived per-cell summaries committed, with citation; raw files in project files | (B) Ask the authors for a licence first |
-| W6. Where it goes | (A) A new experiment C04 on the scene-grammar page, and reference test 10 with the pass rule below | (B) An experiment page only, no reference test |
+| W4. Running their model ourselves | (A) Our own Python implementation following their published code, checked against an exact enumeration on 10 tones, against their code run under GNU Octave at fixed parameters, and by refitting Experiment 1; then run on our other reference stimuli under both pruning settings | (B) Their code under GNU Octave alone; (C) their published numbers only |
+| W5. Their data and code, which have no license | (A) A download script in the repository; only derived per-cell summaries committed, with citation; raw files in project files | (B) Ask the authors for a license first |
+| W6. Where it goes | (A) A new experiment C04 on the scene-grammar page, and reference test 10 with the pass rule below; this amends accepted G2 (nine reference tests) | (B) An experiment page only, no reference test |
 | W7. Experiment 2 (three streams) | (A) Deferred; this document says what it would take | (B) Plan it now |
 
 ## 1. Their model
@@ -111,34 +120,78 @@ $$p(f_i, t^\text{on}_i \mid S_i = S_j) \propto \exp\!\left(-\frac{(\Delta f / \D
 \quad \Delta f = f_i - f_j \text{ (semitones)}, \quad \Delta t = t^\text{on}_i - t^\text{off}_j \text{ (s)}.$$
 
 $\sigma$ is in semitones per second; the fitted mean was $107.4 \pm 6.8$
-[paper]. Example, from the formula: in one stream, a 6 st step across a
-17 ms gap is a pitch rate of 353 st/s, 3.3σ, a likelihood factor of
-$e^{-5.4} \approx 0.005$; across a 67 ms gap it is 90 st/s, 0.8σ, a
-factor of 0.71. A tone that starts a new source gets a likelihood that does
-not depend on earlier tones.
+[paper]. Their fitting code adds 10 ms to every gap (difference 3 below),
+so σ = 107.4 was fitted with $\Delta t$ = gap + 10 ms. Example, with that
+convention: in one stream, a 6 st step across a 16.7 ms gap is counted
+across 26.7 ms, a pitch rate of 225 st/s, 2.09σ, a likelihood factor of
+0.11; without the 10 ms it would be 359 st/s, 3.35σ, a factor of 0.004
+[measured: `tools/larigaldie/response_rule.py`, item 3]. A tone that
+starts a new source gets a likelihood that does not depend on earlier
+tones.
 
-**Two differences between the paper's text and their code** [their code,
-`gen_bayes_tp.m`]. (1) The paper writes both likelihoods as normalized
-Gaussians (its Eqs. 1 and 6); the code uses the unnormalized exponential
-above with amplitude 1 for joining a source, and the constant 1 for a new
-source. (2) The paper's Eq. 6 has a broad Gaussian around the middle of
-the tone range for a new source; the code does not use it. The code is
-what produced the published fits, so W4 follows the code and records the
-difference.
+**Five differences between the paper's text and their code** [their code,
+as downloaded from OSF; file names as in the OSF folder]. (1) The paper
+writes both likelihoods as normalized Gaussians (its Eqs. 1 and 6); the
+code (`gen_bayes_tp.m`) uses the unnormalized exponential above with
+amplitude 1 for joining a source, and the constant 1 for a new source.
+(2) The paper's Eq. 6 has a broad Gaussian around the middle of the tone
+range for a new source; the code does not use it. (3) The fitting code
+adds 10 ms to every gap before the model sees it, with the comment that
+each tone has 5 ms of onset and offset ramp to count (`get_data` in the
+Experiment 1 fitting script; the default gaps in `loop_gen_exp1` are
+also 10 ms + (1000/60)·[1, 2, 3, 4] ms). (4) The response rule is a power
+form, not Eq. 11 (see "Response rule" below). (5) Pruning keeps
+sequences above $10^{-7}$, not 0.001 (the code's comment says 0.001 is
+the standard value), and keeps at most the 1,000 most probable
+(`min_prior_prob` and `max_prior_size` in `gen_bayes_tp.m`). We have only
+the code on OSF, so the published fits are taken to have come from it,
+and W4 implements the code's version, with the paper's version as a
+second setting for differences 4 and 5.
 
 **Inference.** Exact Bayes over label sequences, tone by tone: after each
 tone, every kept sequence is extended by every possible label of the new
 tone. Two approximations keep this finite [paper, Methods]: only sequences
-with posterior probability above 0.001 are kept, and only the last 30
-tones are remembered (Experiment 1's sequences have exactly 30).
+with posterior probability above 0.001 are kept (the code: above $10^{-7}$
+and at most 1,000, difference 5), and only the last 30 tones are
+remembered (Experiment 1's sequences have exactly 30). The pruning is not
+a small correction. For identical tones, where the pitch-rate term is 1
+for every step, the posterior equals the CRP prior, under which any two
+tones share a source with probability $1/(1+\alpha) = 0.18$ and 30 tones
+use 9.8 sources on average [measured: `response_rule.py`, item 2]. The
+reviewer's reimplementation (not in the repository) finds that pruning
+moves this case's summed same-source probability from 77 to about 380 of
+435 pairs, which reverses the answer (W4, prediction i).
 
 **Response rule.** From the posterior, the model computes for every pair
-of tones the probability that they share a source, sums those over all
-pairs, and compares that sum with the sum of the probabilities that they
-do not (paper Eq. 10). The probability of answering "one stream" is a
-softmax of the two sums with slope $\beta$ (Eq. 11), fitted per listener.
-So the model's answer is graded by construction, and its free parameters
-per listener are α, σ and β.
+of tones the probability that they share a source. Write $S$ for the sum
+of those probabilities over all pairs and $D$ for the sum of the
+probabilities that they do not share one ($S + D$ is the number of pairs,
+435 for 30 tones). Paper Eq. 10 answers "one stream" if $S > D$, and
+Eq. 11 gives the probability of "one stream" as a softmax of the two sums
+with slope $\beta$, $e^{\beta S}/(e^{\beta S} + e^{\beta D})$. Their code
+(`loop_gen_exp1`) uses instead $P(\text{two}) = D^\beta / (S^\beta +
+D^\beta)$, a logistic in $\beta \ln(D/S)$ rather than in $\beta (D - S)$,
+so a β fitted with one rule cannot be used with the other. The answer is
+graded by construction, and the free parameters per listener are α, σ
+and β.
+
+What $S$ and $D$ measure matters for any comparison with our model. Put
+the whole posterior on the clean two-stream split of a 10-triplet ABA-
+sequence (all 20 A tones in one source, all 10 B tones in another). Then
+$S = \binom{20}{2} + \binom{10}{2} = 235$ and $D = 20 \times 10 = 200$, so
+Eq. 10 answers "one stream", and the code's rule gives $P(\text{two})$
+below 0.5 for every $\beta > 0$ (0.46 at $\beta = 1$) [measured:
+`response_rule.py`, item 1]. Their model can answer "two streams" only
+when much of its posterior is on splits with more than two sources. So
+its "two streams" is a statement about how few pairs of tones share a
+source, not the posterior probability of the two-source scene that our
+model's log odds compare with one source. The reviewer's reimplementation
+puts the most probable split at the paper's mean parameters, at 12 st
+and 67 ms, on "every B tone its own source", which would conflict with the
+paper's Discussion ("the maximum a posteriori (MAP) for all participants
+was always located at either 111-111... or 121-121..."). That is not
+confirmed here: it rests on one reading of their code, and W4's oracle
+check settles it.
 
 **Fitting and comparison** [paper]. Per listener, by variational Bayesian
 Monte Carlo (VBMC, a MATLAB toolbox), with a weak prior on the parameters;
@@ -173,8 +226,8 @@ measures ANOVA over the six conditions, F(5,115) = 6.66, p < .001).
 
 **Availability.** Experiment 1's raw responses (one file per listener and
 run), Experiment 2's per-listener results and stimuli, and the model code
-are on OSF. The OSF project has **no licence** (OSF API, `node_license`
-empty, checked 2026-12-12). W5 says what follows.
+are on OSF. The OSF project has **no license** (OSF API, `node_license`
+empty, checked 2026-12-12 and again 2026-12-30). W5 says what follows.
 
 ## 3. How it lines up with our work
 
@@ -184,7 +237,7 @@ empty, checked 2026-12-12). W5 says what follows.
 | Sources | Any number, CRP prior with parameter α | A fixed list of hypotheses per experiment (C02: one stream or two), each with BASS's structure prior |
 | Within a source | Step to the next tone scored by pitch rate across the gap (σ) | Whistle source with a Gaussian-process frequency trajectory, and the rhythm prior on rests between events |
 | Inference | Exact over label sequences, pruned at 0.001, 30-tone memory | Fits of each hypothesis (Adam), evidence by Laplace or variational importance sampling |
-| Answer | Probability of "one stream", graded, with fitted slope β | Log odds of two streams over one; no response model for ABA so far |
+| Answer | Probability of "one stream" from the summed pair probabilities S and D (§1), graded, with fitted slope β | Log odds of two streams over one; no response model for ABA so far |
 | Fitted to listeners | α, σ, β per listener | Nothing: default model, fixed before the test (model-testing G1) |
 
 | Our result | Their counterpart | Overlap |
@@ -212,7 +265,7 @@ listeners (standard deviation over listeners in brackets) [measured:
 
 C02's log odds of two streams over one on the same cells (recipe run of
 2026-12-08/09, default model, seed 0, **4 triplets**; scene-grammar.md):
-3 st +7.6 to +12.6; 6 st +90 to +97; 9 st +214 to +227; 12 st +374 to
+3 st +7.6 to +12.6; 6 st +90 to +97; 9 st +214 to +227; 12 st +378 to
 +386.
 
 Three comparisons, each over the 16 shared cells:
@@ -234,7 +287,10 @@ Three comparisons, each over the 16 shared cells:
    and 9 st, −0.8 at 12 st). The model's log odds do not (−0.2 at 3 st,
    +0.4 at 6, 9 and 12 st). The October run of C02, whose Gaussian-process
    settings were inferred rather than fixed, did fall with slower rates at
-   6 to 12 st (scene-grammar.md, "The October run").
+   9 and 12 st over the shared cells (Spearman −1.0 each), but not at 6 st
+   (93.0, 92.1, 97.2, 94.0, Spearman +0.6; its 6 st drop comes at 134 and
+   150 ms, which Experiment 1 does not have) (scene-grammar.md, "The
+   October run").
 
 **What this means, and its limits.** The model passes reference test 2
 because that rule asks only for the sign at 1 st and from 6 st up. Against
@@ -252,7 +308,7 @@ disagreement. W3 settles this with runs on the exact stimuli.
 ### W1. Which of their experiments to compare with
 
 - **(A) Experiment 1 now, Experiment 2 later.** Experiment 1 has the
-  graded data on our own stimuli, 6,000 trials, and a two-answer task we
+  graded data on our own stimuli, 5,980 trials, and a two-answer task we
   can read from our log odds. Experiment 2's trials are 17.4 s of sound
   (22 quadruplets of 466.7 ms, 2 s of silence, 11 more), and our prior's
   cost grows with the cube of the sound's length (online.md, O03 "Cost");
@@ -289,6 +345,14 @@ given listener will answer on a cell it was not fitted to. One limit of
 (B): a single logistic in $L$ cannot turn a model that ignores tempo into
 one that follows it, so it will not hide the tempo miss.
 
+What the comparison can and cannot say. Both models are scored as
+predictors of listeners' answers. It does not say whether the two models
+agree on the scene: our log odds compare a one-source with a two-source
+explanation, while their answer counts same-source pairs over all
+splits (§1, "Response rule"). So their model is reported with its own
+quantities, $S$ and $D$ per cell, and its $P(\text{two})$ under the
+code's rule, and never described as a probability of two streams.
+
 ### W3. Which runs of our model
 
 - **(A) Batch runs on their exact stimuli.** 10 triplets, 4 onset
@@ -299,8 +363,10 @@ one that follows it, so it will not hide the tempo miss.
   4.73 s with the 50 ms lead) on Cho's PC, then decide on the grid. Cost
   estimate: the C02 recipe took about a day on the PC for 30 sounds of
   3.1 s; sounds of 2.7 to 4.7 s, with the prior's cost growing with the
-  cube of the length, make 20 cells take roughly 1 to 4 days [estimate,
-  from those two facts only]. This is a new recipe (C04) on the existing
+  cube of the length, make 20 cells take about 1.3 days [estimate, from
+  those two facts only: the 20 sounds are 2.72, 3.38, 4.05 and 4.72 s
+  long, five of each, and $5 \sum (L/3.1\,\text{s})^3 / 30 \approx 1.3$
+  days]. This is a new recipe (C04) on the existing
   C02 code with `repeats=10` and the new cells, not new model code.
 - **(B) Online runs, one per cell.** Each gives the log odds after every
   triplet (1 to 10), so the 4-triplet and 10-triplet values come from one
@@ -310,46 +376,95 @@ one that follows it, so it will not hide the tempo miss.
   care than batch.
 - **(C) No new runs.** Use C02's 4-triplet values on 16 cells only.
 
-**Recommendation: (A).** The listeners answered once, at the end of the
-sequence, which is what a batch fit of the whole sequence gives. (C) is
-already done above and is not a fair test because of the triplet count.
+**Recommendation: (A).** The listeners answered once per sequence, so one
+number per cell is what is compared; a batch fit of the whole sequence
+gives one, and an online run's last value is cumulative over the whole
+sequence too (O01's log odds sum the evidence from the start), so (B)
+adds the time course but not a closer match to the question. A limit
+that neither run removes: listeners were asked "whether the percept at
+the end of the sequence was most like a single stream (a galloping
+rhythm) or two separate streams of notes" [paper, Methods, Experiment 1]. If
+streaming builds up within the 2.7 to 4.7 s sequence (reference test 3),
+the percept at the end is not the label of the whole sequence. Neither
+our two hypotheses nor their model, which also scores the whole
+sequence, has an explanation that changes partway. A third hypothesis
+(one stream, then two from some triplet on) would answer the question
+asked, but it is a change to the hypotheses of the C02 recipe and is
+left for after this comparison. (C) is already done above and is not a
+fair test because of the triplet count.
 The PC is busy (online runs O01 and N03, then the MCMC pilot), so (A)
 starts when it is free; nothing in this comparison needs the PC before
 then.
 
 ### W4. Running their model ourselves
 
-- **(A) Our own implementation in Python** from the paper's equations and
-  the two code differences in §1, about a hundred lines (tones in,
-  posterior over label sequences out), in `tools/larigaldie/`. Checked
-  in two steps: (1) a test that, on three tones, the pruned tone-by-tone
-  posterior equals a full enumeration of the five label sequences;
-  (2) refit Experiment 1 per listener by maximum likelihood and compare
-  the means of α and σ with the paper's 4.68 ± 0.23 and 107.4 ± 6.8
-  (a match within two SEMs, written now as the criterion; their VBMC
-  reports posterior means, ours maximum likelihood, so a small difference
-  is expected). Then run it, with the Experiment 1 mean parameters and no
-  refitting, on our reference stimuli: C02's 1 st row, O01's buildup
-  sequences, O03's Cusack et al. and Beauvois & Meddis sequences, and the
-  0 st ABA of reference test 5. Each run takes seconds [inference: the
-  pruned posterior for 30 tones has at most a few thousand sequences].
-- **(B) Their MATLAB code.** No licence, MATLAB is not installed here, and
-  it needs the BADS and VBMC toolboxes.
+- **(A) Our own implementation in Python**, following their code where
+  it differs from the paper (§1, differences 1 to 5; the paper's response
+  rule and pruning as a second setting), about a hundred lines (tones in,
+  posterior over label sequences out), in `tools/larigaldie/`. Checked in
+  three steps: (1) on 10 tones, the pruned tone-by-tone posterior under
+  each pruning setting against a full enumeration of all 115,975 ways of
+  splitting 10 tones (the Bell number), reporting how far $S$ moves, so
+  the size of the pruning's effect is known before it is used on 30
+  tones; (2) against their own code run under GNU Octave (below), per
+  cell at fixed parameters, which must agree to $10^{-6}$ in
+  $P(\text{two})$; (3) refit Experiment 1 per listener by maximum
+  likelihood and compare the means of α and σ with the paper's
+  4.68 ± 0.23 and 107.4 ± 6.8 (a match within two SEMs, written now as
+  the criterion; their VBMC reports posterior means, ours maximum
+  likelihood, so a small difference is expected). Then run it, with the
+  Experiment 1 mean parameters and no refitting, on our reference
+  stimuli: C02's 1 st row, O01's buildup sequences, O03's Cusack et al.
+  and Beauvois & Meddis sequences, and the 0 st ABA of reference test 5,
+  each under both pruning settings.
+- **(B) Their code under GNU Octave.** Running their code copies nothing
+  into this project, as with BASS's code (design-v1, "Running BASS's
+  code to compare outputs copies nothing into this project"). The
+  forward model (`gen_bayes_tp.m`, `loop_gen_exp1`) needs only `linkage`
+  from Octave's statistics package; the BADS and VBMC toolboxes are needed
+  only for fitting. Octave is not installed here, and no run of it has
+  been tried. Alone, (B) cannot easily be run on our other stimuli or
+  inside our tests.
 - **(C) Their published numbers only.** Then their model cannot be run on
   our other stimuli.
 
-**Recommendation: (A).** **Predictions, written before any run**
-[inference from §1's equations]: (i) reference test 5 (0 st): pass, since
-a step of 0 st costs nothing and the CRP favors few sources; (ii) reference
-test 4 (reset after 1 s of silence): miss, since nothing in the model ends
-a source or empties the counts over a gap, and across a long gap any step
-has a pitch rate near 0, so the tones after the gap join the existing
-sources as readily as they did before; (iii) buildup (O01): the probability
-of two streams rises over the first triplets, as in their Fig. 4a–b.
+**Recommendation: (A), with (B) as its oracle** (check 2). The oracle
+settles which reading of their code is right, including the reviewer's
+finding that their most probable split at the paper's mean parameters
+has more than two sources (§1), which disagrees with the paper's
+Discussion.
 
-### W5. Their data and code, which have no licence
+**Readouts on our reference stimuli.** For each stimulus: $S$, $D$, the
+code's $P(\text{two})$ at the Experiment 1 mean β, and the three most
+probable splits with their posterior probabilities. A pass rule written
+for our log odds ("log odds negative") is read for their model as
+$P(\text{two}) < 0.5$, that is $S > D$. Reference test 5 has 60 triplets
+(180 tones), so their 30-tone memory applies there; the run reports it.
 
-The OSF project has no licence, so, as with BASS's code (project rule of
+**Cost.** The reviewer's reimplementation (not in the repository) takes
+about 0.8 s per cell, so about 16 s per likelihood of one listener's 20
+cells; a maximum-likelihood refit of 15 listeners with a few hundred
+evaluations each is hours on the cloud machine [estimate from that
+timing].
+
+**Predictions, written before any run** [inference from §1's equations
+and code]: (i) reference test 5 (0 st): without pruning, a **miss**. At
+the fitted α the CRP does not favor few sources: each pair shares a
+source with probability 0.18, so $S = 76.6 < D = 358.4$ over 30 tones and
+the model answers "two" [measured: `response_rule.py`, item 2]. With
+pruning, a pass is expected, because pruning drops the many-source splits
+(the reviewer's reimplementation: $S$ about 380); if so, the pass comes
+from the approximation, not from the CRP, and the page says so.
+(ii) reference test 4 (reset after 1 s of silence): miss, since nothing
+in the model ends a source or empties the counts over a gap, and across a
+long gap any step has a pitch rate near 0, so the tones after the gap
+join the existing sources as readily as they did before; (iii) buildup
+(O01): $D$ relative to $S$ rises over the first triplets, as their
+Fig. 4a–b shows for the probability of two streams.
+
+### W5. Their data and code, which have no license
+
+The OSF project has no license, so, as with BASS's code (project rule of
 2026-10-16), we do not copy their files into the repository.
 
 - **(A) A download script, and derived summaries only.** The repository
@@ -360,7 +475,7 @@ The OSF project has no licence, so, as with BASS's code (project rule of
   threshold read from a figure. Raw files stay in project files
   (`/mnt/project-files/larigaldie/`). Their code is read to check details
   and never copied.
-- **(B) Ask the authors to add a licence first.** That is a message from
+- **(B) Ask the authors to add a license first.** That is a message from
   you to them, so yours to send; it is not needed for (A).
 
 **Recommendation: (A).**
@@ -375,8 +490,20 @@ The OSF project has no licence, so, as with BASS's code (project rule of
   - **Pass rule.** Over the 20 cells, with 10 triplets: (1) the sign of
     the log odds agrees with the listeners' majority answer in at least
     16 of 20 cells; and (2) in at least 4 of the 5 rows (separations),
-    the log odds fall from 67 ms to 117 ms (Spearman correlation with the
-    onset interval below 0).
+    the log odds fall from 67 ms to 117 ms, with a Spearman correlation
+    with the onset interval of −0.8 or lower (with 4 cells per row the
+    possible values are −1, −0.8, −0.6 and so on).
+  - **Why these numbers.** Part (1): each of the 15 listeners agrees with
+    the group's majority in 16 to 19 of the 20 cells, so 16 asks the
+    model to agree with the group as well as the least typical listener
+    does. Part (2): the group's mean proportions meet it in all 5 rows
+    (Spearman −1.0, −1.0, −1.0, −0.8, −0.8), and 4 of the 15 listeners,
+    with 16 to 26 trials per cell, meet it on their own [measured:
+    `tools/larigaldie/exp1_listeners.py`]. A model with no tempo effect,
+    whose cells fall in random order within a row, meets it with
+    probability 0.003; the rule first drafted (Spearman below 0 in 4 of 5
+    rows) it would meet with probability 0.14 [measured:
+    `response_rule.py`, item 4].
   - **Expected outcome** [inference from §3.1]: **miss** on both parts.
 
   Reference test 2 stays as it is: it tests the 1 st row and the 134 and
@@ -386,6 +513,11 @@ The OSF project has no licence, so, as with BASS's code (project rule of
 **Recommendation: (A).** These are the only graded listener data we have
 on the stimulus behind reference test 2, and model-testing G2 asks that a
 reference test have listener data and a pass rule written before the run.
+Accepting (A) amends G2, which Cho accepted on 2026-12-04 as "nine
+existing results": the set becomes ten, and every later change to the
+model is rerun on test 10 too. G3 does not stop this: test 10 is
+expected to miss today, and G3 only refuses a change that turns a pass
+into a miss.
 
 ### W7. Experiment 2 (three streams)
 
@@ -394,7 +526,9 @@ hypotheses with three sources (L, M1+M2, H) besides one and two; runs on
 17.4 s trials, or on the first sequence only (10.3 s); and a rule from the
 posterior over structures to "same" or "different" (for example the
 probability that M1 and M2 share a source with L or H, as their model
-uses). Worth doing because it is the only data in the paper that tests
+uses; with the caveat of §1 that their model's "streams" are counted
+through same-source pairs, not through the posterior of a three-source
+scene). Worth doing because it is the only data in the paper that tests
 more than two sources, which is the point of their CRP prior and a gap in
 our ABA work, but its cost should be measured first (W3's timing gives the
 basis).
@@ -406,7 +540,8 @@ basis).
 ## 5. Order of work, if accepted as recommended
 
 1. W5's download script and per-cell table; W4's implementation and its
-   two checks (cloud, minutes).
+   checks 1 and 2 (cloud, minutes; check 2 needs Octave installed), then
+   the refit, check 3 (cloud, hours, see W4 "Cost").
 2. Their model on our reference stimuli (W4 predictions i to iii).
 3. W3's timing of the longest cell on the PC, when it is free; then the
    20-cell C04 run.
@@ -416,5 +551,5 @@ basis).
 ## 6. Questions for Cho
 
 1. W1 to W7: accept as recommended?
-2. W5 (B): do you want to ask the authors for a licence? Not needed for
+2. W5 (B): do you want to ask the authors for a license? Not needed for
    the plan.
