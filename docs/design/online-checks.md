@@ -6,10 +6,11 @@ Open work on this design is tracked in GitHub issues [#207](https://github.com/c
 
 Status: **Y1 accepted by Cho, 2026-12-20** (option 3 of the options note
 of that day: make the batch Hessian faster without changing its value,
-then fit long prefixes, options 3 and 4 together); **Y2 and Y3 proposed,
-and already run as recommended**, because with Y1 and Y2 the whole run
+then fit long prefixes, options 3 and 4 together); **Y2 and Y3 accepted
+by Cho, 2026-12-30, as recommended** (they had already been run as
+recommended, because with Y1 and Y2 the whole run
 took under an hour on the cloud machine instead of the day or more on
-Cho's PC that the note estimated.
+Cho's PC that the note estimated).
 
 ## In short
 
@@ -127,7 +128,7 @@ structure the method relies on (which windows a deviation reaches, and
 that each event's gate is zero outside its grid range) is the same at any
 length; the code raises an error if the second fails.
 
-## Y2. The fits' prior in the same cheaper form (proposed)
+## Y2. The fits' prior in the same cheaper form (accepted 2026-12-30)
 
 An Adam step needs the log joint's value and gradient. With the scene's
 log prior, the gradient goes back through the covariance's Cholesky factor
@@ -143,7 +144,7 @@ then takes about 0.65 s.
 number changes. The reported log joint and Laplace estimate are computed
 with the scene's own log prior, on the same scale as the online run's.
 
-## Y3. The runs (proposed, and run as recommended)
+## Y3. The runs (run as recommended; accepted 2026-12-30)
 
 **Recommendation.** For each of 10, 20, 26, 30, 40, 50 and 60 triplets
 (5.05 to 30.05 s), fit each hypothesis to the stimulus cut there, from the
