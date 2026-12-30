@@ -756,6 +756,51 @@ particles' covariance, used as the moves' scale, is singular, so the
 cloud could only shrink (the first broad runs ended 25 nats above the
 posterior's typical log density); it is now shrunk toward its diagonal.
 
+**What came of it (2026-12-30): the cause of issue #232 is found and
+fixed.** Every particle was moved with the covariance of the whole cloud
+as its step scale, and that covariance includes the particle being moved.
+A Hamiltonian move leaves its distribution unchanged only if its step
+scale does not depend on the point it moves, so each move was slightly
+wrong, and the error added up over the 25 to 110 annealing steps. Now the
+cloud is split into two halves (between families of copies made by the
+resampling), and each half is moved with the covariance of the other
+half, the second half after the first. Measured on the Gaussian test
+target of the issue (error in log Z, nats):
+
+| Coordinates | Particles | Start | Moves | Before (seeds 0, 1) | After (seeds 0, 1) | Code |
+|---|---|---|---|---|---|---|
+| 230 | 256 | mixed | 5 | -5.94, -4.96 | +0.09, -0.22 | `anneal_gaussian_check.py` |
+| 230 | 256 | mixed | 10 | not run | -0.07, +0.17 | `anneal_gaussian_check.py` |
+| 230 | 256 | mixed | 5 | -5.98, -3.27 | -0.02, -0.46 | `anneal_replica.py` |
+| 118 | 64 | broad | 5 | +10.83 | -0.33 | `anneal_replica.py` |
+| 60 | 128 | broad | 5 | -6.44, -7.30 | -0.15, -0.58 | `anneal_replica.py` |
+
+`tools/mcmc/anneal_replica.py` is a standalone copy of the method that
+shares no code with `mcmc.py` and works on all particles at once. With the
+tempered distribution's exact covariance as the scale, which no particle
+affects, it is -0.58 and -1.29 at 230 coordinates; with the whole cloud's
+covariance and 20 moves instead of 5 (so each particle moves further from
+where the scale was measured) it is +0.37 and +0.53; with 40 leapfrog
+steps instead of 10 it is -11.8 and -12.8. These point to the scale's
+dependence on the moved particle, not to too few moves. The cause was
+not proven beyond these runs.
+
+Two earlier observations now read differently. The broad start's 5 to 7
+nats too high on the octave's one note (64 particles, 118 coordinates,
+above) matches the +11 to +14 of the old code on the 118-coordinate
+Gaussian with 64 particles, so it was probably this error, not the long
+path from the prior. Rerun with the fix (cloud, 64 particles, 5 moves,
+recentered coordinates, seed 0, 39 steps, 21 minutes), the broad start
+gives -9979.31, 1.07 nats below the bridge value instead of 5 to 7 above
+it; that is one seed, and just outside X10 step 2's 1 nat. And on the two-level ridge test
+(`tests/test_mcmc.py`), the Laplace start is now 0.16 to 0.28 nats low on
+seeds 0 to 3, against 0.4 to 0.9 before: it still misses part of the
+ridge, which is the reason for the mixed start, but by less.
+
+B05's annealed values were made with the old code, so they wait for a
+rerun (256 particles on two seeds, and 1024 particles on one, for each
+two-note hypothesis), and the B05 page says so.
+
 ### X10. When the annealing result counts
 
 **(A) Recommended.** Before any number is used:
@@ -796,7 +841,7 @@ replace a review by Cho.
 
 | # | Finding | Evidence | Done |
 |---|---|---|---|
-| 1 | The annealing code is several nats off on a Gaussian target whose log Z is known, and the "final particles at the typical value" check does not notice | Reviewer: +14.5 nats (118 coordinates, 64 particles), −6.0 (60, 128). Rerun here: −5.96 reproduced; −7.13 with seed 1; −3.24 from a mixed start with 128 particles | Confirmed. [Issue #232](https://github.com/choyun1/sonore-infer/issues/232); the B05 page now says its comparisons hold only if the annealed values hold; the docstring no longer calls the estimate unbiased |
+| 1 | The annealing code is several nats off on a Gaussian target whose log Z is known, and the "final particles at the typical value" check does not notice | Reviewer: +14.5 nats (118 coordinates, 64 particles), −6.0 (60, 128). Rerun here: −5.96 reproduced; −7.13 with seed 1; −3.24 from a mixed start with 128 particles | Confirmed. [Issue #232](https://github.com/choyun1/sonore-infer/issues/232); the B05 page now says its comparisons hold only if the annealed values hold; the docstring no longer calls the estimate unbiased. Later (2026-12-30): cause found and fixed, see "What came of it" under X9 |
 | 2 | X10's checks cannot fail on the error they are meant to catch: the effective-particle bound holds by construction (0.8 × 256 in all six runs, rechecked here), two seeds can share a bias, and the octave's one note is nearly Gaussian | Stored runs in `results/data/B05/annealing/` | Recorded in issue #232, whose "done when" asks for checks that can fail (a Gaussian test target of B05's size, and 256 against 1024 particles) |
 | 3 | The page measured B04's errors with values that failed or never had a check (the octave's two seeds 1.24 nats apart; the fifth's one note one run) | `summary.jsonl` files | The page's "What this means" qualified |
 | 4 | "B04's octave margin of 21 to 31 nats" does not reproduce: 24.9 to 31.6 without the structure prior, 27.4 to 34.1 with it | Reviewer's command, rerun here | Corrected on the page |
