@@ -126,6 +126,7 @@ not import the package.
 | `measurements/table_a2_quartiles.py` | Which reading of Table A.2's parameters reproduces its quartiles (decision C3) |
 | `measurements/sonore_stimuli.py` | Writes every stimulus made with sonore to a file, and compares two such files, to check a sonore upgrade |
 | `measurements/noise_fluctuation.py` | How far a frozen noise sample's cochleagram is from another noise's, and from the mean cochleagram, and what each costs in the likelihood (design noise-source U4) |
+| `measurements/noise_likelihood.py` | How close a frozen sample, the mean cochleagram, and the mean cochleagram with the noise's own variance come to the likelihood averaged over noise samples, and the bias of the expected-cochleagram recipe with a tone and near the floor (design noise-source U4) |
 | `measurements/streamed_cochleagram.py` | Our cochleagram from sonore's streamed gammatone envelopes, 10 ms at a time, against `Cochleagram`, and its time per block |
 
 ## Other species (docs/design/other-species.md)

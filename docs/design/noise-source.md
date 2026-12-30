@@ -2,10 +2,14 @@
 
 <!-- nav: Noise source; group: Model and testing -->
 
-Status: **proposed** (2026-12-12). Decisions U1 to U8 below wait for Cho's
-answers; no model code changes until then. The only code in this pull
-request is a measurement script, `tools/measurements/noise_fluctuation.py`,
-whose numbers decision U4 uses. AI-assisted (Claude); code as of `6a57c69`.
+Status: **proposed** (2026-12-12; revised 2026-12-30 after an adversarial
+review, which changed the recommendations of U4 and U7 and the reasons of
+U5 and U6; the pull request lists what the review found). Decisions U1 to
+U8 below wait for Cho's answers; no model code changes until then. The
+only code in this pull request is two measurement scripts,
+`tools/measurements/noise_fluctuation.py` and
+`tools/measurements/noise_likelihood.py`, whose numbers decision U4 uses.
+AI-assisted (Claude); code as of `6a57c69`.
 The letter U ("unpitched") is used because D, B, T, C, O, S, E, L, R, P, N,
 G, V, M, K, X and W are taken, and H and Q already name a hypothesis and
 the Hessian in [methods.md](../methods.md).
@@ -57,10 +61,10 @@ Terms used throughout:
 | U1. Scope of this job | (A) The noise source as the paper defines it, through the model, the hand-written hypotheses, the search and the checks below. No composite sources, no proposer or speed work beyond U6 | (B) Also sources that emit noise and harmonics together (breath on a flute note, a voiced "z") |
 | U2. What a noise source is | (A) The paper's: per event, a level trajectory over time; per source, one spectral shape on a 0.3 ERB grid, shared by its events; timing as for the other kinds | (B) The spectral shape on the 64 cochleagram channels instead of the 0.3 ERB grid |
 | U3. The numbers of its prior | (A) Table A.2's noise rows, which the paper fitted to recorded sound textures, as part of the "BASS" prior; refitted later by the corpus pilot | (B) Fit our own from corpora before building; (C) set by hand |
-| U4. How a noise source enters the likelihood | (C) Render its expected cochleagram (the mean over noise samples), not one fixed noise sample. The paper's fixed sample stays as an option and for listening | (A) One fixed ("frozen") noise sample, as the paper; (B) the average of 8 fixed samples' cochleagrams |
+| U4. How a noise source enters the likelihood | (D) Approximate the likelihood averaged over noise samples by a Gaussian per cell: mean the expected cochleagram, variance the observation noise's plus the noise's own fluctuation. The paper's fixed sample stays as an option and for listening | (A) One fixed ("frozen") noise sample, as the paper; (B) the average of 8 fixed samples' cochleagrams; (C) the expected cochleagram with the observation noise's variance only |
 | U5. Its name in the code | (B) Kind `"noise"`; its switches in a new group `model.noise_source`; `model.noise` stays the likelihood's group | (A) Rename `model.noise` to `model.likelihood` and use `model.noise` for the source |
-| U6. How the search offers noise | (B) As the paper: one quiet background noise over the whole sound in the first round, and one more explanation per onset: "a noise event" | (A) Hand-written hypotheses only; (C) a new noise detector with its own threshold |
-| U7. Checking the nine reference tests | (B) Check that every stored quick result is unchanged, then fit noise alternatives at the quick budget for each test; rerun a test in full only if a noise alternative wins or comes within 3 nats | (A) The unchanged-results check only; (C) full reruns of all nine with noise hypotheses added |
+| U6. How the search offers noise | (B) The paper's quiet background noise over the whole sound in the first round, and (ours, in place of the paper's typed network proposals) one more explanation per onset: "a noise event" | (A) Hand-written hypotheses only; (C) a new noise detector with its own threshold |
+| U7. Checking the nine reference tests | (B) Check that every stored quick result is unchanged; write each test's expected outcome; then fit noise alternatives at the full budget on three conditions per test; rerun a test in full only if a noise alternative wins or comes within 3 nats. An exception to G2's "rerun after every change", argued in U7 | (A) The unchanged-results check only; (C) full reruns of all eight recipes with noise hypotheses added |
 | U8. First checks of the noise source itself | (A) Three synthetic checks with written pass rules, then the motivating natural clips (the "s", footsteps), reported and not used to set any number | (B) Natural clips only |
 
 ## U1. Scope of this job
@@ -78,7 +82,7 @@ tests and the paper's own comparisons assume; composite sources are a new
 part of the model with no fitted prior and no listener data chosen to test
 them yet, so under model-testing G1 they need their own design and their
 own reason. Without them a voiced "z" is explained as a harmonic source
-plus a separate noise source, which is the paper's behaviour too.
+plus a separate noise source, which is the paper's behavior too.
 
 ## U2. What a noise source is
 
@@ -88,7 +92,9 @@ A noise source, as the paper defines it [App. A.2, A.5, Table A.2]:
   onset and a duration, under the same normal-gamma timing prior
   (methods.md §1.2).
 - **Level trajectory** $a_{ij}(t)$, in dB, per event: a Gaussian process
-  over time on the 10 ms grid, with the squared-exponential kernel plus
+  over time on the 10 ms grid (the paper used 10 ms for its illusion
+  stimuli and 20 ms for its everyday sounds, to save memory [App. A.5];
+  20 ms is the first saving to try on long natural clips), with the squared-exponential kernel plus
   the non-stationary term that lets each event of a source differ
   (paper Eqn A.17), as for the other kinds' levels. Its mean
   $\mu_a$ is uniform over 0 to 80 dB.
@@ -99,8 +105,9 @@ A noise source, as the paper defines it [App. A.2, A.5, Table A.2]:
   \omega_2| / \ell_H)$. The paper chose the OU kernel because it, unlike
   the squared-exponential kernel of a harmonic source's spectrum, allows
   sharp edges, and band-limited noises with sharp cut-offs are common
-  [App. A.2]. Over our cochleagram's range (0.78 to 35.2 ERB number) the
-  grid has 115 points.
+  [App. A.2]. Over our cochleagram's channel centers (20 Hz to 9.4 kHz,
+  0.78 to 34.67 ERB number, `freq_to_erb` of `Model.default()`'s channel
+  centers) the grid has 113 points.
 - **Waveform.** Pink noise (power falling by 3 dB per octave), multiplied
   in each 10 ms step by the level trajectory, then filtered in the
   frequency domain by half-overlapping cosine-shaped bands, one per grid
@@ -109,7 +116,10 @@ A noise source, as the paper defines it [App. A.2, A.5, Table A.2]:
   of $a$ and $H$ ("frozen"). With $H = 0$ dB everywhere, we define the
   level so that the waveform's RMS is $a(t)$ in dB re the model's
   reference RMS ($10^{-6}$, as for the other kinds). Whether the paper's
-  code normalizes the same way is not checked: it would change only which
+  code normalizes the same way is not checked. The paper gives $H$ in
+  dB/Hz for noise sources [App. A.5; Table A.2, "N Spec. (dB/Hz)"], a
+  spectrum level, where we give the total level; the two differ by a
+  constant (10 log10 of the bandwidth), so the choice changes only which
   levels the uniform 0 to 80 dB range of $\mu_a$ covers.
 
 **Options.** (A) The above. (B) Sample $H_i$ on the 64 cochleagram
@@ -117,29 +127,37 @@ channels' center frequencies (0.54 ERB apart) instead of every 0.3 ERB.
 A Gaussian process sampled at fewer points is the same prior restricted to
 those points, so (B) changes no prior probability, only the spectral
 detail the renderer can draw (an edge would be spread over about 0.5 ERB
-more) and the number of parameters (64 instead of 115 per source).
+more) and the number of parameters (64 instead of 113 per source).
 
 **Recommendation: (A).** It is the paper's, and the saving of (B) is
-small next to the other costs: a one-second noise event adds 115 spectrum
-values and 100 level values, about 215 parameters, to a hypothesis; a
-harmonic source at 200 Hz has about 224 (methods.md "What inference
-actually does"). If the Hessians these add make Laplace or the variational
+small next to the other costs: a noise source with one one-second event
+adds 113 spectrum values and 100 level values, about 213 parameters, to a
+hypothesis; a harmonic source in a 0.5 s stimulus has 118 (methods.md
+"What inference actually does"). If the Hessians these add make Laplace or the variational
 fit too slow, (B) is the first saving to measure.
 
 ## U3. The numbers of its prior
 
 The noise rows of Table A.2. Each kernel parameter has a truncated prior
 on its inverse softplus, read as in decision C3 and checked by
-`tools/measurements/table_a2_quartiles.py` (which reproduces the table's
-quartiles for these rows under the softplus reading):
+`tools/measurements/table_a2_quartiles.py`. Under the softplus reading
+that tool reproduces the table's quartiles for the two SDs. For the two
+lengthscales it does not, as the table's rounded means stand: the
+spectrum lengthscale's mean is 16.5546 in BASS's configuration
+(`full_enumerative.yaml`, the file `priors.py` already cites for the f0
+bound; the table prints 16), which gives quartiles 16.08 / 16.55 / 17.02
+and matches the table, so the prior uses 16.55; the level lengthscale's
+gives 0.020 / 0.044 / 0.128 s against the table's 0.022 / 0.05 / 0.16 s,
+and the configuration's −5.119, 2.360 does not close the gap at Q3. That
+gap is not resolved; the configuration's values are used.
 
 | Quantity | Kernel | Prior (normal on inverse softplus, mean and scale) | Bounds | Table's quartiles Q1 / Q2 / Q3 | Fixed value when not inferred (Q2) |
 |---|---|---|---|---|---|
-| Level SD $\sigma_a$ | SE + non-stationary | 1.0, 0.81 | 0.1–50 dB | 0.80 / 1.3 / 2.0 dB | 1.3 dB |
+| Level SD $\sigma_a$ | SE + non-stationary | 1.02, 0.81 | 0.1–50 dB | 0.80 / 1.3 / 2.0 dB | 1.3 dB |
 | Level lengthscale $\ell_a$ | | −5.1, 2.4 | 0.01–10 s | 0.022 / 0.05 / 0.16 s | 0.05 s |
 | Non-stationary weight $\beta_a$ | | set by hand to 1.0 (the textures had one event each) | | | 1.0 |
 | Spectrum SD $\sigma_H$ | OU | 8.4, 1.3 | 0.1–50 dB | 7.4 / 8.4 / 9.5 dB | 8.4 dB |
-| Spectrum lengthscale $\ell_H$ | | 16, 6e-3 | 0.1–33 ERB | 16.0 / 16.5 / 17.0 ERB | 16.5 ERB |
+| Spectrum lengthscale $\ell_H$ | | 16.55, 6e-3 | 0.1–33 ERB | 16.0 / 16.5 / 17.0 ERB | 16.5 ERB |
 | Diagonal jitter $\epsilon$ | | 0.5 (both) | | | |
 
 The paper fitted these to about one minute of two-second clips from the
@@ -180,7 +198,8 @@ likelihood SD 10 dB). The table gives the root mean square over channels
 of the SD, over cells, of the difference in dB between one sample's
 cochleagram and a prediction, and the average log likelihood that
 difference costs per second of noise ($d^2 / (2 \sigma_y^2)$ per cell,
-summed over 64 channels and 100 windows):
+summed over 64 channels and the 100 windows of each second of a long sound;
+a 1 s sample has 98 whole windows, so the per-cell mean is scaled to 100):
 
 | Prediction of a pink noise's cochleagram | Mismatch SD | Log-likelihood cost per second |
 |---|---|---|
@@ -188,55 +207,118 @@ summed over 64 channels and 100 windows):
 | Mean, cell by cell, of 2 / 4 / 8 / 16 other samples | 3.70 / 3.38 / 3.20 / 3.11 dB | 438 / 365 / 329 / 309 nats |
 | The mean cochleagram (over all 340 samples) | 3.02 dB | 291 nats |
 
-The 291 nats are the part no deterministic prediction can avoid (the
-observed noise's own fluctuation). The frozen sample costs 293 nats more
-per second of broadband noise, so it lowers the log odds of a noise
-hypothesis against a hypothesis without noise by about that much. The
-excess is largest in the low channels (7.9 dB against 5.6 dB at 20 Hz;
-1.7 against 1.2 at 9.4 kHz), where each channel is narrow relative to the
-25 ms window. For a high-pass noise above 3 kHz, a stand-in for "s", the
-costs are 52 against 26 nats per second, so a 100 ms "s" carries about 3
-nats of excess. Where both hypotheses being compared contain the same
-noise (a tone in noise, present or absent), the excess is about the same
-on both sides and mostly cancels; where a noise source competes with
-tones for the same sound (the "s" as noise or as whistles; footsteps), it
-does not cancel.
+These costs are all measured against one yardstick, the Gaussian
+likelihood of SD 10 dB around a prediction. That yardstick is the right
+one for a source whose cochleagram is the same for every sample. For a
+noise source whose excitation is random, the likelihood the model defines
+is the average over noise samples of that Gaussian likelihood around each
+sample's cochleagram (the **marginal** likelihood). It is the target every
+option below approximates.
+
+**Measured against the marginal** with
+`tools/measurements/noise_likelihood.py` (same ear, 1 s noises at 70 dB,
+340 samples). The marginal is computed by Monte Carlo cell by cell (the
+log of the mean over 339 other samples of each cell's Gaussian density),
+summed over cells; treating cells as independent is an approximation that
+all the options share. Each entry is an option's log likelihood minus the
+marginal's, in nats per second of noise, averaged over 20 observed noises;
+negative means the option charges a noise hypothesis more than the model's
+own likelihood does, positive means it favors noise more. "Recording" is a
+noise's cochleagram as it is, which is what a recorded noise gives;
+"model" adds Gaussian noise of SD 10 dB to each cell, which is what data
+drawn from the model itself look like.
+
+| Noise, data | (A) frozen sample | (C) mean cochleagram, variance $\sigma_y^2$ | (D) mean cochleagram, variance $\sigma_y^2 + s^2$ |
+|---|---|---|---|
+| Pink, recording | −45.5 | +229.5 | −1.8 |
+| Pink, model | −299.9 | −17.0 | +0.1 |
+| High-pass above 3 kHz, recording | −0.2 | +24.5 | −0.1 |
+| High-pass above 3 kHz, model | −28.0 | −0.6 | 0.0 |
+
+Here $s^2$ is the variance over noise samples of the reading in that cell.
+On data drawn from the model, the frozen sample charges a noise hypothesis
+about 300 nats per second more than the model's own likelihood; on
+recording-like data, the mean cochleagram with the observation noise's
+variance alone favors noise by about 230 nats per second more than it,
+because it treats the noise's own fluctuation as if the observation noise
+had to explain it and then uses a narrower Gaussian than the model's.
+Only (D) is within 2 nats per second of the marginal on all four. The
+earlier text of this section measured the frozen sample's excess against
+the mean cochleagram's cost and called the latter unavoidable; against
+the marginal, the excess of (A) is about 45 nats per second on recordings
+and 300 on model data, and the earlier recommendation, (C), is itself off
+by 230 nats per second on recordings.
+
+Where both hypotheses being compared contain the same noise (a tone in
+noise, present or absent), the error of any option is about the same on
+both sides and mostly cancels; where a noise source competes with tones
+for the same sound (the "s" as noise or as whistles; footsteps), it does
+not cancel, and there the size of the error decides the answer.
 
 **Options.**
 
-- (A) **One frozen sample**, as the paper. Matches the paper; carries the
-  excess above.
+- (A) **One frozen sample**, as the paper.
 - (B) **Average of $K$ frozen samples**: render the scene $K$ times with
   $K$ fixed noise samples and compare the observation with the mean of the
-  $K$ cochleagrams. With $K = 8$, the excess falls from 293 to 38 nats per
-  second of pink noise (table above); every hypothesis with a noise source
-  costs about $K$ times as much to render and pass through the ear.
-- (C) **Expected cochleagram**: compute the noise source's contribution as
-  the expected power its spectrum and level put into each FFT bin of each
-  window, add it to the power of the scene's tones in the same bins, and
-  pool as the ear does; then add a fixed correction per channel, measured
-  once, from the level of the mean power to the mean of the dB readings.
-  No noise sample is drawn, so there is nothing to mismatch beyond the
-  observed noise's own fluctuation. It is about as cheap as rendering a
-  whistle. It is a departure from the paper, and adding powers ignores how
-  a tone and a noise in the same bin interfere, which averages to zero
-  over noise samples but not in one window; it is written for the FFT ear
-  only, so with the gammatone ear or the correlogram term the code stops
-  with an error until those are written (rather than falling back to
-  another renderer without saying so).
+  $K$ cochleagrams. On `noise_fluctuation.py`'s yardstick (the Gaussian of SD 10 dB around
+  the prediction) it costs 329 nats per second with $K = 8$, between (A)'s
+  584 and (C)'s 291; against the marginal it was not measured;
+  every hypothesis with a noise source costs about $K$ times as much to
+  render and pass through the ear.
+- (C) **Expected cochleagram, observation variance only**: the noise
+  source's contribution is the expected power its spectrum and level put
+  into each FFT bin of each window. No noise sample is drawn.
+- (D) **Expected cochleagram with the noise's own variance**: as (C) for
+  the mean, and in each cell the Gaussian's variance is $\sigma_y^2 +
+  s^2$, where $s^2$ is the variance of that cell's reading over noise
+  samples. $s^2$ depends on the cell's noise level relative to the other
+  sources' power in the same channel (a tone well above the noise leaves
+  little fluctuation) and on how close the reading is to the ear's 20 dB
+  floor (readings clipped at the floor do not fluctuate). It would be read
+  from a table measured once by Monte Carlo against those two quantities,
+  per channel. It costs as much as (C) plus a table lookup per cell
+  (an estimate; neither is built or timed).
 
-**Recommendation: (C)**, with (A) kept as the option
+**How the mean is computed, for (C) and (D).** Add the expected noise
+power to the tones' power in each FFT bin, take magnitudes, and pool as
+the FFT ear pools magnitudes (`cochleagram.py`: "magnitudes, not powers,
+are pooled"), then correct for the difference between the dB of the mean
+and the mean of the dB readings. Two details change the result, measured
+with `noise_likelihood.py` (1 kHz tone, levels relative to the noise's
+total RMS):
+
+- The correction must be applied to the noise's power before the tone's
+  power is added. Applied after, as this document first wrote it, the
+  prediction in the tone's channel is 0.80, 1.37 and 1.50 dB low for tones
+  at −10, 0 and +10 dB; applied before, 0.27, 0.05 and 0.01 dB.
+- A correction measured at 70 dB does not hold near the floor: for pink
+  noise alone, the largest bias over channels is 0.07 dB at 70 dB, 0.51
+  dB at 50 dB, 0.87 dB at 40 dB and 0.47 dB at 35 dB. The correction must
+  depend on the expected level relative to the floor, measured on the same
+  grid as $s^2$.
+
+Both (C) and (D) are written for the FFT ear only: with the gammatone ear
+or the correlogram term the code stops with an error until those are
+written (rather than falling back to another renderer without saying
+so).
+
+**Recommendation: (D)**, with (A) kept as the option
 `model.noise_source.render = "frozen"`, set by `Model.bass()`, and used to
-make sounds to listen to. Under the paper-matching rule (results/README.md,
-"Against the paper"), this difference changes how we compare with
+make sounds to listen to. (D) is a departure from the paper's renderer,
+but it approximates the likelihood the paper's generative model defines
+for a random noise more closely than the paper's own frozen sample does,
+on the measurements above. Under the paper-matching rule (results/README.md,
+"Against the paper"), the difference changes how we compare with
 listeners wherever noise and tones compete for one sound, which is the
-case the detector needs. (C) is used only after it passes this check,
-written now: for pink and high-pass noise at 70 dB, and for a 1 kHz tone at
-−10, 0 and +10 dB relative to pink noise, the cost of (C)'s prediction
-against 340 sampled noises must be at most the mean cochleagram's cost
-plus 10% of the frozen sample's excess (for pink noise alone: at most 291
-+ 29 = 320 nats per second). If (C) fails, (B) with $K = 8$ is the
-fallback, and I come back to you before using it.
+case the detector needs. (D) is used only after it passes this check,
+written now: for pink and high-pass noise at 35, 40, 50 and 70 dB, and
+for a 1 kHz tone at −10, 0 and +10 dB relative to the pink noise's total
+RMS at 70 dB, on both kinds of data, (D)'s log likelihood must be within
+5 nats per second of the Monte Carlo marginal, and its mean must be within
+0.3 dB of the Monte Carlo mean reading in every channel. Both limits are
+chosen here from the measurements above (2 nats per second, 0.27 dB at
+most with the correction applied before the tone). If (D) fails, (B) with
+$K = 8$ is the fallback, and I come back to you before using it.
 
 ## U5. Its name in the code
 
@@ -247,17 +329,22 @@ observation noise.
 **Options.** (A) Rename that group to `model.likelihood` and use
 `model.noise` for the noise source. (B) Keep `model.noise`; name the
 source kind `"noise"` (as the paper and `priors.SOURCE_TYPES` already do),
-its class `Noise` in `scene.py`, and its switches a new group
+its class `NoiseSource` in `scene.py` (`model.py` already has a class
+`Noise`, the likelihood's group), and its switches a new group
 `model.noise_source` (fields `render` and `infer_kernel`), with
 `Model.make_noise_source(...)` building it as `harmonic_source` and
 `whistle_source` do.
 
 **Recommendation: (B).** Every stored run's record (the `# run:` line of
-model-library K5) writes the model's fields by group name, so renaming
-`model.noise` would make every stored record name a group that no longer
-exists, and `verify` would need a translation. The cost of (B) is two
-meanings of "noise" in the code; methods.md and the docstrings will say
-"observation noise" and "noise source" every time.
+model-library K5) writes the model's fields by group name, so after (A)
+every stored record would call the likelihood's group `noise`, the name
+the noise source would then have, and a reader of an old record would
+have to know the date of the rename. `verify` would not be affected: it
+compares only the `# values:` lines and the machine fields, and never
+reads the stored model record (`__main__._verify`). (A) also touches
+about 30 lines of code that use `model.noise` (counted with grep). The
+cost of (B) is two meanings of "noise" in the code; methods.md and the
+docstrings will say "observation noise" and "noise source" every time.
 
 ## U6. How the search offers noise
 
@@ -271,17 +358,26 @@ sources. Today no explanation contains noise.
 - (A) Offer no noise in the search; noise only in hand-written
   hypotheses.
 - (B) As the paper's search [App. B.2.2]: in the first round add one
-  candidate **background noise**, quiet, lasting the whole sound; and at
-  each onset add one more explanation, "a noise event", lasting the onset
-  group's duration, its starting spectrum the group's rise pattern (the
+  candidate **background noise**, quiet, lasting the whole sound [the
+  paper does this "for the everyday sounds", App. B.2.2; BASS's
+  configuration for the illusions also sets
+  `add_background_noise_proposal: true`]; and at each onset add one more
+  explanation, "a noise event", lasting the onset group's duration. The
+  per-onset explanation is ours, not the paper's: the paper's noise
+  candidates come typed from its segmentation network [App. B.2.1], which
+  we do not have, and the per-onset explanation stands in for it. Each
+  noise event's starting spectrum is the group's rise pattern (the
   level each channel rises by at the onset, which `detect.py` already
   computes). Cleanup's "change a source's kind" then includes noise.
 - (C) A new detector of noise-like onsets (for example, a flatness rule
   on the rise pattern) that offers noise only there.
 
-**Recommendation: (B).** It adds no threshold: every onset gets the noise
-explanation and the evidence decides, so nothing new needs to be chosen
-by hand (model-testing G1). It costs more fits: one more explanation per
+**Recommendation: (B).** It adds no detection threshold: every onset gets
+the noise explanation and the evidence decides. It adds one number chosen
+by hand, the background noise's starting level, which the paper calls
+"quiet" without a value; it is a starting value for the fit, not a prior,
+so it changes where the search starts and not what the model believes:
+20 dB above the ear's floor in every channel, chosen here. It costs more fits: one more explanation per
 onset group raises the number of hypotheses each round by up to the share
 that explanation adds (for an onset with three explanations today, a
 third more). The search is already too slow on natural sounds; that is the
@@ -292,36 +388,81 @@ would add a hand-set rule of the kind the corpus work is trying to retire.
 
 Adding a source kind changes no number of an existing hypothesis: the
 structure prior already counts three kinds (U3), and the reference tests'
-hypotheses are written by hand (recipes) and contain no noise. What it
-can change is the verdict, if a hypothesis with noise, which the model now
-allows, explains a test stimulus better than the hypotheses the test
-compares.
+hypotheses are written by hand (eight recipes: A08, C02, O01, O03, P01,
+P12, N03, B04, in `recipes/__init__.py`; test 5 is computed in closed form
+from the timing prior, which a noise source does not touch) and contain no
+noise. What it can change is the verdict, if a hypothesis with noise,
+which the model now allows, explains a test stimulus better than the
+hypotheses the test compares.
+
+**Expected outcome, written before any run (model-testing G1).** No
+verdict changes. Every stimulus is made of pure tones or harmonic
+complexes in silence, and a noise source renders a broadband or
+band-limited fluctuating sound, so on each test the noise alternatives of
+(B) below are expected to lose to the best hypothesis the test compares
+by more than 3 nats. The one where this is least sure is A08 (the
+mistuned harmonic), where a narrow noise in place of the mistuned
+component is a near rival; O03's long silences and N03's time shifts give
+noise no foothold, and test 5 cannot change.
 
 **Options.**
 
 - (A) Check only that nothing changed: `python -m sonore_infer verify
-  --quick` on all nine recipes, against the stored quick references,
+  --quick` on all eight recipes, against the stored quick references,
   must be identical on the machine that made them (the cloud).
-- (B) (A), then, for each test, fit **noise alternatives** at the quick
-  budget on a fixed sample of its conditions (both ends of each sweep and
-  one in the middle, as for Stimuli sections): (i) the whole stimulus as
-  one noise source; (ii) each hypothesis of the test with each whistle
+- (B) (A), then, for each test, fit **noise alternatives** at the full
+  budget on three of its conditions (both ends of each sweep and one in
+  the middle, as for Stimuli sections): (i) the whole stimulus as one
+  noise source; (ii) each hypothesis of the test with each whistle
   replaced by a noise event of the same timing (the mistuned harmonic
   heard out as a narrow noise instead of a tone, for example). Report each
   alternative's log odds against the best hypothesis the test compares.
-  If one wins, or comes within 3 nats (the agreement limit of
-  evidence-check X6), rerun that test in full with the alternative added,
-  on Cho's PC when it is free, and record the verdict as changed or not on
-  model-testing.md's table.
-- (C) Add noise hypotheses to all nine recipes and rerun everything in
-  full: days of the PC's time, most of it to confirm that a noise
-  explanation of a pure tone loses.
+  If one wins, or comes within 3 nats, rerun that test in full with the
+  alternative added, on Cho's PC when it is free, and record the verdict
+  as changed or not on model-testing.md's table.
+- (C) Add noise hypotheses to all eight recipes and rerun everything in
+  full. Its cost is not measured (model-testing G3 says the first full
+  rerun will record it).
 
-**Recommendation: (B).** (A) shows the code change is clean but not that
-the tests' answers survive a model with more kinds of explanation; (C)
-spends days where (B) will show which tests, if any, need it. The 3 nats
-limit is the one evidence-check X6 already set for an estimate to count
-as agreeing, so it is not a new number.
+**Why the full budget.** The stored quick and full outputs of the same job
+differ by much more than 3 nats in Laplace log evidence for the
+hypotheses that lose: quick minus full is +129.7 for B04 octave 0 ms's
+one source at 400 Hz, +29.9 for B04 just fifth 10 ms's one source at 200
+Hz, +75.9 for A08 200 Hz h3 10%'s two sources, and −2616.9 for C02 6 st
+100 ms's one stream (the `# values:` lines of
+`results/data/{B04,A08,C02}/{quick,full}/`). A quick-budget screen cannot
+place an alternative within 3 nats, so the earlier text's quick screen is
+replaced by a full-budget one on few conditions.
+
+**Why 3 nats.** It is evidence-check X6's limit for two estimates of the
+same evidence to count as agreeing. It is used here for a different
+purpose, how close two rival hypotheses are, on this reasoning: when two
+hypotheses' log evidences differ by less than the disagreement between
+our own estimates of one evidence, our estimates cannot say which is
+larger, so the test is rerun in full.
+
+**Online tests.** O01, O03 and N03 are online recipes, and the online code
+holds only whistles (`recipes/steps.py`: `OnlineHypothesis.sources:
+tuple[WhistleSpec, ...]`). Their noise alternatives need the noise source
+in the online code first ("What changes where", step 6); until then they
+are checked by (A) only and their screen is reported as not yet done.
+
+**When a noise alternative wins.** Each test's pass rule is written as log
+odds between named hypotheses. It stays scored as written; the table gets
+a note that a noise explanation beats both, and the test comes back to Cho,
+since whether the comparison itself must change is a question about the
+test, not a number.
+
+**Recommendation: (B).** It departs from model-testing G2, which reruns
+the reference tests after every change to the model. The departure is
+argued here: no recipe's hypotheses or numbers change, so a full rerun of
+the existing hypotheses would reproduce the stored results (bit-identical
+on the same machine, model-library K4, which (A) checks at the quick
+budget), and the only new information a rerun could give comes from the
+noise alternatives, which (B) fits at the full budget. If Cho prefers G2
+as written, (C) is the option that follows it. (A) shows the code change
+is clean but not that the tests' answers survive a model with more kinds
+of explanation.
 
 ## U8. First checks of the noise source itself
 
@@ -375,9 +516,10 @@ Cho to listen to before they are run.
   source where listeners hear two [paper §4.3.2]. This model will do the
   same; nothing here addresses it.
 - **Online inference and the MCMC check.** The online code renders only
-  from a start sample onwards (online-speed S4) and the MCMC check uses
-  `Scene.model()`; both must handle the new kind. The expected cochleagram
-  of U4 (C) must be computable from a start sample too.
+  from a start sample onwards (online-speed S4) and holds only whistles,
+  and the MCMC check uses `Scene.model()`; both must handle the new kind.
+  The expected cochleagram and variance of U4 (D) must be computable from
+  a start sample too.
 
 ## What changes where, once accepted
 
@@ -386,16 +528,19 @@ Cho to listen to before they are run.
 2. `scene.py`: a `Noise` source kind (renderer for U4 (A), events and
    level trajectory shared with the other kinds), and `Scene.sample`
    drawing noise sources (today it conditions on having none).
-3. The expected-cochleagram path of U4 (C) in the FFT ear, its check
-   against `noise_fluctuation.py`'s Monte Carlo numbers, and
+3. The expected-cochleagram and variance path of U4 (D) in the FFT ear
+   (the measured tables of $s^2$ and of the correction), its check
+   against `noise_likelihood.py`'s Monte Carlo marginal, and
    `model.noise_source` in `model.py` (U5), each field with its methods.md
    Options row.
 4. methods.md: the new quantities ($a_{ij}$, $H_i$, $\sigma_a$, $\ell_a$,
    $\sigma_H$, $\ell_H$) in "The model at a glance" and the diagram; the
-   "Noise sources not implemented" departure removed; U4 (C) recorded as a
+   "Noise sources not implemented" departure removed; U4 (D) recorded as a
    departure from the paper.
 5. The U8 synthetic checks (stimuli first, for listening), then the U7
    checks, then U6 in the search and the U8 natural clips.
+6. The noise source in the online code (`OnlineHypothesis`, the online
+   renderer), then U7's screen of O01, O03 and N03.
 
 ## Cho's answers
 
