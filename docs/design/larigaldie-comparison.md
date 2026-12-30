@@ -4,9 +4,8 @@
 
 This design is tracked in GitHub issue [#203](https://github.com/choyun1/sonore-infer/issues/203).
 
-Status: **W1 to W7 accepted by Cho on 2026-12-30, as recommended** (see
-§6). Proposed 2026-12-12; revised 2026-12-30 after an adversarial review
-(see the pull request). Written
+Status: **proposed, 2026-12-12; revised 2026-12-30 after an adversarial
+review (see the pull request); W1 to W7 wait for Cho's answers.** Written
 at Cho's request (2026-12-12, a follow-up of the other-senses literature
 survey, its sections 8a and 8b). AI-assisted (Claude); repository as of
 `ddb7d07`. Design only: no code in the repository and no model runs until
@@ -551,8 +550,8 @@ basis).
 4. W2's comparisons and the C04 section; reference test 10 added to
    model-testing.md and results/README.md.
 
-## 6. Cho's answers
+## 6. Questions for Cho
 
-- 2026-12-30: W1 to W7 accepted as recommended, after the adversarial
-  review and its revision. W5 (B), asking the authors for a license, was
-  not chosen; the plan does not need it.
+1. W1 to W7: accept as recommended?
+2. W5 (B): do you want to ask the authors for a license? Not needed for
+   the plan.

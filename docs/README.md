@@ -81,7 +81,7 @@ has its own design documents, tools and results.
 | **Listening** (across directions) | [design/listening-samples.md](design/listening-samples.md): sounds and cochleagrams on every results page (stimulus, best fits, posterior and prior draws), and every experiment's stimuli listened to by Cho before it runs | V1-V9 | 2026-12-04 |
 | **Experiments as recipes** (across directions) | [design/model-library.md](design/model-library.md): the package as a model-building library, each experiment a recipe (a value holding its stimuli, model, inference and analysis), and what reproducing a result exactly takes | K1-K10 | 2026-12-05 |
 | **Checking the evidence** (across directions) | [design/evidence-check.md](design/evidence-check.md): NUTS draws from the posterior of each hypothesis, turned into evidence by bridge sampling and into odds by a product-space sampler, as a check on the Laplace, importance and variational estimates, piloted on two-notes stimuli | X1-X8 | 2026-12-11 |
-| **Comparing with other models** (across directions) | [design/larigaldie-comparison.md](design/larigaldie-comparison.md): ABA streaming and order effects compared with Larigaldie, Yates & Beierholm (2025), a Chinese-restaurant-process model fitted to graded listener data on C02's stimuli | W1-W7 | accepted 2026-12-30 |
+| **Comparing with other models** (across directions) | [design/larigaldie-comparison.md](design/larigaldie-comparison.md): ABA streaming and order effects compared with Larigaldie, Yates & Beierholm (2025), a Chinese-restaurant-process model fitted to graded listener data on C02's stimuli | W1-W7 | proposed 2026-12-12 |
 
 ## Names used across the code
 
