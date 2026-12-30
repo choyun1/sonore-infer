@@ -9,15 +9,16 @@ the batch answer to compare with the online run's log odds at the same triplet.
 
 Two things make this affordable on 15-30 s prefixes, where the same steps through
 :meth:`~sonore_infer.scene.Scene.log_prior` and
-:func:`~sonore_infer.online.batch_laplace` would take weeks
+:func:`~sonore_infer.online.laplace`'s autograd Hessian would take weeks
 (docs/design/online-checks.md):
 
 - the fit's prior is :class:`~sonore_infer.structured_hessian.WhistlePrior`, which
   differs from the scene's log prior by a constant, so the fit moves the same way
   up to rounding, but whose gradient does not go back through a covariance factor
   with one row per 10 ms grid point;
-- the Hessian is :func:`~sonore_infer.structured_hessian.whistle_batch_laplace`, the
-  same matrix as ``batch_laplace``'s up to rounding (tests/test_structured_hessian.py).
+- the Hessian is :func:`~sonore_infer.online.batch_laplace`'s, which for these whistle
+  scenes is built from the scene's structure: the same matrix as autograd's up to rounding
+  (tests/test_structured_hessian.py).
 
 The reported log joint and Laplace estimate are computed with the scene's own log
 prior, so they are on the same scale as the online run's.
@@ -48,10 +49,10 @@ def job(semitones: float, triplets: int, hypothesis: str, steps: int, patience: 
     from sonore_infer import provenance
     from sonore_infer.fit import fit
     from sonore_infer.model import Model
-    from sonore_infer.online import prefix_scene
+    from sonore_infer.online import batch_laplace, prefix_scene
     from sonore_infer.recipes import buildup
     from sonore_infer.stimuli import buildup as bu
-    from sonore_infer.structured_hessian import WhistlePrior, whistle_batch_laplace
+    from sonore_infer.structured_hessian import WhistlePrior
 
     torch.set_num_threads(1)
     path = Path(out) / f"t{triplets}_{hypothesis}.txt"
@@ -78,7 +79,7 @@ def job(semitones: float, triplets: int, hypothesis: str, steps: int, patience: 
             patience=patience,
         )
         fitted = time.perf_counter()
-        state = whistle_batch_laplace(scene, result.params, observed, cochleagram)
+        state = batch_laplace(scene, result.params, observed, cochleagram)
         laplace, floored = state.restricted(state.keys)
         done = time.perf_counter()
         structure = scene.structure_log_prior()

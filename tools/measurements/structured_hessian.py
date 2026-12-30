@@ -5,7 +5,7 @@ the ``--semitones`` buildup stimulus cut there, at the tones' starting values:
 
 - ``latents``: how many latents the batch Laplace estimate integrates over;
 - ``row``: seconds for one Hessian-vector product of the negative log joint, which is
-  what :func:`sonore_infer.online.batch_laplace` pays per row of its Hessian, and
+  what the autograd Laplace (:func:`sonore_infer.online.laplace`) pays per row of its Hessian, and
   ``plain_h`` = latents x row / 3600, the estimated hours of its whole Hessian;
 - ``prior_row``, ``likelihood_row``: the same product for the log prior and the log
   likelihood alone;
@@ -32,7 +32,7 @@ import torch
 from sonore_infer import provenance
 from sonore_infer.cochleagram import gaussian_log_likelihood
 from sonore_infer.model import Model
-from sonore_infer.online import batch_laplace, free_vector, prefix_scene
+from sonore_infer.online import free_vector, laplace, prefix_scene
 from sonore_infer.recipes import buildup
 from sonore_infer.stimuli import buildup as bu
 from sonore_infer.structured_hessian import WhistlePrior, whistle_batch_laplace
@@ -119,7 +119,8 @@ def main() -> None:
                 for key, value in init.items()
             }
             began = time.perf_counter()
-            plain = batch_laplace(scene, point, observed, cochleagram)
+            every = {key: torch.ones(value.shape, dtype=torch.bool) for key, value in point.items()}
+            plain = laplace(scene.log_joint(observed, cochleagram, 10.0), point, every)
             plain_seconds = time.perf_counter() - began
             structured = whistle_batch_laplace(scene, point, observed, cochleagram)
             difference = (plain.hessian - structured.hessian).abs().max() / plain.hessian.abs().max()

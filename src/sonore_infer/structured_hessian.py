@@ -1,6 +1,6 @@
 """The batch Laplace Hessian of a whistle scene, built from its structure.
 
-:func:`sonore_infer.online.batch_laplace` builds the Hessian of the negative
+:func:`sonore_infer.online.laplace` builds the Hessian of the negative
 log joint one row at a time with autograd. On a long sound that is slow: at
 30 s of the identical-tones stimulus of recipe O01 the two-stream hypothesis
 has 12,388 latents, and one row took 66 s on the cloud machine, so the
@@ -38,7 +38,9 @@ The scene must hold only whistles whose kernels are fixed, observed through
 an :class:`~sonore_infer.cochleagram.FFTCochleagram` (whose windows are
 local in time); anything else raises ``ValueError``. Its check against the plain
 Hessian is tests/test_structured_hessian.py, and its use is the batch check of long
-online runs (docs/design/online-checks.md, Y1).
+online runs (docs/design/online-checks.md, Y1). :func:`sonore_infer.online.batch_laplace`
+calls it whenever :func:`applies` says it can, so every batch Laplace state of such a scene
+comes from this one computation.
 """
 
 from __future__ import annotations
@@ -58,6 +60,15 @@ from sonore_infer.scene import Params, Scene, Whistle, _Events, _Scorer
 from sonore_infer.sources import _gate
 
 DEVIATIONS = ("freq", "level")
+
+
+def applies(scene: Scene, cochleagram: Cochleagram) -> bool:
+    """Whether :func:`whistle_batch_laplace` handles ``scene`` heard through ``cochleagram``."""
+    try:
+        _check(scene, cochleagram)
+    except ValueError:
+        return False
+    return True
 
 
 def _check(scene: Scene, cochleagram: Cochleagram) -> None:
@@ -276,8 +287,8 @@ def whistle_batch_laplace(
     scene: Scene, mode: Params, observed: torch.Tensor, cochleagram: Cochleagram, sigma: float = 10.0
 ) -> LaplaceState:
     """The batch Laplace state of the whole prefix (every latent free), as
-    :func:`sonore_infer.online.batch_laplace` gives it, with the Hessian built
-    from the scene's structure (see the module's docstring)."""
+    autograd gives it (:func:`sonore_infer.online.laplace` with every latent free), with the
+    Hessian built from the scene's structure (see the module's docstring)."""
     _check(scene, cochleagram)
     free = {name: torch.ones(value.shape, dtype=torch.bool) for name, value in mode.items()}
     vector, keys, unflatten = free_vector(mode, free)
