@@ -146,9 +146,12 @@ and 26 overlap `batch@online`; 30 to 60 cover the climb. The tool is
 
     python tools/online/prefix_batch.py --semitones 0 --triplets 10 20 26 30 40 50 60 --jobs 2 --out runs/prefix_batch
 
-**Run.** On the cloud machine on 2026-12-20, two jobs at once, from this
-branch before its first commit (each output's first line records the run;
-the code was as committed apart from docstrings). Every fit stopped after
+**Run.** On the cloud machine on 2026-12-20, two jobs at once, in two
+invocations recorded on each output's first line: `--triplets 30` from
+commit 3d35cac with no uncommitted changes, then `--triplets 10 20 26 40 50
+60` from the same commit with uncommitted changes (docstrings only), both
+with sonore 0.10.0. The 10- and 30-triplet Laplace estimates were rerun on
+2026-12-30 with sonore 0.11.0 and agreed to four decimals. Every fit stopped after
 200 steps, because it gained less than 1 over them. The longest job (30 s,
 two streams) took 133 s to fit and 364 s for the Laplace estimate.
 Outputs: [`results/data/O01/checks/prefix_batch/`](../../results/data/O01/checks/prefix_batch/).
@@ -205,7 +208,8 @@ volume of the posterior around the fit), and the structure prior. The
 trajectory deviations and the width are reported together because each is
 thousands of nats and they mostly cancel. The tool also checks that the
 recomputed parts add up to the log joint the Laplace estimate used (within
-2e-11). It was run on the 0-semitone ABA– stimulus and on an ABAB
+1.2e-10, against log joints of about 6 × 10⁵; largest gap in
+`abab_t60_two.txt`). It was run on the 0-semitone ABA– stimulus and on an ABAB
 control: the same 500 Hz tones every 125 ms with no silent slot, so that a
 single stream's rests all repeat, as each of two streams' do. Outputs are
 in `results/data/O01/checks/prefix_terms/`.
@@ -231,10 +235,12 @@ Each entry is two streams minus one stream, in nats:
   Net of the Laplace width this costs 33 to 37 nats per 10 triplets, the
   same at every length.
 - **The rhythm prior's gain for two streams grows faster than the sound.**
-  In ABA– one stream's rests alternate between about 75 ms and 200 ms,
+  In ABA– one stream's rests repeat as two rests of 75 ms then one of 200 ms
+(onsets 125 ms apart, 50 ms tones, a silent fourth slot),
   while each of two streams' rests repeat exactly. The gain for two
-  streams per 10 triplets rises from 20.4 (10 to 20 triplets) to 38.6 (50 to
-  60 triplets). It grows because the timing prior's mean and precision are
+  streams per 10 triplets rises from 20.3 (10 to 20 triplets) to 38.5 (50 to
+  60 triplets), from the full-precision `rhythm` values of the outputs
+  (the table's rounded entries give 20.3 and 38.6). It grows because the timing prior's mean and precision are
   learned from all of a source's events with no limit on memory: the more
   identical rests a source has had, the more sharply it predicts the next
   one, so each new identical rest scores higher than the last. The rise of
@@ -245,12 +251,15 @@ Each entry is two streams minus one stream, in nats:
   steadily, by about 60 per 10 triplets, with no turn.
 
 So the batch model's turn toward two streams for identical tones comes from
-the rhythm prior's unlimited memory, the same cause found for the order
-effects (O03) and for the starling task (N03). Because the rhythm gain per
+the rhythm prior's unlimited memory. The rhythm prior was also found to be
+the cause of the order effect in O03 (results/online.md, O03: a source
+that has been regular for 10 s pays for a long rest), though that check
+removed the long rest rather than limiting the memory, and its unlimited
+memory was tied to the starling task's result in other-species.md (N03). Because the rhythm gain per
 triplet keeps growing while the trajectory cost per triplet stays fixed,
 the batch log odds of ABA– would cross zero on a long enough sound. A rough
 extrapolation (the gain per 10 triplets fitted as a + b log n) puts the
-crossing near 105 to 110 triplets, about 55 s; this is an estimate, not a
+crossing near 105 to 110 triplets, about 52 to 55 s; this is an estimate, not a
 run. The fading-memory rhythm prior of the closed design note PR #119 is
 aimed at this behavior; it waits for priors set from natural sound
 statistics (sound-statistics.md).
