@@ -380,6 +380,29 @@ so on this estimate the test measures the model's masked threshold and
 says little about which option to choose. The question goes back to Cho
 (2026-12-30).
 
+**What came of it (2026-12-31):** (D) is built and is the default, with
+(A) and (C) as `model.noise_source.render = "frozen"` and
+`"expected_mean_only"`. Its first form, a moment table indexed by the
+noise's share of each channel's expected power, met the pass rule for
+noise alone but not with the tone: (D)'s log likelihood was 5.5 nats per
+second below the Monte Carlo marginal at tone ratios −10 and 0 dB, and its
+mean 0.57 dB off at +10 dB, both in the channels beside the tone. A share
+of pooled magnitudes did worse (10.1 nats per second at +10 dB, the SD in
+the channel next to the tone 85% too large). The table is now
+indexed by a *spread ratio* instead: an approximate SD of each cell's
+reading (each FFT bin's magnitude as a Rice variable, with the
+correlation between neighboring bins to first order), with the steady
+sources over the same without them; and $L_0$ is the pooled mean of the
+bins' Rice magnitudes rather than the pooled root of their expected power
+(`sonore_infer.expected_noise`, table measured by
+`tools/measurements/noise_moment_table.py`). With these,
+`tools/measurements/noise_expected_check.py` met the pass rule on all 11
+conditions for seeds 0, 1, and 2: the largest gap to the marginal was 4.6
+nats per second (pink noise at 50 dB, recording data) and the largest mean
+bias 0.25 dB. The (B) fallback was not needed. One likelihood evaluation
+of a 1 s scene takes about 0.3 s against 0.03 s for (A) (measured once in
+the cloud container, not a benchmark).
+
 ## U5. Its name in the code
 
 `Model.noise` already exists: it is the group of the likelihood's switches

@@ -624,7 +624,7 @@ NOISE_SPECTRUM_LENGTHSCALE_ERB = 16.5
 NOISE_SPECTRUM_JITTER_DB = 0.5
 NOISE_SPECTRUM_STEP_ERB = 0.3
 # The grid spans the default ear's channel centers, 20 Hz to 9423 Hz (ERB
-# number 0.776 to 34.668): 113 points 0.3 ERB apart.
+# number 0.776 to 34.668): 113 points 0.3 ERB apart, the last at 34.376 (9.1 kHz).
 NOISE_SPECTRUM_ERB_RANGE = (float(freq_to_erb(20.0)), float(freq_to_erb(9423.0)))
 # Table A.2's noise rows, with two means taken from BASS's configuration
 # (full_enumerative.yaml) because the table prints them rounded: the level

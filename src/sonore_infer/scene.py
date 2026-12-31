@@ -45,15 +45,16 @@ import functools
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 import torch
 
-from sonore_infer.cochleagram import Cochleagram, gaussian_log_likelihood
+from sonore_infer import expected_noise
+from sonore_infer.cochleagram import REFERENCE_RMS, Cochleagram, FFTCochleagram, gaussian_log_likelihood
 from sonore_infer.erb import erb_to_freq, freq_to_erb_float
 from sonore_infer.evidence import Evidence, VariationalEvidence, log_evidence, variational_evidence
 from sonore_infer.fit import FitResult, fit
-from sonore_infer.noise import band_power_gains, frozen_excitation, render_noise
+from sonore_infer.noise import band_power_gains, frozen_excitation, noise_psd, pink_power, render_noise
 from sonore_infer.priors import (
     GRID_STEP,
     PRIORS,
@@ -651,6 +652,16 @@ class NoiseSource(_Source):
     the spectrum (:mod:`sonore_infer.noise`). With the shape at 0 dB, the
     noise's RMS is its level in dB re the reference RMS 1e-6.
 
+    ``render_mode`` says how the source enters the likelihood (design
+    noise-source U4). ``"expected"`` (option D, the default) scores the
+    observation against the expected cochleagram, with the reading's own
+    variance added to the observation noise's. ``"expected_mean_only"``
+    (option C) uses the expected cochleagram with the observation noise's
+    variance only. ``"frozen"`` (option A, the paper's) scores the
+    cochleagram of :meth:`render`'s fixed sample, as for the other kinds.
+    :meth:`render` gives the fixed sample whatever ``render_mode`` says, for
+    listening and plots.
+
     ``frequency_floor_hz`` is unused: a noise has no frequency latent.
     """
 
@@ -659,6 +670,7 @@ class NoiseSource(_Source):
     infer_kernel: bool = False
     frequency_floor_hz: float | None = None
     priors: Priors = PRIORS
+    render_mode: Literal["expected", "expected_mean_only", "frozen"] = "expected"
     kind: ClassVar[str] = "noise"
     # step sizes in dB, seconds and log seconds, those of the harmonic source's
     # level and spectrum; not measured for noise
@@ -756,6 +768,28 @@ class NoiseSource(_Source):
             excitation, level, self.gate(params, timing, times), params[self.key("spectrum_db")], gains
         )
 
+    def noise_power(
+        self, params: Params, timing: SceneTiming, ear: FFTCochleagram
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """``(K, a_m^2)`` for :func:`sonore_infer.expected_noise.expected_reading`: the expected power
+        per FFT bin of one of ``ear``'s windows of the source's noise at unit amplitude, and the
+        square of its amplitude (level and gates) averaged over each window.
+
+        The renderer filters the gated noise; here the gate and level are taken as constant within
+        a 25 ms window, so they modulate the filtered noise instead (design noise-source U4)."""
+        n_samples = round(timing.total_duration * timing.fs)
+        dtype = params[self.key("level_mean")].dtype
+        times = torch.arange(n_samples, dtype=dtype) / timing.fs
+        level = upsample(self.level_db(params), GRID_STEP, n_samples, timing.fs)
+        amplitude = self.gate(params, timing, times) * REFERENCE_RMS * 10 ** (level / 20)
+        gains = _noise_band_gains(n_samples, timing.fs, self._grid_key).to(dtype)
+        freqs = torch.fft.rfftfreq(n_samples, 1 / timing.fs, dtype=dtype)
+        psd = noise_psd(params[self.key("spectrum_db")], gains, pink_power(freqs), n_samples)
+        return (
+            expected_noise.windowed_spectrum(psd, n_samples, ear),
+            expected_noise.window_mean_square(amplitude, ear),
+        )
+
     def program(self, sample: Sample, timing: SceneTiming, dtype: torch.dtype = torch.float64) -> None:
         """The source's random variables in generative order, through ``sample``."""
         onsets, durations = _Events.sample(self, sample, timing, dtype)
@@ -800,6 +834,54 @@ class Scene:
         for source in self.sources[1:]:
             waveform = waveform + source.render(params, self.timing, start)
         return waveform[..., start:] if start > 0 else waveform
+
+    @property
+    def expected_noise(self) -> list[NoiseSource]:
+        """The noise sources scored by their expected cochleagram (``render_mode`` not frozen)."""
+        return [
+            source
+            for source in self.sources
+            if isinstance(source, NoiseSource) and source.render_mode != "frozen"
+        ]
+
+    def log_likelihood(
+        self,
+        params: Params,
+        observed: torch.Tensor,
+        cochleagram: Cochleagram,
+        sigma: float | torch.Tensor = 10.0,
+    ) -> torch.Tensor:
+        """``log p(observed | params)``: BASS's Gaussian likelihood of ``observed`` around the
+        cochleagram of :meth:`render`, unless the scene has noise sources scored by their
+        expected cochleagram (design noise-source U4).
+
+        Then the other sources' waveform (frozen noise sources included) is deterministic, and
+        each cell is scored by a Gaussian around the expected reading
+        (:func:`sonore_infer.expected_noise.expected_reading`), with variance ``sigma**2`` plus,
+        for option (D) (``render_mode="expected"``), the reading's own variance. Its noise
+        sources must all have the same ``render_mode``, and it needs the FFT ear."""
+        noises = self.expected_noise
+        if not noises:
+            return gaussian_log_likelihood(observed, cochleagram(self.render(params)), sigma)
+        modes = {source.render_mode for source in noises}
+        if len(modes) > 1:
+            raise ValueError(f"a scene's noise sources must share one render_mode, got {sorted(modes)}")
+        if not isinstance(cochleagram, FFTCochleagram):
+            raise NotImplementedError(
+                "the expected cochleagram of a noise source is written for the FFT ear only "
+                "(design noise-source U4); use render_mode='frozen' with other ears"
+            )
+        others = [source for source in self.sources if source not in noises]
+        n_samples = round(self.timing.total_duration * self.timing.fs)
+        dtype = params[noises[0].key("level_mean")].dtype
+        deterministic = torch.zeros(n_samples, dtype=dtype)
+        for source in others:
+            deterministic = deterministic + source.render(params, self.timing)
+        powers = [source.noise_power(params, self.timing, cochleagram) for source in noises]
+        mean, variance = expected_noise.expected_reading(cochleagram, deterministic, powers)
+        if modes == {"expected_mean_only"}:
+            return gaussian_log_likelihood(observed, mean, sigma)
+        return gaussian_log_likelihood(observed, mean, (sigma**2 + variance).sqrt())
 
     def log_prior(self, params: Params) -> torch.Tensor:
         """Log prior of the sources' continuous parameters."""
@@ -899,8 +981,7 @@ class Scene:
         if observed is not None:
             if cochleagram is None:
                 raise ValueError("an observed cochleagram needs the cochleagram that made it")
-            rendered = cochleagram(self.render(recorder.params))
-            pyro.factor("likelihood", gaussian_log_likelihood(observed, rendered, sigma))
+            pyro.factor("likelihood", self.log_likelihood(recorder.params, observed, cochleagram, sigma))
         return recorder.params
 
     def learning_rates(self) -> dict[str, float]:
@@ -918,8 +999,7 @@ class Scene:
         ``sigma`` is the likelihood's SD [dB] (BASS's value by default).
         """
         return lambda params: (
-            gaussian_log_likelihood(observed, cochleagram(self.render(params)), sigma)
-            + self.log_prior(params)
+            self.log_likelihood(params, observed, cochleagram, sigma) + self.log_prior(params)
         )
 
 
@@ -1002,6 +1082,11 @@ def evaluate(
             log_prior=scene.log_prior,
             patience=1000 if tolerance else None,
             tolerance=tolerance if tolerance else 1.0,
+            log_likelihood=(
+                (lambda params: scene.log_likelihood(params, observed, cochleagram, sigma))
+                if scene.expected_noise
+                else None
+            ),
         )
 
     fits = [fit_one(index, init) for index, init in enumerate(inits)]

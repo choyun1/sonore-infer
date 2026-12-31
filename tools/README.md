@@ -129,6 +129,8 @@ not import the package.
 | `measurements/tone_in_noise_gain.py` | Whether the U4 options' likelihoods treat a 1 kHz tone in noise differently: the gain from adding the tone to the prediction, per option, without fits (design noise-source U4) |
 | `measurements/noise_fluctuation.py` | How far a frozen noise sample's cochleagram is from another noise's, and from the mean cochleagram, and what each costs in the likelihood (design noise-source U4) |
 | `measurements/noise_likelihood.py` | How close a frozen sample, the mean cochleagram, and the mean cochleagram with the noise's own variance come to the likelihood averaged over noise samples, and the bias of the expected-cochleagram recipe with a tone and near the floor (design noise-source U4) |
+| `measurements/noise_moment_table.py` | Measures, by Monte Carlo, the table of reading offsets and SDs that the expected cochleagram reads (`src/sonore_infer/noise_moments.npz`), per channel, against the spread ratio and the distance to the floor (design noise-source U4 (D)); about 5 min |
+| `measurements/noise_expected_check.py` | Applies U4's pass rule to the expected cochleagram: its likelihood against the Monte Carlo average over noise samples, and its mean against the Monte Carlo mean, for noise alone and a 1 kHz tone in noise (design noise-source U4 (D)) |
 | `measurements/streamed_cochleagram.py` | Our cochleagram from sonore's streamed gammatone envelopes, 10 ms at a time, against `Cochleagram`, and its time per block |
 
 ## Other species (docs/design/other-species.md)

@@ -79,6 +79,13 @@ def window_mean_square(amplitude: torch.Tensor, ear: FFTCochleagram) -> torch.Te
     return windows @ hann2 / hann2.sum()
 
 
+@functools.lru_cache(maxsize=4)
+def _window_autocorrelation(win_samples: int) -> torch.Tensor:
+    """The Hann window's autocorrelation at lags 0 .. ``win_samples`` - 1."""
+    hann = torch.hann_window(win_samples, periodic=False, dtype=torch.float64)
+    return torch.stack([(hann[: win_samples - lag] * hann[lag:]).sum() for lag in range(win_samples)])
+
+
 def windowed_spectrum(psd: torch.Tensor, n_samples: int, ear: FFTCochleagram) -> torch.Tensor:
     """``K(f)``: the expected power in each of the ear's FFT bins of one window of a stationary
     noise with unit amplitude, whose power spectral density at the ``n_samples``-point FFT's bins
@@ -88,8 +95,7 @@ def windowed_spectrum(psd: torch.Tensor, n_samples: int, ear: FFTCochleagram) ->
     spans (the expected periodogram of a windowed stationary signal)."""
     lags = ear.win_samples
     autocorrelation = torch.fft.irfft(psd, n=n_samples)[:lags]  # r[0] = per-sample variance
-    hann = torch.hann_window(lags, periodic=False, dtype=psd.dtype)
-    window_autocorrelation = torch.stack([(hann[: lags - lag] * hann[lag:]).sum() for lag in range(lags)])
+    window_autocorrelation = _window_autocorrelation(lags).to(psd.dtype)
     product = autocorrelation * window_autocorrelation
     sequence = torch.zeros(ear.fft_size, dtype=psd.dtype)
     sequence = sequence.index_put((torch.arange(lags),), product)
@@ -128,16 +134,41 @@ def _table_lookup(table: torch.Tensor, ratios: torch.Tensor, distances: torch.Te
     return at(low) * (1 - ratio_weight) + at(high) * ratio_weight
 
 
+# above this ratio of a bin's steady power to its noise power, the Rice mean and variance are taken
+# from their large-ratio expansions, where the exact forms lose their precision to cancellation
+RICE_LARGE_RATIO = 1e3
+
+
+def _rice_ratio(tone_power: torch.Tensor, noise: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """``kappa = tone_power / noise`` and whether it is large; where it is, the ratio returned is
+    held at :data:`RICE_LARGE_RATIO`, so the exact forms (unused there) keep finite gradients."""
+    tiny = torch.finfo(noise.dtype).tiny
+    kappa = tone_power / (noise + tiny)
+    large = kappa > RICE_LARGE_RATIO
+    return torch.where(large, torch.full_like(kappa, RICE_LARGE_RATIO), kappa), large
+
+
 def rice_mean(tone_power: torch.Tensor, noise: torch.Tensor) -> torch.Tensor:
     """The mean magnitude of an FFT bin holding a steady component of power ``tone_power`` plus
     circular Gaussian noise of expected power ``noise`` (a Rice distribution):
     ``sqrt(noise) sqrt(pi / 4) L_1/2(-kappa)`` with ``kappa = tone_power / noise``, written with
-    exponentially scaled Bessel functions so that it stays finite for a large ``kappa``, where it
-    tends to ``sqrt(tone_power)``."""
+    exponentially scaled Bessel functions. Above :data:`RICE_LARGE_RATIO` it is the expansion
+    ``sqrt(tone_power) (1 + 1 / (4 kappa))``, whose error is of order ``1 / kappa^2``."""
     tiny = torch.finfo(noise.dtype).tiny
-    kappa = tone_power / (noise + tiny)
+    kappa, large = _rice_ratio(tone_power, noise)
     laguerre = (1 + kappa) * torch.special.i0e(kappa / 2) + kappa * torch.special.i1e(kappa / 2)
-    return (noise + tiny).sqrt() * (np.pi / 4) ** 0.5 * laguerre
+    exact = (noise + tiny).sqrt() * (np.pi / 4) ** 0.5 * laguerre
+    steady = (tone_power + tiny).sqrt()
+    expansion = steady + noise / (4 * steady)
+    return torch.where(large, expansion, exact)
+
+
+def _rice_variance(tone_power: torch.Tensor, noise: torch.Tensor) -> torch.Tensor:
+    """The variance of the same Rice magnitude: its power minus its squared mean, or above
+    :data:`RICE_LARGE_RATIO` the expansion ``noise / 2``."""
+    _, large = _rice_ratio(tone_power, noise)
+    exact = (tone_power + noise - rice_mean(tone_power, noise) ** 2).clamp_min(0)
+    return torch.where(large, noise / 2, exact)
 
 
 def pooled_level(tone: torch.Tensor, noise: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
@@ -186,9 +217,8 @@ def _approximate_spread(
     power = tone_power + noise
     magnitude = (power + tiny).sqrt()
     linear_variance = (noise**2 + 2 * tone_power * noise) / (4 * power + tiny)
-    mean_magnitude = rice_mean(tone_power, noise)
-    exact_variance = (power - mean_magnitude**2).clamp_min(0)
-    scale = (exact_variance / (linear_variance + tiny)).sqrt()  # per bin, exact SD over first-order SD
+    exact_variance = _rice_variance(tone_power, noise)
+    scale = (exact_variance / (linear_variance + tiny) + tiny).sqrt()  # per bin, exact SD over first-order SD
     n_bins = noise.shape[-1]
     variance = torch.zeros(noise.shape[0], weights.shape[0], dtype=noise.dtype)
     for offset in range(-CORRELATED_BINS, CORRELATED_BINS + 1):
@@ -211,13 +241,13 @@ def spread_ratio(
     reading's approximate SD with them (:func:`_approximate_spread`) over the same for the noise alone,
     clipped to [0, 1]; 1 for noise alone, near 0 for a tone well above the noise.
 
-    It indexes the moment table. A simpler index, the noise's share of the channel's expected
-    power, was tried first and failed in the channels beside a 1 kHz tone: a tone leaking into a
-    channel through the edge of its weights reached the share that a tone at the channel's center
-    has at a lower level, while it steadied the reading less, so the table's SD there was too
-    large by up to 80% (``tools/measurements/noise_expected_check.py``, tone at +10 dB re the
-    noise). The approximate SD follows where in the channel the tone's power falls; with it the
-    check met the design's pass rule on every condition for seeds 0, 1 and 2."""
+    It indexes the moment table. Two simpler indexes were tried first, the noise's share of the
+    channel's expected power and its share of the pooled magnitudes, and both failed the design's
+    pass rule in the channels beside a 1 kHz tone (``tools/measurements/noise_expected_check.py``):
+    a tone leaking into a channel through the edge of its weights steadies the reading by a
+    different amount than a tone at the channel's center that gives the same share. The
+    approximate SD follows where in the channel the tone's power falls; with it the check met the
+    pass rule on every condition for seeds 0, 1, and 2."""
     with_tone = _approximate_spread(tone, noise, weights, ear)
     alone = _approximate_spread(torch.zeros_like(tone), noise, weights, ear)
     return (with_tone / (alone + torch.finfo(noise.dtype).tiny)).clamp(0, 1)
