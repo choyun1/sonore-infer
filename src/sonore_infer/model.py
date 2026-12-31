@@ -7,8 +7,11 @@ grouped by what they act on:
 - ``model.ear``: the cochleagram, the model's ear (:class:`Ear`).
 - ``model.noise``: the likelihood, how far an observation may stray from
   the rendered sound (:class:`Noise`).
-- ``model.harmonic`` and ``model.whistle``: the two source kinds'
-  options (:class:`HarmonicOptions`, :class:`WhistleOptions`).
+- ``model.harmonic``, ``model.whistle`` and ``model.noise_source``: the
+  three source kinds' options (:class:`HarmonicOptions`,
+  :class:`WhistleOptions`, :class:`NoiseSourceOptions`). ``model.noise``
+  is the observation noise of the likelihood; ``model.noise_source`` is
+  the source kind (design noise-source U5).
 
 ``model.priors`` (a :class:`~sonore_infer.priors.Priors`) holds the numbers
 of the prior: the structure, timing, trajectory, kernel, and spectrum priors.
@@ -25,8 +28,8 @@ describes it, and :meth:`Model.differences` lists the fields that differ
 from another model with those rows, for a results page's Model section.
 
 A ``Model`` holds settings only. :meth:`Model.observation`,
-:meth:`Model.likelihood_sd`, :meth:`Model.harmonic_source` and
-:meth:`Model.whistle_source` build the objects the rest of the package
+:meth:`Model.likelihood_sd`, :meth:`Model.harmonic_source`,
+:meth:`Model.whistle_source` and :meth:`Model.make_noise_source` build the objects the rest of the package
 takes, so a tool builds its ear, noise, and sources from one value instead
 of from its own flags. The sources it builds carry ``model.priors``, and a
 scene's prior is its sources'.
@@ -49,7 +52,7 @@ from sonore_infer.cochleagram import Cochleagram, FFTCochleagram
 from sonore_infer.correlogram import Correlogram, WithCorrelogram
 from sonore_infer.hearing import dominance_sigma
 from sonore_infer.priors import PRIORS, Priors
-from sonore_infer.scene import FREQUENCY_FLOOR_HZ, Harmonic, Whistle
+from sonore_infer.scene import FREQUENCY_FLOOR_HZ, Harmonic, NoiseSource, Whistle
 
 CORRELOGRAMS = ("none", "autocorrelation", "yin", "linear")
 
@@ -141,6 +144,30 @@ class WhistleOptions:
     infer_kernel: bool = _option(False, "`infer_kernel`")
 
 
+NOISE_RENDERS = ("expected", "expected_mean_only", "frozen")
+
+
+@dataclass(frozen=True)
+class NoiseSourceOptions:
+    """Options of every noise source (design noise-source U4, U5).
+
+    ``render`` is how a noise source enters the likelihood: ``"expected"``
+    (option D, the default), the expected cochleagram with the reading's own
+    variance added to the observation noise's; ``"expected_mean_only"``
+    (option C), the expected cochleagram with the observation noise's
+    variance only; ``"frozen"`` (option A, the paper's), the cochleagram of
+    one fixed pink noise sample. ``infer_kernel`` as for harmonics: the
+    level GP's and the spectral shape's sigma and lengthscale become latents.
+    """
+
+    render: Literal["expected", "expected_mean_only", "frozen"] = _option("expected", "Noise rendering")
+    infer_kernel: bool = _option(False, "`infer_kernel`")
+
+    def __post_init__(self) -> None:
+        if self.render not in NOISE_RENDERS:
+            raise ValueError(f"noise_source.render must be one of {NOISE_RENDERS}, not {self.render!r}")
+
+
 @dataclass(frozen=True)
 class Model:
     """Every switch of the model, grouped by what it acts on (see the module's docstring)."""
@@ -149,6 +176,7 @@ class Model:
     noise: Noise = field(default_factory=Noise)
     harmonic: HarmonicOptions = field(default_factory=HarmonicOptions)
     whistle: WhistleOptions = field(default_factory=WhistleOptions)
+    noise_source: NoiseSourceOptions = field(default_factory=NoiseSourceOptions)
     priors: Priors = PRIORS
 
     @classmethod
@@ -159,9 +187,13 @@ class Model:
     @classmethod
     def bass(cls) -> Model:
         """The model of Cusimano et al. (2024) as far as this package implements it: the f0 and
-        whistle floor at Table A.2's 87.5 Hz and every GP's sigma and lengthscale inferred, with
-        the FFT cochleagram with BASS's gain and a 10 dB likelihood SD as by default."""
-        return cls().changed(sources=dict(frequency_floor_hz=None, infer_kernel=True))
+        whistle floor at Table A.2's 87.5 Hz, every GP's sigma and lengthscale inferred, and noise
+        sources rendered from a fixed sample, with the FFT cochleagram with BASS's gain and a
+        10 dB likelihood SD as by default."""
+        return cls().changed(
+            sources=dict(frequency_floor_hz=None, infer_kernel=True),
+            noise_source=dict(render="frozen", infer_kernel=True),
+        )
 
     def changed(self, sources: dict[str, Any] | None = None, **groups: dict[str, Any]) -> Model:
         """A copy with fields of some groups changed, e.g.
@@ -248,6 +280,13 @@ class Model:
             sparse_spectrum=options.sparse_spectrum,
             frequency_floor_hz=options.frequency_floor_hz,
             priors=self.priors,
+        )
+
+    def make_noise_source(self, name: str, n_events: int = 1) -> NoiseSource:
+        """A noise source with this model's noise-source options."""
+        options = self.noise_source
+        return NoiseSource(
+            name, n_events, infer_kernel=options.infer_kernel, render_mode=options.render, priors=self.priors
         )
 
     def whistle_source(self, name: str, n_events: int = 1) -> Whistle:
