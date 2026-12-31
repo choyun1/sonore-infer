@@ -82,7 +82,7 @@ outside names keep their own spelling and punctuation.
 
 ## Design documents, by direction
 
-The project has seven directions, and five documents cut across them. They share the package (whose modules are
+The project has seven directions, and six documents cut across them. They share the package (whose modules are
 arranged by what they are, not by direction; see the main README), but each
 has its own design documents, tools and results.
 
@@ -113,7 +113,7 @@ has its own design documents, tools and results.
 | **Listening** (across directions) | [design/listening-samples.md](design/listening-samples.md): sounds and cochleagrams on every results page (stimulus, best fits, posterior and prior draws), and every experiment's stimuli listened to by Cho before it runs | V1-V9 | 2026-12-04 |
 | **Experiments as recipes** (across directions) | [design/model-library.md](design/model-library.md): the package as a model-building library, each experiment a recipe (a value holding its stimuli, model, inference and analysis), and what reproducing a result exactly takes, with `verify`'s tolerances across machines | K1-K19 | K1-K10 2026-12-05, K11-K14 2026-12-11, K15-K19 2026-12-20 |
 | **Checking the evidence** (across directions) | [design/evidence-check.md](design/evidence-check.md): NUTS draws from the posterior of each hypothesis, turned into evidence by bridge sampling and into odds by a product-space sampler, as a check on the Laplace, importance and variational estimates, piloted on two-notes stimuli | X1-X10 | 2026-12-11 |
-| **Noise source** (across directions) | [design/noise-source.md](design/noise-source.md): the paper's third source kind, an aperiodic sound with a level over time and a spectral shape, its prior from Table A.2, how it enters the likelihood without the frozen-sample penalty, how the search offers it, and how the reference tests are rechecked | U1-U8 | U1-U3, U5-U8 accepted 2026-12-30; U4 open |
+| **Noise source** (across directions) | [design/noise-source.md](design/noise-source.md): the paper's third source kind, an aperiodic sound with a level over time and a spectral shape, its prior from Table A.2, how it enters the likelihood without the frozen-sample penalty, how the search offers it, and how the reference tests are rechecked | U1-U8 | 2026-12-30 (U4 as option (D)) |
 
 ## Names used across the code
 
@@ -136,3 +136,30 @@ has its own design documents, tools and results.
   page, "decision B1" is a section of milestone-b.md. Inside a design
   document a bare number is one of its decisions; on a result page a bare
   ID is an experiment.
+
+## Running and recording experiments
+
+`pip install -e .` alone installs the differentiable core (NumPy, SciPy,
+and torch). The `stimuli` extra adds sonore, which makes the stimuli and
+serves as the test oracle, and the `dev` extra adds sonore, Pyro, and the
+test and lint tools. The core never imports sonore, and
+`tests/test_layers.py` checks this.
+
+A run whose results go on a results page installs the exact versions in
+`uv.lock`, resolved for Linux and Windows, with
+`uv sync --frozen --extra dev`, so that the environment can be rebuilt
+exactly (model-library.md, K6). Every experiment tool prints a `# run:`
+line before its results, giving the command, git commit, package versions,
+lock file, processor, and threads, and a `# end:` line after them
+(`src/sonore_infer/provenance.py`; model-library.md, K5).
+
+Each of the nine reference tests is a recipe, A08, B04, C02, O01, O03, P01,
+P12, and N03 (O01 holds two tests), in `src/sonore_infer/recipes/`
+(model-library.md, K1, K7, and K8). Recipe U01, the tone-in-noise test of
+the noise source ([noise-source.md](design/noise-source.md)), is run the
+same way but is not one of the nine.
+
+CI runs the tests on Linux with Python 3.11 and 3.14, and on Windows with
+Python 3.14, where it leaves out the tests marked slow. A pull request that
+changes only Markdown, other than `docs/methods.md`, skips the tests, the
+recipe checks, and the notebooks (`tools/ci_changes.py`).
