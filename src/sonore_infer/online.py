@@ -270,17 +270,28 @@ class WhistleSpec:
 
 Hypothesis = tuple[WhistleSpec, ...]
 
+WhistleMaker = Callable[[str, int], Whistle]
+"""Builds a hypothesis's whistle from its name and number of events, such as
+:meth:`sonore_infer.model.Model.whistle_source`, so that a run uses its model's whistle
+options and prior. :class:`~sonore_infer.scene.Whistle` itself gives the default model's."""
+
 
 def _scalar_or_list(values: list[float]) -> float | list[float]:
     return values[0] if len(values) == 1 else values
 
 
 def prefix_scene(
-    hypothesis: Hypothesis, end: float, fs: float, ramp: float, heard: float = 0.0
+    hypothesis: Hypothesis,
+    end: float,
+    fs: float,
+    ramp: float,
+    heard: float = 0.0,
+    whistle: WhistleMaker = Whistle,
 ) -> tuple[Scene | None, Params]:
     """The hypothesis on the sound's first ``end`` seconds, with the tones whose onsets
     have arrived (at least ``heard`` seconds before ``end``), and its batch-style
-    initialization (as ``tools/grammar/compare_aba.py``)."""
+    initialization (as ``tools/grammar/compare_aba.py``). Each whistle is built by
+    ``whistle`` (the default model's unless given)."""
     timing = SceneTiming(fs=fs, total_duration=end, ramp=ramp)
     sources: list[Whistle] = []
     init: Params = {}
@@ -288,7 +299,7 @@ def prefix_scene(
         tones = [tone for tone in spec.tones if tone.onset < end and tone.onset <= end - heard + 1e-9]
         if not tones:
             continue
-        source = Whistle(spec.name, n_events=len(tones))
+        source = whistle(spec.name, len(tones))
         sources.append(source)
         init |= source.initial(
             timing,
@@ -344,6 +355,14 @@ def extend(scene: Scene, fresh: Params, previous: Params, hypothesis: Hypothesis
             onset = end_of_j + rest
         params[key("log_duration")] = durations
         params[key("log_rest")] = torch.cat(rests)
+    # the rest of an existing source's latents (its GP kernel latents, when inferred) belong
+    # to the whole sound and carry over as they are
+    for source in scene.sources:
+        prefix = source.name + "."
+        if source.key("onset") in previous:
+            for name, value in previous.items():
+                if name.startswith(prefix) and name not in params:
+                    params[name] = value.clone()
     return params
 
 
@@ -452,7 +471,7 @@ class PastSummary:
         params: Params,
         observed: torch.Tensor,
         cochleagram: Cochleagram,
-        sigma: float,
+        sigma: float | torch.Tensor,
         start: int,
     ) -> None:
         """Add the time windows from ``self.start`` up to ``start`` [samples, rounded down to a
@@ -484,7 +503,7 @@ class PastSummary:
 
 
 def silence_log_likelihood(
-    observed: torch.Tensor, cochleagram: Cochleagram, n_samples: int, sigma: float
+    observed: torch.Tensor, cochleagram: Cochleagram, n_samples: int, sigma: float | torch.Tensor
 ) -> float:
     """The log likelihood of ``observed`` under a scene with no sources."""
     if observed.shape[-1] == 0:
@@ -520,7 +539,8 @@ def run_online(
     patience: int | None = None,
     tolerance: float = 1.0,
     heard: float = 0.0,
-    sigma: float = 10.0,
+    sigma: float | torch.Tensor = 10.0,
+    whistle: WhistleMaker = Whistle,
     ends: Sequence[float] | None = None,
     evidence_ends: Sequence[float] | None = None,
     summarize_past: bool = False,
@@ -546,6 +566,12 @@ def run_online(
     ``summarize_past`` (design online-speed S4) replaces the likelihood of
     the past that only frozen and whole-sound latents reach by
     :class:`PastSummary`, so each step renders only from about the lag on.
+
+    ``sigma`` is the likelihood's SD [dB] (one per channel with spectral dominance) and
+    ``whistle`` builds the hypothesis's whistles: pass the model's
+    (:meth:`~sonore_infer.model.Model.likelihood_sd`,
+    :meth:`~sonore_infer.model.Model.whistle_source`) so that the run is the model's. The
+    defaults are the default model's.
     """
     total = waveform.shape[-1] / fs
     if ends is None:
@@ -567,7 +593,7 @@ def run_online(
         if n_samples < cochleagram.win_samples:
             continue  # not one whole cochleagram time window yet: nothing heard, nothing to update
         observed = cochleagram(waveform[:n_samples])
-        scene, fresh = prefix_scene(hypothesis, end, fs, ramp, heard)
+        scene, fresh = prefix_scene(hypothesis, end, fs, ramp, heard, whistle)
         if scene is None:
             last_silent_end = end
             continue
@@ -633,7 +659,11 @@ def _grown(mask: torch.Tensor | None, shape: torch.Size) -> torch.Tensor:
 
 
 def _recent_log_joint(
-    scene: Scene, past: PastSummary, observed: torch.Tensor, cochleagram: Cochleagram, sigma: float
+    scene: Scene,
+    past: PastSummary,
+    observed: torch.Tensor,
+    cochleagram: Cochleagram,
+    sigma: float | torch.Tensor,
 ) -> Callable[[Params], torch.Tensor]:
     """The log joint with the past summarized: the prior, the summary, and the
     likelihood of the time windows from ``past.start`` on."""
@@ -666,7 +696,11 @@ def leaky_log_odds(
 
 
 def batch_laplace(
-    scene: Scene, mode: Params, observed: torch.Tensor, cochleagram: Cochleagram, sigma: float = 10.0
+    scene: Scene,
+    mode: Params,
+    observed: torch.Tensor,
+    cochleagram: Cochleagram,
+    sigma: float | torch.Tensor = 10.0,
 ) -> LaplaceState:
     """The batch Laplace state of the whole prefix (every latent free), the exact reference
     that the window terms are checked against (online.md, O5 (A)).

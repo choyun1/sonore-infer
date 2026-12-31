@@ -123,3 +123,15 @@ def test_the_likelihood_sd_reaches_the_fit_and_the_evidence():
         scene.log_joint(observed, cochleagram, 5.0)(result.fit.params).item()
     )
     assert result.evidence.log_joint_at_mode == pytest.approx(result.fit.log_likelihood)
+
+
+def test_harmonics_above_the_nyquist_frequency_are_silent():
+    """Issue #243: a harmonic that a fit moves above the Nyquist frequency (10 kHz here) is
+    silent instead of aliasing: a 3 kHz source's harmonics 4 and 5 (12 and 15 kHz) add nothing,
+    so it renders as the same source with three harmonics."""
+    timing = SceneTiming(fs=20_000, total_duration=0.2, ramp=0.01)
+    five, three = Harmonic("h0", 5), Harmonic("h0", 3)
+    start = dict(f0=3000.0, level_db=60.0, onset=0.02, duration=0.15)
+    rendered_five = Scene((five,), timing).render(five.initial(timing, **start))
+    rendered_three = Scene((three,), timing).render(three.initial(timing, **start))
+    assert torch.equal(rendered_five, rendered_three)

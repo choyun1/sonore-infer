@@ -285,7 +285,11 @@ class WhistlePrior:
 
 
 def whistle_batch_laplace(
-    scene: Scene, mode: Params, observed: torch.Tensor, cochleagram: Cochleagram, sigma: float = 10.0
+    scene: Scene,
+    mode: Params,
+    observed: torch.Tensor,
+    cochleagram: Cochleagram,
+    sigma: float | torch.Tensor = 10.0,
 ) -> LaplaceState:
     """The batch Laplace state of the whole prefix (every latent free), as
     autograd gives it (:func:`sonore_infer.online.laplace` with every latent free), with the

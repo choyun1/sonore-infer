@@ -170,7 +170,8 @@ def trajectory_event(
     al., 2024]. Each component's phase is the running integral of its
     frequency, zero at ``onset`` (cosine phase there), so with constant
     trajectories this is :func:`whistle_event` summed over components.
-    ``onset`` and ``duration`` [s] may be tensors, to be inferred.
+    ``onset`` and ``duration`` [s] may be tensors, to be inferred. A component is
+    silent at the samples where its frequency is at or above the Nyquist frequency.
     """
     n_samples = round(total_duration * fs)
     dtype = freqs_hz.dtype
@@ -199,6 +200,9 @@ def trajectory_event(
     weight = position - low
     cycles_at_onset = cycles[..., 0] * (1 - weight) + cycles[..., 1] * weight
     amplitudes = math.sqrt(2) * REFERENCE_RMS * 10 ** (levels / 20)
+    # a component at or above the Nyquist frequency is silent where it is there: sampled, it
+    # would alias to a lower frequency that the source does not have (issue #243)
+    amplitudes = amplitudes * (freqs < fs / 2)
     tones = amplitudes * torch.cos(2 * math.pi * (cycles - cycles_at_onset[..., None]))
     midpoints = (torch.arange(low, stop, dtype=dtype, device=freqs.device) + 0.5) / fs
     return _place(tones.sum(0) * _gate(midpoints, onset, duration, ramp), low, n_samples)

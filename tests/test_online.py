@@ -306,3 +306,20 @@ def test_a_source_born_after_the_lag_is_integrated_once_before_its_past_freezes(
     assert n_grid > 40  # reaches back well past the lag
     assert steps[born].window.n_free - steps[born - 1].window.n_free > 2 * (n_grid - 15)
     assert steps[born + 1].window.n_free < steps[born].window.n_free - n_grid
+
+
+def test_the_model_s_likelihood_sd_and_whistles_reach_the_online_run():
+    """An online run uses the SD and the whistle builder it is given (the online recipes pass
+    their model's), not the default model's: a 5 dB SD gives a different total than 10 dB, and
+    whistles with inferred kernels keep their kernel latents from window to window."""
+    from sonore_infer.model import Model
+
+    plain = short_run_with()
+    sharper = short_run_with(sigma=5.0)
+    assert plain[-1].window.total != pytest.approx(sharper[-1].window.total)
+    model = Model.default().changed(whistle=dict(infer_kernel=True))
+    kernels = short_run_with(whistle=model.whistle_source)
+    assert "w0.freq_sigma_free" in kernels[-1].params
+    assert math.isfinite(kernels[-1].window.total)
+    scene, _ = prefix_scene((WhistleSpec("w0", TONES),), 0.3, bu.FS, bu.RAMP, whistle=model.whistle_source)
+    assert scene is not None and all(source.infer_kernel for source in scene.sources)

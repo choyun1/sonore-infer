@@ -468,14 +468,16 @@ def bridge_evidence(
         r = new
     log_z = (r.log() + shift).item()
 
-    # Fruhwirth-Schnatter (2004): relative mean-squared error of Z
+    # Fruhwirth-Schnatter (2004): relative mean-squared error of Z. Her terms are
+    # f1 = p / (s1 p + s2 g) at the proposal draws and f2 = g / (s1 p + s2 g) at the posterior
+    # draws, with p the normalized posterior density. They are written here through the log
+    # ratio u = log p - log g (l1, l2 above, less log Z), as the iteration is: the densities
+    # themselves overflow once log p is above about 709, and inf / inf gave NaN (issue #245).
     with torch.no_grad():
-        p_g = (proposal_density - log_z).exp()  # posterior density at the proposal draws
-        g_g = proposal.log_prob(proposal_draws).exp()
-        p_p = (posterior_density - log_z).exp()
-        g_p = proposal.log_prob(posterior).exp()
-    f1 = p_g / (s1 * p_g + s2 * g_g)
-    f2 = g_p / (s1 * p_p + s2 * g_p)
+        u2 = l2 - log_z  # -inf where the model failed, where f1 is 0
+        u1 = (l1 - log_z).reshape(posterior_density.shape)
+        f1 = 1 / (s1 + s2 * (-u2).exp())
+        f2 = 1 / (s1 * u1.exp() + s2)
     f2_ess = float(effective_sample_size(f2[:, :, None]).item())
     term1 = f1.var() / f1.mean() ** 2 / n2
     term2 = f2.var() / f2.mean() ** 2 / max(f2_ess, 1.0)

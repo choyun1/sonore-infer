@@ -195,3 +195,15 @@ def test_online_stored_verdicts() -> None:
 def test_starlings_stored_verdict() -> None:
     """The stored full run gives reference test 9 a miss."""
     assert [v.passed for v in stored(n03.N03).verdicts] == [False]
+
+
+def test_online_recipes_take_the_model_s_sd_and_refuse_the_correlogram_term():
+    """The online recipes score with their model's likelihood SD; the online code scores the
+    cochleagram only, so a model with the correlogram term stops instead of running without it."""
+    from sonore_infer.recipes.steps import online_likelihood_sd
+
+    model = Model.default().changed(noise=dict(sigma_db=5.0))
+    assert online_likelihood_sd(model, model.observation()) == 5.0
+    timing = Model.default().changed(noise=dict(correlogram="autocorrelation"))
+    with pytest.raises(NotImplementedError):
+        online_likelihood_sd(timing, timing.observation())
