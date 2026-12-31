@@ -604,6 +604,97 @@ Cho to listen to before they are run.
   The expected cochleagram and variance of U4 (D) must be computable from
   a start sample too.
 
+## Tone-in-noise test of the noise source (plan, 2026-12-31, not yet run)
+
+Cho chose on 2026-12-30 to run the tone-in-noise test as a test of the
+noise source itself (U4). This section is the plan, written before any
+run as model-testing G1 asks: the stimuli, the level steps, what each
+run computes, the expected result, and the pass rule. Nothing below has
+been run except the one timing fit named under "Cost".
+
+**What it measures.** The model's masked threshold for a 1 kHz tone in
+broadband noise, as a critical ratio: the tone's level at threshold minus
+the noise's spectrum level (its level in a 1 Hz band), in dB. Listeners'
+critical ratio at 1 kHz is 18 dB (Hawkins & Stevens 1950, as quoted by
+Scharf 1961; see "Rough check before building" under U4).
+
+**Stimuli** (`sonore_infer.stimuli.tone_in_noise`, unchanged). White noise
+from 20 Hz to 9950 Hz, 700 ms long at 70 dB, so its spectrum level is
+30.0 dB. A 1 kHz tone of 300 ms starts 200 ms into the noise. Both have
+10 ms ramps, and the sound has 50 ms of silence on each side. The tone's
+level is given as its critical ratio (dB above the spectrum level).
+
+- **Levels, first pass:** tone ratios 12, 18, 24, 30, and 36 dB, and the
+  noise without the tone as a control.
+- **Levels, second pass:** 3 dB steps on each side of where the first
+  pass's mean log odds crosses 0 (two more levels).
+- **Noise exemplars:** seeds 0, 1, and 2 at every level, so each threshold
+  is not one noise sample's.
+
+For listening (V9), seed 0 at every 6 dB from 6 to 36 dB and the noise
+alone are in the thread as FLAC files. Listen for whether the tone is
+heard at each level: a listener's threshold of 18 dB means the tone at
+18 dB should be just audible and the tone at 12 dB not.
+
+**Hypotheses** (default model, so option (D) of U4):
+
+- *Noise alone*: one noise source with one event.
+- *Noise plus whistle*: the same noise source and one whistle with one
+  event.
+
+Each fit starts from the stimulus's own values: the noise at 70 dB with a
+flat shape over its true onset and duration, and the whistle at 1 kHz at
+the tone's level over the tone's onset and duration. Starting from the
+truth is a choice made here, so the test measures the scoring and not the
+search (the search is U6).
+
+**What each run computes.** Each hypothesis is fitted with Adam (up to
+3000 steps, stopping at a rise under 0.5 over 1000 steps; `scene.evaluate`).
+Its evidence is estimated by Laplace and by importance sampling with 128
+samples. The log odds is the log posterior of "noise plus whistle" minus
+that of "noise alone", each the evidence plus the structure prior (which
+charges the whistle as a second source, 2.0 nats by the 30 dB fit below).
+The model's threshold is the tone ratio at which the mean log odds over
+the three exemplars crosses 0, interpolated linearly in dB. The Laplace
+estimate gives the threshold; the importance estimate is reported beside
+it, and where the two disagree on the sign at a level, that level is
+flagged rather than used.
+
+**Checks that the run works** (a failure here is a fault to fix, not a
+result):
+
+1. On the noise alone, the log odds is below 0 for every exemplar.
+2. At 36 dB, the log odds is above 0 for every exemplar, and the fitted
+   whistle is within 1% of 1 kHz.
+3. For "noise alone" on the noise alone, the fitted noise level is within
+   1 dB of 70 dB.
+4. Raising the step limit to 6000 at 24 and 30 dB (one exemplar) moves
+   the log odds by less than 3 nats.
+
+**Expected result.** The model's threshold is above listeners'. The rough
+check under U4, which scored fixed predictions without fits, put it at
+about 24 to 29 dB, assuming a whistle costs 5 to 20 nats (an estimate).
+One unconverged pilot fit at 30 dB (seed 1, 300 steps, timing only)
+gave "noise alone" ahead by 4.1 nats, which would put the threshold above
+30 dB. Neither number is a result: the fits were short, and the noise's
+fitted spectrum can rise near 1 kHz to absorb part of the tone, which
+pushes the threshold up.
+
+**Pass rule.** The model passes if its threshold is within 3 dB of
+listeners' 18 dB (15 to 21 dB). The 3 dB is the step size, chosen here.
+A threshold outside it is recorded as a miss with its size, and no number
+of the model is changed to close it (model-testing G1). If the threshold
+is above 36 dB, it is reported as above 36 dB.
+
+**Cost.** The one timing run in the cloud container took 170 to 470 s
+per hypothesis for 300 steps, while other work shared the machine. At
+3000 steps that is about 0.5 to 1.3 h per fit, an estimate. The first
+pass is 36 fits (6 conditions, 3 exemplars, 2 hypotheses) and the second
+12, so about 25 to 60 h in one cloud process; on Cho's PC with 6 jobs at
+once, about 4 to 10 h (an estimate from the PC being 1.3 to 2 times
+faster per job). Cloud runs longer than 2 h are stopped, so this runs on
+the PC once the B05 rerun is done, with Cho's go-ahead.
+
 ## What changes where, once accepted
 
 1. `priors.py`: the noise rows of Table A.2 in `Priors`, and the OU
