@@ -228,6 +228,7 @@ def recipes() -> dict[str, Recipe]:
         shepard_pair,
         shepard_tone,
         time_shift,
+        tone_in_noise,
         two_notes,
     )
 
@@ -240,6 +241,7 @@ def recipes() -> dict[str, Recipe]:
         shepard_tone.P01,
         shepard_pair.P12,
         time_shift.N03,
+        tone_in_noise.U01,
     )
     return {recipe.id: recipe for recipe in found}
 

@@ -43,7 +43,8 @@ line after them (`src/sonore_infer/provenance.py`, decision K5 of model-library.
 Each of the nine reference tests is a recipe (A08, B04, C02, O01, O03, P01,
 P12, N03; O01 holds two tests), run, checked, and analyzed by its ID
 (`src/sonore_infer/recipes/`, decisions K1, K7, and K8 of model-library.md). `analyze` prints the
-page's table and the reference test's pass or miss:
+page's table and the reference test's pass or miss. Recipe U01, the tone-in-noise test of the
+noise source (docs/design/noise-source.md), is run the same way but is not one of the nine:
 
     python -m sonore_infer list
     python -m sonore_infer run B04 --out runs/B04 --jobs 6

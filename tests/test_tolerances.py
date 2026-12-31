@@ -96,7 +96,11 @@ def test_a_conclusion_that_changes_fails_unless_it_is_too_close_to_call():
     assert [line.split(":")[0] for line in judgment.listed] == ["near"]
 
 
-@pytest.mark.parametrize("recipe_id", sorted(recipes.recipes()))
+# only recipes with a stored full run: U01 (the tone-in-noise test) has none until it is run
+WITH_FULL_RUNS = sorted(i for i in recipes.recipes() if (ROOT / "results" / "data" / i / "full").is_dir())
+
+
+@pytest.mark.parametrize("recipe_id", WITH_FULL_RUNS)
 def test_every_stored_full_run_names_its_conclusions_and_verdicts(recipe_id):
     recipe = recipes.get(recipe_id)
     analysis = stored(recipe)

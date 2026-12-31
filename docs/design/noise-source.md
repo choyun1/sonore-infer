@@ -695,6 +695,21 @@ once, about 4 to 10 h (an estimate from the PC being 1.3 to 2 times
 faster per job). Cloud runs longer than 2 h are stopped, so this runs on
 the PC once the B05 rerun is done, with Cho's go-ahead.
 
+**How it is run (2026-12-31).** The first pass is recipe U01
+(`src/sonore_infer/recipes/tone_in_noise.py`): 18 jobs, one per level and
+noise exemplar, and the two jobs of check 4, each job one output file
+with its `# run:` record, so a stopped run continues where it stopped
+(`python -m sonore_infer run U01 --out runs/U01 --jobs 6`, then
+`python -m sonore_infer analyze U01 --out runs/U01`). The noise exemplar
+is part of each job's condition rather than the recipe's seed, so that
+check 4 runs on exemplar 0 only. The analysis applies the threshold
+rule, the pass rule, and checks 1 to 4 as written above; check 3 reads
+the noise source's fitted mean level (`level_mean`). The second pass is
+a new recipe value with its two levels once the first pass has crossed,
+so that U01 stays the run it was. The quick version (one job at 36 dB,
+20 Adam steps, 16 importance samples) took 285 s in the cloud container
+and is checked in CI with the other recipes.
+
 ## What changes where, once accepted
 
 1. `priors.py`: the noise rows of Table A.2 in `Priors`, and the OU

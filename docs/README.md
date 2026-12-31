@@ -127,9 +127,10 @@ has its own design documents, tools and results.
   B (milestone-b), R (source-reverb), C (milestone-c), O (online),
   S (online-speed), E (order-effects, E1-E7; order-effects-reset, E8-E13), L (live-input), P (relative-pitch),
   N (other-species), T (timing-likelihood), G (model-testing, G1-G3 and G12; sound-statistics, G4-G11 and G13),
-  V (listening-samples), K (model-library), X (evidence-check), Y (online-checks).
+  V (listening-samples), K (model-library), X (evidence-check), Y (online-checks),
+  U (noise-source).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, N01, N03,
-  O01–O03, P01–P13, R01, R02, T01; pages in [`results/`](../results/README.md)) and share
+  O01–O03, P01–P13, R01, R02, T01, U01; pages in [`results/`](../results/README.md)) and share
   letters with decision numbers, which have none (B1),
   so outside their own document both are written with their word: "experiment B01" is a result
   page, "decision B1" is a section of milestone-b.md. Inside a design
