@@ -52,6 +52,7 @@ import numpy as np
 import torch
 
 from sonore_infer.cochleagram import REFERENCE_RMS, FFTCochleagram
+from sonore_infer.noise import safe_divide, safe_sqrt
 
 TABLE_PATH = Path(__file__).with_name("noise_moments.npz")
 
@@ -142,9 +143,8 @@ RICE_LARGE_RATIO = 1e3
 def _rice_ratio(tone_power: torch.Tensor, noise: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     """``kappa = tone_power / noise`` and whether it is large; where it is, the ratio returned is
     held at :data:`RICE_LARGE_RATIO`, so the exact forms (unused there) keep finite gradients."""
-    tiny = torch.finfo(noise.dtype).tiny
-    kappa = tone_power / (noise + tiny)
-    large = kappa > RICE_LARGE_RATIO
+    large = tone_power > RICE_LARGE_RATIO * noise
+    kappa = safe_divide(tone_power, noise)
     return torch.where(large, torch.full_like(kappa, RICE_LARGE_RATIO), kappa), large
 
 
@@ -154,12 +154,11 @@ def rice_mean(tone_power: torch.Tensor, noise: torch.Tensor) -> torch.Tensor:
     ``sqrt(noise) sqrt(pi / 4) L_1/2(-kappa)`` with ``kappa = tone_power / noise``, written with
     exponentially scaled Bessel functions. Above :data:`RICE_LARGE_RATIO` it is the expansion
     ``sqrt(tone_power) (1 + 1 / (4 kappa))``, whose error is of order ``1 / kappa^2``."""
-    tiny = torch.finfo(noise.dtype).tiny
     kappa, large = _rice_ratio(tone_power, noise)
     laguerre = (1 + kappa) * torch.special.i0e(kappa / 2) + kappa * torch.special.i1e(kappa / 2)
-    exact = (noise + tiny).sqrt() * (np.pi / 4) ** 0.5 * laguerre
-    steady = (tone_power + tiny).sqrt()
-    expansion = steady + noise / (4 * steady)
+    exact = safe_sqrt(noise) * (np.pi / 4) ** 0.5 * laguerre
+    steady = safe_sqrt(tone_power)
+    expansion = steady + safe_divide(noise, 4 * steady)
     return torch.where(large, expansion, exact)
 
 
@@ -175,9 +174,9 @@ def pooled_level(tone: torch.Tensor, noise: torch.Tensor, weights: torch.Tensor)
     """``L0`` [dB re ``REFERENCE_RMS``], shape ``(windows, channels)``: each bin's mean magnitude
     (:func:`rice_mean`) pooled with the ear's weights. ``tone`` is the deterministic sources'
     complex windowed spectrum and ``noise`` the noise's expected power, shape ``(windows, bins)``."""
-    tiny = torch.finfo(noise.dtype).tiny
     pooled = rice_mean(tone.real**2 + tone.imag**2, noise) @ weights.T
-    return 20 * torch.log10(pooled.clamp_min(tiny) / REFERENCE_RMS)
+    # clamped far below the ear's floor, where the log's second derivative stays finite
+    return 20 * torch.log10(pooled.clamp_min(REFERENCE_RMS * 1e-10) / REFERENCE_RMS)
 
 
 # offsets between FFT bins over which the noise's spectra in two bins are taken to be correlated
@@ -212,26 +211,27 @@ def _approximate_spread(
     magnitude is the weighted sum, and its SD in dB is taken as ``20 / ln 10`` times its relative
     SD. The table corrects what remains."""
     correlation = _bin_correlation(ear.win_samples, ear.fft_size).to(tone.dtype)
-    tiny = torch.finfo(noise.dtype).tiny
     tone_power = tone.real**2 + tone.imag**2
     power = tone_power + noise
-    magnitude = (power + tiny).sqrt()
-    linear_variance = (noise**2 + 2 * tone_power * noise) / (4 * power + tiny)
+    magnitude = safe_sqrt(power)
+    linear_variance = safe_divide(noise**2 + 2 * tone_power * noise, 4 * power)
     exact_variance = _rice_variance(tone_power, noise)
-    scale = (exact_variance / (linear_variance + tiny) + tiny).sqrt()  # per bin, exact SD over first-order SD
+    scale = safe_sqrt(safe_divide(exact_variance, linear_variance))  # per bin, exact SD over first-order SD
     n_bins = noise.shape[-1]
     variance = torch.zeros(noise.shape[0], weights.shape[0], dtype=noise.dtype)
     for offset in range(-CORRELATED_BINS, CORRELATED_BINS + 1):
         k = torch.arange(max(0, -offset), min(n_bins, n_bins - offset))
         j = k + offset
         g = correlation[abs(offset)] if offset >= 0 else correlation[abs(offset)].conj()
-        covariance_noise = (noise[:, k] * noise[:, j] + tiny).sqrt() * g  # C_kj
+        noise_product = noise[:, k] * noise[:, j]
+        covariance_noise = safe_sqrt(noise_product) * g  # C_kj
         cross = (tone[:, k].conj() * tone[:, j] * covariance_noise).real
-        covariance_power = covariance_noise.abs() ** 2 + 2 * cross
-        term = covariance_power / (4 * magnitude[:, k] * magnitude[:, j]) * scale[:, k] * scale[:, j]
+        covariance_power = noise_product * g.abs() ** 2 + 2 * cross  # |C_kj|^2 + 2 Re(T_k^* T_j C_kj)
+        term = safe_divide(covariance_power, 4 * magnitude[:, k] * magnitude[:, j])
+        term = term * scale[:, k] * scale[:, j]
         variance = variance + term @ (weights[:, k] * weights[:, j]).T
     pooled = magnitude @ weights.T
-    return (20 / np.log(10)) * (variance.clamp_min(0) + tiny).sqrt() / (pooled + tiny)
+    return (20 / np.log(10)) * safe_divide(safe_sqrt(variance), pooled)
 
 
 def spread_ratio(
@@ -250,7 +250,7 @@ def spread_ratio(
     pass rule on every condition for seeds 0, 1, and 2."""
     with_tone = _approximate_spread(tone, noise, weights, ear)
     alone = _approximate_spread(torch.zeros_like(tone), noise, weights, ear)
-    return (with_tone / (alone + torch.finfo(noise.dtype).tiny)).clamp(0, 1)
+    return safe_divide(with_tone, alone).clamp(0, 1)
 
 
 def check_ear(ear: FFTCochleagram) -> None:
