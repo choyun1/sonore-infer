@@ -148,6 +148,29 @@ def test_variational_evidence_of_a_gaussian_model():
     assert result.effective_sample_size > 60
 
 
+def test_the_elbo_stays_below_log_z_with_a_bounded_prior():
+    """Issue #242: a uniform prior on [0, 1] and a Gaussian likelihood centered at 0.95 with
+    SD 0.1, so log Z = log Phi(0.5) = -0.369. Draws fall outside the prior's support; the ELBO
+    reported is then the bound of q restricted to the support, below log Z (it was +0.79). The
+    importance estimate stays below log Z too; it is low because q drifts out of the support."""
+    import math
+
+    from scipy.stats import norm
+
+    def log_joint(params):
+        x = params["x"]
+        inside = (x >= 0) & (x <= 1)
+        density = -0.5 * ((x - 0.95) / 0.1) ** 2 - math.log(0.1 * math.sqrt(2 * math.pi))
+        return torch.where(inside, density, torch.full_like(density, -math.inf)).sum()
+
+    exact = math.log(norm.cdf(0.5) - norm.cdf(-9.5))
+    mode = {"x": torch.tensor([0.95], dtype=torch.float64)}
+    result = variational_evidence(log_joint, mode, steps=2000, generator=torch.Generator().manual_seed(0))
+    assert result.dropped_draws > 0
+    assert result.elbo < exact
+    assert result.importance < exact + 0.1
+
+
 def test_variational_evidence_where_the_curvature_at_the_mode_misleads():
     # a standard normal with a ripple: the curvature at the mode is 1 + 0.3 * 400 = 121,
     # so the Laplace estimate is far too small; the variational one is not

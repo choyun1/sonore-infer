@@ -544,10 +544,11 @@ $\epsilon_s = 0.5$, and $\tilde f_0 = E^{-1}\left(\frac{1}{G+1}\sum_g \phi(t_g)\
 the f0 at the source's mean ERB number.
 
 - **Departure.** The paper's harmonic sources have every harmonic below
-  the Nyquist frequency; ours have $K$, set by the experiment. Nothing
-  removes a harmonic that a fit moves above the Nyquist frequency
-  (10 kHz); it would alias. The recipes choose $K$ so that $K f_0$ starts
-  at or below 5 kHz.
+  the Nyquist frequency; ours have $K$, set by the experiment. The recipes
+  choose $K$ so that $K f_0$ starts at or below 5 kHz. A component is silent
+  at the samples where a fit or a draw moves it to or above the Nyquist
+  frequency (10 kHz), instead of aliasing to a lower frequency (since
+  2026-12-31, issue #243; `tests/test_scene.py::test_harmonics_above_the_nyquist_frequency_are_silent`).
 - **Departure.** The harmonic source differs from BASS in four more ways.
   In the paper and BASS's code the harmonics of the excitation are pink
   (harmonic $k$ at $-10\log_{10} k$ dB) before the spectrum is applied
@@ -1087,21 +1088,36 @@ $$
 $\mathcal{L}$ is maximized by Adam (2000 steps, rate 0.01, 10
 reparameterized draws per step; draws outside the prior's support are left
 out of a step). Some checks ran fewer steps; T01's ran 500. With every draw
-inside the support $\mathcal{L} \le \log Z_H$. Leaving draws out breaks that
-bound: on a one-dimensional uniform prior with a Gaussian likelihood the
-reported ELBO is +3.52 against an exact $\log Z_H$ of −0.10, while the
-importance estimate from the same fit is −0.31 (a test model made in a
-review of this page in December 2026). So
-the ELBO used where importance sampling fails (§4.1) is not a guaranteed
-lower bound. The reported ELBO is the mean of the last tenth of the
-steps; the importance estimate uses $q$ with $S = 256$ draws.
+inside the support $\mathcal{L} \le \log Z_H$. Where $q$ puts mass outside
+the support its own ELBO is $-\infty$, so the bound reported is that of $q'$,
+$q$ restricted to the support and renormalized, a proper distribution on it:
+
+$$
+\mathcal{L}(q') = \mathbb{E}_{q'}\left[\log p(\mathbf{y}, \boldsymbol\theta \mid H) - \log q(\boldsymbol\theta)\right] + \log P_q(\text{support}) \le \log Z_H,
+$$
+
+estimated from the draws that fall inside the support, with the mass
+estimated by the fraction of draws inside (`evidence.restricted_elbo`). The
+reported ELBO is the mean of the last tenth of the steps when no draw of the
+fit or of importance sampling fell outside the support. Otherwise it is
+$\mathcal{L}(q')$ estimated from the $S = 256$ importance draws, and it is
+$-\infty$ when none of them is inside. Until 2026-12-31 the steps' mean was
+reported in every case, with $\mathbb{H}[q]$ of the whole $q$, which can
+exceed $\log Z_H$ (issue #242): on a uniform prior on [0, 1] with a Gaussian
+likelihood centered at 0.95 with SD 0.1 (exact $\log Z_H = -0.37$) it gave
++0.79, and now gives −2.23. The fit itself is unchanged: the gradient of a
+step's estimate is the same either way, and nothing pushes $q$ back inside
+the support, so on that model $q$ drifts out (mean 1.35, 1% of its draws
+inside) and the importance estimate is −2.22, 1.85 nats low
+(`tests/test_priors_and_evidence.py::test_the_elbo_stays_below_log_z_with_a_bounded_prior`).
+The importance estimate uses $q$ with $S = 256$ draws.
 
 - **Departure.** The paper ran 250 steps of variational inference for each
   hypothesis in its search and longer fits for the best ones [App. B.2–B.3],
   starting from its proposals. We start from the posterior mode and whiten
   by its Hessian. A07 found the same thresholds by Laplace and by this.
 
-The test `tests/test_priors_and_evidence.py::test_variational_evidence_of_a_gaussian_model` checks this estimate against the same closed form, and `::test_variational_evidence_where_the_curvature_at_the_mode_misleads` checks a model whose curvature at the mode makes the Laplace estimate far too small. Both test models have priors with full support, so the case where draws fall outside a bounded prior is not tested.
+The test `tests/test_priors_and_evidence.py::test_variational_evidence_of_a_gaussian_model` checks this estimate against the same closed form, and `::test_variational_evidence_where_the_curvature_at_the_mode_misleads` checks a model whose curvature at the mode makes the Laplace estimate far too small. Both test models have priors with full support; `::test_the_elbo_stays_below_log_z_with_a_bounded_prior` checks the bounded case above.
 
 ## 4. From evidence to what the model hears
 
