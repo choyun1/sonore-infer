@@ -170,7 +170,8 @@ def test_an_online_job_returns_the_odds_at_each_triplets_end():
 
 
 def test_every_reference_test_has_a_recipe():
-    assert set(recipes.recipes()) == {"A08", "B04", "C02", "O01", "O03", "P01", "P12", "N03"}
+    with_tests = {i for i, recipe in recipes.recipes().items() if recipe.tests}
+    assert with_tests == {"A08", "B04", "C02", "O01", "O03", "P01", "P12", "N03"}
 
 
 @pytest.mark.slow

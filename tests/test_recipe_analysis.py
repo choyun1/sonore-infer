@@ -196,3 +196,36 @@ def test_outputs_written_in_a_windows_code_page_are_still_read(tmp_path):
     (tmp_path / f"{job.name}.txt").write_bytes(text.encode("cp1252"))
     assert cli.read_outputs(recipe, tmp_path) == {job.name: {"a": 1}}
     assert "PYTHONUTF8" in cli._environment()
+
+
+def test_u01_reads_the_threshold_where_the_mean_log_odds_crosses_0():
+    from sonore_infer.recipes import tone_in_noise as tn
+
+    recipe = recipes.get("U01")
+
+    def outputs(odds, importance=None):
+        found = {}
+        for job in recipe.jobs():
+            if "steps" in job.condition:
+                continue
+            ratio = job.condition["ratio"]
+            value = -10.0 if ratio is None else odds[ratio]
+            found[job.name] = {
+                "log_odds.laplace": value,
+                "log_odds.importance": value if importance is None else importance.get(ratio, value),
+                "noise.noise_level_db": 70.2,
+                "noise+whistle.whistle_hz": 1001.0,
+            }
+        return found
+
+    rising = {12.0: -8.0, 18.0: -2.0, 24.0: 4.0, 30.0: 9.0, 36.0: 20.0}
+    analysis = recipe.analyze(recipe, outputs(rising))
+    assert analysis.table.startswith("| ")
+    assert "Threshold 21.0 dB" in analysis.notes[1] and "PASS" in analysis.notes[1]
+    assert "no failure" in analysis.notes[2]
+    # 18 dB left out where the two estimates disagree: 12 to 24 dB gives 12 + 12 * 8/12 = 20.0 dB
+    flagged = recipe.analyze(recipe, outputs(rising, {18.0: 1.0}))
+    assert "Threshold 20.0 dB" in flagged.notes[1]
+    never = recipe.analyze(recipe, outputs(dict.fromkeys(rising, -1.0)))
+    assert "above 36 dB" in never.notes[1] and "miss" in never.notes[1]
+    assert tn.threshold({24.0: -1.0, 30.0: 2.0}) == pytest.approx(26.0)
