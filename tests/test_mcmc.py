@@ -317,3 +317,27 @@ def test_annealing_moves_need_a_scale_that_does_not_depend_on_the_particle_moved
     # nats low on three seeds (tools/mcmc/anneal_replica.py; issue #232).
     fixed = mcmc.annealed_evidence(target, broad, n_particles=64, n_moves=5, seed=0)
     assert abs(fixed.log_evidence - exact) < 1.5, fixed.log_evidence
+
+
+def test_bridge_standard_error_is_finite_for_a_sharp_posterior_in_many_dimensions():
+    """Issue #245: with exact draws of a sharp Gaussian (230 coordinates, SD 0.01) whose log
+    density is near 20 000, far above the 709 where its exponential overflows, the standard
+    error, written through log ratios, stays finite and small."""
+    d, sd = 230, 0.01
+    log_peak = 0.5 * d * math.log(2 * math.pi) + d * math.log(sd)  # log Z of exp(-|x|^2 / 2 sd^2)
+    shift = 2e4  # the density's height: log Z is then about shift - 9978
+
+    def log_density(x: torch.Tensor) -> torch.Tensor:
+        return shift - 0.5 * (x**2).sum() / sd**2
+
+    target = mcmc.Target(log_density, d)
+    g = torch.Generator().manual_seed(0)
+    found = []
+    for _ in range(2):
+        draws = sd * torch.randn(1000, d, generator=g, dtype=DTYPE)
+        density = torch.stack([log_density(x) for x in draws])
+        found.append(mcmc.Chain(draws, density, 0, [1] * 1000, 0, 0.1, 0.0, 0.0))
+    estimate = mcmc.bridge_evidence(target, found, generator=torch.Generator().manual_seed(1))
+    exact = shift + log_peak
+    assert math.isfinite(estimate.standard_error) and estimate.standard_error < 0.5
+    assert abs(estimate.log_evidence - exact) < max(4 * estimate.standard_error, 0.1)
