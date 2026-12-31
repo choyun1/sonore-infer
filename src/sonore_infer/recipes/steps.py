@@ -51,6 +51,16 @@ class Hypothesis(NamedTuple):
     starts: list[dict[str, torch.Tensor]]
 
 
+def online_likelihood_sd(model: Model, cochleagram: Any) -> float | torch.Tensor:
+    """The likelihood SD an online run of ``model`` uses with its observation ``cochleagram``
+    (``model.observation()``): ``model.noise.sigma_db``, or one SD per channel with spectral
+    dominance. The online code scores the cochleagram alone, so a model with the correlogram
+    term stops here instead of running without it."""
+    if model.noise.correlogram != "none":
+        raise NotImplementedError("online runs score the cochleagram only, not the correlogram term")
+    return model.likelihood_sd(cochleagram)
+
+
 def fit(
     hypothesis: Hypothesis,
     observed: torch.Tensor,

@@ -89,7 +89,7 @@ value measured from recordings replaces it (design sound-statistics).
 | $n$, number of sources | sound | latent (discrete), structure: set per hypothesis | $n \sim \text{Poisson}(\lambda T)$ conditioned on $n \ge 1$: on average one source per second of sound | BASS paper (BASS's code: Poisson(1) whatever $T$) | 1.1 |
 | └─&nbsp;$\lambda$, rate of sources | (all) | fixed, hand-set | $1\ \text{s}^{-1}$ (Table A.1) | BASS | 1.1 |
 | **Kind of source $i$** | | | | | |
-| $\kappa_i$ | source | latent (discrete), structure: set per hypothesis | $\kappa_i \sim \text{Uniform}\{\text{noise}, \text{harmonic}, \text{whistle}\}$ (noise not implemented); harmonic: an f0 and its harmonics; whistle: one pure tone | BASS | 1.1 |
+| $\kappa_i$ | source | latent (discrete), structure: set per hypothesis | $\kappa_i \sim \text{Uniform}\{\text{noise}, \text{harmonic}, \text{whistle}\}$; harmonic: an f0 and its harmonics; whistle: one pure tone; noise: a noise with a spectral shape | BASS | 1.1 |
 | **Timing of source $i$** | | | | | |
 | $\gamma_{ij}(t)$, gate of event $j$ (0 outside the event, 1 inside) | event | computed | $\gamma_{ij} =$ raised-cosine ramps at $a_{ij}$ and $a_{ij} + d_{ij}$ | added (BASS: sigmoid ramps) | 1.2 |
 | └─&nbsp;$a_{ij}$, onset of event $j > 1$ | event | computed | $a_{ij} = a_{i,j-1} + d_{i,j-1} + r_{i,j-1}$ | BASS | 1.2 |
@@ -108,18 +108,20 @@ value measured from recordings replaces it (design sound-statistics).
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\sigma_\phi, \ell_\phi, \beta_\phi, \epsilon_\phi$, frequency GP settings | (all) | fixed: $\sigma, \ell$ fitted (Table A.2's medians); $\beta$ fitted (Table A.2, to BASS's configuration's precision); $\epsilon$ hand-set | $5.9,\ 2.5\ \text{s},\ 0.437,\ 0.1$ | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
 | **Level of source $i$** | | | | | |
 | $A_i(t_g)$, level trajectory [dB] | source | computed | $A_i(t_g) = \bar A_i + \eta_{ig}$ | BASS | 1.3 |
-| └─&nbsp;$\bar A_i$, mean level | source | latent | $\bar A_i \sim \mathcal U(0, 120)$, bounds hand-set | BASS | 1.3 |
+| └─&nbsp;$\bar A_i$, mean level | source | latent | $\bar A_i \sim \mathcal U(0, 120)$; noise source $\mathcal U(0, 80)$; bounds hand-set | BASS | 1.3 |
 | └─&nbsp;$\boldsymbol\eta_i$, level deviation on the grid | source | latent | $\boldsymbol\eta_i \sim \mathcal N(\mathbf 0, K_A)$, the level GP; kernel as for frequency, with the level settings | BASS | 1.3 |
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\sigma_A, \ell_A, \beta_A, \epsilon_A$, level GP settings | (all) | fixed: $\sigma, \ell, \beta$ fitted; $\epsilon$ hand-set | harmonic source: $7.8,\ 0.18\ \text{s},\ 3.12,\ 0.5$; whistle: $1.3,\ 6.9\ \text{s},\ 0.542,\ 0.1$ (chosen by $\kappa_i$) | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─&nbsp;$\sigma_A, \ell_A, \beta_A, \epsilon_A$, level GP settings | (all) | fixed: $\sigma, \ell, \beta$ fitted; $\epsilon$ hand-set | harmonic source: $7.8,\ 0.18\ \text{s},\ 3.12,\ 0.5$; whistle: $1.3,\ 6.9\ \text{s},\ 0.542,\ 0.1$; noise source: $1.3,\ 0.05\ \text{s},\ 1.0,\ 0.5$, $\beta$ hand-set by the paper (chosen by $\kappa_i$) | added for $\sigma, \ell$ (BASS infers them) | 1.3 |
 | **Spectrum of source $i$** | | | | | |
 | $\mathbf s_i$, level of each harmonic relative to $A_i$ [dB], harmonic sources only | source | latent | $\mathbf s_i \sim \mathcal N(\mathbf 0, \Sigma)$, the spectrum GP over the harmonics' ERB numbers, which depend on $\phi_i$ (through $\tilde f_0$) | BASS | 1.4 |
 | └─&nbsp;$\sigma_s, \ell_s, \epsilon_s$, spectrum GP settings | (all) | fixed: $\sigma_s, \ell_s$ fitted (Table A.2's medians); $\epsilon_s$ hand-set | $11.8$ dB, $4.7$ Cams, $0.5$ dB | added for $\sigma_s, \ell_s$ (BASS infers them) | 1.4 |
 | └─&nbsp;$K$, number of harmonics | (all) | fixed, hand-set per experiment | | added (BASS: all below Nyquist) | 1.4 |
+| $\mathbf H_i$, spectral shape of a noise source [dB], on a grid 0.3 ERB apart from 20 Hz to 9.1 kHz (113 points), shared by its events | source | latent | $\mathbf H_i \sim \mathcal N(\mathbf 0, K_H)$, $K_H(e, e') = \sigma_H^2 e^{-\lvert e - e' \rvert / \ell_H} + \epsilon_H^2 [e = e']$ over ERB numbers $e$ (Ornstein-Uhlenbeck, which allows sharp edges) | BASS | 1.4 |
+| └─&nbsp;$\sigma_H, \ell_H, \epsilon_H$, noise spectrum GP settings | (all) | fixed: $\sigma_H, \ell_H$ fitted (Table A.2's medians); $\epsilon_H$ hand-set | $8.4$ dB, $16.5$ ERB, $0.5$ dB | added for $\sigma_H, \ell_H$ (BASS infers them) | 1.4 |
 | **Sound** | | | | | |
 | $x(t)$, the mixture | sound | computed | $x = \sum_i x_i$ | BASS | 1.5 |
-| └─&nbsp;$x_i(t)$, sound of source $i$ | source | computed | $x_i = \sum_j \gamma_{ij}(t) \sum_k$ (cosine at frequency $k\,E^{-1}(\phi_i)$ and level $A_i + s_{ik}$); a whistle has one component | BASS | 1.5 |
+| └─&nbsp;$x_i(t)$, sound of source $i$ | source | computed (latent for a noise source) | $x_i = \sum_j \gamma_{ij}(t) \sum_k$ (cosine at frequency $k\,E^{-1}(\phi_i)$ and level $A_i + s_{ik}$); a whistle has one component; a noise source is pink noise at level $A_i$, filtered by $\mathbf H_i$, and gated by $\gamma_{i\cdot}$, random given its latents | BASS | 1.5 |
 | **The listener's ear** | | | | | |
-| $\mathbf y$, the observed representation (the cochleagram of the sound heard) | cell | observed | $y_{cm} \sim \mathcal N(\hat y_{cm}, \sigma_y^2)$, independent over cells | BASS | 1.6 |
+| $\mathbf y$, the observed representation (the cochleagram of the sound heard) | cell | observed | $y_{cm} \sim \mathcal N(\hat y_{cm}, \sigma_y^2)$, independent over cells; with noise sources, $y_{cm} \sim \mathcal N(\bar y_{cm}, \sigma_y^2 + s_{cm}^2)$, the noise's random sample averaged out approximately | BASS; the approximation added | 1.6 |
 | └─&nbsp;$\hat{\mathbf y}$, the ear's transform of the mixture before noise | cell | computed | $\hat{\mathbf y} = \mathcal C(x)$, an FFT cochleagram with BASS's channel gain (64 channels, human auditory-filter bandwidths) | BASS (code) | 1.7 |
 | └─&nbsp;$\sigma_y$, noise SD | (all) | fixed, hand-set | 10 dB | BASS (code) | 1.6 |
 
@@ -292,7 +294,7 @@ this project unless marked; §2 defines each, one section per option.
 The experiment pages that use one say so in their Model section. In code,
 each option is a field of
 `sonore_infer.model.Model`, grouped by what it acts on (`model.ear`,
-`model.noise`, `model.harmonic`, `model.whistle`); `Model.default()` has
+`model.noise`, `model.harmonic`, `model.whistle`, `model.noise_source`); `Model.default()` has
 every option off, and `tests/test_model.py` checks that every field
 names a row of this table (model-library.md, K2). The numbers of the
 prior in §1 (Tables A.1 and A.2, with this project's departures) are
@@ -311,6 +313,7 @@ value (design sound-statistics).
 | Correlogram term | a second observation, the correlogram, with SD $\sigma_r$ | 2.7 | T01 |
 | Gammatone cochleagram | $\hat{\mathbf y}$ from true gammatone filters | 2.8 | A01, T01 |
 | `bass_gain=False` | each FFT channel calibrated | 2.9 | A02, A03 |
+| Noise rendering | a noise source scored by the cochleagram of one fixed pink noise sample (`frozen`, BASS's), or by its expected cochleagram with $\sigma_y^2$ alone (`expected_mean_only`) | 2.10 | none yet |
 
 ### Changes to the default over time
 
@@ -344,7 +347,9 @@ had missed (model-testing.md, G1).
 | Sources, events, GP trajectories, harmonic and whistle types, timing prior, Poisson number of sources, likelihood SD 10 dB | BASS | sound and listener | The paper's model | Default |
 | FFT cochleagram and its uncalibrated channel gain | BASS (code) | implementation | Each moved our thresholds toward the paper's (A02, A04); not a claim about the ear (§1.7) | Default |
 | Number of sources scored per the paper, not BASS's code | BASS (paper) | implementation | Follow the paper where it and the code differ | Default |
-| Noise sources not implemented | BASS, missing | implementation | Not needed for the stimuli so far (milestone-c.md, C5) | Default |
+| Noise sources, BASS's third kind (noise-source.md, U1 to U3) | BASS | sound | Added 2026-12-31 after the event detector found fricatives and footsteps explained only as tones (sound-statistics.md, G18) | Default; no hypothesis of the reference tests holds one |
+| Noise source scored by its expected cochleagram, with the reading's own variance (noise-source.md, U4 (D)) | added | implementation | For 1 s of pink noise at 70 dB, the cell-by-cell mismatch between two noise samples lowers the log likelihood by 584 nats on average, against 291 for the mismatch with the mean cochleagram (`tools/measurements/noise_fluctuation.py`); chosen by Cho 2026-12-30, before any result used it | Default |
+| Noise source from one frozen sample (`frozen`) or the expected cochleagram without its variance (`expected_mean_only`) | BASS (`frozen`), added | implementation | Built beside the default for comparison (noise-source.md, U4) | Option |
 | Smooth onset and offset gates instead of sigmoid ramps | added | implementation | So timing can be fitted by gradient | Default |
 | GP kernel σ and ℓ fixed at Table A.2's medians | added (a simplification of BASS) | implementation | Cost; BASS infers them | Default |
 | GP kernel σ and ℓ inferred (`infer_kernel`) | BASS | sound | The paper's own model (C01, C02) | Option |
@@ -370,11 +375,12 @@ G1 asks for.
 
 ## 1. The generative model
 
-A scene is a set of sources. Each source is a **harmonic** source or a
-**whistle** (a single frequency), and emits one or more **events**: stretches
-of time when it sounds. A source's frequency and level follow smooth
-trajectories over time, shared by its events. The sound is the sum of the
-sources' waveforms.
+A scene is a set of sources. Each source is a **harmonic** source, a
+**whistle** (a single frequency), or a **noise source** (an aperiodic sound
+with a spectral shape), and emits one or more **events**: stretches of time
+when it sounds. A source's level, and the frequency of a harmonic source or
+a whistle, follow smooth trajectories over time, shared by its events. The
+sound is the sum of the sources' waveforms.
 
 ### 1.1 Prior on the structure
 
@@ -396,8 +402,6 @@ A.1]. A fitted hypothesis is one mode with labeled sources; the $n!$
 relabelings are other modes of equal mass, so the prior counts them
 (milestone-c.md, C6).
 
-- **Departure.** Noise sources are not implemented (milestone-c.md, C5); the factor
-  1/3 still counts them as a possible kind.
 - **Departure from BASS's code, not the paper.** BASS scores the number of
   sources as Poisson(1) per scene, without the duration or the truncation
   ([bass-code-check.md](design/bass-code-check.md), item 1). We follow the
@@ -540,10 +544,11 @@ $\epsilon_s = 0.5$, and $\tilde f_0 = E^{-1}\left(\frac{1}{G+1}\sum_g \phi(t_g)\
 the f0 at the source's mean ERB number.
 
 - **Departure.** The paper's harmonic sources have every harmonic below
-  the Nyquist frequency; ours have $K$, set by the experiment. Nothing
-  removes a harmonic that a fit moves above the Nyquist frequency
-  (10 kHz); it would alias. The recipes choose $K$ so that $K f_0$ starts
-  at or below 5 kHz.
+  the Nyquist frequency; ours have $K$, set by the experiment. The recipes
+  choose $K$ so that $K f_0$ starts at or below 5 kHz. A component is silent
+  at the samples where a fit or a draw moves it to or above the Nyquist
+  frequency (10 kHz), instead of aliasing to a lower frequency (since
+  2026-12-31, issue #243; `tests/test_scene.py::test_harmonics_above_the_nyquist_frequency_are_silent`).
 - **Departure.** The harmonic source differs from BASS in four more ways.
   In the paper and BASS's code the harmonics of the excitation are pink
   (harmonic $k$ at $-10\log_{10} k$ dB) before the spectrum is applied
@@ -564,6 +569,26 @@ the f0 at the source's mean ERB number.
 - **Option.** Sparse spectra let harmonics be absent (§2.3).
 
 The test `tests/test_priors_and_evidence.py::test_spectrum_prior_matches_numpy` checks this density against the same Gaussian-process density computed with numpy's solve and log determinant.
+
+**A noise source's spectral shape.** A noise source has no frequency
+trajectory. Its spectrum is a shape $\mathbf H \in \mathbb R^{113}$ in dB,
+sampled every 0.3 ERB from ERB number 0.776 (20 Hz) to 34.38 (9.1 kHz),
+within the span of the ear's channels, and shared by all its events
+[App. A.2, A.5; noise-source.md, U2] (`priors.noise_spectrum_distribution`):
+
+$$
+\mathbf H \sim \mathcal N(\mathbf 0, K_H), \qquad
+(K_H)_{ee'} = \sigma_H^2 \exp\left(-\frac{\lvert e - e' \rvert}{\ell_H}\right) + \epsilon_H^2\,\mathbb 1[e = e'],
+$$
+
+an Ornstein-Uhlenbeck kernel over ERB number, whose draws can have sharp
+edges such as a band-limited noise's cutoff, with $\sigma_H = 8.4$ dB and
+$\ell_H = 16.5$ ERB (Table A.2's medians) and $\epsilon_H = 0.5$ dB. Its
+level trajectory is a level GP as in §1.3, with the noise row of Table A.2
+($\sigma_A = 1.3$ dB, $\ell_A = 0.05$ s, $\beta_A = 1.0$, $\epsilon_A =
+0.5$) and a mean level uniform on 0 to 80 dB. With `infer_kernel`, the
+level GP's and the shape's $\sigma$ and $\ell$ are latents with Table A.2's
+noise priors (§2.1). The tests `tests/test_noise_source.py::test_grid_has_113_points_over_the_ear`, `::test_spectrum_prior_is_ornstein_uhlenbeck`, and `::test_kernel_priors_reproduce_table_a2_medians` check the grid, the kernel, and the kernel priors' medians.
 
 ### 1.5 Rendering
 
@@ -598,6 +623,23 @@ sum of the sources' waveforms.
 A component at steady level $L$ has RMS $r_0 10^{L/20}$, so $L$ is its
 level in dB re $r_0$.
 
+**A noise source** (`scene.NoiseSource.render`, `noise.render_noise`)
+multiplies a pink noise excitation $e(t)$ (power proportional to $1/f$ from
+20 Hz up, scaled so that through a flat shape its RMS is 1) by
+$\sum_j \gamma_j(t)\, r_0 10^{A(t)/20}$, and filters the product by the
+shape: each FFT bin's power is scaled by the sum, over the grid's bands
+(raised-cosine bands 0.3 ERB apart), of each band's power gain times
+$10^{H_e/10}$. With the shape at 0 dB its RMS is $r_0 10^{A/20}$, as for a
+component. In the generative model $e(t)$ is random: a new noise for every
+draw. :meth:`render` uses one fixed sample per source, seeded by the
+source's name, which is what a listener hears from the model and what the
+paper scores (App. A.5). By default the likelihood does not use that
+sample (§1.6).
+
+The test `tests/test_noise_source.py::test_flat_noise_has_its_level` checks
+a flat noise's RMS against its level, and `::test_two_sources_draw_different_noise`
+checks that two noise sources do not share a sample.
+
 The test `tests/test_scene.py::test_constant_harmonic_source_reproduces_the_stimulus` renders a constant harmonic source here and compares it with the same stimulus made by sonore, and `::test_a_scene_sums_its_sources` checks the sum over sources.
 
 ### 1.6 Likelihood
@@ -625,6 +667,51 @@ differentiation.
 - **Options.** Another $\sigma_y$ (§2.4), a floor at the threshold of
   hearing (§2.5), an SD per channel by spectral dominance (§2.6), and a
   second observation, the correlogram (§2.7).
+
+**With noise sources.** A noise source's waveform is random given its
+latents, so the likelihood its generative model defines is the Gaussian
+above averaged over noise samples. The paper scores one fixed sample
+instead (§2.10). By default (noise-source.md, U4 (D)) each cell is one
+Gaussian whose mean is the cell's expected reading $\bar y_{cm}$ and whose
+variance adds the reading's own variance $s_{cm}^2$ over noise samples:
+
+$$
+\log p(\mathbf{y} \mid \boldsymbol\theta, H) \approx \sum_{c, m}
+\log \mathcal{N}\left(y_{cm};\ \bar y_{cm}(\boldsymbol\theta),\ \sigma_y^2 + s_{cm}^2(\boldsymbol\theta)\right)
+$$
+
+(`scene.Scene.log_likelihood`, `expected_noise.expected_reading`). Both
+are computed for the FFT ear without drawing a sample. The other sources'
+waveform gives each FFT bin of each window a steady component; a noise
+source with power spectral density $S$ and amplitude $a(t)$ adds expected
+power $a_m^2 K(f)$, with $K$ the noise's spectrum smoothed by the window's
+and $a_m^2$ the window's mean square of $a$ (taken as constant within a
+25 ms window, an approximation). Each bin's magnitude is then Rice
+distributed; the pooled mean magnitudes give a level $L_0$; and the
+offset of the mean dB reading from $L_0$ and its SD $s$ are read from a
+table measured once by Monte Carlo
+(`tools/measurements/noise_moment_table.py`), per channel, against how
+far $L_0$ is above the floor and against how much the steady sources
+steady the reading (the cell's spread ratio, an approximate SD with them
+over the same without them). This is not a cell-by-cell model of the
+whole joint distribution: neighboring cells of one noise sample are
+correlated, and the Gaussian per cell ignores that.
+
+- **Check.** `tools/measurements/noise_expected_check.py` compares this
+  likelihood with a Monte Carlo average over 340 noise samples, for pink
+  and high-pass noise at 35, 40, 50, and 70 dB, and for a 1 kHz tone at
+  −10, 0, and +10 dB re 70 dB pink noise, on observations that are a new
+  noise sample's cochleagram as it is and with $\sigma_y$ noise added.
+  On 2026-12-31 it met the pass rule written in noise-source.md U4 before
+  the check (within 5 nats per second of the Monte Carlo average, and the
+  mean within 0.3 dB in every channel) on every condition for seeds 0, 1,
+  and 2: the largest difference was 4.6 nats per second (pink noise at
+  50 dB) and the largest mean bias 0.25 dB.
+- **Departure from the paper.** The paper scores one fixed noise sample
+  (option `frozen`, §2.10), whose own fluctuations the 10 dB noise must
+  absorb; here the sample is averaged out. Only the FFT ear is written:
+  with the gammatone ear or the correlogram term, a hypothesis with a
+  noise source stops with an error unless `frozen` is chosen.
 
 The test `tests/test_cochleagram.py::test_gaussian_log_likelihood` checks this likelihood against the Gaussian log density written out cell by cell, and `tests/test_scene.py::test_the_likelihood_sd_reaches_the_fit_and_the_evidence` checks that the chosen $\sigma_y$ reaches both the fit and the evidence.
 
@@ -885,6 +972,28 @@ sinusoid reads its level.
 
 The test `tests/test_cochleagram.py::test_calibrated_fft_cochleagram_reads_a_tone_at_a_center` checks the calibration with a 60 dB tone.
 
+### 2.10 Noise rendering
+
+`model.noise_source.render`, `"expected"` by default (§1.6). Used by no
+experiment yet.
+
+- `"frozen"` is the paper's renderer (App. A.5), set by `Model.bass()`:
+  the likelihood is §1.6's Gaussian around the cochleagram of the source's
+  one fixed pink noise sample, as for the other kinds. For 1 s of pink
+  noise at 70 dB, the mismatch between the frozen sample and a recording
+  of another sample of the same noise lowers the log likelihood by 584
+  nats on average, against 291 for the mismatch with the mean cochleagram
+  (`tools/measurements/noise_fluctuation.py`).
+- `"expected_mean_only"` uses the expected reading $\bar y_{cm}$ of §1.6
+  with variance $\sigma_y^2$ alone. It was more than 200 nats per second
+  above the Monte Carlo average on pink-noise observations without added
+  noise (`noise_expected_check.py`), so it overstates how well a noise
+  explains a recording.
+
+The test `tests/test_noise_source.py::test_render_modes_score_finite_with_gradients`
+checks that every mode gives a finite likelihood with finite gradients
+and that `frozen` is the Gaussian around the rendered sample.
+
 ## 3. Inference for one hypothesis
 
 For a hypothesis $H$, the log joint density is
@@ -979,21 +1088,36 @@ $$
 $\mathcal{L}$ is maximized by Adam (2000 steps, rate 0.01, 10
 reparameterized draws per step; draws outside the prior's support are left
 out of a step). Some checks ran fewer steps; T01's ran 500. With every draw
-inside the support $\mathcal{L} \le \log Z_H$. Leaving draws out breaks that
-bound: on a one-dimensional uniform prior with a Gaussian likelihood the
-reported ELBO is +3.52 against an exact $\log Z_H$ of −0.10, while the
-importance estimate from the same fit is −0.31 (a test model made in a
-review of this page in December 2026). So
-the ELBO used where importance sampling fails (§4.1) is not a guaranteed
-lower bound. The reported ELBO is the mean of the last tenth of the
-steps; the importance estimate uses $q$ with $S = 256$ draws.
+inside the support $\mathcal{L} \le \log Z_H$. Where $q$ puts mass outside
+the support its own ELBO is $-\infty$, so the bound reported is that of $q'$,
+$q$ restricted to the support and renormalized, a proper distribution on it:
+
+$$
+\mathcal{L}(q') = \mathbb{E}_{q'}\left[\log p(\mathbf{y}, \boldsymbol\theta \mid H) - \log q(\boldsymbol\theta)\right] + \log P_q(\text{support}) \le \log Z_H,
+$$
+
+estimated from the draws that fall inside the support, with the mass
+estimated by the fraction of draws inside (`evidence.restricted_elbo`). The
+reported ELBO is the mean of the last tenth of the steps when no draw of the
+fit or of importance sampling fell outside the support. Otherwise it is
+$\mathcal{L}(q')$ estimated from the $S = 256$ importance draws, and it is
+$-\infty$ when none of them is inside. Until 2026-12-31 the steps' mean was
+reported in every case, with $\mathbb{H}[q]$ of the whole $q$, which can
+exceed $\log Z_H$ (issue #242): on a uniform prior on [0, 1] with a Gaussian
+likelihood centered at 0.95 with SD 0.1 (exact $\log Z_H = -0.37$) it gave
++0.79, and now gives −2.23. The fit itself is unchanged: the gradient of a
+step's estimate is the same either way, and nothing pushes $q$ back inside
+the support, so on that model $q$ drifts out (mean 1.35, 1% of its draws
+inside) and the importance estimate is −2.22, 1.85 nats low
+(`tests/test_priors_and_evidence.py::test_the_elbo_stays_below_log_z_with_a_bounded_prior`).
+The importance estimate uses $q$ with $S = 256$ draws.
 
 - **Departure.** The paper ran 250 steps of variational inference for each
   hypothesis in its search and longer fits for the best ones [App. B.2–B.3],
   starting from its proposals. We start from the posterior mode and whiten
   by its Hessian. A07 found the same thresholds by Laplace and by this.
 
-The test `tests/test_priors_and_evidence.py::test_variational_evidence_of_a_gaussian_model` checks this estimate against the same closed form, and `::test_variational_evidence_where_the_curvature_at_the_mode_misleads` checks a model whose curvature at the mode makes the Laplace estimate far too small. Both test models have priors with full support, so the case where draws fall outside a bounded prior is not tested.
+The test `tests/test_priors_and_evidence.py::test_variational_evidence_of_a_gaussian_model` checks this estimate against the same closed form, and `::test_variational_evidence_where_the_curvature_at_the_mode_misleads` checks a model whose curvature at the mode makes the Laplace estimate far too small. Both test models have priors with full support; `::test_the_elbo_stays_below_log_z_with_a_bounded_prior` checks the bounded case above.
 
 ## 4. From evidence to what the model hears
 

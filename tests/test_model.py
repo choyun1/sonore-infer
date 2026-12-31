@@ -16,7 +16,7 @@ from sonore_infer.correlogram import Correlogram, WithCorrelogram
 from sonore_infer.hearing import dominance_sigma
 from sonore_infer.model import Model
 from sonore_infer.priors import PRIORS, log_prior_structure
-from sonore_infer.scene import Harmonic, Scene, SceneTiming, Whistle
+from sonore_infer.scene import Harmonic, NoiseSource, Scene, SceneTiming, Whistle
 
 METHODS = Path(__file__).parent.parent / "docs" / "methods.md"
 
@@ -35,7 +35,16 @@ def test_default_builds_what_the_tools_built_before():
     assert model.likelihood_sd(model.observation()) == 10.0
     assert model.harmonic_source("h0", 5) == Harmonic("h0", 5)
     assert model.whistle_source("w1", n_events=3) == Whistle("w1", 3)
+    assert model.make_noise_source("n2", n_events=2) == NoiseSource("n2", 2)
     assert model.differences() == []
+
+
+def test_bass_renders_noise_from_a_frozen_sample():
+    """BASS's model scores a noise source by its one fixed sample and infers its kernels (noise-source U4)."""
+    source = Model.bass().make_noise_source("n0")
+    assert source.render_mode == "frozen" and source.infer_kernel
+    with pytest.raises(ValueError, match="noise_source.render"):
+        Model.default().changed(noise_source=dict(render="sampled"))
 
 
 def test_options_build_what_the_flags_built():

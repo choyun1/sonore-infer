@@ -606,6 +606,69 @@ SPECTRUM_KERNEL = (
 )
 
 
+# The noise source (design noise-source U2, U3). Its level trajectory has the
+# same kind of kernel as the other kinds' levels, with Table A.2's noise row:
+# the medians of sigma (1.3 dB) and lengthscale (0.05 s) as fixed values,
+# beta set by hand to 1.0 by the paper (its texture clips had one event each)
+# and epsilon 0.5; the mean is uniform on 0 to 80 dB. Its spectral shape is a
+# Gaussian process over ERB number with an Ornstein-Uhlenbeck kernel, which
+# allows sharp edges such as a band-limited noise's cutoff [App. A.2]:
+# sigma 8.4 dB, lengthscale 16.5 ERB (Table A.2's medians), mean 0 dB, jitter
+# 0.5 dB, sampled every 0.3 ERB [App. A.5].
+NOISE_LEVEL_RANGE_DB = (0.0, 80.0)
+NOISE_LEVEL_TRAJECTORY = TrajectoryPrior(
+    sigma=1.3, lengthscale=0.05, beta=1.0, epsilon=0.5, mean_range=NOISE_LEVEL_RANGE_DB
+)
+NOISE_SPECTRUM_SIGMA_DB = 8.4
+NOISE_SPECTRUM_LENGTHSCALE_ERB = 16.5
+NOISE_SPECTRUM_JITTER_DB = 0.5
+NOISE_SPECTRUM_STEP_ERB = 0.3
+# The grid spans the default ear's channel centers, 20 Hz to 9423 Hz (ERB
+# number 0.776 to 34.668): 113 points 0.3 ERB apart, the last at 34.376 (9.1 kHz).
+NOISE_SPECTRUM_ERB_RANGE = (float(freq_to_erb(20.0)), float(freq_to_erb(9423.0)))
+# Table A.2's noise rows, with two means taken from BASS's configuration
+# (full_enumerative.yaml) because the table prints them rounded: the level
+# lengthscale's (-5.119, 2.360) and the spectrum lengthscale's 16.5546, which
+# reproduces the table's quartiles 16.0 / 16.5 / 17.0 where 16 does not
+# (tools/measurements/table_a2_quartiles.py; design noise-source U3). The level
+# sigma's 1.02 is also the configuration's.
+NOISE_LEVEL_KERNEL = (
+    KernelParameterPrior(1.02, 0.81, (0.1, 50.0)),
+    KernelParameterPrior(-5.119, 2.360, (0.01, 10.0)),
+)
+NOISE_SPECTRUM_KERNEL = (
+    KernelParameterPrior(8.4, 1.3, (0.1, 50.0)),
+    KernelParameterPrior(16.5546, 6e-3, (0.1, 33.0)),
+)
+
+
+def noise_spectrum_grid(
+    step_erb: float = NOISE_SPECTRUM_STEP_ERB,
+    erb_range: tuple[float, float] = NOISE_SPECTRUM_ERB_RANGE,
+    dtype: torch.dtype = torch.float64,
+) -> torch.Tensor:
+    """The ERB numbers at which a noise source's spectral shape is sampled, ``step_erb`` apart
+    from the low end of ``erb_range`` to at most its high end."""
+    low, high = erb_range
+    n_points = math.floor((high - low) / step_erb + 1e-9) + 1
+    return low + step_erb * torch.arange(n_points, dtype=dtype)
+
+
+def noise_spectrum_distribution(
+    grid_erb: torch.Tensor,
+    sigma: float | torch.Tensor = NOISE_SPECTRUM_SIGMA_DB,
+    lengthscale: float | torch.Tensor = NOISE_SPECTRUM_LENGTHSCALE_ERB,
+    jitter_db: float = NOISE_SPECTRUM_JITTER_DB,
+) -> torch.distributions.MultivariateNormal:
+    """The prior of a noise source's spectral shape [dB] at ``grid_erb``: a zero-mean Gaussian
+    process with the Ornstein-Uhlenbeck kernel ``sigma^2 exp(-|e1 - e2| / lengthscale)``, plus
+    ``jitter_db`` squared on the diagonal [App. A.2, Eqn A.20]."""
+    distance = (grid_erb[:, None] - grid_erb[None, :]).abs()
+    covariance = sigma**2 * torch.exp(-distance / lengthscale)
+    covariance = covariance + jitter_db**2 * torch.eye(len(grid_erb), dtype=grid_erb.dtype)
+    return torch.distributions.MultivariateNormal(torch.zeros_like(grid_erb), covariance_matrix=covariance)
+
+
 @dataclass(frozen=True)
 class Priors:
     """The numbers of the scene model's prior, as one value (design model-library K2).
@@ -631,6 +694,11 @@ class Priors:
       ``spectrum_kernel``), and the sparse spectrum's offsets
       (``present_offset_sd_db``, ``absent_offset_db``,
       ``absent_offset_sd_db``).
+    - Noise sources (design noise-source U2, U3): the level trajectory
+      ``noise_level_trajectory`` and its ``noise_level_kernel``, and the
+      spectral shape's Ornstein-Uhlenbeck prior (``noise_spectrum_sigma_db``,
+      ``noise_spectrum_lengthscale_erb``, ``noise_spectrum_jitter_db``,
+      ``noise_spectrum_kernel``), sampled every ``noise_spectrum_step_erb``.
     """
 
     name: str = "BASS (Tables A.1-A.2)"
@@ -650,6 +718,13 @@ class Priors:
     present_offset_sd_db: float = PRESENT_OFFSET_SD_DB
     absent_offset_db: float = ABSENT_OFFSET_DB
     absent_offset_sd_db: float = ABSENT_OFFSET_SD_DB
+    noise_level_trajectory: TrajectoryPrior = NOISE_LEVEL_TRAJECTORY
+    noise_level_kernel: tuple[KernelParameterPrior, KernelParameterPrior] = NOISE_LEVEL_KERNEL
+    noise_spectrum_sigma_db: float = NOISE_SPECTRUM_SIGMA_DB
+    noise_spectrum_lengthscale_erb: float = NOISE_SPECTRUM_LENGTHSCALE_ERB
+    noise_spectrum_jitter_db: float = NOISE_SPECTRUM_JITTER_DB
+    noise_spectrum_step_erb: float = NOISE_SPECTRUM_STEP_ERB
+    noise_spectrum_kernel: tuple[KernelParameterPrior, KernelParameterPrior] = NOISE_SPECTRUM_KERNEL
 
 
 PRIORS = Priors()

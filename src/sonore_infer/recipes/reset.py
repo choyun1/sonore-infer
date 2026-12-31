@@ -59,7 +59,7 @@ from sonore_infer.model import Model
 from sonore_infer.online import OnlineStep, Tone, WhistleSpec, leaky_log_odds, run_online
 from sonore_infer.recipes import Analysis, Conclusion, Job, Online, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import sign, signed, table, with_verdicts
-from sonore_infer.recipes.steps import OnlineHypothesis
+from sonore_infer.recipes.steps import OnlineHypothesis, online_likelihood_sd
 from sonore_infer.stimuli import reset
 from sonore_infer.stimuli.levels import FS
 
@@ -140,8 +140,8 @@ def stimulus(condition: Condition) -> torch.Tensor:
 
 def hypotheses(condition: Condition, model: Model | None = None) -> list[OnlineHypothesis]:
     """The hypotheses of one condition (order-effects.md, E3): ``one``, ``two`` and, unless the condition
-    sets ``restart`` False, ``one_restart`` and ``two_restart`` (``model`` is unused: online.py
-    builds its whistles with the default model's settings)."""
+    sets ``restart`` False, ``one_restart`` and ``two_restart`` (``model`` is unused
+    here: :func:`fit` builds the whistles with it)."""
     specs = whistle_specs(reset_stimulus(condition), condition.get("restart", True))
     return [OnlineHypothesis(name, sources) for name, sources in specs.items()]
 
@@ -176,9 +176,11 @@ def fit(
     report: Callable[[OnlineStep], None] | None = None,
 ) -> dict[float, OnlineStep]:
     """One hypothesis run online over ``waveform`` (the condition's :func:`stimulus`) with
-    ``online``'s budget and the ear of ``model``. Returns its step at each window end [s]."""
+    ``online``'s budget, with ``model``'s ear, likelihood SD, and whistles. Returns its step at
+    each window end [s]."""
     ends, evidence = schedule(condition, online)
     cochleagram: Any = model.observation()
+    sigma = online_likelihood_sd(model, cochleagram)
     return {
         round(step.window.end, 9): step
         for step in run_online(
@@ -193,6 +195,8 @@ def fit(
             patience=online.patience,
             tolerance=online.tolerance,
             heard=online.heard,
+            sigma=sigma,
+            whistle=model.whistle_source,
             ends=ends,
             evidence_ends=evidence,
             summarize_past=online.summarize_past,
@@ -226,8 +230,7 @@ def run(
 ) -> dict[str, dict[float, Any]]:
     """Run each hypothesis online on one stimulus (``study`` ``"bm"`` or ``"cusack"``) and write
     the windows and the log odds to ``out`` (default standard output). Return each run's steps,
-    by hypothesis and window end. ``model`` builds the observation (online.py builds its
-    whistles with the default model's settings)."""
+    by hypothesis and window end. ``model`` gives the observation, the likelihood SD, and the whistles."""
     stream = sys.stdout if out is None else out
 
     def emit(*values: Any, flush: bool = False) -> None:

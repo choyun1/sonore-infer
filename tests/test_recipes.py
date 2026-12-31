@@ -85,6 +85,23 @@ def test_finished_needs_the_end_record(tmp_path):
     assert cli.finished(path)
 
 
+def _same_model(stored: dict, today: dict, default: dict) -> bool:
+    """Whether a stored run record's model is ``today``'s, where a field the record lacks counts as
+    the same when today's value is the default model's: a field added after the record was written
+    has a default that keeps the model of the time (the Model module's rule for adding options), as
+    the noise source's group and prior numbers did on 2026-12-31."""
+    for name, value in today.items():
+        if name not in stored:
+            if value != default.get(name):
+                return False
+        elif isinstance(value, dict) and isinstance(stored[name], dict):
+            if not _same_model(stored[name], value, default.get(name, {})):
+                return False
+        elif stored[name] != value:
+            return False
+    return set(stored) <= set(today)
+
+
 def test_the_stored_quick_outputs_are_of_todays_recipe():
     for recipe in recipes.recipes().values():
         quick = recipe.quick()
@@ -94,7 +111,7 @@ def test_the_stored_quick_outputs_are_of_todays_recipe():
             record, end = provenance.read_record(text)
             assert record is not None and end is not None
             assert record["recipe"] == json.loads(json.dumps(quick.as_dict()))
-            assert record["model"] == quick.model.as_dict()
+            assert _same_model(record["model"], quick.model.as_dict(), Model.default().as_dict())
             assert record["job"]["name"] == job.name
             assert cli.read_values(text) is not None
             assert any(line.startswith(VALUES_PREFIX) for line in text.splitlines())

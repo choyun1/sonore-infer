@@ -39,6 +39,7 @@ def fit(
     log_prior: Callable[[dict[str, torch.Tensor]], torch.Tensor] | None = None,
     patience: int | None = None,
     tolerance: float = 1.0,
+    log_likelihood: Callable[[dict[str, torch.Tensor]], torch.Tensor] | None = None,
 ) -> FitResult:
     """Maximize ``log p(observed | render(params))`` over ``params`` with Adam.
 
@@ -52,16 +53,25 @@ def fit(
     With ``patience``, ``steps`` is a maximum: the fit stops once the best
     objective has risen by less than ``tolerance`` over the last ``patience``
     steps.
+
+    ``log_likelihood``, if given, replaces the Gaussian likelihood of the rendered cochleagram
+    (``render``, ``observed`` and ``cochleagram`` are then unused): a scene with noise sources
+    scored by their expected cochleagram passes :meth:`~sonore_infer.scene.Scene.log_likelihood`
+    (design noise-source U4).
     """
     params = {name: value.detach().clone().requires_grad_() for name, value in init.items()}
     optimizer = torch.optim.Adam([{"params": [params[name]], "lr": learning_rates[name]} for name in params])
     best = FitResult({name: value.detach().clone() for name, value in params.items()}, float("-inf"))
     for _ in range(steps + 1):
         optimizer.zero_grad()
-        log_likelihood = gaussian_log_likelihood(observed, cochleagram(render(params)), sigma)
+        objective = (
+            gaussian_log_likelihood(observed, cochleagram(render(params)), sigma)
+            if log_likelihood is None
+            else log_likelihood(params)
+        )
         if log_prior is not None:
-            log_likelihood = log_likelihood + log_prior(params)
-        value = log_likelihood.item()
+            objective = objective + log_prior(params)
+        value = objective.item()
         best.history.append(value)
         if value > best.log_likelihood:
             best.log_likelihood = value
@@ -69,6 +79,6 @@ def fit(
         if patience is not None and len(best.history) > patience:
             if best.log_likelihood - max(best.history[:-patience]) < tolerance:
                 break
-        (-log_likelihood).backward()
+        (-objective).backward()
         optimizer.step()
     return best

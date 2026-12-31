@@ -42,10 +42,10 @@ import torch
 
 from sonore_infer.model import Model
 from sonore_infer.online import OnlineStep, Tone, WhistleSpec, prefix_scene, run_online
-from sonore_infer.priors import NormalGammaMarginal
+from sonore_infer.priors import TIMING_NORMAL_GAMMA, NormalGamma, NormalGammaMarginal
 from sonore_infer.recipes import Analysis, Conclusion, Job, Online, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import shift_margin, sign, signed, table, with_verdicts
-from sonore_infer.recipes.steps import OnlineHypothesis
+from sonore_infer.recipes.steps import OnlineHypothesis, online_likelihood_sd
 from sonore_infer.stimuli import time_shift as ts
 
 DTYPE = torch.float64
@@ -78,16 +78,21 @@ def source_timing(params: Any, name: str) -> tuple[list[float], list[float]]:
     return onsets, durations
 
 
-def rhythm_log_prior(onsets: list[float], durations: list[float]) -> float:
-    """The rhythm prior's log density of a source's rests; -inf if its events would overlap."""
+def rhythm_log_prior(
+    onsets: list[float], durations: list[float], prior: NormalGamma = TIMING_NORMAL_GAMMA
+) -> float:
+    """The rhythm prior's log density of a source's rests under the normal-gamma ``prior`` (the
+    model's ``priors.event_timing``); -inf if its events would overlap."""
     rests = [onsets[j + 1] - onsets[j] - durations[j] for j in range(len(onsets) - 1)]
     if min(rests) <= 0:
         return -math.inf
     log_rests = torch.tensor(rests, dtype=DTYPE).log()
-    return float(NormalGammaMarginal(len(rests)).log_prob(log_rests))
+    return float(NormalGammaMarginal(len(rests), prior=prior).log_prob(log_rests))
 
 
-def task_drop(params: Any, structure: str, target: int) -> tuple[float, float, float]:
+def task_drop(
+    params: Any, structure: str, target: int, prior: NormalGamma = TIMING_NORMAL_GAMMA
+) -> tuple[float, float, float]:
     """(target B's fitted onset, its on-time onset, drop) for one structure; ``target`` counts from 0.
 
     The drop is the rhythm prior's log density of the B tone's source with
@@ -105,7 +110,7 @@ def task_drop(params: Any, structure: str, target: int) -> tuple[float, float, f
     on_time = first_a + ts.ONSET_INTERVAL
     moved = list(onsets)
     moved[b] = on_time
-    drop = rhythm_log_prior(moved, durations) - rhythm_log_prior(onsets, durations)
+    drop = rhythm_log_prior(moved, durations, prior) - rhythm_log_prior(onsets, durations, prior)
     return onsets[b], on_time, drop
 
 
@@ -133,8 +138,8 @@ def stimulus(condition: Condition) -> torch.Tensor:
 
 
 def hypotheses(condition: Condition, model: Model | None = None) -> list[OnlineHypothesis]:
-    """``one`` and ``two`` streams, started from the condition's own tones (``model`` is unused:
-    online.py builds its whistles with the default model's settings)."""
+    """``one`` and ``two`` streams, started from the condition's own tones (``model`` is unused
+    here: :func:`fit` builds the whistles with it)."""
     specs = whistle_specs(
         condition["a_freq"], condition["semitones"], condition["triplets"], condition["delay_ms"] / 1000
     )
@@ -164,9 +169,11 @@ def fit(
     report: Callable[[OnlineStep], None] | None = None,
 ) -> dict[float, OnlineStep]:
     """One hypothesis run online over ``waveform`` (the condition's :func:`stimulus`) with
-    ``online``'s budget and the ear of ``model``. Returns its step at each window end [s]."""
+    ``online``'s budget, with ``model``'s ear, likelihood SD, and whistles. Returns its step at
+    each window end [s]."""
     ends, evidence_ends = schedule(condition, online)
     cochleagram: Any = model.observation()
+    sigma = online_likelihood_sd(model, cochleagram)
     steps = run_online(
         waveform,
         hypothesis.sources,
@@ -179,6 +186,8 @@ def fit(
         patience=online.patience or None,
         tolerance=online.tolerance,
         heard=online.heard,
+        sigma=sigma,
+        whistle=model.whistle_source,
         ends=ends,
         evidence_ends=evidence_ends,
         summarize_past=online.summarize_past,
@@ -187,14 +196,18 @@ def fit(
     return {round(step.window.end, 9): step for step in steps}
 
 
-def compare(results: dict[str, dict[float, OnlineStep]], condition: Condition) -> dict[str, float]:
+def compare(
+    results: dict[str, dict[float, OnlineStep]], condition: Condition, model: Model | None = None
+) -> dict[str, float]:
     """At the end of the sound: the log odds of ``two`` streams over ``one`` (``log_odds``),
     each structure's task variable (``drop.one``, ``drop.two``: the drop in the B source's
     rhythm prior from the target B on time to where it was fitted) and the drops mixed by the
-    structures' posterior (``drop.mixed``)."""
+    structures' posterior (``drop.mixed``). The rhythm prior is ``model``'s (default: the
+    default model's)."""
+    prior = (model or Model.default()).priors.event_timing
     target = condition["triplets"] - 1
     final = {name: steps[max(steps)] for name, steps in results.items()}
-    out = {f"drop.{name}": task_drop(step.params, name, target)[2] for name, step in final.items()}
+    out = {f"drop.{name}": task_drop(step.params, name, target, prior)[2] for name, step in final.items()}
     odds = final["two"].log_posterior - final["one"].log_posterior
     p_two = 1 / (1 + math.exp(-odds)) if odds > -700 else 0.0
     return {"log_odds": odds} | out | {"drop.mixed": p_two * out["drop.two"] + (1 - p_two) * out["drop.one"]}
@@ -212,8 +225,8 @@ def run(
 ) -> tuple[dict[str, Any], dict[str, float]]:
     """Run each hypothesis in ``only`` online on one stimulus and write the windows, the task
     variable and (with both hypotheses) the log odds to ``out`` (default standard output). Return
-    each hypothesis's last step and its drop. ``model`` builds the observation (online.py builds
-    its whistles with the default model's settings)."""
+    each hypothesis's last step and its drop. ``model`` gives the observation, the likelihood SD,
+    and the whistles."""
     stream = sys.stdout if out is None else out
 
     def emit(*values: Any, flush: bool = False) -> None:
@@ -258,9 +271,10 @@ def run(
     emit("task: hypothesis  fitted_b_onset  on_time_onset  drop  drop_at_stimulus_onsets")
     drops: dict[str, float] = {}
     for name, step in final.items():
-        _, init = prefix_scene(specs[name], total, ts.FS, ts.RAMP)
-        fitted_onset, on_time, drop = task_drop(step.params, name, target)
-        _, _, drop_at_stimulus = task_drop(init, name, target)
+        _, init = prefix_scene(specs[name], total, ts.FS, ts.RAMP, whistle=model.whistle_source)
+        prior = model.priors.event_timing
+        fitted_onset, on_time, drop = task_drop(step.params, name, target, prior)
+        _, _, drop_at_stimulus = task_drop(init, name, target, prior)
         drops[name] = drop
         emit(f"task: {name}  {fitted_onset:.4f}  {on_time:.4f}  {drop:8.3f}  {drop_at_stimulus:8.3f}")
     if set(final) == {"one", "two"}:

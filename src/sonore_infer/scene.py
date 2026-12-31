@@ -45,14 +45,16 @@ import functools
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 import torch
 
-from sonore_infer.cochleagram import Cochleagram, gaussian_log_likelihood
+from sonore_infer import expected_noise
+from sonore_infer.cochleagram import REFERENCE_RMS, Cochleagram, FFTCochleagram, gaussian_log_likelihood
 from sonore_infer.erb import erb_to_freq, freq_to_erb_float
 from sonore_infer.evidence import Evidence, VariationalEvidence, log_evidence, variational_evidence
 from sonore_infer.fit import FitResult, fit
+from sonore_infer.noise import band_power_gains, frozen_excitation, noise_psd, pink_power, render_noise
 from sonore_infer.priors import (
     GRID_STEP,
     PRIORS,
@@ -64,11 +66,13 @@ from sonore_infer.priors import (
     TrajectoryPrior,
     log_duration_distribution,
     log_prior_structure,
+    noise_spectrum_distribution,
+    noise_spectrum_grid,
     presence_offset_distribution,
     sample_structure,
     spectrum_distribution,
 )
-from sonore_infer.sources import _gate, trajectory_event
+from sonore_infer.sources import _gate, trajectory_event, upsample
 
 # Lowest mean f0 and whistle frequency [Hz] (design relative-pitch-prior P12), the default since
 # 2026-11-06 (decision P13). None means Table A.2's 3 ERB number (87.5 Hz).
@@ -626,7 +630,179 @@ class Whistle(_Source):
         self._trajectory(sample, "level", timing, memberships, dtype)
 
 
-Source = Harmonic | Whistle
+@functools.lru_cache(maxsize=16)
+def _noise_band_gains(n_samples: int, fs: float, grid_key: tuple[float, float, int]) -> torch.Tensor:
+    """The noise filter's squared band gains at the FFT frequencies of a sound of ``n_samples``."""
+    first, step, count = grid_key
+    grid = first + step * torch.arange(count, dtype=torch.float64)
+    freqs = torch.fft.rfftfreq(n_samples, 1 / fs, dtype=torch.float64)
+    return band_power_gains(freqs, grid, step)
+
+
+@dataclass(frozen=True)
+class NoiseSource(_Source):
+    """A noise source: an aperiodic sound with ``n_events`` events (design noise-source U2).
+
+    Each event's level follows a Gaussian-process trajectory over time, as
+    the other kinds' levels do; the source has one spectral shape, in dB on
+    a grid ``priors.noise_spectrum_step_erb`` apart in ERB number, shared by
+    all its events, under an Ornstein-Uhlenbeck prior that allows sharp
+    edges [App. A.2 of Cusimano et al., 2024]. :meth:`render` draws the
+    paper's waveform, one fixed pink noise sample shaped by the levels and
+    the spectrum (:mod:`sonore_infer.noise`). With the shape at 0 dB, the
+    noise's RMS is its level in dB re the reference RMS 1e-6.
+
+    ``render_mode`` says how the source enters the likelihood (design
+    noise-source U4). ``"expected"`` (option D, the default) scores the
+    observation against the expected cochleagram, with the reading's own
+    variance added to the observation noise's. ``"expected_mean_only"``
+    (option C) uses the expected cochleagram with the observation noise's
+    variance only. ``"frozen"`` (option A, the paper's) scores the
+    cochleagram of :meth:`render`'s fixed sample, as for the other kinds.
+    :meth:`render` gives the fixed sample whatever ``render_mode`` says, for
+    listening and plots.
+
+    ``frequency_floor_hz`` is unused: a noise has no frequency latent.
+    """
+
+    name: str
+    n_events: int = 1
+    infer_kernel: bool = False
+    frequency_floor_hz: float | None = None
+    priors: Priors = PRIORS
+    render_mode: Literal["expected", "expected_mean_only", "frozen"] = "expected"
+    kind: ClassVar[str] = "noise"
+    # step sizes in dB, seconds and log seconds, those of the harmonic source's
+    # level and spectrum; not measured for noise
+    RATES: ClassVar[dict[str, float]] = {
+        "level_mean": 0.5,
+        "level_deviation": 0.1,
+        "spectrum_db": 0.5,
+        "onset": 2e-4,
+        "log_duration": 1e-3,
+        "log_rest": 1e-3,
+    }
+
+    @functools.cached_property
+    def trajectories(self) -> dict[str, TrajectoryPrior]:
+        return {"level": self.priors.noise_level_trajectory}
+
+    @functools.cached_property
+    def kernels(self) -> dict[str, tuple[KernelValues, tuple[KernelParameterPrior, ...], int]]:
+        level, p = self.priors.noise_level_trajectory, self.priors
+        return {
+            "level": ((level.sigma, level.lengthscale), p.noise_level_kernel, TERM_LEVEL),
+            "spectrum": (
+                (p.noise_spectrum_sigma_db, p.noise_spectrum_lengthscale_erb),
+                p.noise_spectrum_kernel,
+                TERM_SPECTRUM,
+            ),
+        }
+
+    @functools.cached_property
+    def grid_erb(self) -> torch.Tensor:
+        """The ERB numbers at which the spectral shape is sampled."""
+        return noise_spectrum_grid(self.priors.noise_spectrum_step_erb)
+
+    @property
+    def _grid_key(self) -> tuple[float, float, int]:
+        grid = self.grid_erb
+        return float(grid[0]), self.priors.noise_spectrum_step_erb, len(grid)
+
+    def initial(
+        self,
+        timing: SceneTiming,
+        *,
+        level_db: float,
+        onset: float | Sequence[float],
+        duration: float | Sequence[float],
+        spectrum_db: torch.Tensor | None = None,
+        dtype: torch.dtype = torch.float64,
+    ) -> Params:
+        """A constant level of ``level_db`` and a flat spectral shape (0 dB) unless given."""
+        values = (
+            {
+                "level_mean": torch.tensor(level_db, dtype=dtype),
+                "level_deviation": torch.zeros(timing.n_grid, dtype=dtype),
+                "spectrum_db": (
+                    torch.zeros(len(self.grid_erb), dtype=dtype)
+                    if spectrum_db is None
+                    else torch.as_tensor(spectrum_db, dtype=dtype).clone()
+                ),
+            }
+            | _timing_init(self.n_events, onset, duration, dtype)
+            | self._kernel_init(dtype)
+        )
+        return {self.key(name): value for name, value in values.items()}
+
+    def level_db(self, params: Params) -> torch.Tensor:
+        """The level trajectory [dB] on the grid."""
+        key = self.key
+        return self.priors.noise_level_trajectory.trajectory(
+            params[key("level_mean")], params[key("level_deviation")]
+        )
+
+    def gate(self, params: Params, timing: SceneTiming, times: torch.Tensor) -> torch.Tensor:
+        """The sum of the events' raised-cosine gates at ``times`` [s]."""
+        onsets, durations = self.event_times(params, timing)
+        gate = _gate(times, onsets[0], durations[0], timing.ramp)
+        for onset, duration in zip(onsets[1:], durations[1:], strict=True):
+            gate = gate + _gate(times, onset, duration, timing.ramp)
+        return gate
+
+    def render(self, params: Params, timing: SceneTiming, start: int = 0) -> torch.Tensor:
+        """The source's waveform from its fixed noise sample (design noise-source U4 (A)).
+
+        The whole sound is rendered, since the spectral filter acts on all of
+        it at once; ``start`` is accepted for :meth:`Scene.render`, which
+        keeps only the samples from ``start`` on."""
+        n_samples = round(timing.total_duration * timing.fs)
+        dtype = params[self.key("level_mean")].dtype
+        times = torch.arange(n_samples, dtype=dtype) / timing.fs
+        level = upsample(self.level_db(params), GRID_STEP, n_samples, timing.fs)
+        excitation = frozen_excitation(
+            self.name, n_samples, timing.fs, self._grid_key, self.priors.noise_spectrum_step_erb
+        ).to(dtype)
+        gains = _noise_band_gains(n_samples, timing.fs, self._grid_key).to(dtype)
+        return render_noise(
+            excitation, level, self.gate(params, timing, times), params[self.key("spectrum_db")], gains
+        )
+
+    def noise_power(
+        self, params: Params, timing: SceneTiming, ear: FFTCochleagram
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """``(K, a_m^2)`` for :func:`sonore_infer.expected_noise.expected_reading`: the expected power
+        per FFT bin of one of ``ear``'s windows of the source's noise at unit amplitude, and the
+        square of its amplitude (level and gates) averaged over each window.
+
+        The renderer filters the gated noise; here the gate and level are taken as constant within
+        a 25 ms window, so they modulate the filtered noise instead (design noise-source U4)."""
+        n_samples = round(timing.total_duration * timing.fs)
+        dtype = params[self.key("level_mean")].dtype
+        times = torch.arange(n_samples, dtype=dtype) / timing.fs
+        level = upsample(self.level_db(params), GRID_STEP, n_samples, timing.fs)
+        amplitude = self.gate(params, timing, times) * REFERENCE_RMS * 10 ** (level / 20)
+        gains = _noise_band_gains(n_samples, timing.fs, self._grid_key).to(dtype)
+        freqs = torch.fft.rfftfreq(n_samples, 1 / timing.fs, dtype=dtype)
+        psd = noise_psd(params[self.key("spectrum_db")], gains, pink_power(freqs), n_samples)
+        return (
+            expected_noise.windowed_spectrum(psd, n_samples, ear),
+            expected_noise.window_mean_square(amplitude, ear),
+        )
+
+    def program(self, sample: Sample, timing: SceneTiming, dtype: torch.dtype = torch.float64) -> None:
+        """The source's random variables in generative order, through ``sample``."""
+        onsets, durations = _Events.sample(self, sample, timing, dtype)
+        memberships = _Events.memberships(self, timing, onsets, durations, dtype)
+        self._trajectory(sample, "level", timing, memberships, dtype)
+        sigma, lengthscale = self._kernel(sample, "spectrum", dtype)
+        spectrum = noise_spectrum_distribution(
+            self.grid_erb.to(dtype), sigma, lengthscale, self.priors.noise_spectrum_jitter_db
+        )
+        sample(self.key("spectrum_db"), spectrum, TERM_SPECTRUM)
+
+
+Source = Harmonic | Whistle | NoiseSource
 
 
 @dataclass(frozen=True)
@@ -659,6 +835,54 @@ class Scene:
             waveform = waveform + source.render(params, self.timing, start)
         return waveform[..., start:] if start > 0 else waveform
 
+    @property
+    def expected_noise(self) -> list[NoiseSource]:
+        """The noise sources scored by their expected cochleagram (``render_mode`` not frozen)."""
+        return [
+            source
+            for source in self.sources
+            if isinstance(source, NoiseSource) and source.render_mode != "frozen"
+        ]
+
+    def log_likelihood(
+        self,
+        params: Params,
+        observed: torch.Tensor,
+        cochleagram: Cochleagram,
+        sigma: float | torch.Tensor = 10.0,
+    ) -> torch.Tensor:
+        """``log p(observed | params)``: BASS's Gaussian likelihood of ``observed`` around the
+        cochleagram of :meth:`render`, unless the scene has noise sources scored by their
+        expected cochleagram (design noise-source U4).
+
+        Then the other sources' waveform (frozen noise sources included) is deterministic, and
+        each cell is scored by a Gaussian around the expected reading
+        (:func:`sonore_infer.expected_noise.expected_reading`), with variance ``sigma**2`` plus,
+        for option (D) (``render_mode="expected"``), the reading's own variance. Its noise
+        sources must all have the same ``render_mode``, and it needs the FFT ear."""
+        noises = self.expected_noise
+        if not noises:
+            return gaussian_log_likelihood(observed, cochleagram(self.render(params)), sigma)
+        modes = {source.render_mode for source in noises}
+        if len(modes) > 1:
+            raise ValueError(f"a scene's noise sources must share one render_mode, got {sorted(modes)}")
+        if not isinstance(cochleagram, FFTCochleagram):
+            raise NotImplementedError(
+                "the expected cochleagram of a noise source is written for the FFT ear only "
+                "(design noise-source U4); use render_mode='frozen' with other ears"
+            )
+        others = [source for source in self.sources if source not in noises]
+        n_samples = round(self.timing.total_duration * self.timing.fs)
+        dtype = params[noises[0].key("level_mean")].dtype
+        deterministic = torch.zeros(n_samples, dtype=dtype)
+        for source in others:
+            deterministic = deterministic + source.render(params, self.timing)
+        powers = [source.noise_power(params, self.timing, cochleagram) for source in noises]
+        mean, variance = expected_noise.expected_reading(cochleagram, deterministic, powers)
+        if modes == {"expected_mean_only"}:
+            return gaussian_log_likelihood(observed, mean, sigma)
+        return gaussian_log_likelihood(observed, mean, (sigma**2 + variance).sqrt())
+
     def log_prior(self, params: Params) -> torch.Tensor:
         """Log prior of the sources' continuous parameters."""
         # summed term by term, left to right, so the rounding matches milestone (a)'s script
@@ -687,26 +911,32 @@ class Scene:
         n_harmonics: int = 10,
         infer_kernel: bool = False,
         priors: Priors = PRIORS,
+        exclude: tuple[str, ...] = (),
     ) -> tuple[Scene, Params]:
         """A scene and its parameters drawn from the prior, from the same
         distributions that :meth:`log_prior` and :meth:`structure_log_prior` score.
 
-        Noise sources are not implemented (milestone-c.md, C5, left for later), so the structure is
-        drawn from the prior conditioned on having none. Harmonic sources get
-        ``n_harmonics`` harmonics, a simplification: the paper's have every
-        harmonic below the Nyquist frequency. With ``infer_kernel`` the GPs'
-        sigma and lengthscale are drawn too; otherwise they are the medians.
-        ``priors`` gives the numbers of the prior.
+        Every kind of source may be drawn, noise sources included (design
+        noise-source U2); kinds named in ``exclude`` are left out by drawing
+        the structure from the prior conditioned on having none of them
+        (``exclude=("noise",)`` gives the draws made before noise sources
+        existed). Harmonic sources get ``n_harmonics`` harmonics, a
+        simplification: the paper's have every harmonic below the Nyquist
+        frequency. With ``infer_kernel`` the GPs' sigma and lengthscale are
+        drawn too; otherwise they are the medians. ``priors`` gives the
+        numbers of the prior.
         """
         with torch.random.fork_rng():
             torch.manual_seed(seed)
             structure = sample_structure(
-                timing.total_duration, ("noise",), priors.sources_per_second, priors.events_geometric_p
+                timing.total_duration, exclude, priors.sources_per_second, priors.events_geometric_p
             )
-            sources = tuple(
+            sources: tuple[Source, ...] = tuple(
                 Harmonic(f"h{i}", n_harmonics, n_events, infer_kernel, priors=priors)
                 if kind == "harmonic"
                 else Whistle(f"w{i}", n_events, infer_kernel, priors=priors)
+                if kind == "whistle"
+                else NoiseSource(f"n{i}", n_events, infer_kernel, priors=priors)
                 for i, (kind, n_events) in enumerate(structure)
             )
             recorder = _Recorder()
@@ -751,8 +981,7 @@ class Scene:
         if observed is not None:
             if cochleagram is None:
                 raise ValueError("an observed cochleagram needs the cochleagram that made it")
-            rendered = cochleagram(self.render(recorder.params))
-            pyro.factor("likelihood", gaussian_log_likelihood(observed, rendered, sigma))
+            pyro.factor("likelihood", self.log_likelihood(recorder.params, observed, cochleagram, sigma))
         return recorder.params
 
     def learning_rates(self) -> dict[str, float]:
@@ -770,8 +999,7 @@ class Scene:
         ``sigma`` is the likelihood's SD [dB] (BASS's value by default).
         """
         return lambda params: (
-            gaussian_log_likelihood(observed, cochleagram(self.render(params)), sigma)
-            + self.log_prior(params)
+            self.log_likelihood(params, observed, cochleagram, sigma) + self.log_prior(params)
         )
 
 
@@ -854,6 +1082,11 @@ def evaluate(
             log_prior=scene.log_prior,
             patience=1000 if tolerance else None,
             tolerance=tolerance if tolerance else 1.0,
+            log_likelihood=(
+                (lambda params: scene.log_likelihood(params, observed, cochleagram, sigma))
+                if scene.expected_noise
+                else None
+            ),
         )
 
     fits = [fit_one(index, init) for index, init in enumerate(inits)]
