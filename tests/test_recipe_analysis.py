@@ -218,7 +218,7 @@ def test_u01_reads_the_threshold_where_the_mean_log_odds_crosses_0():
             }
         return found
 
-    rising = {12.0: -8.0, 18.0: -2.0, 24.0: 4.0, 30.0: 9.0, 36.0: 20.0}
+    rising = {12.0: -8.0, 18.0: -4.0, 24.0: 4.0, 30.0: 9.0, 36.0: 20.0}
     analysis = recipe.analyze(recipe, outputs(rising))
     assert analysis.table.startswith("| ")
     assert "Threshold 21.0 dB" in analysis.notes[1] and "PASS" in analysis.notes[1]

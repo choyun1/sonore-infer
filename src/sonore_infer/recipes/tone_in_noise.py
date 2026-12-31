@@ -268,8 +268,8 @@ def analyze(recipe: Recipe, outputs: dict[str, dict[str, float | int]]) -> Analy
     text = table(header, rows)
     mean_odds = {r: mean(e["laplace"]) for r, e in by_level.items() if r is not None and r not in flagged}
     found = threshold(mean_odds)
-    if not mean_odds:
-        verdict = "No level run."
+    if len(mean_odds) < 2:
+        verdict = "Not judged: fewer than two tone levels run."
     elif found is None:
         top = max(mean_odds)
         verdict = (
