@@ -801,6 +801,17 @@ B05's annealed values were made with the old code, so they wait for a
 rerun (256 particles on two seeds, and 1024 particles on one, for each
 two-note hypothesis), and the B05 page says so.
 
+**Rerun with the fix (2026-12-31, PC, main at `2595ff4`; tables in
+[two-notes.md](../../results/two-notes.md)).** The octave's one note:
+-9978.38, 0.14 nats from the bridge value (X10 step 2 passed). The fifth's
+two notes: -10000.75 and -10001.07 with 256 particles (seeds 0, 1),
+-10000.32 with 1024, so both the seed rule and the particle check of
+issue #232 pass. The octave's two notes: -9990.84 and -9989.26 with 256
+particles, -9984.0 with 1024, so both fail (1.6 nats between seeds, 5.3 to
+6.8 between particle counts), and the octave's two-note evidence is not
+measured. Fifth log odds of two notes over one: +60.0 to +60.7 (B04
+importance +58.4, variational +57.6, Laplace +70.7).
+
 ### X10. When the annealing result counts
 
 **(A) Recommended.** Before any number is used:

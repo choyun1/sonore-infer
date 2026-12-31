@@ -15,8 +15,9 @@ the Gaussian-process settings. Each experiment keeps its ID as a section
 here. B04 is [reference test 7](README.md#reference-tests). [B05](#b05)
 (2026-12-20) is a pilot check of B04's evidence estimates with an MCMC
 sampler: in new coordinates the octave's one-note evidence passed its
-checks and agrees with B04's estimates; the two-note hypotheses have not
-converged.
+checks and agrees with B04's estimates. With NUTS the two-note hypotheses
+did not converge; by annealing (rerun 2026-12-31) the just fifth's passed
+its checks and the octave's did not.
 
 Every table and figure that this page computes has the code that made it
 folded under it (**Code**), and the whole page is also a notebook,
@@ -898,7 +899,8 @@ seeds with 10 moves, the setting used here
 `tools/mcmc/anneal_gaussian_check.py`). Nothing here shows how far B05's
 own values moved: that takes the rerun, with 256 and 1024 particles. Until
 then, the comparisons with B04 below are withdrawn. The section is kept as
-it was run.
+it was run. *Later (2026-12-31):* the rerun is in the
+[next section](#the-rerun-after-the-annealing-fix-2026-12-31).
 
 **Method** ([evidence-check.md](../docs/design/evidence-check.md), X9 and
 X10). NUTS cannot cross the curved ridge between the two notes, so the
@@ -1035,6 +1037,134 @@ and misses how the ridge curves. One caution: the octave's two seeds miss
 the 1-nat agreement by 0.2. On the one-note hypotheses B04's estimates
 do better: the fifth's annealed value is within 0.3 nats of Laplace and
 within 2.7 and 3.7 nats of importance and variational sampling.
+
+### The rerun after the annealing fix (2026-12-31)
+
+**Run** 2026-12-30 to 31 on Cho's PC, main at `2595ff4`, which has the fix of
+[issue #232](https://github.com/choyun1/sonore-infer/issues/232): each half
+of the cloud of particles is moved with the covariance of the other half.
+The settings are those of the first run (mixed start, recentered
+coordinates, 10 moves per step), with 256 particles for every hypothesis
+and, as the issue asks, 1024 particles for the two two-note hypotheses
+(each run is `tools/mcmc/evidence_check.py anneal --start mixed
+--coordinates recentered --moves 10 --particles 256` or `1024`, one after
+another, 6 worker processes).
+On a Gaussian test target of this size the fixed code is within 0.2 nats of
+the exact log evidence (evidence-check.md, "What came of it" under X9).
+
+| Stimulus | Hypothesis | Particles | Seed | Annealing | Steps | Minutes | Particles' log density | Typical value | B04 Laplace | B04 importance | B04 variational |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| octave-0ms | one@200 | 256 | 0 | -9978.4 | 25 | 28 | -9982.2 ± 8.0 | -9982.4 | -9977.0 | -9977.3 | -9979.2 |
+| octave-0ms | two | 256 | 0 | -9990.8 | 37 | 66 | -10037.2 ± 11.6 | -10017.5 | -9978.8 | -10011.6 | -10008.3 |
+| octave-0ms | two | 256 | 1 | -9989.3 | 40 | 73 | -10036.4 ± 10.6 | -10017.5 | -9978.8 | -10011.6 | -10008.3 |
+| just_fifth-0ms | two | 256 | 0 | -10000.7 | 30 | 60 | -10027.1 ± 11.2 | -10020.8 | -9989.8 | -10005.1 | -10006.9 |
+| just_fifth-0ms | two | 256 | 1 | -10001.1 | 30 | 61 | -10028.0 ± 11.4 | -10020.8 | -9989.8 | -10005.1 | -10006.9 |
+| just_fifth-0ms | one@100 | 256 | 0 | -10061.1 | 34 | 61 | -10078.0 ± 8.7 | -10077.4 | -10060.5 | -10063.5 | -10064.5 |
+| octave-0ms | two | 1024 | 0 | -9984.0 | 50 | 330 | -10036.9 ± 10.4 | -10017.5 | -9978.8 | -10011.6 | -10008.3 |
+| just_fifth-0ms | two | 1024 | 0 | -10000.3 | 33 | 236 | -10031.0 ± 11.4 | -10020.8 | -9989.8 | -10005.1 | -10006.9 |
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+annealing_fixed = [
+    json.loads(line)
+    for line in (ROOT / "results/data/B05/annealing-fixed/summary.jsonl").read_text().splitlines()
+]
+rows = [
+    "| Stimulus | Hypothesis | Particles | Seed | Annealing | Steps | Minutes "
+    "| Particles' log density | Typical value | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+]
+for r in annealing_fixed:
+    b04 = b04_by_hypothesis[(r["stimulus"], r["hypothesis"])]
+    typical = r["log_density_at_mode"] - r["dimension"] / 2
+    spread = r["particle_log_density"]
+    rows.append(
+        f"| {r['stimulus']} | {r['hypothesis']} | {r['particles']} | {r['seed']} | {r['log_evidence']:.1f} "
+        f"| {r['steps']} | {r['seconds'] / 60:.0f} | {spread['mean']:.1f} ± {spread['sd']:.1f} "
+        f"| {typical:.1f} | {b04['laplace']:.1f} | {b04['importance']:.1f} "
+        f"| {b04['vi_importance']:.1f} |"
+    )
+display(Markdown("\n".join(rows)))
+```
+
+</details>
+
+*Log evidence in nats, with columns as in the first run's table above.*
+
+**The checks.**
+- The octave's one note gives -9978.38 against the converged bridge value
+  -9978.24, a difference of 0.14 nats (X10 step 2): passed.
+- The fifth's two notes: the two seeds at 256 particles agree within 0.3
+  nats, and 1024 particles move the value by 0.4 to 0.8 nats. Both are
+  within the 1 nat that X10 step 3 and issue #232 ask for: passed.
+- The octave's two notes: the two seeds at 256 particles are 1.6 nats
+  apart, and 1024 particles raise the value by 5.3 to 6.8 nats. Both miss
+  the 1-nat rule, so the octave's two-note evidence is **not measured**.
+  The estimate rises with more particles, which fits a cloud that does not
+  yet cover all of the curved ridge between the two notes; that is a
+  guess, not checked.
+- The final particles' mean log density is within 1 nat of the "typical
+  value" for both one-note hypotheses, 6 to 10 nats below it for the
+  fifth's two notes, and 19 to 20 nats below it for the octave's two notes.
+  The typical value assumes a Gaussian posterior, so these gaps show how
+  far each two-note posterior is from Gaussian; they are not by
+  themselves a sign of failure.
+
+**Log odds of two notes over one** (log evidence of two notes minus one
+note, before the structure prior; each one-note value is the single
+256-particle run above):
+
+| Stimulus | Particles | Seed | Annealing | B04 Laplace | B04 importance | B04 variational |
+|---|---|---|---|---|---|---|
+| octave-0ms | 256 | 0 | -12.5 | -1.8 | -34.3 | -29.1 |
+| octave-0ms | 256 | 1 | -10.9 | -1.8 | -34.3 | -29.1 |
+| just_fifth-0ms | 256 | 0 | 60.3 | 70.7 | 58.4 | 57.6 |
+| just_fifth-0ms | 256 | 1 | 60.0 | 70.7 | 58.4 | 57.6 |
+| octave-0ms | 1024 | 0 | -5.6 | -1.8 | -34.3 | -29.1 |
+| just_fifth-0ms | 1024 | 0 | 60.7 | 70.7 | 58.4 | 57.6 |
+
+<details class="code" markdown="1"><summary>Code</summary>
+
+```python
+one_fixed = {
+    r["stimulus"]: r["log_evidence"] for r in annealing_fixed if r["hypothesis"] in ("one@200", "one@100")
+}
+rows = [
+    "| Stimulus | Particles | Seed | Annealing | B04 Laplace | B04 importance | B04 variational |",
+    "|---|---|---|---|---|---|---|",
+]
+for r in annealing_fixed:
+    if r["hypothesis"] != "two":
+        continue
+    one = one_note[r["stimulus"]]
+    two_b04, one_b04 = b04_by_hypothesis[(r["stimulus"], "two")], b04_by_hypothesis[(r["stimulus"], one)]
+    rows.append(
+        f"| {r['stimulus']} | {r['particles']} | {r['seed']} | {r['log_evidence'] - one_fixed[r['stimulus']]:.1f} "
+        + "".join(
+            f"| {two_b04[estimate] - one_b04[estimate]:.1f} "
+            for estimate in ("laplace", "importance", "vi_importance")
+        )
+        + "|"
+    )
+display(Markdown("\n".join(rows)))
+```
+
+</details>
+
+**What this means.** On the just fifth, B05 now has a checked estimate:
+two notes over one by +60.0 to +60.7 nats. B04's importance estimate
+(+58.4) is within 3 nats of it, which X6 counts as a confirmation. B04's
+variational estimate (+57.6) is 2.4 to 3.1 nats below it, at the edge of
+the 3-nat rule. Laplace (+70.7) is about 10 nats too generous to two notes,
+because its two-note value is 10 to 11 nats above the annealed one. That
+is the sign expected from the shared-harmonic ridge, which Laplace sees only
+at the mode. On the octave, every estimate still says one note (annealed
+log odds -12.5 and -10.9 with 256 particles, -5.6 with 1024), but the size
+of the margin is not measured, so the first run's statements about how far
+B04's octave estimates are off are withdrawn. Making the octave's two-note
+value pass would take more particles or more moves per step; that is a
+choice for later, not part of this run.
 
 <a id="c01"></a>
 
