@@ -167,3 +167,21 @@ def test_expected_reading_of_flat_noise_matches_monte_carlo():
     assert (mean - readings.mean(0)).mean(-1).abs().max() < 0.5
     ratio = variance.sqrt().mean(-1) / readings.std(0).mean(-1)
     assert ((ratio - 1).abs() < 0.25).all()
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("render_mode", ["expected", "frozen"])
+def test_the_laplace_hessian_is_finite(render_mode):
+    """The Laplace estimate needs second derivatives: they are finite for a noise source's spectral
+    shape, whose bands give exactly zero power outside them (found 2026-12-31: a square root at 0
+    made the Hessian not-a-number)."""
+    ear = Model.default().ear.cochleagram()
+    scene, params = _noise_and_tone(render_mode)
+    observed = ear(scene.render(params)).detach()
+    key = "n0.spectrum_db"
+
+    def log_joint(spectrum: torch.Tensor) -> torch.Tensor:
+        changed = params | {key: spectrum}
+        return scene.log_likelihood(changed, observed, ear) + scene.log_prior(changed)
+
+    assert torch.isfinite(torch.autograd.functional.hessian(log_joint, params[key])).all()

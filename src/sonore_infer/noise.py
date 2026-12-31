@@ -49,6 +49,27 @@ def band_power_gains(freqs_hz: torch.Tensor, grid_erb: torch.Tensor, step_erb: f
     return amplitude**2
 
 
+# powers and magnitudes below this are treated as exactly 0 by safe_sqrt and safe_divide: far below
+# any level the ear reads (its floor is 20 dB re 1e-6), and large enough that the square root's
+# second derivative there stays finite in float64, as the Laplace estimate's Hessian needs
+NEGLIGIBLE = 1e-30
+
+
+def safe_sqrt(value: torch.Tensor) -> torch.Tensor:
+    """``sqrt(value)``, and 0 with a zero gradient (of every order) where ``value`` is below
+    :data:`NEGLIGIBLE`, where the square root's derivatives would overflow."""
+    keep = value > NEGLIGIBLE
+    return torch.where(keep, torch.where(keep, value, torch.ones_like(value)).sqrt(), torch.zeros_like(value))
+
+
+def safe_divide(numerator: torch.Tensor, denominator: torch.Tensor) -> torch.Tensor:
+    """``numerator / denominator``, and 0 with a zero gradient where ``denominator`` is below
+    :data:`NEGLIGIBLE`."""
+    keep = denominator > NEGLIGIBLE
+    safe = torch.where(keep, denominator, torch.ones_like(denominator))
+    return torch.where(keep, numerator / safe, torch.zeros_like(numerator))
+
+
 def power_gain(spectrum_db: torch.Tensor, band_gains: torch.Tensor) -> torch.Tensor:
     """The filter's power gain at each frequency: the bands' squared gains weighted by the
     spectral shape, ``sum_k w_k(f)^2 10^(H_k / 10)``."""
@@ -108,7 +129,6 @@ def render_noise(
     :func:`band_power_gains` at the excitation's FFT frequencies)."""
     amplitude = gate * REFERENCE_RMS * 10 ** (level_db / 20)
     spectrum = torch.fft.rfft(excitation * amplitude)
-    # outside the bands the power gain is exactly 0, where a square root's gradient is
-    # infinite; the smallest normal float keeps it finite (and multiplied by a zero gradient)
-    gain = (power_gain(spectrum_db, band_gains) + torch.finfo(spectrum_db.dtype).tiny).sqrt()
+    # outside the bands the power gain is exactly 0, where a square root's derivatives are infinite
+    gain = safe_sqrt(power_gain(spectrum_db, band_gains))
     return torch.fft.irfft(spectrum * gain, n=excitation.shape[-1])
