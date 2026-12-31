@@ -72,7 +72,7 @@ results pages.
 | Timing in the likelihood | Does a correlogram term in the likelihood, beside the cochleagram, bring the mistuned-harmonic thresholds to listeners', and is it timing or only finer frequency that does it? | [T01](../results/mistuned-harmonic.md#t01) |
 | Other species | Does the same engine, given a starling's hearing, match starlings' thresholds for hearing a time shift in ABA triplets (Itatani & Klump, 2014)? | [N01](../results/starlings.md#n01), [N03](../results/starlings.md#n03) |
 
-Five documents cut across the directions.
+Six documents cut across the directions.
 [model-testing.md](design/model-testing.md) says what "the model" is (the
 default configuration, with a register of its parts marked as BASS's or
 ours), when it may be changed, and the nine reference tests that every
@@ -86,6 +86,8 @@ experiment's stimuli before it runs.
 recipe that can be rerun and checked exactly.
 [evidence-check.md](design/evidence-check.md) checks the evidence
 estimates with an MCMC sampler.
+[noise-source.md](design/noise-source.md) adds the paper's third kind of
+source, an aperiodic sound with a level over time and a spectral shape.
 
 The [results index](../results/README.md) lists every experiment with its
 result in one line. The work still to do is tracked in the repository's
