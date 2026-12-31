@@ -33,7 +33,7 @@ from sonore_infer.model import Model
 from sonore_infer.online import OnlineStep, Tone, WhistleSpec, batch_laplace, prefix_scene, run_online
 from sonore_infer.recipes import Analysis, Job, Online, Recipe, ReferenceTest, Verdict
 from sonore_infer.recipes.readout import sign, signed, table, with_verdicts
-from sonore_infer.recipes.steps import OnlineHypothesis
+from sonore_infer.recipes.steps import OnlineHypothesis, online_likelihood_sd
 from sonore_infer.stimuli import buildup as bu
 
 DTYPE = torch.float64
@@ -64,8 +64,8 @@ def stimulus(condition: Condition) -> torch.Tensor:
 
 
 def hypotheses(condition: Condition, model: Model | None = None) -> list[OnlineHypothesis]:
-    """``one`` and ``two`` streams for one condition (``model`` is unused: online.py builds its
-    whistles with the default model's settings)."""
+    """``one`` and ``two`` streams for one condition (``model`` is unused here: :func:`fit`
+    builds the whistles with it)."""
     specs = whistle_specs(condition["semitones"], condition["triplets"])
     return [OnlineHypothesis(name, sources) for name, sources in specs.items()]
 
@@ -97,10 +97,12 @@ def fit(
     report: Callable[[OnlineStep], None] | None = None,
 ) -> dict[float, OnlineStep]:
     """One hypothesis run online over ``waveform`` (the condition's :func:`stimulus`) with
-    ``online``'s budget, at ``lag`` (default ``online.lag``), the ear of ``model``. Returns its
-    step at each window end [s]; the evidence is taken at the condition's evidence times."""
+    ``online``'s budget, at ``lag`` (default ``online.lag``), with ``model``'s ear, likelihood SD,
+    and whistles. Returns its step at each window end [s]; the evidence is taken at the
+    condition's evidence times."""
     _, ends, evidence_ends = schedule(condition, online)
     cochleagram: Any = model.observation()
+    sigma = online_likelihood_sd(model, cochleagram)
     return {
         round(step.window.end, 9): step
         for step in run_online(
@@ -115,6 +117,8 @@ def fit(
             patience=online.patience,
             tolerance=online.tolerance,
             heard=online.heard,
+            sigma=sigma,
+            whistle=model.whistle_source,
             ends=ends,
             evidence_ends=evidence_ends,
             summarize_past=online.summarize_past,
@@ -144,8 +148,8 @@ def run(
 ) -> dict[float, dict[str, dict[float, Any]]]:
     """Run both hypotheses online at each lag and write the windows and the log odds at each
     triplet's end to ``out`` (default standard output). Return each run's steps, by lag,
-    hypothesis, and window end. ``model`` builds the observation (online.py builds its whistles
-    with the default model's settings)."""
+    hypothesis, and window end. ``model`` gives the observation, the likelihood SD, and the
+    whistles, online and in the batch fits."""
     stream = sys.stdout if out is None else out
 
     def emit(*values: Any, flush: bool = False) -> None:
@@ -155,6 +159,7 @@ def run(
     torch.set_default_device(device)
     started = time.perf_counter()
     cochleagram: Any = model.observation()
+    sigma = online_likelihood_sd(model, cochleagram)
     condition = {"semitones": semitones, "triplets": triplets}
     waveform = stimulus(condition)
     specs = whistle_specs(semitones, triplets)
@@ -174,7 +179,7 @@ def run(
             observed = cochleagram(waveform[: round(end * bu.FS)])
             for name, spec in specs.items():
                 begin = time.perf_counter()
-                scene, init = prefix_scene(spec, end, bu.FS, bu.RAMP)
+                scene, init = prefix_scene(spec, end, bu.FS, bu.RAMP, whistle=model.whistle_source)
                 assert scene is not None
                 result = batch_fit(
                     scene.render,
@@ -183,10 +188,11 @@ def run(
                     cochleagram,
                     learning_rates=scene.learning_rates(),
                     steps=batch_steps,
+                    sigma=sigma,
                     log_prior=scene.log_prior,
                     patience=batch_patience,
                 )
-                state = batch_laplace(scene, result.params, observed, cochleagram)
+                state = batch_laplace(scene, result.params, observed, cochleagram, sigma)
                 batch[n, name] = state.value + scene.structure_log_prior()
                 emit(
                     f"batch: {n}  {name}  {state.value:10.2f}  {scene.structure_log_prior():6.2f}"
@@ -218,9 +224,9 @@ def run(
             observed = cochleagram(waveform[: round(end * bu.FS)])
             at_online: dict[str, float] = {}
             for name, spec in specs.items():
-                scene, _ = prefix_scene(spec, end, bu.FS, bu.RAMP)
+                scene, _ = prefix_scene(spec, end, bu.FS, bu.RAMP, whistle=model.whistle_source)
                 assert scene is not None
-                state = batch_laplace(scene, runs[name][end].params, observed, cochleagram)
+                state = batch_laplace(scene, runs[name][end].params, observed, cochleagram, sigma)
                 at_online[name] = state.value + scene.structure_log_prior()
             online_odds = runs["two"][end].log_posterior - runs["one"][end].log_posterior
             batch_odds = batch[n, "two"] - batch[n, "one"] if batch else math.nan
