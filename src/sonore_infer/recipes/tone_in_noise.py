@@ -39,9 +39,9 @@ from sonore_infer.model import Model
 from sonore_infer.recipes import Analysis, Inference, Job, Recipe
 from sonore_infer.recipes.readout import sign, signed, table
 from sonore_infer.recipes.steps import Hypothesis
-from sonore_infer.scene import Scene, SceneResult, SceneTiming, evaluate
+from sonore_infer.scene import Params, Scene, SceneResult, SceneTiming, evaluate
 from sonore_infer.stimuli import tone_in_noise as tn
-from sonore_infer.stimuli.levels import FS
+from sonore_infer.stimuli.levels import FS, REFERENCE_RMS
 
 DTYPE = torch.float64
 TOTAL = tn.NOISE_DURATION + 2 * tn.PADDING
@@ -122,7 +122,20 @@ def compare(results: dict[str, SceneResult]) -> dict[str, float]:
     }
 
 
-def values(results: dict[str, SceneResult]) -> dict[str, float | int]:
+def rendered_noise_level_db(params: Params, model: Model) -> float:
+    """The level [dB] of the noise source ``n0`` as fitted: the RMS of its waveform rendered
+    from ``params`` over the noise's span without its ramps. Its ``level_mean`` alone is not
+    that level: the spectral shape's power gain adds to it (a shape that tilts by 20 dB across
+    the grid has a mean power above its mean in dB), so plan check 3 reads this instead."""
+    noise = model.make_noise_source("n0")
+    waveform = noise.render(params, TIMING).detach()
+    begin = round((tn.PADDING + tn.RAMP) * FS)
+    end = round((tn.PADDING + tn.NOISE_DURATION - tn.RAMP) * FS)
+    rms = waveform[begin:end].pow(2).mean().sqrt().item()
+    return 20 * math.log10(rms / REFERENCE_RMS)
+
+
+def values(results: dict[str, SceneResult], model: Model) -> dict[str, float | int]:
     """Every number of one job's fits at full precision, named ``<hypothesis>.<quantity>``, and
     the fitted noise level and whistle frequency the plan's checks read."""
     out: dict[str, float | int] = {}
@@ -135,7 +148,8 @@ def values(results: dict[str, SceneResult]) -> dict[str, float | int]:
         out[f"{name}.effective_sample_size"] = float(e.effective_sample_size)
         out[f"{name}.floored_eigenvalues"] = int(e.floored_eigenvalues)
         params = result.fit.params
-        out[f"{name}.noise_level_db"] = float(params["n0.level_mean"])
+        out[f"{name}.noise_level_mean_db"] = float(params["n0.level_mean"])
+        out[f"{name}.noise_level_db"] = rendered_noise_level_db(params, model)
         if "w0.freq_mean" in params:
             out[f"{name}.whistle_hz"] = float(erb_to_freq(float(params["w0.freq_mean"])))
     for estimate, odds in compare(results).items():
@@ -193,7 +207,7 @@ def run_job(recipe: Recipe, job: Job, out: IO[str]) -> dict[str, float | int]:
         file=out,
         flush=True,
     )
-    return values(results)
+    return values(results, model)
 
 
 def threshold(mean_odds: dict[float, float]) -> float | None:

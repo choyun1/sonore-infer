@@ -703,12 +703,23 @@ with its `# run:` record, so a stopped run continues where it stopped
 `python -m sonore_infer analyze U01 --out runs/U01`). The noise exemplar
 is part of each job's condition rather than the recipe's seed, so that
 check 4 runs on exemplar 0 only. The analysis applies the threshold
-rule, the pass rule, and checks 1 to 4 as written above; check 3 reads
-the noise source's fitted mean level (`level_mean`). The second pass is
+rule, the pass rule, and checks 1 to 4 as written above. The second pass is
 a new recipe value with its two levels once the first pass has crossed,
 so that U01 stays the run it was. The quick version (one job at 36 dB,
 20 Adam steps, 16 importance samples) took 285 s in the cloud container
 and is checked in CI with the other recipes.
+
+**Check 3 fixed (2027-01-01).** The first PC run of U01 (all 20 jobs,
+commit 3d5f020) failed check 3 as first written: the noise source's
+fitted `level_mean` was 67.4 to 68.2 dB. That number is not the noise's
+level. A refit of the noise alone (exemplar 0, in the cloud, with the
+same Laplace estimate as on the PC, −16509.8) gave `level_mean` 68.1 dB
+and a spectral shape that rises from −13.8 dB at 20 Hz to +8.7 dB at
+8 kHz; the waveform rendered from those values has a level of 70.2 dB,
+because the shape's mean power gain is above its mean in dB. Check 3
+now reads that rendered level (`noise_level_db`; `level_mean` is kept as
+`noise_level_mean_db`). The three noise-alone jobs are rerun to apply
+it; no other job's numbers depend on this change.
 
 ## What changes where, once accepted
 
