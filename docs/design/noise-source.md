@@ -721,6 +721,47 @@ now reads that rendered level (`noise_level_db`; `level_mean` is kept as
 `noise_level_mean_db`). The three noise-alone jobs are rerun to apply
 it; no other job's numbers depend on this change.
 
+**First pass, result (2027-01-02).** All 20 jobs of U01 ran on Cho's PC
+(stored in `results/data/U01/full`, with `analysis.md`). Every fit
+stopped at the tolerance before 3000 steps, so the 6000-step jobs gave
+the same numbers and the whole run took about 25 minutes, not the 4 to
+10 hours estimated above. The mean log odds of "noise plus whistle" over
+"noise alone" by the Laplace estimate (evidence plus structure prior,
+over exemplars 0 to 2) was:
+
+| Tone ratio (dB) | none | 12 | 18 | 24 | 30 | 36 |
+|---|---|---|---|---|---|---|
+| Laplace | −10.8 | −10.2 | −12.4 | −11.8 | −3.4 | +17.5 |
+| Importance | −7.2 | −6.7 | −9.5 | −10.1 | −2.7 | +17.8 |
+
+- The model's threshold is 31.0 dB, interpolated between 30 and 36 dB.
+  Against listeners' 18 dB that is a miss by 13 dB, outside the pass
+  band of 15 to 21 dB. No number of the model is changed because of it.
+- All four run checks pass: the noise alone gives negative log odds for
+  every exemplar (−11.0 to −10.7); at 36 dB every exemplar is positive
+  and the fitted whistle is at 998.4 to 1000.3 Hz; the fitted noise
+  renders at 70.2 to 70.3 dB; and 6000 steps move no log odds at all.
+- The Laplace and importance estimates agree in sign at every level.
+  The importance estimate for "noise plus whistle" rests on an effective
+  sample size of 2 to 6 of 128 at 18 dB and below, so its value there is
+  rough.
+- Up to 24 dB the log odds is no higher than with no tone at all (−10.2
+  to −12.4 against −10.8), and at 12 dB and with no tone the fitted
+  whistle drifts 29 to 54 Hz from 1 kHz. So below 30 dB the whistle is
+  scored as if the tone were not there. Why is not checked: one
+  possibility, named in the expected result above, is that the noise's
+  fitted spectral shape takes up the tone's energy near 1 kHz.
+- Cho listened informally to the stimuli (2026-12-31, not over
+  headphones in a quiet room) and heard the tone only from about 30 dB,
+  perhaps 24 dB in a proper test. That listen is not the reference; the
+  published 18 dB is.
+
+The second pass adds 27 and 33 dB, 3 dB on each side of the crossing,
+as recipe U02, which runs every first-pass level again with them so that
+its threshold comes from one run (24 jobs). Since 24 dB is negative
+in every exemplar, it can move the threshold
+only within 24 to 36 dB, so it cannot change the miss.
+
 ## What changes where, once accepted
 
 1. `priors.py`: the noise rows of Table A.2 in `Priors`, and the OU

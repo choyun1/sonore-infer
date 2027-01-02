@@ -130,7 +130,7 @@ has its own design documents, tools and results.
   V (listening-samples), K (model-library), X (evidence-check), Y (online-checks),
   U (noise-source).
 - **Experiment IDs** have two digits (A01–A08, B01–B04, C01–C03, N01, N03,
-  O01–O03, P01–P13, R01, R02, T01, U01; pages in [`results/`](../results/README.md)) and share
+  O01–O03, P01–P13, R01, R02, T01, U01, U02; pages in [`results/`](../results/README.md)) and share
   letters with decision numbers, which have none (B1),
   so outside their own document both are written with their word: "experiment B01" is a result
   page, "decision B1" is a section of milestone-b.md. Inside a design
@@ -155,9 +155,9 @@ lock file, processor, and threads, and a `# end:` line after them
 
 Each of the nine reference tests is a recipe, A08, B04, C02, O01, O03, P01,
 P12, and N03 (O01 holds two tests), in `src/sonore_infer/recipes/`
-(model-library.md, K1, K7, and K8). Recipe U01, the tone-in-noise test of
-the noise source ([noise-source.md](design/noise-source.md)), is run the
-same way but is not one of the nine.
+(model-library.md, K1, K7, and K8). Recipes U01 and U02, the tone-in-noise test of
+the noise source ([noise-source.md](design/noise-source.md)) in two passes, are run the
+same way but are not among the nine.
 
 CI runs the tests on Linux with Python 3.11 and 3.14, and on Windows with
 Python 3.14, where it leaves out the tests marked slow. A pull request that
