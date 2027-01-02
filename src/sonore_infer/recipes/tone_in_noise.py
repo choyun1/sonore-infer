@@ -337,3 +337,19 @@ U01 = Recipe(
     quick_inference=Inference(steps=20, tolerance=None, samples=16, variational_steps=0),
     analyze=analyze,
 )
+
+# the plan's second pass: U01's mean log odds crossed 0 between 30 and 36 dB (threshold 31.0 dB),
+# so 27 and 33 dB are added, 3 dB on each side of the crossing. Every first-pass level is run
+# again with them (without the convergence check), so that U02's threshold comes from one run;
+# on the same machine its first-pass jobs should repeat U01's numbers exactly.
+SECOND_PASS_LEVELS: tuple[float | None, ...] = (None, 12.0, 18.0, 24.0, 27.0, 30.0, 33.0, 36.0)
+
+U02 = dataclasses.replace(
+    U01,
+    id="U02",
+    title="Masked threshold of a 1 kHz tone in noise (second pass, 27 and 33 dB added), on the default model",
+    conditions=tuple(
+        {"ratio": ratio, "exemplar": exemplar} for exemplar in EXEMPLARS for ratio in SECOND_PASS_LEVELS
+    ),
+    quick_conditions=({"ratio": 33.0, "exemplar": 0},),
+)
